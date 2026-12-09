@@ -83,7 +83,7 @@ try {
   }
   const phase = `document.querySelector('canvas[data-phase]')?.dataset.phase`
   const ready = `!!document.querySelector('canvas[data-phase]')`
-  const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(text)})?.click()`)
+  const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>${JSON.stringify(text)}==='close' ? b.getAttribute('aria-controls')==='world-settings' : b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)})?.click()`)
   async function viewport(width, height) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   }
@@ -111,7 +111,7 @@ try {
   assert.equal(await evaluate(`'__worldPreview' in document.querySelector('canvas[data-phase]')`),false)
   assert.equal(await evaluate(`document.body.innerText.includes('my story')`),false)
   await click('customize world');await click('pause world')
-  const select=name=>evaluate(`(()=>{const s=document.querySelector('#world-settings select');s.value='${name}';s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+  const select=name=>evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')===${JSON.stringify(name+' scene')}).click()`)
   await select('alpine');await click('resume world');await waitFor(`${data}.phase==='autonomous'`)
   for(const name of ['coastal','meadow','alpine']){
     await select(name);await waitFor(`${data}.destination==='${name}'`)

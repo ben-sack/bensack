@@ -85,7 +85,7 @@ try {
   }
   const phase = `document.querySelector('canvas[data-phase]')?.dataset.phase`
   const ready = `!!document.querySelector('canvas[data-phase]')`
-  const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(text)})?.click()`)
+  const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>${JSON.stringify(text)}==='close' ? b.getAttribute('aria-controls')==='world-settings' : b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)})?.click()`)
   async function viewport(width, height, deviceScaleFactor = 1) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: false })
     // CDP changes devicePixelRatio and resolution matches, but headless Chromium
@@ -122,7 +122,7 @@ try {
   await viewport(1710,986)
   await command('Page.navigate',{url:base+'/world-preview'});await waitFor(ready);await waitFor(`${phase}==='autonomous'`)
   await click('customize world');await click('pause world')
-  await evaluate(`(()=>{const s=document.querySelector('#world-settings select');s.value='meadow';s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+  await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='meadow scene').click()`)
   await waitFor(`document.querySelector('canvas[data-phase]').dataset.scene==='meadow'`)
   await click('close')
   for(const [width,height] of [[1710,986],[1440,900],[900,900],[620,986],[390,844],[320,844],[667,400]]){

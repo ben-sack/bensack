@@ -84,7 +84,7 @@ try {
   }
   const phase = `document.querySelector('canvas[data-phase]')?.dataset.phase`
   const ready = `!!document.querySelector('canvas[data-phase]')`
-  const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(text)})?.click()`)
+  const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>${JSON.stringify(text)}==='close' ? b.getAttribute('aria-controls')==='world-settings' : b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)})?.click()`)
   async function viewport(width, height) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   }
@@ -114,7 +114,7 @@ try {
   const storage=`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1'))`
   const actor=`document.querySelector('canvas[data-phase]').dataset.actor`
   const action=`document.querySelector('canvas[data-phase]').dataset.activity`
-  const setScene=value=>evaluate(`(()=>{const s=document.querySelector('#world-settings select');s.value=${JSON.stringify(value)};s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+  const setScene=value=>evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')===${JSON.stringify(value+' scene')}).click()`)
   const selectObject=id=>evaluate(`(()=>{const s=document.querySelector('[aria-label="scenery object"]');s.value=${JSON.stringify(id)};s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
   const range=(label,value)=>evaluate(`(()=>{const e=document.querySelector('[aria-label=${JSON.stringify(label)}]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${value});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()`)
   async function seatAndWatch(label){
@@ -175,7 +175,7 @@ try {
   await click('close')
   await command('Page.reload');await waitFor(ready);await click('customize world');await click('pause world')
   assert.deepEqual(await evaluate(`${storage}.scenes.coastal.rocks[0]`),['driftwood',520,480,39,.92,1])
-  assert.equal(await evaluate(`document.querySelector('#world-settings select').value`),'coastal')
+  assert.equal(await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='coastal scene').getAttribute('aria-pressed')`),'true')
   for(const name of ['alpine','meadow','coastal']){
     await setScene(name);await waitFor(`${storage}.settings.scene===${JSON.stringify(name)}`)
   }

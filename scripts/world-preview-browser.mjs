@@ -83,7 +83,7 @@ try {
   }
   const phase = `document.querySelector('canvas[data-phase]')?.dataset.phase`
   const ready = `!!document.querySelector('canvas[data-phase]')`
-  const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(text)})?.click()`)
+  const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>${JSON.stringify(text)}==='close' ? b.getAttribute('aria-controls')==='world-settings' : b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)})?.click()`)
   async function viewport(width, height) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
   }
@@ -141,8 +141,8 @@ try {
   const still = await evaluate(`document.querySelector('canvas[data-phase]').dataset.actor`)
   await sleep(300)
   assert.equal(await evaluate(`document.querySelector('canvas[data-phase]').dataset.actor`), still)
-  await evaluate(`(()=>{const selects=document.querySelectorAll('#world-settings select');selects[0].value='alpine';selects[0].dispatchEvent(new Event('change',{bubbles:true}));})()`)
-  await evaluate(`(()=>{const selects=document.querySelectorAll('#world-settings select');selects[1].value='rain';selects[1].dispatchEvent(new Event('change',{bubbles:true}));})()`)
+  await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='alpine scene').click()`)
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.setWeather('rain')`)
   await click('resume world'); await click('close'); await sleep(1500)
   await screenshot('desktop-dark-alpine-rain')
   assert.equal(await evaluate(`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1')).settings.scene`), 'alpine')
@@ -178,8 +178,8 @@ try {
   await sleep(200); await screenshot('mobile-light-390'); await metrics('390x844 light')
   // Default meadow composition, plus direct dog and cloud interactions.
   await click('customize world')
-  await evaluate(`(()=>{const selects=document.querySelectorAll('#world-settings select');selects[0].value='meadow';selects[0].dispatchEvent(new Event('change',{bubbles:true}));})()`)
-  await evaluate(`(()=>{const selects=document.querySelectorAll('#world-settings select');selects[1].value='none';selects[1].dispatchEvent(new Event('change',{bubbles:true}));})()`)
+  await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='meadow scene').click()`)
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.setWeather('none')`)
   await click('close'); await sleep(300)
   await screenshot('mobile-light-meadow')
   const dogPoint = await evaluate(`(()=>{const values=document.querySelector('canvas[data-phase]').dataset.dog.split(',').map(Number);return{x:values[0]+innerWidth/2-450,y:values[1]+innerHeight*.88-490-12}})()`)

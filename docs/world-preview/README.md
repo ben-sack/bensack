@@ -1,5 +1,8 @@
 # World preview — first integration pass
 
+The [inline customization controls](CUSTOMIZATION.md) now sit beneath the home
+copy, matching the minimal playground structure. Andy is always present.
+
 This is the sprite feature branch, `codex/world-preview`. The optional personal
 story is isolated on `codex/my-story`; its controls, controller and captions are
 absent here. The shared graphite scene-transition renderer remains in the scene

@@ -21,7 +21,8 @@ actors on objects switch scenes without a forced walk.
 Under **edit scenery**, choose driftwood, change position/height/size/mirroring,
 or choose **sit on object**. Keep the world running to watch approach, low hop,
 settling, dangle, stand-up and descent. Add/remove driftwood and dune grass there.
-Scene, prop, wind, weather and companion edits autosave on interaction.
+Scene, prop, cloud and local weather edits autosave on interaction. Andy is always
+present; the inline customization pass is documented in [CUSTOMIZATION.md](CUSTOMIZATION.md).
 
 ## Changed files
 
