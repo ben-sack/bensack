@@ -32,3 +32,18 @@ hit targets, keyboard expansion, light/dark, 320/390/667/1440px layouts, cloud a
 prop creation/edit/removal, cloud reload/weather/drag persistence, old companion
 preferences, scene isolation and reduced motion. Screenshots and its JSON report
 are local under `.screenshots/world-preview/`.
+
+## Character name tags
+
+Hover the visible Ben or Andy sprite for a small matching name tag. Tight bounds
+for every approved pose were derived from the unchanged light/dark atlas alpha
+and stored in `lib/world/actor-bounds.mjs`; the browser does no pixel reads.
+`actor-hover.mjs` applies the renderer's facing, anchor, scale and pose offset.
+The existing draw loop positions one pointer-transparent DOM tooltip, with no
+React frame updates or second animation loop. It hides on exit, touch, drag,
+offscreen suspension and cleanup, and when a moving character leaves the pointer.
+
+The hover browser check passes for both names/themes, Ben's typography perch and
+ground pose, pointer exit, moving away, touch and mobile bounds. The optimized
+build and 36 existing Node checks pass. Review images are `hover-*.png` in the
+local screenshots directory.

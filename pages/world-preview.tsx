@@ -35,6 +35,7 @@ function TimeLocation() {
 
 export default function WorldPreview() {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const nameTag = useRef<HTMLSpanElement>(null)
   const perch = useRef<HTMLSpanElement>(null)
   const runtime = useRef<Runtime | null>(null)
   const { resolvedTheme } = useTheme()
@@ -48,7 +49,7 @@ export default function WorldPreview() {
     let cancelled = false
     import('../lib/world/runtime.mjs').then(({ createWorld }) => {
       if (cancelled || !canvas.current || !perch.current) return
-      runtime.current = createWorld({ canvas: canvas.current, perchElement: perch.current, dark: dark.current,
+      runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, perchElement: perch.current, dark: dark.current,
         onStatus: setStatus })
     }).catch(error => {
       if (!cancelled) {
@@ -68,6 +69,7 @@ export default function WorldPreview() {
     <SEO description="Engineer. Maker. Venice." />
     <div className={styles.world}>
       <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+      <span ref={nameTag} className={styles.nameTag} role="tooltip" hidden />
       <div className={styles.intro}>
         <TimeLocation />
         <p className={styles.copy}>

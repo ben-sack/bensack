@@ -15,6 +15,19 @@
   height: 100%;
   touch-action: pan-y;
 }
+.nameTag {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  padding: 3px 7px;
+  border: 1px solid var(--colors-gray4);
+  border-radius: 5px;
+  background: var(--colors-gray1);
+  color: var(--colors-gray11);
+  font: 11px/16px var(--fonts-body);
+  white-space: nowrap;
+}
 .intro {
   position: absolute;
   top: 9vh;
