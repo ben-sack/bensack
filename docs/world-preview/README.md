@@ -1,7 +1,8 @@
 # World preview — first integration pass
 
 The [inline customization controls](CUSTOMIZATION.md) now sit beneath the home
-copy, matching the minimal playground structure. Andy is always present.
+copy, matching the minimal playground structure. Drag selected scenery directly
+and remove it beside the object; coordinate sliders are gone. Andy is always present.
 
 This is the sprite feature branch, `codex/world-preview`. The optional personal
 story is isolated on `codex/my-story`; its controls, controller and captions are
@@ -84,6 +85,6 @@ This is an integration preview requiring visual and motion approval. The 18px hi
 
 The core simulation retains its original 900-unit horizontal domain on wide screens; scenery extends beyond it. Ambient wrap and cloud dragging follow the viewport, but weather particles still retain the prototype's horizontal bounds. Consequently very distant edge clouds on wide screens can have truncated precipitation. Expanding the physics/weather domain should be an explicit later adapter pass with regression coverage.
 
-The full Scene Studio editor, object addition/removal, import/export, advanced persistence parity, wind/activity UI, and Work traversal integration are deferred. Settings preserve the first-pass controls and dragged cloud placements, not live cloud drift or actor positions. The original editor and traversal labs remain untouched in the handoff.
+The complete Scene Studio asset catalog, JSON import/export, advanced wind/activity UI and Work traversal remain deferred. The preview now supports direct cloud/driftwood/grass placement and removal with saved layouts; live cloud drift and actor positions are not persisted. The original editor and traversal labs remain untouched in the handoff.
 
 Physical iPhone/Android testing, touch cancellation on hardware, Safari/Firefox, and long-duration performance/heap profiling remain outstanding. The browser suite uses Chromium with emulated dimensions, not a physical mobile device. Copy remains the supplied working placeholder. Recommended next pass: approve the composition and entrance, tune mobile density/anchor alignment if needed, then extend responsive weather bounds and editor parity before considering any homepage replacement.

@@ -8,6 +8,7 @@ const COPY = { name: 'ben sack.', role: 'engineer at', ending: 'usually making',
 type WorldObject = { id: string; kind: string; label: string; x: number; y: number; size: number; mirror: boolean; weather?: string }
 type WorldStatus = { ready?: boolean; paused?: boolean; scene?: string; destination?: string; weather?: string; dog?: boolean; wind?: number; objects?: WorldObject[]; selectedObject?: string; notice?: string; error?: string }
 type Runtime = {
+  setEditing: (enabled: boolean) => void
   setTheme: (dark: boolean) => void
   setPaused: (paused: boolean) => void
   setScene: (scene: string) => void
@@ -36,6 +37,8 @@ function TimeLocation() {
 export default function WorldPreview() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const nameTag = useRef<HTMLSpanElement>(null)
+  const selection = useRef<HTMLDivElement>(null)
+  const itemOptions = useRef<HTMLDetailsElement>(null)
   const perch = useRef<HTMLSpanElement>(null)
   const runtime = useRef<Runtime | null>(null)
   const { resolvedTheme } = useTheme()
@@ -49,7 +52,7 @@ export default function WorldPreview() {
     let cancelled = false
     import('../lib/world/runtime.mjs').then(({ createWorld }) => {
       if (cancelled || !canvas.current || !perch.current) return
-      runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, perchElement: perch.current, dark: dark.current,
+      runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, perchElement: perch.current, dark: dark.current,
         onStatus: setStatus })
     }).catch(error => {
       if (!cancelled) {
@@ -65,11 +68,18 @@ export default function WorldPreview() {
     runtime.current?.setTheme(dark.current)
   }, [resolvedTheme])
 
+  useEffect(() => { runtime.current?.setEditing(controls) }, [controls])
+
   return <>
     <SEO description="Engineer. Maker. Venice." />
     <div className={styles.world}>
-      <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
+      <canvas ref={canvas} className={styles.canvas} data-editing={controls} aria-hidden="true" />
       <span ref={nameTag} className={styles.nameTag} role="tooltip" hidden />
+      <div ref={selection} className={styles.selectionTools} role="group" aria-label="selected scenery" hidden>
+        <span>{cloudSelected ? 'cloud' : selected?.kind.replace('coast-grass', 'dune grass')}</span>
+        <button type="button" aria-label="remove selected scenery" onClick={() => runtime.current?.removeObject(status.selectedObject || '')}>remove</button>
+        <button type="button" aria-label="deselect scenery" onClick={() => runtime.current?.selectObject('')}>×</button>
+      </div>
       <div className={styles.intro}>
         <TimeLocation />
         <p className={styles.copy}>
@@ -96,22 +106,20 @@ export default function WorldPreview() {
               <legend className="vh">add scenery</legend>
               <div className={styles.controlRow}>
                 <span className={styles.rowLabel}>add</span>
-                <button type="button" aria-label="add cloud" onClick={() => runtime.current?.addCloud()}>cloud</button>
-                <button type="button" aria-label="add driftwood" onClick={() => runtime.current?.addObject('driftwood')}>driftwood</button>
-                <button type="button" aria-label="add dune grass" onClick={() => runtime.current?.addObject('coast-grass')}>dune grass</button>
+                <button type="button" aria-label="add cloud" onClick={() => { if (itemOptions.current) itemOptions.current.open = false; runtime.current?.addCloud() }}>cloud</button>
+                <button type="button" aria-label="add driftwood" onClick={() => { if (itemOptions.current) itemOptions.current.open = false; runtime.current?.addObject('driftwood') }}>driftwood</button>
+                <button type="button" aria-label="add dune grass" onClick={() => { if (itemOptions.current) itemOptions.current.open = false; runtime.current?.addObject('coast-grass') }}>dune grass</button>
               </div>
             </fieldset>
-            <details className={styles.sceneryEditor}>
-              <summary>edit scenery</summary>
+            <details ref={itemOptions} className={styles.sceneryEditor}>
+              <summary>item options</summary>
               <fieldset disabled={!!status.destination}>
                 <label>object<select aria-label="scenery object" value={status.selectedObject || ''} onChange={e => runtime.current?.selectObject(e.target.value)}>
                   <option value="">choose an object</option>
                   {status.objects?.map(object => <option key={object.id} value={object.id}>{object.label}</option>)}
                 </select></label>
                 {selected && <>
-                  <label>position · {Math.round(selected.x)}<input aria-label="object horizontal position" type="range" min={cloudSelected || selected.kind === 'coast-grass' ? '0' : '65'} max={cloudSelected || selected.kind === 'coast-grass' ? '900' : '835'} step="1" value={selected.x} onChange={e => runtime.current?.updateObject(selected.id, { x: Number(e.target.value) })} /></label>
-                  {(cloudSelected || selected.kind === 'driftwood') && <label>height · {Math.round(selected.y)}<input aria-label="object vertical position" type="range" min={cloudSelected ? selected.size : '450'} max={cloudSelected ? '245' : '490'} step="1" value={selected.y} onChange={e => runtime.current?.updateObject(selected.id, { y: Number(e.target.value) })} /></label>}
-                  <label>size · {Math.round(selected.size)}<input aria-label="object size" type="range" min={cloudSelected ? '12' : selected.kind === 'coast-grass' ? '8' : '18'} max={cloudSelected ? '100' : selected.kind === 'coast-grass' ? '80' : '55'} step="1" value={selected.size} onChange={e => runtime.current?.updateObject(selected.id, { size: Number(e.target.value) })} /></label>
+                  <label>size<input aria-label="object size" type="range" min={cloudSelected ? '12' : selected.kind === 'coast-grass' ? '8' : '18'} max={cloudSelected ? '100' : selected.kind === 'coast-grass' ? '80' : '55'} step="1" value={selected.size} onChange={e => runtime.current?.updateObject(selected.id, { size: Number(e.target.value) })} /></label>
                   {cloudSelected ? <label>weather<select aria-label="cloud weather" value={selected.weather || 'none'} onChange={e => runtime.current?.updateObject(selected.id, { weather: e.target.value })}>
                     <option value="none">clear</option><option value="rain">rain</option><option value="snow">snow</option>
                   </select></label> : <label className={styles.mirror}>mirror<input type="checkbox" checked={selected.mirror} onChange={e => runtime.current?.updateObject(selected.id, { mirror: e.target.checked })} /></label>}
@@ -119,7 +127,7 @@ export default function WorldPreview() {
                     {selected.id.startsWith('rocks:') && <button type="button" onClick={() => runtime.current?.seatObject(selected.id)}>sit on object</button>}
                     <button type="button" onClick={() => runtime.current?.removeObject(selected.id)}>remove object</button>
                   </div>
-                  {cloudSelected && <p className={styles.hint}>drag clouds in the scene to move them</p>}
+                  <p className={styles.hint}>arrow keys to move · delete to remove</p>
                 </>}
               </fieldset>
             </details>

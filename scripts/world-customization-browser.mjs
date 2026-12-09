@@ -133,10 +133,17 @@ try {
   await evaluate(`document.querySelector('details').open=true`)
   assert.ok(await evaluate(`document.querySelector('[aria-label="scenery object"]').value.startsWith('cloud:')`))
   async function range(label,value){await evaluate(`(()=>{const e=document.querySelector('[aria-label="'+${JSON.stringify(label)}+'"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${value});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()`)}
-  await range('object horizontal position',610);await range('object size',53);await range('object vertical position',190)
+  await range('object size',53)
   await evaluate(`(()=>{const s=document.querySelector('[aria-label="cloud weather"]');s.value='rain';s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+  await evaluate(`document.querySelector('details').open=false`)
+  const initial=await evaluate(`${storage}.scenes.alpine.clouds.at(-1)`)
+  const from={x:initial.x*1440/900,y:initial.y+900*.88-490-initial.h/2}
+  const to={x:610*1440/900,y:190+900*.88-490-initial.h/2}
+  await command('Input.dispatchMouseEvent',{type:'mousePressed',...from,button:'left',clickCount:1})
+  await command('Input.dispatchMouseEvent',{type:'mouseMoved',...to,button:'left',buttons:1})
+  await command('Input.dispatchMouseEvent',{type:'mouseReleased',...to,button:'left',clickCount:1})
   const added=await evaluate(`${storage}.scenes.alpine.clouds.at(-1)`)
-  assert.equal(added.x,610);assert.equal(added.y,190);assert.equal(added.h,53);assert.equal(added.weather.type,'rain')
+  assert.ok(Math.abs(added.x-610)<1);assert.ok(Math.abs(added.y-190)<1);assert.equal(added.h,53);assert.equal(added.weather.type,'rain')
   await screenshot('customize-inline-cloud-editor')
   await pointerClick('customize world')
   const p={x:610*1440/900,y:190+900*.88-490-53/2}
@@ -148,15 +155,15 @@ try {
   await command('Page.reload');await waitFor(ready);await pointerClick('customize world');await pointerClick('pause world')
   await evaluate(`document.querySelector('details').open=true;const s=document.querySelector('[aria-label="scenery object"]');s.value=Array.from(s.options).filter(o=>o.value.startsWith('cloud:')).at(-1).value;s.dispatchEvent(new Event('change',{bubbles:true}))`)
   assert.equal(await evaluate(`document.querySelector('[aria-label="cloud weather"]').value`),'rain','cloud weather restores')
-  await pointerClick('remove object')
+  await pointerClick('remove selected scenery')
   assert.deepEqual(await evaluate(`${storage}.scenes.alpine.clouds`),before.scenes.alpine.clouds,'remove restores exact original cloud configuration')
   assert.deepEqual(await evaluate(`${storage}.scenes.coastal`),before.scenes.coastal,'other scenes are untouched')
   assert.equal(await evaluate(`${storage}.settings.dog`),true,'old disabled companion saves return Andy to the world')
   results.push({label:'cloud creation, position/size/weather edits, dragging, reload and removal preserve scene data; Andy remains enabled'})
   await pointerClick('add driftwood');await waitFor(`${storage}.scenes.alpine.rocks.length===${before.scenes.alpine.rocks.length+1}`)
-  await range('object size',44);await pointerClick('remove object')
+  await range('object size',44);await pointerClick('remove selected scenery')
   await pointerClick('add dune grass');await waitFor(`${storage}.scenes.alpine.ground.length===${before.scenes.alpine.ground.length+1}`)
-  await pointerClick('remove object')
+  await pointerClick('remove selected scenery')
   results.push({label:'driftwood and dune grass creation, editing and removal'})
   await pointerClick('customize world')
   for(const [width,h] of [[1440,900],[390,844],[320,740],[667,400]]){

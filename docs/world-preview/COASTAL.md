@@ -18,8 +18,8 @@ and draw directly at native resolution for the final 36% of the transition.
 Paused/reduced-motion worlds switch without starting motion. Airborne actors or
 actors on objects switch scenes without a forced walk.
 
-Under **edit scenery**, choose driftwood, change position/height/size/mirroring,
-or choose **sit on object**. Keep the world running to watch approach, low hop,
+With **customize world** open, select and drag driftwood directly. Use its floating
+**remove** control, or **item options** for size/mirroring and **sit on object**. Keep the world running to watch approach, low hop,
 settling, dangle, stand-up and descent. Add/remove driftwood and dune grass there.
 Scene, prop, cloud and local weather edits autosave on interaction. Andy is always
 present; the inline customization pass is documented in [CUSTOMIZATION.md](CUSTOMIZATION.md).
@@ -88,8 +88,8 @@ The supported trunk rectangle excludes branch tips. Overlapping props may block
 approaches. Seats more than 55px above ground are rejected instead of using an
 exaggerated jump. No new stepping animations, swimming or water physics are active.
 
-The panel exposes requested coastal objects and existing boulders. Full Scene
-Studio dragging and JSON import/export remain deferred. The original wide-screen
+The panel exposes requested coastal objects and existing boulders. The complete Scene
+Studio asset catalog and JSON import/export remain deferred. The original wide-screen
 weather-particle domain is unchanged. Physical touch devices, Safari/Firefox and
 long-duration profiling remain manual follow-up.
 

@@ -156,7 +156,7 @@ try {
   results.push({label:'default log stand-up and descent'})
 
   await click('customize world');await evaluate(`document.querySelector('details').open=true`);await selectObject('rocks:0')
-  await range('object horizontal position',520);await range('object vertical position',480);await range('object size',45)
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.updateObject('rocks:0',{x:520,y:480})`);await range('object size',45)
   await evaluate(`Array.from(document.querySelectorAll('label')).find(l=>l.textContent.trim()==='mirror').querySelector('input').click()`)
   const custom=await evaluate(`${storage}.scenes.coastal.rocks[0]`)
   assert.deepEqual(custom,['driftwood',520,480,45,.92,1])
@@ -170,7 +170,7 @@ try {
   await waitFor(`${storage}.scenes.coastal.rocks.length===3`)
   await click('remove object');assert.equal(await evaluate(`${storage}.scenes.coastal.rocks.length`),2)
   await click('add dune grass');await waitFor(`${storage}.scenes.coastal.ground.length===6`)
-  await range('object horizontal position',600)
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.updateObject(document.querySelector('[aria-label=\"scenery object\"]').value,{x:600})`)
   assert.equal(await evaluate(`${storage}.scenes.coastal.ground.at(-1)[1]`),600)
   await click('close')
   await command('Page.reload');await waitFor(ready);await click('customize world');await click('pause world')

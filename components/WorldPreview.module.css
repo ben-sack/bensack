@@ -15,6 +15,7 @@
   height: 100%;
   touch-action: pan-y;
 }
+.canvas[data-editing="true"] { touch-action: none; }
 .nameTag {
   position: absolute;
   z-index: 3;
@@ -127,4 +128,33 @@
 @media (prefers-reduced-motion: reduce) {
   .panel { animation: none; }
   .customize button { transition: none; }
+}
+
+.selectionTools {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 188px;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  gap: 8px;
+  border: 1px solid var(--colors-gray4);
+  border-radius: 5px;
+  background: var(--colors-gray1);
+  color: var(--colors-gray11);
+  font: 11px/16px var(--fonts-body);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}
+.selectionTools[hidden] { display: none; }
+.selectionTools span { cursor: grab; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.selectionTools button { padding: 4px; min-height: 32px; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.selectionTools button:hover { color: var(--colors-gray12); }
+.selectionTools button:focus-visible { outline: 1px solid var(--colors-gray11); outline-offset: 1px; }
+@media (max-width: 639px) {
+  .selectionTools button { min-height: 44px; min-width: 32px; }
 }
