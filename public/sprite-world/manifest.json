@@ -1,0 +1,1948 @@
+{
+  "version": 3,
+  "image": "atlas.webp",
+  "darkImage": "atlas-dark.webp",
+  "cellSize": 288,
+  "nominalStandingHeight": 112,
+  "frames": {
+    "idle_00": {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        42,
+        65,
+        106,
+        191
+      ],
+      "poseMethod": "Canonical idle_02; localized pixel deformation only",
+      "baseFrame": "idle_02"
+    },
+    "idle_01": {
+      "x": 288,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        106,
+        65,
+        169,
+        191
+      ],
+      "poseMethod": "Canonical idle_02; localized pixel deformation only",
+      "baseFrame": "idle_02"
+    },
+    "idle_02": {
+      "x": 576,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        169,
+        65,
+        233,
+        191
+      ],
+      "poseMethod": "Canonical idle_02; localized pixel deformation only",
+      "baseFrame": "idle_02"
+    },
+    "idle_03": {
+      "x": 864,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        233,
+        65,
+        296,
+        191
+      ],
+      "poseMethod": "Canonical idle_02; localized pixel deformation only",
+      "baseFrame": "idle_02"
+    },
+    "idle_04": {
+      "x": 1152,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        296,
+        65,
+        360,
+        191
+      ],
+      "poseMethod": "Canonical idle_02; localized pixel deformation only",
+      "baseFrame": "idle_02"
+    },
+    "idle_05": {
+      "x": 1440,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        360,
+        65,
+        423,
+        191
+      ],
+      "poseMethod": "Canonical idle_02; localized pixel deformation only",
+      "baseFrame": "idle_02"
+    },
+    "idle_06": {
+      "x": 1728,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        423,
+        65,
+        486,
+        191
+      ],
+      "poseMethod": "Canonical idle_02; localized pixel deformation only",
+      "baseFrame": "idle_02"
+    },
+    "idle_07": {
+      "x": 2016,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        486,
+        65,
+        550,
+        191
+      ],
+      "poseMethod": "Canonical idle_02; localized pixel deformation only",
+      "baseFrame": "idle_02"
+    },
+    "walk_00": {
+      "x": 0,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        590,
+        65,
+        660,
+        191
+      ],
+      "poseMethod": "Canonical walk pose reordered with local lower-leg warp",
+      "baseFrame": "walk_07",
+      "contacts": {
+        "stance": {
+          "x": 159,
+          "y": 210,
+          "grounded": true
+        }
+      }
+    },
+    "walk_01": {
+      "x": 288,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        660,
+        65,
+        724,
+        191
+      ],
+      "poseMethod": "Canonical walk pose reordered with local lower-leg warp",
+      "baseFrame": "walk_01",
+      "contacts": {
+        "stance": {
+          "x": 150,
+          "y": 210,
+          "grounded": true
+        }
+      }
+    },
+    "walk_02": {
+      "x": 576,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        724,
+        65,
+        787,
+        191
+      ],
+      "poseMethod": "Canonical walk pose reordered with local lower-leg warp",
+      "baseFrame": "walk_03",
+      "contacts": {
+        "stance": {
+          "x": 141,
+          "y": 210,
+          "grounded": true
+        }
+      }
+    },
+    "walk_03": {
+      "x": 864,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        787,
+        65,
+        853,
+        191
+      ],
+      "poseMethod": "Canonical walk pose reordered with local lower-leg warp",
+      "baseFrame": "walk_06",
+      "contacts": {
+        "stance": {
+          "x": 132,
+          "y": 210,
+          "grounded": true
+        }
+      }
+    },
+    "walk_04": {
+      "x": 1152,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        853,
+        65,
+        916,
+        191
+      ],
+      "poseMethod": "Canonical walk pose reordered with local lower-leg warp",
+      "baseFrame": "walk_00",
+      "contacts": {
+        "stance": {
+          "x": 159,
+          "y": 210,
+          "grounded": true
+        }
+      }
+    },
+    "walk_05": {
+      "x": 1440,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        916,
+        65,
+        975,
+        191
+      ],
+      "poseMethod": "Canonical walk pose reordered with local lower-leg warp",
+      "baseFrame": "walk_02",
+      "contacts": {
+        "stance": {
+          "x": 150,
+          "y": 210,
+          "grounded": true
+        }
+      }
+    },
+    "walk_06": {
+      "x": 1728,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        975,
+        65,
+        1044,
+        191
+      ],
+      "poseMethod": "Canonical walk pose reordered with local lower-leg warp",
+      "baseFrame": "walk_04",
+      "contacts": {
+        "stance": {
+          "x": 141,
+          "y": 210,
+          "grounded": true
+        }
+      }
+    },
+    "walk_07": {
+      "x": 2016,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1044,
+        65,
+        1114,
+        191
+      ],
+      "poseMethod": "Canonical walk pose reordered with local lower-leg warp",
+      "baseFrame": "walk_06",
+      "contacts": {
+        "stance": {
+          "x": 132,
+          "y": 210,
+          "grounded": true
+        }
+      }
+    },
+    "run_00": {
+      "x": 0,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1143,
+        67,
+        1211,
+        189
+      ]
+    },
+    "run_01": {
+      "x": 288,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1211,
+        67,
+        1275,
+        189
+      ]
+    },
+    "run_02": {
+      "x": 576,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1275,
+        67,
+        1340,
+        189
+      ]
+    },
+    "run_03": {
+      "x": 864,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1340,
+        67,
+        1404,
+        189
+      ]
+    },
+    "run_04": {
+      "x": 1152,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1404,
+        67,
+        1467,
+        189
+      ]
+    },
+    "run_05": {
+      "x": 1440,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1467,
+        67,
+        1539,
+        189
+      ]
+    },
+    "run_06": {
+      "x": 1728,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1539,
+        67,
+        1602,
+        189
+      ]
+    },
+    "run_07": {
+      "x": 2016,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1602,
+        67,
+        1700,
+        189
+      ]
+    },
+    "jump_00": {
+      "x": 0,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        35,
+        269,
+        102,
+        423
+      ]
+    },
+    "jump_01": {
+      "x": 288,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        102,
+        269,
+        169,
+        423
+      ]
+    },
+    "jump_02": {
+      "x": 576,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        169,
+        269,
+        236,
+        423
+      ]
+    },
+    "jump_03": {
+      "x": 864,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        236,
+        269,
+        300,
+        423
+      ]
+    },
+    "jump_04": {
+      "x": 1152,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        300,
+        269,
+        365,
+        423
+      ]
+    },
+    "jump_05": {
+      "x": 1440,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        365,
+        269,
+        430,
+        423
+      ]
+    },
+    "jump_06": {
+      "x": 1728,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        430,
+        269,
+        493,
+        423
+      ]
+    },
+    "jump_07": {
+      "x": 2016,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        493,
+        269,
+        558,
+        423
+      ]
+    },
+    "fall_00": {
+      "x": 0,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "platform",
+      "sourceRect": [
+        323,
+        414,
+        536,
+        660
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "fall_00"
+    },
+    "fall_01": {
+      "x": 288,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "platform",
+      "sourceRect": [
+        536,
+        414,
+        750,
+        660
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "fall_01"
+    },
+    "fall_02": {
+      "x": 576,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "platform",
+      "sourceRect": [
+        750,
+        414,
+        963,
+        660
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "fall_02"
+    },
+    "fall_03": {
+      "x": 864,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "platform",
+      "sourceRect": [
+        963,
+        414,
+        1176,
+        660
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "fall_03"
+    },
+    "land_00": {
+      "x": 1152,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1155,
+        278,
+        1230,
+        425
+      ]
+    },
+    "land_01": {
+      "x": 1440,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1230,
+        278,
+        1311,
+        425
+      ]
+    },
+    "land_02": {
+      "x": 1728,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1311,
+        278,
+        1410,
+        425
+      ]
+    },
+    "land_03": {
+      "x": 2016,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1410,
+        278,
+        1499,
+        425
+      ]
+    },
+    "land_04": {
+      "x": 0,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1499,
+        278,
+        1589,
+        425
+      ]
+    },
+    "land_05": {
+      "x": 288,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1589,
+        278,
+        1670,
+        425
+      ]
+    },
+    "sit_00": {
+      "x": 576,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        40,
+        507,
+        112,
+        631
+      ]
+    },
+    "sit_01": {
+      "x": 864,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        112,
+        507,
+        190,
+        631
+      ]
+    },
+    "sit_02": {
+      "x": 1152,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        190,
+        507,
+        282,
+        631
+      ]
+    },
+    "standUp_00": {
+      "x": 1440,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        565,
+        504,
+        647,
+        632
+      ]
+    },
+    "standUp_01": {
+      "x": 1728,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        647,
+        504,
+        734,
+        632
+      ]
+    },
+    "standUp_02": {
+      "x": 2016,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        734,
+        504,
+        818,
+        632
+      ]
+    },
+    "standUp_03": {
+      "x": 0,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        818,
+        504,
+        895,
+        632
+      ]
+    },
+    "standUp_04": {
+      "x": 288,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        895,
+        504,
+        975,
+        632
+      ]
+    },
+    "standUp_05": {
+      "x": 576,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        975,
+        504,
+        1050,
+        632
+      ]
+    },
+    "turn_00": {
+      "x": 864,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1100,
+        509,
+        1167,
+        632
+      ]
+    },
+    "turn_01": {
+      "x": 1152,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1167,
+        509,
+        1241,
+        632
+      ]
+    },
+    "turn_02": {
+      "x": 1440,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1241,
+        509,
+        1319,
+        632
+      ]
+    },
+    "turn_03": {
+      "x": 1728,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1319,
+        509,
+        1392,
+        632
+      ]
+    },
+    "turn_04": {
+      "x": 2016,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1392,
+        509,
+        1466,
+        632
+      ]
+    },
+    "turn_05": {
+      "x": 0,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1466,
+        509,
+        1537,
+        632
+      ]
+    },
+    "turn_06": {
+      "x": 288,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1537,
+        509,
+        1614,
+        632
+      ]
+    },
+    "turn_07": {
+      "x": 576,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1614,
+        509,
+        1690,
+        632
+      ]
+    },
+    "interact_00": {
+      "x": 864,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        37,
+        729,
+        101,
+        838
+      ]
+    },
+    "interact_01": {
+      "x": 1152,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        101,
+        729,
+        164,
+        838
+      ]
+    },
+    "interact_02": {
+      "x": 1440,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        164,
+        729,
+        232,
+        838
+      ]
+    },
+    "interact_03": {
+      "x": 1728,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        232,
+        729,
+        296,
+        838
+      ]
+    },
+    "interact_04": {
+      "x": 2016,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        296,
+        729,
+        356,
+        838
+      ]
+    },
+    "interact_05": {
+      "x": 0,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        356,
+        729,
+        425,
+        838
+      ]
+    },
+    "hang_00": {
+      "x": 288,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        110,
+        104,
+        323,
+        334
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "hang_00"
+    },
+    "hang_01": {
+      "x": 576,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        323,
+        104,
+        536,
+        334
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "hang_01"
+    },
+    "hang_02": {
+      "x": 864,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        536,
+        104,
+        750,
+        334
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "hang_02"
+    },
+    "hang_03": {
+      "x": 1152,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        750,
+        104,
+        963,
+        334
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "hang_03"
+    },
+    "hang_04": {
+      "x": 1440,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        963,
+        104,
+        1176,
+        334
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "hang_04"
+    },
+    "hang_05": {
+      "x": 1728,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        1176,
+        104,
+        1388,
+        334
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "hang_05"
+    },
+    "climbUp_00": {
+      "x": 2016,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        110,
+        694,
+        273,
+        1024
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "climbUp_00"
+    },
+    "climbUp_01": {
+      "x": 0,
+      "y": 2592,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        273,
+        694,
+        431,
+        1024
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "climbUp_01"
+    },
+    "climbUp_02": {
+      "x": 288,
+      "y": 2592,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        431,
+        694,
+        590,
+        1024
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "climbUp_02"
+    },
+    "climbUp_03": {
+      "x": 576,
+      "y": 2592,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        590,
+        694,
+        748,
+        1024
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "climbUp_03"
+    },
+    "climbUp_04": {
+      "x": 864,
+      "y": 2592,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        748,
+        694,
+        908,
+        1024
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "climbUp_04"
+    },
+    "climbUp_05": {
+      "x": 1152,
+      "y": 2592,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        908,
+        694,
+        1067,
+        1024
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "climbUp_05"
+    },
+    "climbUp_06": {
+      "x": 1440,
+      "y": 2592,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        1067,
+        694,
+        1227,
+        1024
+      ],
+      "poseMethod": "Original companion artwork; calibrated grayscale and horizontal proportions",
+      "baseFrame": "climbUp_06"
+    },
+    "climbUp_07": {
+      "x": 1728,
+      "y": 2592,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "source": "platform",
+      "sourceRect": [
+        1227,
+        694,
+        1388,
+        1024
+      ],
+      "poseMethod": "Exact canonical idle endpoint aligned to platform",
+      "baseFrame": "idle_02"
+    },
+    "fallBack_00": {
+      "x": 2016,
+      "y": 2592,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        609,
+        273,
+        673,
+        423
+      ]
+    },
+    "fallBack_01": {
+      "x": 0,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        673,
+        273,
+        765,
+        423
+      ]
+    },
+    "fallBack_02": {
+      "x": 288,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        765,
+        273,
+        852,
+        423
+      ]
+    },
+    "fallBack_03": {
+      "x": 576,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        852,
+        273,
+        940,
+        423
+      ]
+    },
+    "fallBack_04": {
+      "x": 864,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        940,
+        273,
+        1029,
+        423
+      ]
+    },
+    "fallBack_05": {
+      "x": 1152,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "source": "master",
+      "sourceRect": [
+        1029,
+        273,
+        1114,
+        423
+      ]
+    }
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        "idle_00",
+        "idle_01",
+        "idle_02",
+        "idle_03",
+        "idle_04",
+        "idle_05",
+        "idle_06",
+        "idle_07"
+      ],
+      "fps": 5,
+      "loop": true,
+      "anchorType": "feet",
+      "notes": "Fixed canonical silhouette and unchanged legs/feet; subtle local arm and hair motion only."
+    },
+    "walk": {
+      "frames": [
+        "walk_00",
+        "walk_01",
+        "walk_02",
+        "walk_03",
+        "walk_04",
+        "walk_05",
+        "walk_06",
+        "walk_07"
+      ],
+      "fps": 10,
+      "loop": true,
+      "anchorType": "feet",
+      "notes": "Original character drawings, reordered and locally warped to approximate a 9 px stance progression. Foot markers are calibration targets, not measured sole contacts. Left/right anatomical gait still needs visual approval.",
+      "stride": 72
+    },
+    "run": {
+      "frames": [
+        "run_00",
+        "run_01",
+        "run_02",
+        "run_06",
+        "run_07",
+        "run_03",
+        "run_04",
+        "run_05"
+      ],
+      "fps": 14,
+      "loop": true,
+      "anchorType": "feet",
+      "notes": "Candidate gait ordering: two contact-to-flight phases, with a small visual lift in flight; original run artwork unchanged. Stride is estimated, not foot-locked.",
+      "stride": 112,
+      "visualOffsetsY": [
+        0,
+        0,
+        -2,
+        -5,
+        0,
+        0,
+        -2,
+        -5
+      ]
+    },
+    "jump": {
+      "frames": [
+        "jump_00",
+        "jump_01",
+        "jump_02",
+        "jump_03",
+        "jump_04",
+        "jump_05",
+        "jump_06",
+        "jump_07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Physics lab uses first five frames, phase-mapped to the upward flight; descent is separate."
+    },
+    "fall": {
+      "frames": [
+        "jump_04",
+        "jump_05",
+        "land_00"
+      ],
+      "fps": 12,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Ordinary jump descent uses canonical jump and landing artwork; no arms-up release pose."
+    },
+    "land": {
+      "frames": [
+        "land_00",
+        "land_01",
+        "land_02",
+        "land_03",
+        "land_04",
+        "land_05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Impact marks are intentionally omitted by connected component extraction."
+    },
+    "sit": {
+      "frames": [
+        "sit_00",
+        "sit_01",
+        "sit_02"
+      ],
+      "fps": 8,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Trimmed to seated pose; use standUp to exit."
+    },
+    "standUp": {
+      "frames": [
+        "standUp_00",
+        "standUp_01",
+        "standUp_02",
+        "standUp_03",
+        "standUp_04",
+        "standUp_05"
+      ],
+      "fps": 10,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": ""
+    },
+    "turn": {
+      "frames": [
+        "turn_00",
+        "turn_01",
+        "turn_02",
+        "turn_03",
+        "turn_04",
+        "turn_05",
+        "turn_06",
+        "turn_07"
+      ],
+      "fps": 12,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Right to left, do not mirror twice."
+    },
+    "interact": {
+      "frames": [
+        "interact_00",
+        "interact_01",
+        "interact_02",
+        "interact_03",
+        "interact_04",
+        "interact_05"
+      ],
+      "fps": 8,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": ""
+    },
+    "hang": {
+      "frames": [
+        "hang_00",
+        "hang_01",
+        "hang_02",
+        "hang_03",
+        "hang_04",
+        "hang_05"
+      ],
+      "fps": 5,
+      "loop": true,
+      "anchorType": "platform",
+      "notes": "Original companion poses, ink and width normalized to the canonical master. Head shape and anatomy still differ slightly; contact needs visual approval."
+    },
+    "climbUp": {
+      "frames": [
+        "climbUp_00",
+        "climbUp_01",
+        "climbUp_02",
+        "climbUp_03",
+        "climbUp_04",
+        "climbUp_05",
+        "climbUp_06",
+        "climbUp_07"
+      ],
+      "fps": 10,
+      "loop": false,
+      "anchorType": "platform",
+      "notes": "Original companion poses, ink and width normalized to the canonical master. Head shape and anatomy still differ slightly; contact needs visual approval."
+    },
+    "fallBack": {
+      "frames": [
+        "fallBack_00",
+        "fallBack_01",
+        "fallBack_02",
+        "fallBack_03",
+        "fallBack_04",
+        "fallBack_05"
+      ],
+      "fps": 10,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Alternate backward tumble from the final master; not the default falling animation."
+    },
+    "climbDown": {
+      "frames": [
+        "climbUp_07",
+        "climbUp_06",
+        "climbUp_05",
+        "climbUp_04",
+        "climbUp_03",
+        "climbUp_02",
+        "climbUp_01",
+        "climbUp_00"
+      ],
+      "fps": 10,
+      "loop": false,
+      "anchorType": "platform",
+      "notes": "Reverse of normalized climb-up; standing endpoint uses exact canonical idle. Still a candidate."
+    },
+    "fallRelease": {
+      "frames": [
+        "fall_00",
+        "jump_01",
+        "jump_05",
+        "land_00"
+      ],
+      "fps": 10,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Release-specific: original arms-up release pose then canonical descent poses."
+    },
+    "fallEdge": {
+      "frames": [
+        "land_00",
+        "jump_05"
+      ],
+      "fps": 12,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Step off platform: canonical relaxed descent."
+    },
+    "walkJump": {
+      "frames": [
+        "walk_03",
+        "run_02",
+        "run_05"
+      ],
+      "fps": 10,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Forward step-off, leading knee drive, split-leg flight. Reuses canonical poses."
+    },
+    "walkJumpFall": {
+      "frames": [
+        "run_05",
+        "walk_03",
+        "walk_00"
+      ],
+      "fps": 10,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Forward landing reach; final pose matches first walking frame."
+    },
+    "runJump": {
+      "frames": [
+        "run_02",
+        "run_04",
+        "run_05"
+      ],
+      "fps": 14,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Running launch, knee drive, leading-leg extension."
+    },
+    "runJumpFall": {
+      "frames": [
+        "run_05",
+        "run_07",
+        "run_00"
+      ],
+      "fps": 14,
+      "loop": false,
+      "anchorType": "feet",
+      "notes": "Forward descent, lead foot reaches ground; matches first running frame."
+    }
+  },
+  "release": "0.4.2"
+}

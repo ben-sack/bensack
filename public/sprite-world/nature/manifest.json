@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "source": "source/nature-master.png",
+  "assets": {
+    "mountains": {
+      "width": 342,
+      "height": 110,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        18,
+        96,
+        389,
+        258
+      ],
+      "light": "mountains-light.webp",
+      "dark": "mountains-dark.webp"
+    },
+    "hills": {
+      "width": 320,
+      "height": 85,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        416,
+        132,
+        764,
+        261
+      ],
+      "light": "hills-light.webp",
+      "dark": "hills-dark.webp"
+    },
+    "clouds": {
+      "width": 280,
+      "height": 124,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        808,
+        88,
+        1130,
+        243
+      ],
+      "light": "clouds-light.webp",
+      "dark": "clouds-dark.webp"
+    },
+    "cloud": {
+      "width": 265,
+      "height": 132,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        1200,
+        86,
+        1501,
+        251
+      ],
+      "light": "cloud-light.webp",
+      "dark": "cloud-dark.webp"
+    },
+    "pine-tall": {
+      "width": 194,
+      "height": 308,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        88,
+        338,
+        316,
+        677
+      ],
+      "light": "pine-tall-light.webp",
+      "dark": "pine-tall-dark.webp"
+    },
+    "pine-short": {
+      "width": 186,
+      "height": 213,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        473,
+        420,
+        694,
+        664
+      ],
+      "light": "pine-short-light.webp",
+      "dark": "pine-short-dark.webp"
+    },
+    "pine-pair": {
+      "width": 256,
+      "height": 260,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        818,
+        381,
+        1105,
+        681
+      ],
+      "light": "pine-pair-light.webp",
+      "dark": "pine-pair-dark.webp"
+    },
+    "tree": {
+      "width": 235,
+      "height": 271,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        1205,
+        364,
+        1473,
+        670
+      ],
+      "light": "tree-light.webp",
+      "dark": "tree-dark.webp"
+    },
+    "rocks": {
+      "width": 279,
+      "height": 127,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        42,
+        778,
+        349,
+        947
+      ],
+      "light": "rocks-light.webp",
+      "dark": "rocks-dark.webp"
+    },
+    "boulder": {
+      "width": 260,
+      "height": 145,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        439,
+        771,
+        726,
+        948
+      ],
+      "light": "boulder-light.webp",
+      "dark": "boulder-dark.webp"
+    },
+    "grass": {
+      "width": 186,
+      "height": 138,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        843,
+        772,
+        1067,
+        950
+      ],
+      "light": "grass-light.webp",
+      "dark": "grass-dark.webp"
+    },
+    "shrub": {
+      "width": 251,
+      "height": 158,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "sourceRect": [
+        1196,
+        755,
+        1484,
+        951
+      ],
+      "light": "shrub-light.webp",
+      "dark": "shrub-dark.webp"
+    }
+  }
+}

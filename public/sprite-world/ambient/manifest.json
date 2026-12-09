@@ -1,0 +1,743 @@
+{
+  "version": 1,
+  "coordinateSystem": "normalized anchor within each frame; dimensions are source pixels",
+  "assets": {
+    "pine-tall": {
+      "kind": "vegetation",
+      "width": 218,
+      "height": 308,
+      "frameCount": 9,
+      "fps": 4,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 218,
+          "h": 308
+        },
+        {
+          "x": 218,
+          "y": 0,
+          "w": 218,
+          "h": 308
+        },
+        {
+          "x": 436,
+          "y": 0,
+          "w": 218,
+          "h": 308
+        },
+        {
+          "x": 654,
+          "y": 0,
+          "w": 218,
+          "h": 308
+        },
+        {
+          "x": 872,
+          "y": 0,
+          "w": 218,
+          "h": 308
+        },
+        {
+          "x": 1090,
+          "y": 0,
+          "w": 218,
+          "h": 308
+        },
+        {
+          "x": 1308,
+          "y": 0,
+          "w": 218,
+          "h": 308
+        },
+        {
+          "x": 1526,
+          "y": 0,
+          "w": 218,
+          "h": 308
+        },
+        {
+          "x": 1744,
+          "y": 0,
+          "w": 218,
+          "h": 308
+        }
+      ],
+      "windSensitive": true,
+      "source": "nature/pine-tall-light.webp",
+      "motion": "anchored horizontal bend",
+      "bendLevels": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        -0.25,
+        -0.5,
+        -0.75,
+        -1
+      ],
+      "nominalWidth": 194,
+      "nominalHeight": 308,
+      "light": "pine-tall-light.webp",
+      "dark": "pine-tall-dark.webp"
+    },
+    "pine-short": {
+      "kind": "vegetation",
+      "width": 206,
+      "height": 213,
+      "frameCount": 9,
+      "fps": 4,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 206,
+          "h": 213
+        },
+        {
+          "x": 206,
+          "y": 0,
+          "w": 206,
+          "h": 213
+        },
+        {
+          "x": 412,
+          "y": 0,
+          "w": 206,
+          "h": 213
+        },
+        {
+          "x": 618,
+          "y": 0,
+          "w": 206,
+          "h": 213
+        },
+        {
+          "x": 824,
+          "y": 0,
+          "w": 206,
+          "h": 213
+        },
+        {
+          "x": 1030,
+          "y": 0,
+          "w": 206,
+          "h": 213
+        },
+        {
+          "x": 1236,
+          "y": 0,
+          "w": 206,
+          "h": 213
+        },
+        {
+          "x": 1442,
+          "y": 0,
+          "w": 206,
+          "h": 213
+        },
+        {
+          "x": 1648,
+          "y": 0,
+          "w": 206,
+          "h": 213
+        }
+      ],
+      "windSensitive": true,
+      "source": "nature/pine-short-light.webp",
+      "motion": "anchored horizontal bend",
+      "bendLevels": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        -0.25,
+        -0.5,
+        -0.75,
+        -1
+      ],
+      "nominalWidth": 186,
+      "nominalHeight": 213,
+      "light": "pine-short-light.webp",
+      "dark": "pine-short-dark.webp"
+    },
+    "pine-pair": {
+      "kind": "vegetation",
+      "width": 274,
+      "height": 260,
+      "frameCount": 9,
+      "fps": 4,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 274,
+          "h": 260
+        },
+        {
+          "x": 274,
+          "y": 0,
+          "w": 274,
+          "h": 260
+        },
+        {
+          "x": 548,
+          "y": 0,
+          "w": 274,
+          "h": 260
+        },
+        {
+          "x": 822,
+          "y": 0,
+          "w": 274,
+          "h": 260
+        },
+        {
+          "x": 1096,
+          "y": 0,
+          "w": 274,
+          "h": 260
+        },
+        {
+          "x": 1370,
+          "y": 0,
+          "w": 274,
+          "h": 260
+        },
+        {
+          "x": 1644,
+          "y": 0,
+          "w": 274,
+          "h": 260
+        },
+        {
+          "x": 1918,
+          "y": 0,
+          "w": 274,
+          "h": 260
+        },
+        {
+          "x": 2192,
+          "y": 0,
+          "w": 274,
+          "h": 260
+        }
+      ],
+      "windSensitive": true,
+      "source": "nature/pine-pair-light.webp",
+      "motion": "anchored horizontal bend",
+      "bendLevels": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        -0.25,
+        -0.5,
+        -0.75,
+        -1
+      ],
+      "nominalWidth": 256,
+      "nominalHeight": 260,
+      "light": "pine-pair-light.webp",
+      "dark": "pine-pair-dark.webp"
+    },
+    "tree": {
+      "kind": "vegetation",
+      "width": 257,
+      "height": 271,
+      "frameCount": 9,
+      "fps": 4,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 257,
+          "h": 271
+        },
+        {
+          "x": 257,
+          "y": 0,
+          "w": 257,
+          "h": 271
+        },
+        {
+          "x": 514,
+          "y": 0,
+          "w": 257,
+          "h": 271
+        },
+        {
+          "x": 771,
+          "y": 0,
+          "w": 257,
+          "h": 271
+        },
+        {
+          "x": 1028,
+          "y": 0,
+          "w": 257,
+          "h": 271
+        },
+        {
+          "x": 1285,
+          "y": 0,
+          "w": 257,
+          "h": 271
+        },
+        {
+          "x": 1542,
+          "y": 0,
+          "w": 257,
+          "h": 271
+        },
+        {
+          "x": 1799,
+          "y": 0,
+          "w": 257,
+          "h": 271
+        },
+        {
+          "x": 2056,
+          "y": 0,
+          "w": 257,
+          "h": 271
+        }
+      ],
+      "windSensitive": true,
+      "source": "nature/tree-light.webp",
+      "motion": "anchored horizontal bend",
+      "bendLevels": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        -0.25,
+        -0.5,
+        -0.75,
+        -1
+      ],
+      "nominalWidth": 235,
+      "nominalHeight": 271,
+      "light": "tree-light.webp",
+      "dark": "tree-dark.webp"
+    },
+    "grass": {
+      "kind": "vegetation",
+      "width": 222,
+      "height": 138,
+      "frameCount": 9,
+      "fps": 4,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 222,
+          "h": 138
+        },
+        {
+          "x": 222,
+          "y": 0,
+          "w": 222,
+          "h": 138
+        },
+        {
+          "x": 444,
+          "y": 0,
+          "w": 222,
+          "h": 138
+        },
+        {
+          "x": 666,
+          "y": 0,
+          "w": 222,
+          "h": 138
+        },
+        {
+          "x": 888,
+          "y": 0,
+          "w": 222,
+          "h": 138
+        },
+        {
+          "x": 1110,
+          "y": 0,
+          "w": 222,
+          "h": 138
+        },
+        {
+          "x": 1332,
+          "y": 0,
+          "w": 222,
+          "h": 138
+        },
+        {
+          "x": 1554,
+          "y": 0,
+          "w": 222,
+          "h": 138
+        },
+        {
+          "x": 1776,
+          "y": 0,
+          "w": 222,
+          "h": 138
+        }
+      ],
+      "windSensitive": true,
+      "source": "nature/grass-light.webp",
+      "motion": "anchored horizontal bend",
+      "bendLevels": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        -0.25,
+        -0.5,
+        -0.75,
+        -1
+      ],
+      "nominalWidth": 186,
+      "nominalHeight": 138,
+      "light": "grass-light.webp",
+      "dark": "grass-dark.webp"
+    },
+    "shrub": {
+      "kind": "vegetation",
+      "width": 281,
+      "height": 158,
+      "frameCount": 9,
+      "fps": 4,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 281,
+          "h": 158
+        },
+        {
+          "x": 281,
+          "y": 0,
+          "w": 281,
+          "h": 158
+        },
+        {
+          "x": 562,
+          "y": 0,
+          "w": 281,
+          "h": 158
+        },
+        {
+          "x": 843,
+          "y": 0,
+          "w": 281,
+          "h": 158
+        },
+        {
+          "x": 1124,
+          "y": 0,
+          "w": 281,
+          "h": 158
+        },
+        {
+          "x": 1405,
+          "y": 0,
+          "w": 281,
+          "h": 158
+        },
+        {
+          "x": 1686,
+          "y": 0,
+          "w": 281,
+          "h": 158
+        },
+        {
+          "x": 1967,
+          "y": 0,
+          "w": 281,
+          "h": 158
+        },
+        {
+          "x": 2248,
+          "y": 0,
+          "w": 281,
+          "h": 158
+        }
+      ],
+      "windSensitive": true,
+      "source": "nature/shrub-light.webp",
+      "motion": "anchored horizontal bend",
+      "bendLevels": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        -0.25,
+        -0.5,
+        -0.75,
+        -1
+      ],
+      "nominalWidth": 251,
+      "nominalHeight": 158,
+      "light": "shrub-light.webp",
+      "dark": "shrub-dark.webp"
+    },
+    "grass-mirror": {
+      "kind": "vegetation",
+      "width": 216,
+      "height": 138,
+      "frameCount": 9,
+      "fps": 4,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 216,
+          "h": 138
+        },
+        {
+          "x": 216,
+          "y": 0,
+          "w": 216,
+          "h": 138
+        },
+        {
+          "x": 432,
+          "y": 0,
+          "w": 216,
+          "h": 138
+        },
+        {
+          "x": 648,
+          "y": 0,
+          "w": 216,
+          "h": 138
+        },
+        {
+          "x": 864,
+          "y": 0,
+          "w": 216,
+          "h": 138
+        },
+        {
+          "x": 1080,
+          "y": 0,
+          "w": 216,
+          "h": 138
+        },
+        {
+          "x": 1296,
+          "y": 0,
+          "w": 216,
+          "h": 138
+        },
+        {
+          "x": 1512,
+          "y": 0,
+          "w": 216,
+          "h": 138
+        },
+        {
+          "x": 1728,
+          "y": 0,
+          "w": 216,
+          "h": 138
+        }
+      ],
+      "windSensitive": true,
+      "source": "nature/grass-light.webp",
+      "motion": "anchored horizontal bend",
+      "bendLevels": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1,
+        -0.25,
+        -0.5,
+        -0.75,
+        -1
+      ],
+      "nominalWidth": 186,
+      "nominalHeight": 138,
+      "light": "grass-mirror-light.webp",
+      "dark": "grass-mirror-dark.webp"
+    },
+    "cloud-small": {
+      "kind": "cloud",
+      "width": 95,
+      "height": 37,
+      "frameCount": 1,
+      "fps": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 95,
+          "h": 37
+        }
+      ],
+      "draggable": true,
+      "motion": "translation",
+      "light": "cloud-small-light.webp",
+      "dark": "cloud-small-dark.webp"
+    },
+    "cloud-medium": {
+      "kind": "cloud",
+      "width": 125,
+      "height": 50,
+      "frameCount": 1,
+      "fps": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 125,
+          "h": 50
+        }
+      ],
+      "draggable": true,
+      "motion": "translation",
+      "light": "cloud-medium-light.webp",
+      "dark": "cloud-medium-dark.webp"
+    },
+    "cloud-large": {
+      "kind": "cloud",
+      "width": 265,
+      "height": 132,
+      "frameCount": 1,
+      "fps": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 265,
+          "h": 132
+        }
+      ],
+      "draggable": true,
+      "motion": "translation",
+      "source": "nature/cloud-light.webp",
+      "light": "cloud-large-light.webp",
+      "dark": "cloud-large-dark.webp"
+    },
+    "bird-flap": {
+      "kind": "bird",
+      "width": 270,
+      "height": 270,
+      "frameCount": 5,
+      "fps": 8,
+      "anchor": {
+        "x": 0.62,
+        "y": 0.5
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 270,
+          "h": 270
+        },
+        {
+          "x": 270,
+          "y": 0,
+          "w": 270,
+          "h": 270
+        },
+        {
+          "x": 540,
+          "y": 0,
+          "w": 270,
+          "h": 270
+        },
+        {
+          "x": 810,
+          "y": 0,
+          "w": 270,
+          "h": 270
+        },
+        {
+          "x": 1080,
+          "y": 0,
+          "w": 270,
+          "h": 270
+        }
+      ],
+      "source": "source/bird-master.png",
+      "motion": "five wing poses",
+      "displayWidth": 30,
+      "light": "bird-flap-light.webp",
+      "dark": "bird-flap-dark.webp"
+    },
+    "bird-glide": {
+      "kind": "bird",
+      "width": 270,
+      "height": 270,
+      "frameCount": 1,
+      "fps": 0,
+      "anchor": {
+        "x": 0.62,
+        "y": 0.5
+      },
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 270,
+          "h": 270
+        }
+      ],
+      "source": "bird-flap frame 1",
+      "motion": "held wing pose",
+      "displayWidth": 30,
+      "light": "bird-glide-light.webp",
+      "dark": "bird-glide-dark.webp"
+    }
+  }
+}

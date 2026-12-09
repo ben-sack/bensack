@@ -1,0 +1,220 @@
+{
+  "source": "sack-coastal-v0.14/assets; approved supplemental artwork, unchanged",
+  "files": [
+    {
+      "path": "public/sprite-world/coastal/driftwood-dark.webp",
+      "bytes": 94914,
+      "sha256": "abec8e429decfa63b521a3733a119f72fd2e71aa1c338b7df0d4062548327465"
+    },
+    {
+      "path": "public/sprite-world/coastal/driftwood-light.webp",
+      "bytes": 94914,
+      "sha256": "a5abbf344490f1ad64cff3542ed3f5599c0c758ac6924dd46deba95623bc7fda"
+    },
+    {
+      "path": "public/sprite-world/coastal/foam-0-dark.webp",
+      "bytes": 15974,
+      "sha256": "31a21c4f073cfc408699bb55a043e5bd0436222eb8502a1f0129b0bedc3a0e87"
+    },
+    {
+      "path": "public/sprite-world/coastal/foam-0-light.webp",
+      "bytes": 15974,
+      "sha256": "a60a86814afcb22848f6f05ccdf74295fa301caaf5893594b752e786cd007d4d"
+    },
+    {
+      "path": "public/sprite-world/coastal/foam-1-dark.webp",
+      "bytes": 16532,
+      "sha256": "07b4f73b52b34619e408cad23426c0d4f4b3928a2302149d8a7202fc1e080f0d"
+    },
+    {
+      "path": "public/sprite-world/coastal/foam-1-light.webp",
+      "bytes": 16530,
+      "sha256": "2c14e0cec2d7db5613fad743054dd1f4b5cc20fb9b16703ba5e4ddad837d5cc7"
+    },
+    {
+      "path": "public/sprite-world/coastal/foam-2-dark.webp",
+      "bytes": 16886,
+      "sha256": "1c5a3b312283b91884386835ba8a11f1d1f7ee963b1190ed61714984a7691b85"
+    },
+    {
+      "path": "public/sprite-world/coastal/foam-2-light.webp",
+      "bytes": 16908,
+      "sha256": "00f8d531dff698c54194dfeec359842ce5636657c4b712d8dcdcd2f41801af58"
+    },
+    {
+      "path": "public/sprite-world/coastal/foam-3-dark.webp",
+      "bytes": 16384,
+      "sha256": "bb347b20ffaf37ba3b47d8dda3d3d861b7bec84a741fc15cebf8b4872953df86"
+    },
+    {
+      "path": "public/sprite-world/coastal/foam-3-light.webp",
+      "bytes": 16382,
+      "sha256": "8494d514131da3280d8940195009187069e8231bd027bb1e5abc2f59f9f375aa"
+    },
+    {
+      "path": "public/sprite-world/coastal/grass-0-dark.webp",
+      "bytes": 7540,
+      "sha256": "f8a3a57e563b3563ef20232799dad9589d49b62ef2c4267af73465b64c96b5a4"
+    },
+    {
+      "path": "public/sprite-world/coastal/grass-0-light.webp",
+      "bytes": 7540,
+      "sha256": "99b2c7fadfb05d95917aba1c9998eb823d88e04e8c02d585a7a18aef178a3359"
+    },
+    {
+      "path": "public/sprite-world/coastal/grass-1-dark.webp",
+      "bytes": 7728,
+      "sha256": "f17ea7bfe8f62ac607b58379ead53bdba3b4b5409d269ca639a2dd0d7c2b6c0a"
+    },
+    {
+      "path": "public/sprite-world/coastal/grass-1-light.webp",
+      "bytes": 7728,
+      "sha256": "e62bb937b86f0919263ee5c83eb5571268082b9714ac224cac80d2439239bb57"
+    },
+    {
+      "path": "public/sprite-world/coastal/grass-2-dark.webp",
+      "bytes": 7584,
+      "sha256": "b7303e5838af8b8535c31a4d234b1e53d914d74615b965ecd324edac58e30115"
+    },
+    {
+      "path": "public/sprite-world/coastal/grass-2-light.webp",
+      "bytes": 7584,
+      "sha256": "839e7a1955e3aa5bb728c7ea5ad35fe009de3f3d3d6997c7fc680f5270950807"
+    },
+    {
+      "path": "public/sprite-world/coastal/grass-3-dark.webp",
+      "bytes": 7912,
+      "sha256": "469269b003ddde7bd5a7e17e63e6d38a72bccd643e639f1ddb667f2eef79371e"
+    },
+    {
+      "path": "public/sprite-world/coastal/grass-3-light.webp",
+      "bytes": 7912,
+      "sha256": "5e852fb355686fa0562131cd7c8f3b11374bac40a84ad99eea48633ce1e88c68"
+    },
+    {
+      "path": "public/sprite-world/coastal/gull-0-dark.webp",
+      "bytes": 5876,
+      "sha256": "8bdb22441e1caac659be893cdda6750c8ee0e52c5a5bd819fca23d282902ddad"
+    },
+    {
+      "path": "public/sprite-world/coastal/gull-0-light.webp",
+      "bytes": 5876,
+      "sha256": "91e161b369af73b5d3913121213c597f60ce548c80b944ac1a5b4be7cca530cf"
+    },
+    {
+      "path": "public/sprite-world/coastal/gull-1-dark.webp",
+      "bytes": 4884,
+      "sha256": "7fa1fb9b8f96056cfea3ab4b87ee95631e1c3888a3cb047877d140262aa73db0"
+    },
+    {
+      "path": "public/sprite-world/coastal/gull-1-light.webp",
+      "bytes": 4884,
+      "sha256": "c412dd891f612a033f65e7ec2a2661487032ea55d515e0fc3b1b3a312b7294fd"
+    },
+    {
+      "path": "public/sprite-world/coastal/gull-2-dark.webp",
+      "bytes": 4740,
+      "sha256": "2961ae252c8bd90f76c9229ed8b9e7bde3dea05892c0632da5ad5e4d30167b95"
+    },
+    {
+      "path": "public/sprite-world/coastal/gull-2-light.webp",
+      "bytes": 4740,
+      "sha256": "2e81a5bd88cafc6fa4c78d3e4b1852269d74241d9a1ae77169534e4fc9622e5e"
+    },
+    {
+      "path": "public/sprite-world/coastal/gull-3-dark.webp",
+      "bytes": 4176,
+      "sha256": "1d41e4edfbfbac52de8d74a701d7d499f455d3c95c89d1d8966442f021ffcef7"
+    },
+    {
+      "path": "public/sprite-world/coastal/gull-3-light.webp",
+      "bytes": 4176,
+      "sha256": "367aaea391ffb995e3fce71744007ca7ac844c6f60166987386adb7485cad3c8"
+    },
+    {
+      "path": "public/sprite-world/coastal/horizon-dark.webp",
+      "bytes": 18728,
+      "sha256": "ed9b521aefc6a10e227697c22374cb627d3755a7d4d09460fc5edcf1c4b09bbc"
+    },
+    {
+      "path": "public/sprite-world/coastal/horizon-light.webp",
+      "bytes": 18728,
+      "sha256": "6555c4ed4e1c89f8fde3fae17258ddea3f0273296fb77618390fdcc4aeacf26f"
+    },
+    {
+      "path": "public/sprite-world/coastal/manifest.json",
+      "bytes": 1352,
+      "sha256": "aa7b1e301f5b71040163b1bbe96ffd73760bbe55f48b1a2b28876ad23adbfb68"
+    },
+    {
+      "path": "public/sprite-world/coastal/sand-dark.webp",
+      "bytes": 4664,
+      "sha256": "2fad88824ea539bbdd630e89c0673514bd38d8c139cef6a816fcbd7b828c6171"
+    },
+    {
+      "path": "public/sprite-world/coastal/sand-light.webp",
+      "bytes": 4664,
+      "sha256": "79bcc5aaa88b8344a209e3d91141c10f0e10cb6f9c1550effbe550301cd2d96f"
+    },
+    {
+      "path": "public/sprite-world/coastal/wave-0-dark.webp",
+      "bytes": 7938,
+      "sha256": "9f3f851eb7c2c78f3900eec883468223803ed57276d6d1645c0f5fb2aaf73f78"
+    },
+    {
+      "path": "public/sprite-world/coastal/wave-0-light.webp",
+      "bytes": 7938,
+      "sha256": "ea7c2e73ffb02b8fb0d7ea3cfb471c3cf14d6a7bf637c6f72c93b49fb9bdc93e"
+    },
+    {
+      "path": "public/sprite-world/coastal/wave-1-dark.webp",
+      "bytes": 9840,
+      "sha256": "cfdb43489af7ecda68537b31034d9cec227db32bb324ee4ac60190cef3c95522"
+    },
+    {
+      "path": "public/sprite-world/coastal/wave-1-light.webp",
+      "bytes": 9842,
+      "sha256": "dbb75fb19477bf28536a047b96a38284aab3f5ad6cf611b13c9d183b9b07ff33"
+    },
+    {
+      "path": "public/sprite-world/coastal/wave-2-dark.webp",
+      "bytes": 11162,
+      "sha256": "cda5a77fc23499908840d8f4e28541a08618c3c6dea730af5c4af2cbba686795"
+    },
+    {
+      "path": "public/sprite-world/coastal/wave-2-light.webp",
+      "bytes": 11158,
+      "sha256": "b017508e6646af85bdfa5f98aab39b1b515c6f75d18944989c0e1c4390800a32"
+    },
+    {
+      "path": "public/sprite-world/coastal/wave-3-dark.webp",
+      "bytes": 11384,
+      "sha256": "d4f542995afbc9a5e8cdc0baa19745200d158bf4350312d450ac358ba4a061c7"
+    },
+    {
+      "path": "public/sprite-world/coastal/wave-3-light.webp",
+      "bytes": 11384,
+      "sha256": "bf8be1333c01df433bf083c16f6a92b181e45338556ac0146b0f57d9335b7f73"
+    },
+    {
+      "path": "docs/world-preview/coastal-source/step-candidate-0.png",
+      "bytes": 61924,
+      "sha256": "ee5bd8b2b72b606829778daf5da1cdc9f1cc14bbed4b8e7040f58ef8015f4bc0"
+    },
+    {
+      "path": "docs/world-preview/coastal-source/step-candidate-1.png",
+      "bytes": 81535,
+      "sha256": "b48219f0c64764776833931a036c82c06f12de218ba0abe1016e1c25eb2b7340"
+    },
+    {
+      "path": "docs/world-preview/coastal-source/step-candidate-2.png",
+      "bytes": 89513,
+      "sha256": "6eb698e30dacb5a5b99820bfa3772316d8d3b3a95aaf3bb8488b2ed71f5810c0"
+    },
+    {
+      "path": "docs/world-preview/coastal-source/step-candidate-3.png",
+      "bytes": 59094,
+      "sha256": "1ab336f7d24f8928706c0513a1a013df4b068c80d235fbddde3abec127c9af9b"
+    }
+  ]
+}

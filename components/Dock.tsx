@@ -142,6 +142,20 @@ function DockItem({ href, label, onClick, children, css: cssProp }: DockItemProp
 
   const [hovered, setHovered] = useState(false)
 
+  useEffect(() => {
+    if (!hovered) return
+    // Magnification can grow the last item beyond a narrow scroll viewport.
+    // Keep the hovered icon (and its label's small overhang) inside that track.
+    return size.on('change', () => {
+      const el = ref.current
+      const track = el?.closest<HTMLElement>('[data-dock-track]')
+      if (!el || !track || getComputedStyle(track).overflowX !== 'auto') return
+      const button = el.getBoundingClientRect(), bounds = track.getBoundingClientRect()
+      if (button.left < bounds.left + 4) track.scrollLeft -= bounds.left + 4 - button.left
+      else if (button.right > bounds.right - 4) track.scrollLeft += button.right - bounds.right + 4
+    })
+  }, [hovered, size])
+
   return (
     <motion.div
       style={{ position: 'relative' }}
@@ -490,6 +504,7 @@ export default function Dock() {
         borderRadius: 9999,
         zIndex: 10,
         '.dark &': { background: 'rgba(22, 22, 22, 0.8)' },
+        '@mobile': { maxWidth: 'calc(100vw - 24px)' },
         '@media (max-width: 374px)': {
           width: 'calc(100% - 69px)',
           top: 'unset',
@@ -526,13 +541,23 @@ export default function Dock() {
       />
 
       <Box
+        data-dock-track
         css={{
           display: 'flex',
           ai: 'flex-end',
           gap: '8px',
           width: '100%',
           py: 8,
-          '@mobile': { height: '72px', overflowX: 'auto', overflowY: 'hidden' },
+          '@mobile': {
+            // Keep horizontal scrolling, with room above it for magnification,
+            // click bounce and labels. The footer's visible shell stays 58px.
+            height: '152px',
+            marginTop: '-80px',
+            overflowX: 'auto',
+            overflowY: 'hidden',
+            pointerEvents: 'none',
+            '& > *': { pointerEvents: 'auto' },
+          },
         }}
       >
         <MouseContext.Provider value={mouseX}>

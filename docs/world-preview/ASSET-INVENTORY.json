@@ -1,0 +1,355 @@
+{
+  "baseline": "v0.12",
+  "files": [
+    {
+      "path": "public/ambient/bird-flap-dark.webp",
+      "bytes": 70716,
+      "sha256": "72803463f18505444b3fad3a0f45842c05375b5d0769f3dd52dce518a17df124"
+    },
+    {
+      "path": "public/ambient/bird-flap-light.webp",
+      "bytes": 70716,
+      "sha256": "918f8e256f1946734570883727693b023ab2dc1e4a4284da6bd9a2b77e075e85"
+    },
+    {
+      "path": "public/ambient/bird-glide-dark.webp",
+      "bytes": 11562,
+      "sha256": "62707be1ab836e05732396adcbffddc03ec333a2a4f496d6ee3dfc64e1483ec7"
+    },
+    {
+      "path": "public/ambient/bird-glide-light.webp",
+      "bytes": 11562,
+      "sha256": "0cc8e9584c43e52cfe510525f50a8242976c45cef00a107ac185a22a43dde449"
+    },
+    {
+      "path": "public/ambient/cloud-large-dark.webp",
+      "bytes": 6292,
+      "sha256": "dbfd4a708a6873670a88f7b879e6f5343072aaa754d29b2c0965cf6997187106"
+    },
+    {
+      "path": "public/ambient/cloud-large-light.webp",
+      "bytes": 6292,
+      "sha256": "f4e75a8ca2db301b884757740b2a1fddd4445501a8dbf413e6a619b58c019a3c"
+    },
+    {
+      "path": "public/ambient/cloud-medium-dark.webp",
+      "bytes": 1660,
+      "sha256": "7a7db238c1f58930f62fc7f9b757e5ec59d32f87980c429297cbf7e6ae59d47c"
+    },
+    {
+      "path": "public/ambient/cloud-medium-light.webp",
+      "bytes": 1660,
+      "sha256": "803b4b1193d67799c39c358526894b14856f76b919fd3d1c85dbedf547cf9d1a"
+    },
+    {
+      "path": "public/ambient/cloud-small-dark.webp",
+      "bytes": 1104,
+      "sha256": "065c8edacbce2803335ae97f01f9e4c822c0d986d6e730c33eb9b57b05dc1b96"
+    },
+    {
+      "path": "public/ambient/cloud-small-light.webp",
+      "bytes": 1100,
+      "sha256": "eb2c2836816b30b08988e6fdabf325659254035ee85618433f7516055adb1c16"
+    },
+    {
+      "path": "public/ambient/grass-dark.webp",
+      "bytes": 47728,
+      "sha256": "fd8ad1f53ef815e7daaecc738282519b47cdd28edeebd49e03e6548402cc20c6"
+    },
+    {
+      "path": "public/ambient/grass-light.webp",
+      "bytes": 47728,
+      "sha256": "e3644e80e7b9c155b8c47529f71750280ceae9a76739fd18011b0ae6d4265c08"
+    },
+    {
+      "path": "public/ambient/grass-mirror-dark.webp",
+      "bytes": 47014,
+      "sha256": "62d8e13aa0806ef74f7ef13f39044ff3526c36bbc9393b9e43c5b70707af4858"
+    },
+    {
+      "path": "public/ambient/grass-mirror-light.webp",
+      "bytes": 47014,
+      "sha256": "9758d493bff4c59594a7cd31258fb43c6cf1d45ab906b88b7fac8dc91a3c2b83"
+    },
+    {
+      "path": "public/ambient/manifest.json",
+      "bytes": 13365,
+      "sha256": "120f06e5378a6cca4b366514c079d8f01462467255096af74811a9a9a60e5a91"
+    },
+    {
+      "path": "public/ambient/pine-pair-dark.webp",
+      "bytes": 183624,
+      "sha256": "952810de0b5d7b50471d2618070a2af4b2d36ad694d209e887d5e6edf8dfc046"
+    },
+    {
+      "path": "public/ambient/pine-pair-light.webp",
+      "bytes": 183624,
+      "sha256": "7b3604d08b57dd0f66543b0aea3f170aa161ed7d9bff1a6d408c6004ea16e255"
+    },
+    {
+      "path": "public/ambient/pine-short-dark.webp",
+      "bytes": 118896,
+      "sha256": "def469c579c8f4a0f10748f656cf2b357dfcb12dd60bccffa3117582a9a25a3a"
+    },
+    {
+      "path": "public/ambient/pine-short-light.webp",
+      "bytes": 118896,
+      "sha256": "4d4ffd7fcfe0067a284ad1b42c38d66cd797a1c50cba958737b46b540728ffca"
+    },
+    {
+      "path": "public/ambient/pine-tall-dark.webp",
+      "bytes": 171418,
+      "sha256": "5aa2e967f3d1fc85241e4564aa2c0faaf7d6c64f374ad26ed1ca2f071c876ad6"
+    },
+    {
+      "path": "public/ambient/pine-tall-light.webp",
+      "bytes": 171418,
+      "sha256": "7dd2eb9b7d15ba82f240c9f8fcaeee275d0c665f5dd55acec101d07cbe9b0a64"
+    },
+    {
+      "path": "public/ambient/shrub-dark.webp",
+      "bytes": 104276,
+      "sha256": "cf8fd56f3964b328f5f7efd0c8947a2555066777b32a2f358f13f4e7cecaa5fd"
+    },
+    {
+      "path": "public/ambient/shrub-light.webp",
+      "bytes": 104276,
+      "sha256": "a3c74f46088c395cfb6e2593b650c8015fc7b00a82920f5ec3d172a796596f82"
+    },
+    {
+      "path": "public/ambient/tree-dark.webp",
+      "bytes": 159956,
+      "sha256": "4a3d73bb6b6deef2e497f30e36f4a17513a9b1ff334ebddd511c610e0cec4da9"
+    },
+    {
+      "path": "public/ambient/tree-light.webp",
+      "bytes": 159956,
+      "sha256": "c3d64976da016011bcf934e2071bc7eadccdaaaf5b9f9f9300710aaed21fe418"
+    },
+    {
+      "path": "public/atlas-dark.webp",
+      "bytes": 342616,
+      "sha256": "79d6bbda0d30d60e1c679046c1b93abaffdc337f4b27bdca33f9e949ba842b6e"
+    },
+    {
+      "path": "public/atlas.webp",
+      "bytes": 343366,
+      "sha256": "d0276a3a6caba306d743f8a87b7580b15ddc8aba48109e7382f911a6fce33914"
+    },
+    {
+      "path": "public/dog/atlas-dark.webp",
+      "bytes": 947756,
+      "sha256": "3974a08af6dea1d204a91e9b37cb01772cab7679fc2f0b778c5744b8671ea74f"
+    },
+    {
+      "path": "public/dog/atlas.webp",
+      "bytes": 950906,
+      "sha256": "dd8380562ca20ae0c85674c143a054b8a422c6bdb247970e7cb70eb0f3cf7547"
+    },
+    {
+      "path": "public/dog/manifest.json",
+      "bytes": 26229,
+      "sha256": "fe14fa08cc423efd4e2056d5e06b4e7a1fa0f38b0153497a737d4032f1547785"
+    },
+    {
+      "path": "public/graphite/atlas-dark.webp",
+      "bytes": 445166,
+      "sha256": "b18f05e9ea3d038d1bd79ec4990b3d95152d6bcb061b1b44e235a87e5e2e72b2"
+    },
+    {
+      "path": "public/graphite/atlas.webp",
+      "bytes": 445538,
+      "sha256": "9d917457b8281f03a1203b8f5cf3a5d8282ceb56113b0296cf3d3669185e4f79"
+    },
+    {
+      "path": "public/graphite/manifest.json",
+      "bytes": 33719,
+      "sha256": "4ef17241ede86d79713cf1fd8731f5ad520342fbd93e29ef8602b583a7656275"
+    },
+    {
+      "path": "public/manifest.json",
+      "bytes": 36412,
+      "sha256": "c8f94bae0b3e10937f0e4797879ab9f6187614762191e7efd594753c735dc67f"
+    },
+    {
+      "path": "public/nature/boulder-dark.webp",
+      "bytes": 16938,
+      "sha256": "cf8fcc427eee3d1ca2e0f18a019f782215f0e846e7f55ff10bdf2a2444966bc2"
+    },
+    {
+      "path": "public/nature/boulder-light.webp",
+      "bytes": 16938,
+      "sha256": "738357437d8424160e156498c87d1186522dcd43b5978e1cddf2a4b744fa2383"
+    },
+    {
+      "path": "public/nature/cloud-dark.webp",
+      "bytes": 6496,
+      "sha256": "b2902e214b9c00138d7a854ceb7a4474db1e8eea5bc1e7cad34d8768fe0d96c8"
+    },
+    {
+      "path": "public/nature/cloud-light.webp",
+      "bytes": 6496,
+      "sha256": "3369ac95b8c357f2deab561c30e1f133d93418e32f563959b8b24d19d67ed77d"
+    },
+    {
+      "path": "public/nature/clouds-dark.webp",
+      "bytes": 5360,
+      "sha256": "9006325cc3152fc52a48f9ae0096a093f96126a38fff65006278aa6758b87fe1"
+    },
+    {
+      "path": "public/nature/clouds-light.webp",
+      "bytes": 5360,
+      "sha256": "aa4783120dd3e568874e31e4f8f85e145964576330a8b64c8e9e5ed1d33a078b"
+    },
+    {
+      "path": "public/nature/grass-dark.webp",
+      "bytes": 5622,
+      "sha256": "ec26dccb4e460695c6d513cfda9b3a539aed1f7b612020b86809ec9a8df27ca0"
+    },
+    {
+      "path": "public/nature/grass-light.webp",
+      "bytes": 5622,
+      "sha256": "a30f01ab4b14286aafbc3fca84a85da412788dc0a5eec1ff12442d4d2cdf428b"
+    },
+    {
+      "path": "public/nature/hills-dark.webp",
+      "bytes": 12708,
+      "sha256": "38bedc08aae077bc4be268d934791afee02f7619eb45b7ef3430e79f106b036f"
+    },
+    {
+      "path": "public/nature/hills-light.webp",
+      "bytes": 12708,
+      "sha256": "250be383dcb27ea185c1c12dba8b27fbafa909824cfdfe32cc8e6f0843c03614"
+    },
+    {
+      "path": "public/nature/manifest.json",
+      "bytes": 3400,
+      "sha256": "eefc4a28f3e71ed1a467984fbb6404e7cd6e1c076043c021de82bcdcf2d637fa"
+    },
+    {
+      "path": "public/nature/mountains-dark.webp",
+      "bytes": 13538,
+      "sha256": "2add7434ef2e18c6f4cc55b2dabdcbf2f10ba54b0fe4bb4e2e42181779083076"
+    },
+    {
+      "path": "public/nature/mountains-light.webp",
+      "bytes": 13538,
+      "sha256": "d13bfdd6550487f188747ad4dd50c222b93b0e9e4378d0a0407e57b278ec0a4a"
+    },
+    {
+      "path": "public/nature/pine-pair-dark.webp",
+      "bytes": 23446,
+      "sha256": "7c429db7d6e20d9e70f4a81be2a88b22de7d8932155e6aedf9b921a86ce34e02"
+    },
+    {
+      "path": "public/nature/pine-pair-light.webp",
+      "bytes": 23446,
+      "sha256": "9c8249c4efd941b4fb11f9d70a96e17663b5fb6412de11ac96b11dd9754a42ba"
+    },
+    {
+      "path": "public/nature/pine-short-dark.webp",
+      "bytes": 14610,
+      "sha256": "a85ca9b6e2ce729889048c0511fc8c88254204df08f52b9b0c50d6dba714f076"
+    },
+    {
+      "path": "public/nature/pine-short-light.webp",
+      "bytes": 14610,
+      "sha256": "c20902d63549b9cd3c70e590c587b834ddce5cfaad93644db7f391511f85725a"
+    },
+    {
+      "path": "public/nature/pine-tall-dark.webp",
+      "bytes": 20292,
+      "sha256": "e33ce2a459e9ec65490ce8e46424cf36cdaceed0ffe488a31dbeee7b8dbd520f"
+    },
+    {
+      "path": "public/nature/pine-tall-light.webp",
+      "bytes": 20292,
+      "sha256": "075c6fe9d754108a8d4d9ac12a24acf65a974595136729da06cd784070963e3a"
+    },
+    {
+      "path": "public/nature/rocks-dark.webp",
+      "bytes": 13500,
+      "sha256": "6b0e536705cf120a8b9199eca6b34378485f368630062e5613687fe5e3f634b7"
+    },
+    {
+      "path": "public/nature/rocks-light.webp",
+      "bytes": 13500,
+      "sha256": "f8ea7a5a946b670f5117af3f6144c2d3c6489c7a684b95b08a238ddba49467eb"
+    },
+    {
+      "path": "public/nature/shrub-dark.webp",
+      "bytes": 13520,
+      "sha256": "d9547ee1000e8b63e97e0fb84b5973167a4f97d7c42abde5cecbfdbac8cbfe64"
+    },
+    {
+      "path": "public/nature/shrub-light.webp",
+      "bytes": 13520,
+      "sha256": "440f566f1896f359e8ae367d2241565730b338fb7719239fecb634be6fd38f8e"
+    },
+    {
+      "path": "public/nature/tree-dark.webp",
+      "bytes": 19546,
+      "sha256": "a3a5d594eef9370a6915e07a59a8b09d0121fd1861daa94137b99b887ab2a256"
+    },
+    {
+      "path": "public/nature/tree-light.webp",
+      "bytes": 19546,
+      "sha256": "8057408486957b6ca38aa1e265ca0310f82be8ac83065bb64bedd992362d06a3"
+    },
+    {
+      "path": "public/relaxation/atlas-dark.webp",
+      "bytes": 61274,
+      "sha256": "d98ea10468663becdc550bb2d213b7a63eb0438b37e187e5edf22400b0e52e25"
+    },
+    {
+      "path": "public/relaxation/atlas.webp",
+      "bytes": 61278,
+      "sha256": "05cd2e363868171946e67bbce8cc2594d3a1d1dd6b0d809372f01dc9a91b4c2b"
+    },
+    {
+      "path": "public/relaxation/manifest.json",
+      "bytes": 6841,
+      "sha256": "e6aa64a3e5dee26c72748e0b08fd332f9eb4ada041996c027aca3f68e45b985a"
+    },
+    {
+      "path": "public/style/human/balanced-dark.webp",
+      "bytes": 350090,
+      "sha256": "ec1c638e5dffd1867cb7ab49b2d9208e15c12c11e9c8fe8c6a820881f916ad27"
+    },
+    {
+      "path": "public/style/human/balanced-light.webp",
+      "bytes": 350144,
+      "sha256": "e535948a1afefa5afafb59392fc038b814322a9ad77f6e09d4b0963be6ed7619"
+    },
+    {
+      "path": "public/style/human/soft-dark.webp",
+      "bytes": 342324,
+      "sha256": "f7ca6acb583725ffd2dc0d2ffb775b41cf79979a73adc68f37dd14c9078f4a07"
+    },
+    {
+      "path": "public/style/human/soft-light.webp",
+      "bytes": 342646,
+      "sha256": "884991c42887f41ed35980fa97e33eca9ec515758670bffa092f1524852a484c"
+    },
+    {
+      "path": "public/style/relaxation/balanced-dark.webp",
+      "bytes": 62178,
+      "sha256": "0ea250ce9d9cea44886c09641451bfd4cb6bf9a7df450748d33574a55e5b380a"
+    },
+    {
+      "path": "public/style/relaxation/balanced-light.webp",
+      "bytes": 62356,
+      "sha256": "827fd56e89a0437a99ace83490adf2fc971e5b832e1ba48f4750ca2f1e1fd670"
+    },
+    {
+      "path": "public/style/relaxation/soft-dark.webp",
+      "bytes": 61388,
+      "sha256": "ecfc47bb5c23e89ecd88fcfcf87a26eb793fdcf023e8f532da4822aecfc2f52d"
+    },
+    {
+      "path": "public/style/relaxation/soft-light.webp",
+      "bytes": 61426,
+      "sha256": "506b7886b5a9e4c0007ebf94f4790e794c0c1c4d2307e30aaae9f8c576ce0f35"
+    }
+  ]
+}

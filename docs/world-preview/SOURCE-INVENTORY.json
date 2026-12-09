@@ -1,0 +1,45 @@
+{
+  "baseline": "v0.12",
+  "files": [
+    {
+      "path": "ambient.js",
+      "sha256": "3ab4847e3363da1baa4b7aee6b54362fce426cbcb0d0852b7d9cb43ac6669fce"
+    },
+    {
+      "path": "companion.js",
+      "sha256": "f8e504cf0915ba800e4ea793a0095bf5b27acf1b4ed1c33f8ac8567ebe338382"
+    },
+    {
+      "path": "engine.js",
+      "sha256": "ed485a9d85db5acd57d60dd59a4bf44d8fe900af9b01d5d7ece505f8967d57bd"
+    },
+    {
+      "path": "graphite.js",
+      "sha256": "1c000631de0284b7c5f950511b037b30240422a05d12eb3d8392e605e7788bcf"
+    },
+    {
+      "path": "living.js",
+      "sha256": "f6482d9d0bc865e62a5b29e68aa5932a8b5f26b1c7e474d5cb4e1c24f788454a"
+    },
+    {
+      "path": "nature.js",
+      "sha256": "1ee166919497bf74ebfb96b5e3e2af88e7a64a743b3a910079650b04621587cc"
+    },
+    {
+      "path": "navigation.js",
+      "sha256": "39a1a337ae1ddc41b7d407ca984acfd372d5cb5e68cffff044e7d4e2946404e1"
+    },
+    {
+      "path": "relaxation.js",
+      "sha256": "7fddb587abf4ffd2613517342fb63cbfa650f4b03c1b4408fa7bdece1ffe8ae5"
+    },
+    {
+      "path": "scene-editor.js",
+      "sha256": "99235557c20830236644c29c2b38de48bea30c353abbca2329dc24c7e02769c6"
+    },
+    {
+      "path": "weather.js",
+      "sha256": "eb9d1b1bea81cc63e45eacddfc0d77817363eb50da3b066d5d28f7289dc811b3"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+.world {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 400px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--colors-gray1);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.intro {
+  position: absolute;
+  top: 9vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 560px;
+  max-width: calc(100vw - 48px);
+  z-index: 1;
+  pointer-events: none;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--colors-gray10);
+  font-family: var(--fonts-body);
+  white-space: nowrap;
+}
+.meta time { font-variant-numeric: tabular-nums; letter-spacing: -.05em; min-width: 77px; }
+.copy {
+  margin: 0;
+  font-size: 25px;
+  line-height: 35px;
+  letter-spacing: -.5px;
+  color: var(--colors-gray12);
+  font-family: var(--fonts-body);
+  pointer-events: auto;
+}
+.copy a { color: inherit; }
+.name { color: var(--colors-gray11); }
+/* Keep one measurable word intact, with room for the actor beyond the glyphs. */
+.perch { white-space: nowrap; padding-right: 30px; }
+.customize {
+  position: absolute;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  right: max(24px, env(safe-area-inset-right));
+  z-index: 2;
+  font: 11px var(--fonts-body);
+  color: var(--colors-gray10);
+}
+.customize button, .customize select { font: inherit; color: inherit; }
+.customize button {
+  background: transparent;
+  border: 0;
+  padding: 10px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.customize button:hover { color: var(--colors-gray12); }
+.customize :focus-visible { outline: 1px solid var(--colors-gray11); outline-offset: 4px; }
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  margin-bottom: 4px;
+  background: var(--colors-gray2);
+  border: 1px solid var(--colors-gray5);
+  border-radius: 8px;
+  max-height: calc(100dvh - 160px);
+  max-width: calc(100vw - 48px);
+  overflow-y: auto;
+}
+.panel button { text-align: left; }
+.panel label { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 44px; }
+.panel select { background: var(--colors-gray2); border: 1px solid var(--colors-gray6); border-radius: 3px; padding: 8px; }
+.panel input[type="range"] { width: 120px; accent-color: var(--colors-gray11); min-height: 44px; }
+.sceneryEditor summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; }
+.sceneryEditor fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.sceneryEditor fieldset:disabled { opacity: .55; }
+.sceneryEditor select { max-width: 180px; }
+.objectActions { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.notice { margin: 0; max-width: 230px; line-height: 1.5; }
+.companion input { width: 18px; height: 18px; accent-color: var(--colors-gray11); }
+.error { max-width: 220px; line-height: 1.5; }
+@media (max-width: 639px) {
+  .copy { font-size: 18px; line-height: 27px; }
+  .customize { bottom: max(92px, calc(env(safe-area-inset-bottom) + 80px)); right: 24px; }
+}
+@media (max-height: 520px) and (min-width: 640px) {
+  .customize { bottom: 10px; right: 16px; }
+}

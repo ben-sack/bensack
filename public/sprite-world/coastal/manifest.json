@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "clips": {
+    "wave": {
+      "frames": [
+        "wave-0",
+        "wave-1",
+        "wave-2",
+        "wave-3"
+      ],
+      "loopOrder": [
+        0,
+        1,
+        2,
+        3,
+        2,
+        1
+      ],
+      "periodSeconds": 5.8
+    },
+    "foam": {
+      "frames": [
+        "foam-0",
+        "foam-1",
+        "foam-2",
+        "foam-3"
+      ],
+      "loopOrder": [
+        0,
+        1,
+        2,
+        3,
+        2,
+        1
+      ],
+      "periodSeconds": 7.6
+    },
+    "grass": {
+      "frames": [
+        "grass-0",
+        "grass-1",
+        "grass-2",
+        "grass-3"
+      ],
+      "loopOrder": [
+        0,
+        1,
+        2,
+        3,
+        2,
+        1
+      ],
+      "periodSeconds": 5.4
+    },
+    "gull": {
+      "frames": [
+        "gull-0",
+        "gull-1",
+        "gull-2",
+        "gull-3"
+      ],
+      "loopOrder": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "periodSeconds": 0.85
+    }
+  },
+  "driftwood": {
+    "visualAspect": 3.282828282828283,
+    "seatHeightRatio": 0.48,
+    "seatCenterRatio": 0.36,
+    "seatWidthRatio": 0.42
+  },
+  "stepCandidates": {
+    "files": [
+      "step-candidate-0.png",
+      "step-candidate-1.png",
+      "step-candidate-2.png",
+      "step-candidate-3.png"
+    ],
+    "status": "art-only; not calibrated or integrated"
+  }
+}

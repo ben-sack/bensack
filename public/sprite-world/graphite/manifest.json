@@ -1,0 +1,1934 @@
+{
+  "version": 1,
+  "nominalStandingHeight": 112,
+  "frames": {
+    "stand": {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "blink": {
+      "x": 288,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "walk0": {
+      "x": 576,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "walk1": {
+      "x": 864,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "walk2": {
+      "x": 1152,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "walk3": {
+      "x": 1440,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "walk4": {
+      "x": 1728,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "walk5": {
+      "x": 2016,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "squat1": {
+      "x": 0,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "squat2": {
+      "x": 288,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "sit": {
+      "x": 576,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "recline1": {
+      "x": 864,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "recline2": {
+      "x": 1152,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "knees1": {
+      "x": 1440,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "knees2": {
+      "x": 1728,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "lieAwake": {
+      "x": 2016,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "sleep": {
+      "x": 0,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "idle0": {
+      "x": 288,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "idle1": {
+      "x": 576,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "idle2": {
+      "x": 864,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "idle3": {
+      "x": 1152,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "idle4": {
+      "x": 1440,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "idle5": {
+      "x": 1728,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "idle6": {
+      "x": 2016,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "idle7": {
+      "x": 0,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion00": {
+      "x": 288,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion01": {
+      "x": 576,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion02": {
+      "x": 864,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion03": {
+      "x": 1152,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion04": {
+      "x": 1440,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion05": {
+      "x": 1728,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion10": {
+      "x": 2016,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion11": {
+      "x": 0,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion12": {
+      "x": 288,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion13": {
+      "x": 576,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion14": {
+      "x": 864,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion15": {
+      "x": 1152,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion20": {
+      "x": 1440,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion21": {
+      "x": 1728,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion22": {
+      "x": 2016,
+      "y": 1152,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion23": {
+      "x": 0,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion24": {
+      "x": 288,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion25": {
+      "x": 576,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion30": {
+      "x": 864,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion31": {
+      "x": 1152,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion32": {
+      "x": 1440,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion33": {
+      "x": 1728,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion34": {
+      "x": 2016,
+      "y": 1440,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "motion35": {
+      "x": 0,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "turn0": {
+      "x": 288,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "turn1": {
+      "x": 576,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "turn2": {
+      "x": 864,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "turn3": {
+      "x": 1152,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "petCrouch": {
+      "x": 1440,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "petReach": {
+      "x": 1728,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "grip0": {
+      "x": 2016,
+      "y": 1728,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform"
+    },
+    "grip1": {
+      "x": 0,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform"
+    },
+    "grip2": {
+      "x": 288,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform"
+    },
+    "grip3": {
+      "x": 576,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform"
+    },
+    "ledgePose": {
+      "x": 864,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "ledge"
+    },
+    "dangle0": {
+      "x": 1152,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "ledge"
+    },
+    "dangle1": {
+      "x": 1440,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "ledge"
+    },
+    "dangle2": {
+      "x": 1728,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "ledge"
+    },
+    "dangle3": {
+      "x": 2016,
+      "y": 2016,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "ledge"
+    },
+    "dangle4": {
+      "x": 0,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "ledge"
+    },
+    "dangle5": {
+      "x": 288,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "ledge"
+    },
+    "dangle6": {
+      "x": 576,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "ledge"
+    },
+    "dangle7": {
+      "x": 864,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "ledge"
+    },
+    "climbA": {
+      "x": 1152,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform"
+    },
+    "climbB": {
+      "x": 1440,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform"
+    },
+    "climbC": {
+      "x": 1728,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform"
+    },
+    "climbD": {
+      "x": 2016,
+      "y": 2304,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform"
+    },
+    "climbStand": {
+      "x": 0,
+      "y": 2592,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform"
+    },
+    "swing00": {
+      "x": 0,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 125.0,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 161.0,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing01": {
+      "x": 288,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 123.55859,
+          "y": 129.31431,
+          "grounded": false
+        },
+        "right": {
+          "x": 158.75,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing02": {
+      "x": 576,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 123.59375,
+          "y": 131.15562,
+          "grounded": false
+        },
+        "right": {
+          "x": 156.5,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing03": {
+      "x": 864,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 124.89453,
+          "y": 133.12334,
+          "grounded": false
+        },
+        "right": {
+          "x": 154.25,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing04": {
+      "x": 1152,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 127.25,
+          "y": 135.01008,
+          "grounded": false
+        },
+        "right": {
+          "x": 152.0,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing05": {
+      "x": 1440,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 130.44922,
+          "y": 136.65352,
+          "grounded": false
+        },
+        "right": {
+          "x": 149.75,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing06": {
+      "x": 1728,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 134.28125,
+          "y": 137.92413,
+          "grounded": false
+        },
+        "right": {
+          "x": 147.5,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing07": {
+      "x": 2016,
+      "y": 2880,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 138.53516,
+          "y": 138.72603,
+          "grounded": false
+        },
+        "right": {
+          "x": 145.25,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing08": {
+      "x": 0,
+      "y": 3168,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 143.0,
+          "y": 139.0,
+          "grounded": false
+        },
+        "right": {
+          "x": 143.0,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing09": {
+      "x": 288,
+      "y": 3168,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 147.46484,
+          "y": 138.72603,
+          "grounded": false
+        },
+        "right": {
+          "x": 140.75,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing10": {
+      "x": 576,
+      "y": 3168,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 151.71875,
+          "y": 137.92413,
+          "grounded": false
+        },
+        "right": {
+          "x": 138.5,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing11": {
+      "x": 864,
+      "y": 3168,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 155.55078,
+          "y": 136.65352,
+          "grounded": false
+        },
+        "right": {
+          "x": 136.25,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing12": {
+      "x": 1152,
+      "y": 3168,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 158.75,
+          "y": 135.01008,
+          "grounded": false
+        },
+        "right": {
+          "x": 134.0,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing13": {
+      "x": 1440,
+      "y": 3168,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 161.10547,
+          "y": 133.12334,
+          "grounded": false
+        },
+        "right": {
+          "x": 131.75,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing14": {
+      "x": 1728,
+      "y": 3168,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 162.40625,
+          "y": 131.15562,
+          "grounded": false
+        },
+        "right": {
+          "x": 129.5,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing15": {
+      "x": 2016,
+      "y": 3168,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 162.44141,
+          "y": 129.31431,
+          "grounded": false
+        },
+        "right": {
+          "x": 127.25,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing16": {
+      "x": 0,
+      "y": 3456,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 161.0,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 125.0,
+          "y": 128.0,
+          "grounded": true
+        }
+      }
+    },
+    "swing17": {
+      "x": 288,
+      "y": 3456,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 158.75,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 123.55859,
+          "y": 129.31431,
+          "grounded": false
+        }
+      }
+    },
+    "swing18": {
+      "x": 576,
+      "y": 3456,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 156.5,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 123.59375,
+          "y": 131.15562,
+          "grounded": false
+        }
+      }
+    },
+    "swing19": {
+      "x": 864,
+      "y": 3456,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 154.25,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 124.89453,
+          "y": 133.12334,
+          "grounded": false
+        }
+      }
+    },
+    "swing20": {
+      "x": 1152,
+      "y": 3456,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 152.0,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 127.25,
+          "y": 135.01008,
+          "grounded": false
+        }
+      }
+    },
+    "swing21": {
+      "x": 1440,
+      "y": 3456,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 149.75,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 130.44922,
+          "y": 136.65352,
+          "grounded": false
+        }
+      }
+    },
+    "swing22": {
+      "x": 1728,
+      "y": 3456,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 147.5,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 134.28125,
+          "y": 137.92413,
+          "grounded": false
+        }
+      }
+    },
+    "swing23": {
+      "x": 2016,
+      "y": 3456,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 145.25,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 138.53516,
+          "y": 138.72603,
+          "grounded": false
+        }
+      }
+    },
+    "swing24": {
+      "x": 0,
+      "y": 3744,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 143.0,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 143.0,
+          "y": 139.0,
+          "grounded": false
+        }
+      }
+    },
+    "swing25": {
+      "x": 288,
+      "y": 3744,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 140.75,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 147.46484,
+          "y": 138.72603,
+          "grounded": false
+        }
+      }
+    },
+    "swing26": {
+      "x": 576,
+      "y": 3744,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 138.5,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 151.71875,
+          "y": 137.92413,
+          "grounded": false
+        }
+      }
+    },
+    "swing27": {
+      "x": 864,
+      "y": 3744,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 136.25,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 155.55078,
+          "y": 136.65352,
+          "grounded": false
+        }
+      }
+    },
+    "swing28": {
+      "x": 1152,
+      "y": 3744,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 134.0,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 158.75,
+          "y": 135.01008,
+          "grounded": false
+        }
+      }
+    },
+    "swing29": {
+      "x": 1440,
+      "y": 3744,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 131.75,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 161.10547,
+          "y": 133.12334,
+          "grounded": false
+        }
+      }
+    },
+    "swing30": {
+      "x": 1728,
+      "y": 3744,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 129.5,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 162.40625,
+          "y": 131.15562,
+          "grounded": false
+        }
+      }
+    },
+    "swing31": {
+      "x": 2016,
+      "y": 3744,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "platform",
+      "contacts": {
+        "left": {
+          "x": 127.25,
+          "y": 128.0,
+          "grounded": true
+        },
+        "right": {
+          "x": 162.44141,
+          "y": 129.31431,
+          "grounded": false
+        }
+      }
+    }
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        "idle0",
+        "idle1",
+        "idle2",
+        "idle3",
+        "idle4",
+        "idle5",
+        "idle6",
+        "idle7"
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        "walk0",
+        "walk1",
+        "walk2",
+        "walk4",
+        "walk3",
+        "walk5"
+      ],
+      "fps": 8,
+      "loop": true,
+      "stride": 67.84
+    },
+    "groundSit": {
+      "frames": [
+        "stand",
+        "squat1",
+        "squat2",
+        "sit"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "groundSitHold": {
+      "frames": [
+        "sit"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "groundStandUp": {
+      "frames": [
+        "sit",
+        "squat2",
+        "squat1",
+        "stand"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "lieDown": {
+      "frames": [
+        "sit",
+        "recline1",
+        "recline2",
+        "knees1",
+        "knees2",
+        "lieAwake"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "lieIdle": {
+      "frames": [
+        "lieAwake"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "sleep": {
+      "frames": [
+        "sleep"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "wakeUp": {
+      "frames": [
+        "lieAwake",
+        "knees2",
+        "knees1",
+        "recline2",
+        "recline1",
+        "sit",
+        "squat2",
+        "squat1",
+        "stand"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "run": {
+      "frames": [
+        "motion00",
+        "motion01",
+        "motion02",
+        "motion03",
+        "motion04",
+        "motion05"
+      ],
+      "fps": 12,
+      "loop": true,
+      "stride": 112,
+      "visualOffsetsY": [
+        0,
+        0,
+        -6,
+        0,
+        0,
+        -6
+      ],
+      "notes": "Uniform run scale correction around the foot anchor; original stride, order, cadence and flight lift retained."
+    },
+    "jump": {
+      "frames": [
+        "motion11",
+        "motion12",
+        "motion13",
+        "motion13",
+        "motion14"
+      ],
+      "fps": 12,
+      "loop": false,
+      "notes": "Velocity-driven ascent; no grab pose for an ordinary jump."
+    },
+    "fall": {
+      "frames": [
+        "motion14",
+        "motion32",
+        "motion33"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    "land": {
+      "frames": [
+        "motion33",
+        "motion34",
+        "motion11",
+        "stand"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    "walkJump": {
+      "frames": [
+        "motion21",
+        "motion22"
+      ],
+      "fps": 10,
+      "loop": false,
+      "notes": "Leading knee to one extended apex pose; no retraction before descent."
+    },
+    "runJump": {
+      "frames": [
+        "motion20",
+        "motion21",
+        "motion22"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    "walkJumpFall": {
+      "frames": [
+        "motion22",
+        "motion23",
+        "motion24"
+      ],
+      "fps": 10,
+      "loop": false,
+      "notes": "Hold the extended apex at the phase boundary, then retract and prepare to land; no second kick."
+    },
+    "runJumpFall": {
+      "frames": [
+        "motion22",
+        "motion23",
+        "motion25"
+      ],
+      "fps": 14,
+      "loop": false
+    },
+    "fallRelease": {
+      "frames": [
+        "motion31",
+        "motion32",
+        "motion33"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "fallEdge": {
+      "frames": [
+        "motion14",
+        "motion33"
+      ],
+      "fps": 12,
+      "loop": false
+    },
+    "turn": {
+      "frames": [
+        "stand",
+        "turn1",
+        "turn2",
+        "turn3"
+      ],
+      "fps": 10,
+      "loop": false,
+      "notes": "Inspector-only: engine currently flips direction directly."
+    },
+    "sit": {
+      "frames": [
+        "stand",
+        "squat1",
+        "squat2",
+        "sit"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "standUp": {
+      "frames": [
+        "sit",
+        "squat2",
+        "squat1",
+        "stand"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "petDog": {
+      "frames": [
+        "stand",
+        "squat1",
+        "petCrouch",
+        "petReach",
+        "petReach",
+        "petCrouch",
+        "squat1",
+        "stand"
+      ],
+      "fps": 7,
+      "loop": false,
+      "notes": "Approximate hand contact; no baked-in dog."
+    },
+    "interact": {
+      "frames": [
+        "stand",
+        "squat1",
+        "petReach",
+        "petCrouch",
+        "stand"
+      ],
+      "fps": 8,
+      "loop": false,
+      "notes": "Inspector candidate gesture; not a dedicated standing reach."
+    },
+    "hang": {
+      "frames": [
+        "grip0",
+        "grip1",
+        "grip2",
+        "grip1",
+        "grip0",
+        "grip3"
+      ],
+      "fps": 5,
+      "loop": true,
+      "notes": "Candidate anchored grip; bar removed, visual release offset needs review."
+    },
+    "ledgeSitDown": {
+      "frames": [
+        "stand",
+        "squat1",
+        "ledgePose"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "ledgeSit": {
+      "frames": [
+        "ledgePose"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "ledgeDangle": {
+      "frames": [
+        "dangle0",
+        "dangle1",
+        "dangle2",
+        "dangle3",
+        "dangle4",
+        "dangle5",
+        "dangle6",
+        "dangle7"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "ledgeStandUp": {
+      "frames": [
+        "ledgePose",
+        "squat1",
+        "stand"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "ledgeDrop": {
+      "frames": [
+        "ledgePose",
+        "motion14"
+      ],
+      "fps": 8,
+      "loop": false,
+      "notes": "Inspector only, not connected to physics."
+    },
+    "climbUp": {
+      "frames": [
+        "grip0",
+        "climbA",
+        "climbB",
+        "climbC",
+        "climbD",
+        "climbStand"
+      ],
+      "fps": 10,
+      "loop": false,
+      "notes": "Candidate; manually isolated from illustrated reference. Grip transition needs visual approval."
+    },
+    "climbDown": {
+      "frames": [
+        "climbStand",
+        "climbD",
+        "climbC",
+        "climbB",
+        "climbA",
+        "grip0"
+      ],
+      "fps": 10,
+      "loop": false,
+      "notes": "Reverse of candidate climbUp."
+    },
+    "hangTraverse": {
+      "frames": [
+        "swing00",
+        "swing01",
+        "swing02",
+        "swing03",
+        "swing04",
+        "swing05",
+        "swing06",
+        "swing07",
+        "swing08",
+        "swing09",
+        "swing10",
+        "swing11",
+        "swing12",
+        "swing13",
+        "swing14",
+        "swing15",
+        "swing16",
+        "swing17",
+        "swing18",
+        "swing19",
+        "swing20",
+        "swing21",
+        "swing22",
+        "swing23",
+        "swing24",
+        "swing25",
+        "swing26",
+        "swing27",
+        "swing28",
+        "swing29",
+        "swing30",
+        "swing31"
+      ],
+      "fps": 24,
+      "loop": true,
+      "stride": 72,
+      "notes": "Alternating crossover grips, each traveling 72 atlas px in world space per reach, with fixed support hand and pendulum body swing. 72 atlas px per full cycle."
+    }
+  }
+}

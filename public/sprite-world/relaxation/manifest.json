@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "frames": {
+    "stand": {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "sit": {
+      "x": 288,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "squat": {
+      "x": 576,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "crouch": {
+      "x": 864,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "ledge": {
+      "x": 1152,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "ledgeExt": {
+      "x": 1440,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "groundSit": {
+      "x": 1728,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "recline": {
+      "x": 2016,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "knees": {
+      "x": 0,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "lie": {
+      "x": 288,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "lieAwake": {
+      "x": 576,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "wake": {
+      "x": 864,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "petLow": {
+      "x": 1152,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "petReach": {
+      "x": 1440,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "petEnd": {
+      "x": 1728,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet"
+    },
+    "dangle0": {
+      "x": 2016,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle1": {
+      "x": 0,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle2": {
+      "x": 288,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle3": {
+      "x": 576,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle4": {
+      "x": 864,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle5": {
+      "x": 1152,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle6": {
+      "x": 1440,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle7": {
+      "x": 1728,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle8": {
+      "x": 2016,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle9": {
+      "x": 0,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle10": {
+      "x": 288,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    },
+    "dangle11": {
+      "x": 576,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 128
+      },
+      "anchorType": "ledge"
+    }
+  },
+  "animations": {
+    "ledgeSitDown": {
+      "frames": [
+        "stand",
+        "crouch",
+        "ledge"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "ledgeSit": {
+      "frames": [
+        "ledge"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "ledgeDangle": {
+      "frames": [
+        "dangle0",
+        "dangle1",
+        "dangle2",
+        "dangle3",
+        "dangle4",
+        "dangle5",
+        "dangle6",
+        "dangle7",
+        "dangle8",
+        "dangle9",
+        "dangle10",
+        "dangle11"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    "ledgeStandUp": {
+      "frames": [
+        "ledge",
+        "crouch",
+        "stand"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "ledgeDrop": {
+      "frames": [
+        "ledge",
+        "ledgeExt"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "lieDown": {
+      "frames": [
+        "sit",
+        "recline",
+        "knees",
+        "lie"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "lieIdle": {
+      "frames": [
+        "lieAwake"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "sleep": {
+      "frames": [
+        "lie"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "wakeUp": {
+      "frames": [
+        "lie",
+        "wake",
+        "sit",
+        "squat",
+        "stand"
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "petDog": {
+      "frames": [
+        "stand",
+        "squat",
+        "petLow",
+        "petReach",
+        "petLow",
+        "petReach",
+        "petEnd",
+        "squat",
+        "stand"
+      ],
+      "fps": 7,
+      "loop": false
+    },
+    "groundSit": {
+      "frames": [
+        "stand",
+        "squat",
+        "sit"
+      ],
+      "fps": 5,
+      "loop": false
+    },
+    "groundSitHold": {
+      "frames": [
+        "sit"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "groundStandUp": {
+      "frames": [
+        "sit",
+        "squat",
+        "stand"
+      ],
+      "fps": 5,
+      "loop": false
+    }
+  },
+  "nominalStandingHeight": 112
+}

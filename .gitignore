@@ -23,6 +23,7 @@ yarn-error.log*
 
 # Generated review assets
 out/attractor-scout/
+.screenshots/world-preview/
 
 # Design docs (local only)
 DESIGN_REVIEW.md
