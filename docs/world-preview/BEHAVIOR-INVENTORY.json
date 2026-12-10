@@ -1,0 +1,62 @@
+{
+  "public/sprite-world/expression/manifest.json": {
+    "sha256": "c33d0a810222ef3240bf0f4dca0fa67f090c0e20f97c72249ed463c6bcaca901",
+    "bytes": 9716
+  },
+  "public/sprite-world/expression/atlas.webp": {
+    "sha256": "ed668cba7f7401cb46cc84be425827bd2dd7f9132f8ac639e25411a515070b6c",
+    "bytes": 89444
+  },
+  "public/sprite-world/expression/atlas-dark.webp": {
+    "sha256": "1c143451c8450aeae1bf1240d37140fe8cade12607d66b743bf3edda256a2084",
+    "bytes": 89486
+  },
+  "lib/world/behavior/expression.mjs": {
+    "sourceSha256": "2450a609356759c00fba5cd2b32ea46609e56767adacd341d8f6fea75e02dd34"
+  },
+  "public/sprite-world/manipulation/manifest.json": {
+    "sha256": "38f9697a08ceb5c2a7dc192a861a64cc5ea1374abf60df50342544809e84ad5a",
+    "bytes": 2959
+  },
+  "public/sprite-world/manipulation/atlas.webp": {
+    "sha256": "6ae07a00e9f2a6d5c6f391b76d96ab0470eafb14225cf7ffc4842031188f6c2f",
+    "bytes": 52704
+  },
+  "public/sprite-world/manipulation/atlas-dark.webp": {
+    "sha256": "ae4c564a16d537fd90760d2e9df66661868038e3b94deab0a9b3222843a4a4c2",
+    "bytes": 52666
+  },
+  "lib/world/behavior/manipulation.mjs": {
+    "sourceSha256": "279b2b920633808bbafec0824c4a14cefdfad80db4c512713a7f4bb877f6ec1d"
+  },
+  "public/sprite-world/handling/manifest.json": {
+    "sha256": "b2d93d0370fa054213949c261c888e94f256926e1a98e6d31bdf2859ce45357c",
+    "bytes": 6117
+  },
+  "public/sprite-world/handling/atlas.webp": {
+    "sha256": "a3dfe7bcee8c1a5bc946754ef9e50959212217875d804b6a65c57f13acd3cbd3",
+    "bytes": 69210
+  },
+  "public/sprite-world/handling/atlas-dark.webp": {
+    "sha256": "d3f7548b72ccdf22555eefcd68bd463a98bd318f6080157f7f2a412a5f1bb29b",
+    "bytes": 69136
+  },
+  "lib/world/behavior/handling.mjs": {
+    "sourceSha256": "9b617e3fd7e412e594fbe643a1363a71e41c2ca5b0ea0eaf6ee3a4ef47a2651b"
+  },
+  "public/sprite-world/fetch/manifest.json": {
+    "sha256": "fa0a1d48d8f6a99e9b1ca88d8c490d9be1a8575b4cd412e3800ce85b971a01c4",
+    "bytes": 15065
+  },
+  "public/sprite-world/fetch/retrieve.png": {
+    "sha256": "fc3675e0d4cfaa812fcfc52e97205ebe7458aa2312b4f8a5feecb4b05a7fb736",
+    "bytes": 121934
+  },
+  "public/sprite-world/fetch/retrieve-dark.png": {
+    "sha256": "9e86ca39f74e8e7d9beed226b9aa8d97200626b0ff4cb4d791e515275fe1b878",
+    "bytes": 121918
+  },
+  "lib/world/behavior/fetch.mjs": {
+    "sourceSha256": "682cc36417bc948031bfc0f3a47c3f0ef6b4012b8db1f705cfa471fca075f488"
+  }
+}

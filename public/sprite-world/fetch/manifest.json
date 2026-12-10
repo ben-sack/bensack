@@ -1,0 +1,651 @@
+{
+  "version": "0.18-artwork-candidate",
+  "baselineSha256": {
+    "atlas.webp": "dd8380562ca20ae0c85674c143a054b8a422c6bdb247970e7cb70eb0f3cf7547",
+    "atlas-dark.webp": "3974a08af6dea1d204a91e9b37cb01772cab7679fc2f0b778c5744b8671ea74f",
+    "manifest.json": "fe14fa08cc423efd4e2056d5e06b4e7a1fa0f38b0153497a737d4032f1547785"
+  },
+  "nominalStandingHeight": 156,
+  "runtimeStandingHeight": 32,
+  "frames": {
+    "retrieve_00": {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "anchor": {
+        "x": 143,
+        "y": 206
+      },
+      "mouth": {
+        "x": 238.0,
+        "y": 88.0
+      },
+      "source": "idle_tail_00",
+      "deformationDegrees": 0
+    },
+    "retrieve_01": {
+      "x": 320,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "anchor": {
+        "x": 143,
+        "y": 206
+      },
+      "mouth": {
+        "x": 244.44,
+        "y": 103.13
+      },
+      "source": "idle_tail_00",
+      "deformationDegrees": 11.34
+    },
+    "retrieve_02": {
+      "x": 640,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "anchor": {
+        "x": 143,
+        "y": 206
+      },
+      "mouth": {
+        "x": 247.99,
+        "y": 121.58
+      },
+      "source": "idle_tail_00",
+      "deformationDegrees": 24.3
+    },
+    "retrieve_03": {
+      "x": 960,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "anchor": {
+        "x": 143,
+        "y": 206
+      },
+      "mouth": {
+        "x": 246.94,
+        "y": 142.68
+      },
+      "source": "idle_tail_00",
+      "deformationDegrees": 38.88
+    },
+    "retrieve_04": {
+      "x": 0,
+      "y": 240,
+      "w": 320,
+      "h": 240,
+      "anchor": {
+        "x": 143,
+        "y": 206
+      },
+      "mouth": {
+        "x": 240.6,
+        "y": 162.84
+      },
+      "source": "idle_tail_00",
+      "deformationDegrees": 53.46
+    },
+    "retrieve_05": {
+      "x": 320,
+      "y": 240,
+      "w": 320,
+      "h": 240,
+      "anchor": {
+        "x": 143,
+        "y": 206
+      },
+      "mouth": {
+        "x": 229.4,
+        "y": 180.75
+      },
+      "source": "idle_tail_00",
+      "deformationDegrees": 68.04
+    },
+    "retrieve_06": {
+      "x": 640,
+      "y": 240,
+      "w": 320,
+      "h": 240,
+      "anchor": {
+        "x": 143,
+        "y": 206
+      },
+      "mouth": {
+        "x": 215.93,
+        "y": 193.84
+      },
+      "source": "idle_tail_00",
+      "deformationDegrees": 81
+    }
+  },
+  "animations": {
+    "lowerHead": {
+      "frames": [
+        "retrieve_00",
+        "retrieve_01",
+        "retrieve_02",
+        "retrieve_03",
+        "retrieve_04",
+        "retrieve_05",
+        "retrieve_06"
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "holdLow": {
+      "frames": [
+        "retrieve_06"
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    "raiseHead": {
+      "frames": [
+        "retrieve_06",
+        "retrieve_05",
+        "retrieve_04",
+        "retrieve_03",
+        "retrieve_02",
+        "retrieve_01",
+        "retrieve_00"
+      ],
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "carry": {
+    "sourceAnimations": [
+      "idle",
+      "wag",
+      "walk",
+      "trot"
+    ],
+    "mouthAnchors": {
+      "idle_tail_00": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_01": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_02": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_03": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_04": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_05": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_06": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_07": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_08": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_09": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_10": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_11": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_12": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_13": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_14": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_15": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_16": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_17": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_18": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_19": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_20": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_21": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_22": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "idle_tail_23": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_00": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_01": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_02": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_03": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_04": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_05": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_06": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_07": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_08": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_09": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_10": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_11": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_12": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_13": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_14": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_15": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_16": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_17": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_18": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_19": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_20": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_21": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_22": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "wag_tail_23": {
+        "x": 238,
+        "y": 88,
+        "status": "fixed standing mouth"
+      },
+      "walk_smooth_00": {
+        "x": 222,
+        "y": 97,
+        "templateScore": 0.908,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_01": {
+        "x": 222,
+        "y": 98,
+        "templateScore": 0.906,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_02": {
+        "x": 222,
+        "y": 98,
+        "templateScore": 0.893,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_03": {
+        "x": 223,
+        "y": 99,
+        "templateScore": 0.894,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_04": {
+        "x": 223,
+        "y": 99,
+        "templateScore": 0.889,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_05": {
+        "x": 222,
+        "y": 99,
+        "templateScore": 0.872,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_06": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.897,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_07": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.92,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_08": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.919,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_09": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.913,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_10": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.9,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_11": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.882,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_12": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.86,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_13": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.901,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_14": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.886,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_15": {
+        "x": 222,
+        "y": 101,
+        "templateScore": 0.874,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_16": {
+        "x": 222,
+        "y": 101,
+        "templateScore": 0.861,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_17": {
+        "x": 222,
+        "y": 100,
+        "templateScore": 0.88,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_18": {
+        "x": 222,
+        "y": 99,
+        "templateScore": 0.895,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "walk_smooth_19": {
+        "x": 222,
+        "y": 98,
+        "templateScore": 0.903,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_00": {
+        "x": 223,
+        "y": 110,
+        "templateScore": 0.899,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_01": {
+        "x": 223,
+        "y": 110,
+        "templateScore": 0.858,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_02": {
+        "x": 224,
+        "y": 109,
+        "templateScore": 0.887,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_03": {
+        "x": 224,
+        "y": 108,
+        "templateScore": 0.86,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_04": {
+        "x": 224,
+        "y": 108,
+        "templateScore": 0.876,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_05": {
+        "x": 224,
+        "y": 109,
+        "templateScore": 0.853,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_06": {
+        "x": 223,
+        "y": 109,
+        "templateScore": 0.839,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_07": {
+        "x": 223,
+        "y": 110,
+        "templateScore": 0.856,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_08": {
+        "x": 223,
+        "y": 111,
+        "templateScore": 0.826,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_09": {
+        "x": 223,
+        "y": 111,
+        "templateScore": 0.851,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_10": {
+        "x": 223,
+        "y": 111,
+        "templateScore": 0.835,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_11": {
+        "x": 224,
+        "y": 112,
+        "templateScore": 0.824,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_12": {
+        "x": 224,
+        "y": 112,
+        "templateScore": 0.837,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_13": {
+        "x": 223,
+        "y": 111,
+        "templateScore": 0.835,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_14": {
+        "x": 223,
+        "y": 110,
+        "templateScore": 0.834,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_15": {
+        "x": 223,
+        "y": 108,
+        "templateScore": 0.839,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_16": {
+        "x": 223,
+        "y": 107,
+        "templateScore": 0.844,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_17": {
+        "x": 223,
+        "y": 108,
+        "templateScore": 0.894,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_18": {
+        "x": 223,
+        "y": 109,
+        "templateScore": 0.891,
+        "status": "candidate; visually calibrate in lab"
+      },
+      "trot_smooth_19": {
+        "x": 223,
+        "y": 109,
+        "templateScore": 0.887,
+        "status": "candidate; visually calibrate in lab"
+      }
+    },
+    "notes": "Render unchanged baseline dog frame; attach independent stick at mouth. No stick baked into dog atlas. Timing and attachment are candidates only."
+  },
+  "notes": "Artwork only; no controller changes. Mirroring uses existing facing convention. Do not normalize lowered head to full standing height."
+}

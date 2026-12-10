@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "status": "artwork review; no active engine integration",
+  "nominalStandingHeight": 112,
+  "frames": {
+    "pickup0": {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "exactBase": "stand"
+      }
+    },
+    "pickup1": {
+      "x": 288,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "source": "new illustration; scale and tone matched"
+      }
+    },
+    "pickup2": {
+      "x": 576,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "source": "new illustration; scale and tone matched"
+      }
+    },
+    "pickup3": {
+      "x": 864,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "source": "new illustration; scale and tone matched"
+      }
+    },
+    "pickup4": {
+      "x": 1152,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "source": "new illustration; scale and tone matched"
+      }
+    },
+    "pickup5": {
+      "x": 1440,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "alias": "carryIdle"
+      }
+    },
+    "carryIdle": {
+      "x": 1728,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "head": "stand",
+        "legs": "stand",
+        "newTorso": "carry0",
+        "waistShift": 4
+      }
+    },
+    "carryWalk0": {
+      "x": 2016,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "head": "walk0",
+        "legs": "walk0",
+        "newTorso": "carry0",
+        "waistShift": 1
+      }
+    },
+    "carryWalk1": {
+      "x": 0,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "head": "walk1",
+        "legs": "walk1",
+        "newTorso": "carry0",
+        "waistShift": -1
+      }
+    },
+    "carryWalk2": {
+      "x": 288,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "head": "walk2",
+        "legs": "walk2",
+        "newTorso": "carry0",
+        "waistShift": 4
+      }
+    },
+    "carryWalk3": {
+      "x": 576,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "head": "walk3",
+        "legs": "walk3",
+        "newTorso": "carry0",
+        "waistShift": 1
+      }
+    },
+    "carryWalk4": {
+      "x": 864,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "head": "walk4",
+        "legs": "walk4",
+        "newTorso": "carry0",
+        "waistShift": 0
+      }
+    },
+    "carryWalk5": {
+      "x": 1152,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "head": "walk5",
+        "legs": "walk5",
+        "newTorso": "carry0",
+        "waistShift": 2
+      }
+    },
+    "throw0": {
+      "x": 1440,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "alias": "carryIdle"
+      }
+    },
+    "throw1": {
+      "x": 1728,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "source": "new illustration; scale and tone matched"
+      }
+    },
+    "throw2": {
+      "x": 2016,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "source": "new illustration; scale and tone matched"
+      }
+    },
+    "throw3": {
+      "x": 0,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "source": "new illustration; scale and tone matched"
+      }
+    },
+    "throw4": {
+      "x": 288,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "source": "new illustration; scale and tone matched"
+      }
+    },
+    "throw5": {
+      "x": 576,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": {
+        "exactBase": "stand"
+      }
+    }
+  },
+  "clips": {
+    "pickup": [
+      "pickup0",
+      "pickup1",
+      "pickup2",
+      "pickup3",
+      "pickup4",
+      "pickup5"
+    ],
+    "carryIdle": [
+      "carryIdle"
+    ],
+    "carryWalk": [
+      "carryWalk0",
+      "carryWalk1",
+      "carryWalk2",
+      "carryWalk3",
+      "carryWalk4",
+      "carryWalk5"
+    ],
+    "place": [
+      "pickup5",
+      "pickup4",
+      "pickup3",
+      "pickup2",
+      "pickup1",
+      "pickup0"
+    ],
+    "throw": [
+      "throw0",
+      "throw1",
+      "throw2",
+      "throw3",
+      "throw4",
+      "throw5"
+    ]
+  },
+  "notes": "Clip order is provisional. Object attachment, release events, contact anchors, frame timing and physics not calibrated."
+}

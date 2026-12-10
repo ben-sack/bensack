@@ -1,5 +1,9 @@
 # World preview — first integration pass
 
+The [approved behavior expansion](BEHAVIORS.md) adds manual gestures, push/pull,
+object handling and fetch. Optional review controls are at
+`/world-preview?behaviors=1`; the ordinary preview stays uncluttered.
+
 The [inline customization controls](CUSTOMIZATION.md) now sit beneath the home
 copy, matching the minimal playground structure. Select art directly for the contextual scale/flip/delete controls. The primary UI
 has only customize/scene/add rows; the old item settings form is gone. Andy is always present.

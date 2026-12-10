@@ -1,16 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
+import dynamic from 'next/dynamic'
+import type { BehaviorStatus } from '../components/WorldBehaviorReview'
 import SEO from '../components/SEO'
 import styles from '../components/WorldPreview.module.css'
 import WorldEditorToolbar, { WorldIcon } from '../components/WorldEditorToolbar'
 import { ACTIVE_SCENES } from '../lib/world/scene-config.mjs'
 import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
 
+const WorldBehaviorReview=dynamic(()=>import('../components/WorldBehaviorReview'),{ssr:false})
+
 // Working copy: kept separate from the entrance and easy to revise.
 const COPY = { name: 'ben sack.', role: 'engineer at', ending: 'usually making', perch: 'something.' }
 type WorldObject = { id: string; kind: string; size: number; mirror: boolean }
-type WorldStatus = { ready?: boolean; paused?: boolean; scene?: string; destination?: string; selected?: WorldObject; notice?: string; error?: string }
+type WorldStatus = { ready?: boolean; paused?: boolean; scene?: string; destination?: string; selected?: WorldObject; notice?: string; error?: string; behavior?: BehaviorStatus }
 type Runtime = {
+  requestAction: (name: string, options?: Record<string, unknown>) => Promise<boolean>
+  spawnProp: (kind: string) => Promise<boolean>
+  cancelAction: () => void
+  clearProp: () => void
+  addReviewRock: () => void
   setEditing: (enabled: boolean) => void
   reflowEditor: () => void
   setTheme: (dark: boolean) => void
@@ -49,6 +58,9 @@ export default function WorldPreview() {
   const dark = useRef(resolvedTheme === 'dark')
   const [status, setStatus] = useState<WorldStatus>({ ready: false, paused: false, scene: 'coastal' })
   const [controls, setControls] = useState(false)
+  const [review, setReview] = useState(false)
+  const [reviewRock, setReviewRock] = useState<string>()
+  useEffect(()=>{setReview(new URLSearchParams(window.location.search).get('behaviors')==='1')},[])
   const selected = status.selected
   const additions = SCENE_ADDITIONS[status.destination || status.scene || 'coastal']
 
@@ -60,6 +72,7 @@ export default function WorldPreview() {
         getEditorAvoidRects: () => [intro.current?.querySelector('header')?.getBoundingClientRect(), intro.current?.querySelector('p')?.getBoundingClientRect(), customize.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect()].filter(Boolean),
         onStatus: (next: WorldStatus) => {
           if (canvas.current?.dataset.editing === 'true' && !next.selected && selection.current?.contains(document.activeElement)) canvas.current?.focus({ preventScroll: true })
+          if(next.selected?.kind==='boulder')setReviewRock(next.selected.id)
           setStatus(next)
         } })
     }).catch(error => {
@@ -84,6 +97,7 @@ export default function WorldPreview() {
 
   return <>
     <SEO description="Engineer. Maker. Venice." />
+    {review && <WorldBehaviorReview runtime={runtime} status={status.behavior} paused={status.paused} selected={status.selected?.id || reviewRock} />}
     <div className={styles.world}>
       <canvas ref={canvas} className={styles.canvas} data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
       <p id="world-edit-help" className="vh" hidden={!controls}>Press Enter to select the next scene object, or Shift and Enter for the previous one. Arrow keys move the selection. Delete removes it. Escape deselects.</p>
