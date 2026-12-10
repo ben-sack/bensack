@@ -1,0 +1,20 @@
+{
+  "source": "sack-traversal-v0.25/assets; copied unchanged (runtime-manifest.json renamed manifest.json)",
+  "files": [
+    {
+      "path": "public/sprite-world/traversal/atlas-dark.png",
+      "bytes": 241536,
+      "sha256": "8ed759171afadab19ab817bfc3334f566155f58952a2709ae4a21961b5b72911"
+    },
+    {
+      "path": "public/sprite-world/traversal/atlas.png",
+      "bytes": 241487,
+      "sha256": "fe99c41841c09a4fda517c3fc19a99014f3cd882d00c1bc17d9a67021f9a1c44"
+    },
+    {
+      "path": "public/sprite-world/traversal/manifest.json",
+      "bytes": 11180,
+      "sha256": "ddddc7fb87e5468d18507ccfe080fde3452be6937c66064856b1bec9d48df1e6"
+    }
+  ]
+}

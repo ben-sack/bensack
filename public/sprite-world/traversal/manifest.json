@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "status": "v0.23.2 seated posture review",
+  "nominalStandingHeight": 112,
+  "frames": {
+    "stepStart": {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Exact approved frame"
+    },
+    "stepEnd": {
+      "x": 288,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Exact approved frame"
+    },
+    "stepUp1": {
+      "x": 576,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Previously approved source, registered at common scale"
+    },
+    "stepUp2": {
+      "x": 864,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Previously approved source, registered at common scale"
+    },
+    "stepDown1": {
+      "x": 1152,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New descent illustration, manually masked; no ballistic motion planned"
+    },
+    "stepDown2": {
+      "x": 1440,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New descent illustration, manually masked; no ballistic motion planned"
+    },
+    "stepDown3": {
+      "x": 1728,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New descent illustration, manually masked; no ballistic motion planned"
+    },
+    "stepDown4": {
+      "x": 2016,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New descent illustration, manually masked; no ballistic motion planned"
+    },
+    "look0": {
+      "x": 0,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Exact approved frame"
+    },
+    "look1": {
+      "x": 288,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Original standing sprite over far-arm donor"
+    },
+    "look2": {
+      "x": 576,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Original standing sprite over far-arm donor"
+    },
+    "look3": {
+      "x": 864,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Original standing sprite over far-arm donor"
+    },
+    "look4": {
+      "x": 1152,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Original standing sprite over far-arm donor"
+    },
+    "lean1": {
+      "x": 1440,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New leaning anatomy; manually traced tree-free silhouette; back/foot contact provisional"
+    },
+    "lean0": {
+      "x": 1728,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Exact approved frame"
+    },
+    "pocket0": {
+      "x": 2016,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "Exact approved frame"
+    },
+    "pocket1": {
+      "x": 0,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New pocket/arm artwork, scale and tone matched; no forced splice"
+    },
+    "pocket2": {
+      "x": 288,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New pocket/arm artwork, scale and tone matched; no forced splice"
+    },
+    "pocket3": {
+      "x": 576,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New pocket/arm artwork, scale and tone matched; no forced splice"
+    },
+    "pocket4": {
+      "x": 864,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New pocket/arm artwork, scale and tone matched; no forced splice"
+    },
+    "pocket5": {
+      "x": 1152,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "feet",
+      "provenance": "New pocket/arm artwork, scale and tone matched; no forced splice"
+    },
+    "seat0": {
+      "x": 1440,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Exact approved frame"
+    },
+    "read1": {
+      "x": 1728,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "read2": {
+      "x": 2016,
+      "y": 576,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "read3": {
+      "x": 0,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "read4": {
+      "x": 288,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "read5": {
+      "x": 576,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "sketch1": {
+      "x": 864,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "sketch2": {
+      "x": 1152,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "sketch3": {
+      "x": 1440,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "sketch4": {
+      "x": 1728,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "sketch5": {
+      "x": 2016,
+      "y": 864,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "provenance": "Approved seated legs and articulated original head; coherent reconstructed torso/arm/prop from approved pose study."
+    },
+    "seatPocket1": {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "atlas": "entry",
+      "provenance": "Seated transition candidate derived from frozen pocket and seated art; closed book overlay."
+    },
+    "seatPocket2": {
+      "x": 288,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "atlas": "entry",
+      "provenance": "Seated transition candidate derived from frozen pocket and seated art; closed book overlay."
+    },
+    "readClosed": {
+      "x": 576,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "atlas": "entry",
+      "provenance": "Seated transition candidate derived from frozen pocket and seated art; closed book overlay."
+    },
+    "sketchClosed": {
+      "x": 864,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 210
+      },
+      "anchorType": "seat",
+      "atlas": "entry",
+      "provenance": "Seated transition candidate derived from frozen pocket and seated art; closed book overlay."
+    }
+  },
+  "clips": {
+    "stepUp": [
+      "stepStart",
+      "stepUp1",
+      "stepUp2",
+      "stepEnd"
+    ],
+    "stepDown": [
+      "stepStart",
+      "stepDown1",
+      "stepDown2",
+      "stepDown3",
+      "stepDown4",
+      "stepEnd"
+    ],
+    "look": [
+      "look0",
+      "look1",
+      "look2",
+      "look3",
+      "look4",
+      "look3",
+      "look2",
+      "look1",
+      "look0"
+    ],
+    "lean": [
+      "lean0",
+      "lean1",
+      "lean1",
+      "lean0"
+    ],
+    "bookRetrieve": [
+      "pocket0",
+      "pocket1",
+      "pocket2",
+      "pocket3",
+      "pocket4",
+      "pocket5"
+    ],
+    "bookPutAway": [
+      "pocket5",
+      "pocket4",
+      "pocket3",
+      "pocket2",
+      "pocket1",
+      "pocket0"
+    ],
+    "read": [
+      "read1",
+      "read2",
+      "read3",
+      "read2",
+      "read5",
+      "read4",
+      "read5",
+      "read2"
+    ],
+    "sketch": [
+      "sketch1",
+      "sketch2",
+      "sketch3",
+      "sketch5",
+      "sketch4",
+      "sketch5",
+      "sketch3"
+    ]
+  },
+  "notes": "Read/sketch only: reconstructed upper body, tilted original head, steady hold. Retrieval transition remains pending."
+}
