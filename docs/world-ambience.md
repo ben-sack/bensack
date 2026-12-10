@@ -43,9 +43,9 @@ node scripts/world-ambience.browser.mjs
 GRAPHITE_MOBILE=1 node scripts/world-ambience.browser.mjs
 ```
 
-The public scene selector offers alpine and beach (the existing coastal scene)
-in a small text row, positioned eight pixels higher than the former customize
-trigger. Full customization controls are rendered only by `npm run dev`;
+The public scene selector starts as a small “scene” button. Clicking it reveals
+alpine and beach (the existing coastal scene); clicking it again collapses them.
+The row is positioned eight pixels higher than the former customize trigger. Full customization controls are rendered only by `npm run dev`;
 production builds hide the customize trigger, editor controls and preview pause
 button. Error messages and the dock sound control remain available in production.
 

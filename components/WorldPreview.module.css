@@ -79,7 +79,8 @@
 .customize :focus-visible, .selectionTools :focus-visible { outline: 1px solid var(--colors-gray11); outline-offset: 3px; }
 .canvas:focus-visible { outline: 1px solid var(--colors-gray5); outline-offset: -4px; }
 .toggleRow, .controlRow { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
-.scenePicker { display: flex; align-items: center; gap: 12px; }
+.scenePicker, .sceneOptions { display: flex; align-items: center; gap: 12px; }
+.sceneOptions[hidden] { display: none; }
 .scenePicker button[aria-pressed="true"] { text-decoration: underline; text-decoration-color: var(--colors-gray6); text-underline-offset: 4px; }
 .rowLabel { display: inline-block; width: 28px; flex-shrink: 0; color: var(--colors-gray8); }
 .customize .pause { display: inline-flex; align-items: center; justify-content: center; width: 32px; margin-left: 0; }

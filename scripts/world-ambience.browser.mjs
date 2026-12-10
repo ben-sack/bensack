@@ -37,42 +37,53 @@ try {
     AudioBufferSourceNode.prototype.start=function(...args){if(this.buffer?.duration>50){window.__ambient.push(this);this.addEventListener('ended',()=>this.__stopped=true)}return start.apply(this,args)};
     AudioBufferSourceNode.prototype.stop=function(...args){this.__stopped=true;return stop.apply(this,args)};
   `})
-  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value}
+  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);return r.result.value}
   const until=async(expression)=>{for(let i=0;i<400;i++){if(await evaluate(expression))return;await sleep(100)}throw Error('Timed out: '+expression)}
   const click=async expression=>{const rect=await evaluate(`(()=>{const e=${expression};if(!e)throw Error('Missing click target');const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);if(mobile){await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[rect]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}else{await send('Input.dispatchMouseEvent',{type:'mousePressed',...rect,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...rect,button:'left',clickCount:1})}}
   const byLabel=label=>`document.querySelector('[aria-label="${label}"]')`
+  const sceneToggle=`document.querySelector('[aria-controls="world-scene-options"]')`
   const customize=`[...document.querySelectorAll('button')].find(e=>e.textContent==='customize world')`
   const active='window.__ambient.filter(n=>!n.__stopped)'
   const stats=()=>evaluate(`${active}.map(n=>({duration:n.buffer.duration,gain:n.__to?.gain?.value,loop:n.loop,context:n.context.state}))`)
   await send('Page.navigate',{url:baseURL+'/world-preview'})
-  await until(`document.querySelector('canvas')?.dataset.scene==='coastal'`)
+  await until(`document.querySelector('canvas')?.dataset.scene==='coastal' && !!(${sceneToggle})`)
   await sleep(800); assert.equal(requests.length,0);console.log('PASS: initial production load requests no ambience')
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:500,y:400})
   await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:500,y:400,deltaY:100,deltaX:0})
   await sleep(200);assert.equal(requests.length,0);console.log('PASS: passive movement and scroll do not authorize ambience')
+  assert.equal(await evaluate(`${sceneToggle}.getAttribute('aria-expanded')`),'false')
+  assert.equal(await evaluate(`${byLabel('beach scene')}.getClientRects().length`),0)
   if (!development) {
     assert.equal(await evaluate(`!!(${customize})`),false)
     assert.equal(await evaluate(`!!document.querySelector('#world-settings')`),false)
     await click(byLabel('Toggle sound'));await until(`${active}.length===1`)
     assert.equal(await evaluate(`${byLabel('Toggle sound')}.getAttribute('aria-pressed')`),'true')
+    await click(sceneToggle)
+    assert.equal(await evaluate(`${sceneToggle}.getAttribute('aria-expanded')`),'true')
+    assert.ok(await evaluate(`${byLabel('beach scene')}.getClientRects().length`)>0)
     await click(byLabel('alpine scene'));await until(`${active}.length===2`)
     await until(`document.querySelector('canvas')?.dataset.scene==='alpine'`)
     assert.equal(await evaluate(`${byLabel('alpine scene')}.getAttribute('aria-pressed')`),'true')
-    await click(byLabel('beach scene'));await until(`document.querySelector('canvas')?.dataset.scene==='coastal'`)
+    await click(byLabel('beach scene'));await until(`document.querySelector('canvas')?.dataset.scene==='coastal' && !!(${sceneToggle})`)
     assert.equal(await evaluate(`${byLabel('beach scene')}.getAttribute('aria-pressed')`),'true')
+    await click(sceneToggle)
+    assert.equal(await evaluate(`${byLabel('beach scene')}.getClientRects().length`),0)
     await click(byLabel('Toggle sound'));await sleep(400)
     assert.equal((await stats()).length,0)
-    await click(byLabel('Home'));await until(`location.pathname==='/' && !!document.querySelector('canvas')?.dataset.scene`)
+    await evaluate(`void(window.__previousWorldCanvas=document.querySelector('canvas'))`)
+    await click(byLabel('Home'));await until(`location.pathname==='/' && document.querySelector('canvas')!==window.__previousWorldCanvas && !!document.querySelector('canvas')?.dataset.scene && !!(${sceneToggle})`)
     assert.equal(await evaluate(`!!(${customize})`),false)
     assert.equal(await evaluate(`!!document.querySelector('#world-settings')`),false)
+    assert.equal(await evaluate(`${sceneToggle}.getAttribute('aria-expanded')`),'false')
     assert.deepEqual(errors,[])
-    console.log('PASS: production shows only the scene selector on both routes; alpine/beach switching and dock ambience work')
+    console.log('PASS: scene options start hidden, expand/collapse on click, and still switch scenes; production shows only the scene selector on both routes; alpine/beach switching and dock ambience work')
   } else {
     await until(`!!(${customize})`)
   assert.equal(await evaluate(`${byLabel('Toggle sound')}.getAttribute('aria-pressed')`),'false')
   await click(byLabel('Toggle sound')); await until(`${active}.length===1`);await sleep(2400)
   assert.equal(await evaluate(`${byLabel('Toggle sound')}.getAttribute('aria-pressed')`),'true')
   await click(customize)
+  await click(sceneToggle)
   let state=await stats();assert.equal(state[0].context,'running');assert.ok(Math.abs(state[0].gain-.2)<.001);assert.ok(state[0].loop)
   assert.equal(requests.length,1);console.log('PASS: speaker starts off and its first click enables the saved preference and one coastal loop',state)
   // Verify the actual decoded MP3 seam in Chrome's Web Audio buffer.

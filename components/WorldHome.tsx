@@ -61,6 +61,7 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   const [status, setStatus] = useState<WorldStatus>({ ready: false, paused: false, scene: DEFAULT_SCENE })
   useWorldAmbience(status)
   const [controls, setControls] = useState(false)
+  const [scenesOpen, setScenesOpen] = useState(false)
   const [review, setReview] = useState(false)
   const [reviewRock, setReviewRock] = useState<string>()
   useEffect(()=>{setReview(new URLSearchParams(window.location.search).get('behaviors')==='1'&&preview)},[preview])
@@ -121,8 +122,10 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
       <div ref={customize} className={styles.customize} data-world-audio-interaction>
         {status.error && <p className={styles.error} role="status">{status.error}</p>}
         {status.ready && <div className={styles.scenePicker} role="group" aria-label="scene">
-          <span className={styles.rowLabel}>scene</span>
-          {ACTIVE_SCENES.map(scene => <button key={scene} type="button" aria-label={(scene === 'coastal' ? 'beach' : scene) + ' scene'} aria-pressed={(status.destination || status.scene) === scene} onClick={() => runtime.current?.setScene(scene)}>{scene === 'coastal' ? 'beach' : scene}</button>)}
+          <button className={styles.rowLabel} type="button" aria-expanded={scenesOpen} aria-controls="world-scene-options" onClick={() => setScenesOpen(value => !value)}>scene</button>
+          <div id="world-scene-options" className={styles.sceneOptions} hidden={!scenesOpen}>
+            {ACTIVE_SCENES.map(scene => <button key={scene} type="button" aria-label={(scene === 'coastal' ? 'beach' : scene) + ' scene'} aria-pressed={(status.destination || status.scene) === scene} onClick={() => runtime.current?.setScene(scene)}>{scene === 'coastal' ? 'beach' : scene}</button>)}
+          </div>
         </div>}
         {status.ready && process.env.NODE_ENV === 'development' && <>
           <div className={styles.toggleRow}>
