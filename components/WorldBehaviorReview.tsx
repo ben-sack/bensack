@@ -12,6 +12,7 @@ export type BehaviorStatus = { owner?: string; pending?: string; phase?: string;
 // Local opt-in review tools only: /world-preview?behaviors=1.
 export default function WorldBehaviorReview({ runtime, status, paused, selected }: { runtime: React.MutableRefObject<(Actions & object) | null>; status?: BehaviorStatus; paused?: boolean; selected?: string }) {
   const [weight, setWeight] = useState('medium')
+  const [bowFacing,setBowFacing]=useState('')
   const action = (name: string, options = {}) => runtime.current?.requestAction(name, options)
   return <aside className={styles.review} aria-label="behavior review">
     <details>
@@ -24,6 +25,8 @@ export default function WorldBehaviorReview({ runtime, status, paused, selected 
         {['push', 'pull'].map(name => <button key={name} disabled={paused} onClick={() => action(name, { index: selected?.startsWith('rocks:') ? Number(selected.slice(6)) : undefined, weight })}>{name}</button>)}</div>
       <div>{['stick', 'pebble'].map(kind => <button key={kind} disabled={paused} onClick={() => runtime.current?.spawnProp(kind)}>add {kind}</button>)}
         {['pickup', 'place', 'throw', 'fetch'].map(name => <button key={name} disabled={paused} onClick={() => action(name)}>{name}</button>)}</div>
+      <div>{[['playBow','play bow + wag'],['dogStretch','stretch Andy'],['inviteFetch','invite fetch']].map(([name,label])=><button key={name} disabled={paused} onClick={()=>action(name,bowFacing?{facing:Number(bowFacing)}:{})}>{label}</button>)}<label>Andy direction <select aria-label="Andy bow direction" value={bowFacing} onChange={e=>setBowFacing(e.target.value)}><option value="">current</option><option value="-1">left</option><option value="1">right</option></select></label></div>
+      <p>Bow on clear ground with room for Andy’s paws. Stretch can wake him; invitations always face Ben.</p>
       <p>After pickup, tap clear ground to carry. Use customize world to select a tall rock, then close editing before pushing or pulling. Added rocks remain editable and removable.</p>
       <div><button onClick={() => runtime.current?.cancelAction()}>cancel action</button><button onClick={() => runtime.current?.clearProp()}>clear prop</button></div>
       <output aria-live="polite">{status?.status || 'ready'} · {status?.phase || 'idle'}{status?.prop ? ' · '+status.prop.state : ''}{status?.completed ? ' · fetches '+status.completed : ''}</output>

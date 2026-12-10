@@ -1,5 +1,8 @@
 # World preview — first integration pass
 
+Andy’s [bow/stretch/invitation pack](ANDY-BOW.md) is integrated with configurable
+timings and opt-in autonomous triggers.
+
 The [approved behavior expansion](BEHAVIORS.md) adds manual gestures, push/pull,
 object handling and fetch. Optional review controls are at
 `/world-preview?behaviors=1`; the ordinary preview stays uncluttered.

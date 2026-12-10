@@ -58,5 +58,20 @@
   },
   "lib/world/behavior/fetch.mjs": {
     "sourceSha256": "682cc36417bc948031bfc0f3a47c3f0ef6b4012b8db1f705cfa471fca075f488"
+  },
+  "public/sprite-world/bow/manifest.json": {
+    "sha256": "4fe97ec20444143029fcce4bc00d135d50fe2af4a520e2f29f5c720520d423dd",
+    "bytes": 5801
+  },
+  "public/sprite-world/bow/dog-bow.png": {
+    "sha256": "0bc76f803d02ff5e23df1ea3d303549da36211017abd7822a628d4d3f2f31c81",
+    "bytes": 372710
+  },
+  "public/sprite-world/bow/dog-bow-dark.png": {
+    "sha256": "27b120ffbe81dd323768ac3c2ed4fdb363f305b7b39968fd77e38aec2eb9f7d6",
+    "bytes": 372970
+  },
+  "lib/world/behavior/bow.mjs": {
+    "sourceSha256": "5db6f5937f92d47eb8103d4d21a1c59c8202a8a5bdfae58e9f95aebb330b1f0b"
   }
 }

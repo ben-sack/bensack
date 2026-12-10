@@ -343,7 +343,7 @@ test('single animation loop stops, resumes without hidden-time catchup and dispo
 test('all 70 public files match the approved asset inventory byte-for-byte', () => {
   const inventory = JSON.parse(readFileSync(new URL('../docs/world-preview/ASSET-INVENTORY.json', import.meta.url)))
   const files = readdirSync(new URL('../public/sprite-world/', import.meta.url), { recursive: true, withFileTypes: true }).filter(f => f.isFile())
-  assert.equal(files.filter(f => !['coastal','expression','manipulation','handling','fetch'].some(name=>(f.parentPath || f.path).endsWith('/'+name))).length, 70)
+  assert.equal(files.filter(f => !['coastal','expression','manipulation','handling','fetch','bow'].some(name=>(f.parentPath || f.path).endsWith('/'+name))).length, 70)
   for (const file of inventory.files) {
     const data = readFileSync(new URL('../public/sprite-world/' + file.path.replace(/^public\//, ''), import.meta.url))
     assert.equal(data.length, file.bytes, file.path)
