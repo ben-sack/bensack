@@ -334,7 +334,6 @@ function SoundToggle() {
         else playEnable()
         toggleSound()
       }}
-      css={{ '@mobile': { display: 'none' }, '@touch': { display: 'none' } }}
     >
       <svg width="24" height="24" viewBox="0 0 18 18" fill="none">
         <path
@@ -606,7 +605,7 @@ export default function Dock() {
             <ThemeToggle />
           </DockItem> */}
 
-          <Separator desktopOnly />
+          <Separator />
           <SoundToggle />
         </MouseContext.Provider>
       </Box>
