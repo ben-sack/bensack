@@ -43,13 +43,22 @@ node scripts/world-ambience.browser.mjs
 GRAPHITE_MOBILE=1 node scripts/world-ambience.browser.mjs
 ```
 
+The public scene selector offers alpine and beach (the existing coastal scene)
+in a small text row, positioned eight pixels higher than the former customize
+trigger. Full customization controls are rendered only by `npm run dev`;
+production builds hide the customize trigger, editor controls and preview pause
+button. Error messages and the dock sound control remain available in production.
+
 The browser script uses native CDP with Node 22's WebSocket, without an extra
 dependency. It defaults to the macOS Chrome application. Override
 `GRAPHITE_CHROME` for the Chrome executable or `GRAPHITE_BASE_URL` for another
 preview. It uses an isolated temporary profile and checks real Web Audio source
 nodes/gains, trusted mouse/touch activation, both routes, mute/pause, scene
 reversal, customization, navigation cleanup, reload, stored preferences, and a
-404 asset/retry. The visibility event is simulated rather than a physical tab
+404 asset/retry when run against a development server with
+`GRAPHITE_DEVELOPMENT=1 GRAPHITE_BASE_URL=http://127.0.0.1:3000`. By default it
+checks that production hides full customization on both world routes, the public
+scene selector switches alpine/beach, and the dock can still start and mute ambience. The visibility event is simulated rather than a physical tab
 switch. Desktop Chrome, touch emulation, and a separate development preview with
 React Strict Mode enabled passed on 2026-12-09.
 

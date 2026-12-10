@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { setTimeout as sleep } from 'node:timers/promises'
 const mobile = process.env.GRAPHITE_MOBILE === '1'
+const development = process.env.GRAPHITE_DEVELOPMENT === '1'
 const baseURL = process.env.GRAPHITE_BASE_URL || 'http://127.0.0.1:3037'
 const profile = mkdtempSync(join(tmpdir(), 'graphite-chrome-'))
 const chrome = spawn(process.env.GRAPHITE_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new','--remote-debugging-port=9437',`--user-data-dir=${profile}`,'--no-first-run','--no-default-browser-check','--mute-audio','--autoplay-policy=document-user-activation-required','about:blank'], { stdio: 'ignore' })
@@ -44,11 +45,30 @@ try {
   const active='window.__ambient.filter(n=>!n.__stopped)'
   const stats=()=>evaluate(`${active}.map(n=>({duration:n.buffer.duration,gain:n.__to?.gain?.value,loop:n.loop,context:n.context.state}))`)
   await send('Page.navigate',{url:baseURL+'/world-preview'})
-  await until(`document.querySelector('canvas')?.dataset.scene==='coastal' && !!(${customize})`)
+  await until(`document.querySelector('canvas')?.dataset.scene==='coastal'`)
   await sleep(800); assert.equal(requests.length,0);console.log('PASS: initial production load requests no ambience')
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:500,y:400})
   await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:500,y:400,deltaY:100,deltaX:0})
   await sleep(200);assert.equal(requests.length,0);console.log('PASS: passive movement and scroll do not authorize ambience')
+  if (!development) {
+    assert.equal(await evaluate(`!!(${customize})`),false)
+    assert.equal(await evaluate(`!!document.querySelector('#world-settings')`),false)
+    await click(byLabel('Toggle sound'));await until(`${active}.length===1`)
+    assert.equal(await evaluate(`${byLabel('Toggle sound')}.getAttribute('aria-pressed')`),'true')
+    await click(byLabel('alpine scene'));await until(`${active}.length===2`)
+    await until(`document.querySelector('canvas')?.dataset.scene==='alpine'`)
+    assert.equal(await evaluate(`${byLabel('alpine scene')}.getAttribute('aria-pressed')`),'true')
+    await click(byLabel('beach scene'));await until(`document.querySelector('canvas')?.dataset.scene==='coastal'`)
+    assert.equal(await evaluate(`${byLabel('beach scene')}.getAttribute('aria-pressed')`),'true')
+    await click(byLabel('Toggle sound'));await sleep(400)
+    assert.equal((await stats()).length,0)
+    await click(byLabel('Home'));await until(`location.pathname==='/' && !!document.querySelector('canvas')?.dataset.scene`)
+    assert.equal(await evaluate(`!!(${customize})`),false)
+    assert.equal(await evaluate(`!!document.querySelector('#world-settings')`),false)
+    assert.deepEqual(errors,[])
+    console.log('PASS: production shows only the scene selector on both routes; alpine/beach switching and dock ambience work')
+  } else {
+    await until(`!!(${customize})`)
   assert.equal(await evaluate(`${byLabel('Toggle sound')}.getAttribute('aria-pressed')`),'false')
   await click(byLabel('Toggle sound')); await until(`${active}.length===1`);await sleep(2400)
   assert.equal(await evaluate(`${byLabel('Toggle sound')}.getAttribute('aria-pressed')`),'true')
@@ -103,4 +123,5 @@ try {
   await send('Fetch.disable');await click(customize);await until(`${active}.length===1`)
   console.log('PASS: missing asset stays silent without retries or world failure; next intentional interaction can recover')
   assert.deepEqual(errors,[]);console.log('PASS: no browser runtime exceptions; '+(mobile?'Chrome touch emulation':'desktop Chrome'))
+  }
 } finally {ws?.close();chrome.kill();await sleep(500);rmSync(profile,{recursive:true,force:true})}

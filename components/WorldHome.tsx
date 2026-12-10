@@ -120,7 +120,11 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
         <h1 className="vh">Ben Sack — Engineer at Databricks. Venice, California.</h1>
       <div ref={customize} className={styles.customize} data-world-audio-interaction>
         {status.error && <p className={styles.error} role="status">{status.error}</p>}
-        {status.ready && <>
+        {status.ready && <div className={styles.scenePicker} role="group" aria-label="scene">
+          <span className={styles.rowLabel}>scene</span>
+          {ACTIVE_SCENES.map(scene => <button key={scene} type="button" aria-label={(scene === 'coastal' ? 'beach' : scene) + ' scene'} aria-pressed={(status.destination || status.scene) === scene} onClick={() => runtime.current?.setScene(scene)}>{scene === 'coastal' ? 'beach' : scene}</button>)}
+        </div>}
+        {status.ready && process.env.NODE_ENV === 'development' && <>
           <div className={styles.toggleRow}>
             <span className={styles.rowLabel} aria-hidden="true">↳</span>
             <button ref={trigger} className={styles.toggle} type="button" aria-expanded={controls} aria-controls="world-settings" onClick={() => setControls(value => !value)}>customize world</button>
