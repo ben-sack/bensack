@@ -3,6 +3,8 @@
 The [inline customization controls](CUSTOMIZATION.md) now sit beneath the home
 copy, matching the minimal playground structure. Select art directly for the contextual scale/flip/delete controls. The primary UI
 has only customize/scene/add rows; the old item settings form is gone. Andy is always present.
+The scene picker offers alpine and coastal. Retired meadow selections migrate to
+alpine while retaining all saved layouts in the existing v1 format.
 
 This is the sprite feature branch, `codex/world-preview`. The optional personal
 story is isolated on `codex/my-story`; its controls, controller and captions are

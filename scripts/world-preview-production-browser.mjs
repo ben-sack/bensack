@@ -113,7 +113,7 @@ try {
   await click('customize world');await click('pause world')
   const select=name=>evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')===${JSON.stringify(name+' scene')}).click()`)
   await select('alpine');await click('resume world');await waitFor(`${data}.phase==='autonomous'`)
-  for(const name of ['coastal','meadow','alpine']){
+  for(const name of ['coastal','alpine']){
     await select(name);await waitFor(`${data}.destination==='${name}'`)
     await sleep(600);await click('pause world')
     const still=await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`)
@@ -125,7 +125,7 @@ try {
   await evaluate(`localStorage.setItem('theme','dark');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'dark'}))`)
   await select('coastal');await waitFor(`${data}.scene==='coastal'&&!${data}.destination`)
   await screenshot('production-picker-coastal-dark')
-  results.push({label:'optimized sprite-only picker: three landscapes, textured transitions, pause/resume, persistence and dark theme'})
+  results.push({label:'optimized sprite-only picker: two landscapes, textured transitions, pause/resume, persistence and dark theme'})
   await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
   for(const [width,height] of [[390,844],[667,400]]){
     await viewport(width,height);await select('alpine');await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)

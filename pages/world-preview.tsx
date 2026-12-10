@@ -3,6 +3,7 @@ import { useTheme } from 'next-themes'
 import SEO from '../components/SEO'
 import styles from '../components/WorldPreview.module.css'
 import WorldEditorToolbar, { WorldIcon } from '../components/WorldEditorToolbar'
+import { ACTIVE_SCENES } from '../lib/world/scene-config.mjs'
 import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
 
 // Working copy: kept separate from the entrance and easy to revise.
@@ -111,7 +112,7 @@ export default function WorldPreview() {
           {controls && <div id="world-settings" className={styles.editorRows}>
             <div className={styles.controlRow} role="group" aria-label="landscape">
               <span className={styles.rowLabel}>scene</span>
-              {['meadow', 'alpine', 'coastal'].map(scene => <button key={scene} type="button" aria-label={scene + ' scene'} aria-pressed={(status.destination || status.scene) === scene} onClick={() => runtime.current?.setScene(scene)}>{scene}</button>)}
+              {ACTIVE_SCENES.map(scene => <button key={scene} type="button" aria-label={scene + ' scene'} aria-pressed={(status.destination || status.scene) === scene} onClick={() => runtime.current?.setScene(scene)}>{scene}</button>)}
             </div>
             <fieldset className={styles.additions} disabled={!!status.destination}>
               <legend className="vh">add scenery</legend>

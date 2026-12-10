@@ -12,8 +12,12 @@ coordinate form, checkbox or visible keyboard guide. Play/pause is an icon besid
 the toggle and remains usable when editing is closed. It does not enable or close
 editing. Add choices use approved scene-native art:
 
-- Meadow/alpine: cloud, rock, grass.
+- Alpine: cloud, rock, grass.
 - Coastal: cloud, driftwood, dune grass.
+
+The scene picker offers alpine and coastal. Older saved meadow selections open
+alpine; their meadow layout remains archived in v1 storage, and existing alpine
+and coastal layouts are preserved.
 
 Adding selects the new item. Hovering editable foreground art gives a faint
 outline and grab cursor. Select and drag directly, click empty space or press
@@ -74,7 +78,7 @@ weather remains valid internally; there is no replacement centralized weather fo
 
 ## Validation and review
 
-- 43 Node tests pass, including both approved asset inventories and all original
+- 44 Node tests pass, including both approved asset inventories and all original
   vendor-source hashes, projection/physics, palettes, cloud-mirror backward
   compatibility, alpha hit behavior and viewport-safe toolbar placement.
 - TypeScript and the production build pass. Optimized editor, direct-drag and
@@ -83,6 +87,8 @@ weather remains valid internally; there is no replacement centralized weather fo
   direct selection, native scaling, flipping, removal, persistence, transparent
   padding, keyboard selection and focus, independent pause, hidden-layer saves,
   all three UI states, both themes and 320/390/667/1440px boundary placement.
+  Retired meadow saves migrate to alpine with either state of the earlier
+  coastal-default migration marker, preserving all three stored layouts.
 - `world-scenery-edit-browser.mjs` covers dragging, overlaps, touch, cancellation,
   one save per drop, scene isolation and moving an occupied log through physics.
 - Existing entrance/weather/navigation/lifecycle, coastal seating/editor, and

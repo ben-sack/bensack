@@ -145,7 +145,7 @@ try {
   await click('customize world');await click('resume world')
   const data=`document.querySelector('canvas[data-phase]').dataset`
   await waitFor(`${data}.phase==='autonomous'&&Number(${data}.actor.split(',')[1])===490`)
-  for(const name of ['alpine','coastal','meadow','coastal']){
+  for(const name of ['alpine','coastal']){
     const before=Date.now()
     await evaluate(`${api}.setScene('${name}')`)
     await waitFor(`${data}.destination==='${name}'`)
@@ -171,7 +171,7 @@ try {
   await screenshot('picker-mobile-reduced-motion')
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   writeFileSync(join(output,'graphite-compositor-results.json'),JSON.stringify({mask,errors,failures},null,2))
-  console.log(JSON.stringify({checkpointFrames:20,maskChecks:mask.length,exactNativeEndpoints:true,monotonic:true,dprInvariant:true,pickerScenes:3,pauseAndResize:true,reducedMotion:true,noStoryControls:true,errors,failures}))
+  console.log(JSON.stringify({checkpointFrames:20,maskChecks:mask.length,exactNativeEndpoints:true,monotonic:true,dprInvariant:true,pickerScenes:2,pauseAndResize:true,reducedMotion:true,noStoryControls:true,errors,failures}))
 } finally {
   socket?.close(); chrome.kill('SIGTERM')
   await sleep(300)

@@ -178,12 +178,12 @@ try {
   await metrics('390x844 dark')
   await evaluate(`localStorage.setItem('theme','light');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'light'}))`)
   await sleep(200); await screenshot('mobile-light-390'); await metrics('390x844 light')
-  // Default meadow composition, plus direct dog and cloud interactions.
+  // Alpine composition, plus direct dog and cloud interactions.
   await click('customize world')
-  await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='meadow scene').click()`)
+  await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='alpine scene').click()`)
   await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.setWeather('none')`)
   await click('close'); await sleep(300)
-  await screenshot('mobile-light-meadow')
+  await screenshot('mobile-light-alpine')
   const dogPoint = await evaluate(`(()=>{const values=document.querySelector('canvas[data-phase]').dataset.dog.split(',').map(Number);return{x:values[0]+innerWidth/2-450,y:values[1]+innerHeight*.88-490-12}})()`)
   await command('Input.dispatchMouseEvent', { type: 'mousePressed', ...dogPoint, button: 'left', clickCount: 1 })
   await command('Input.dispatchMouseEvent', { type: 'mouseReleased', ...dogPoint, button: 'left', clickCount: 1 })

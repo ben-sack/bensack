@@ -126,8 +126,9 @@ try {
   const still=await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`);await sleep(120)
   assert.equal(await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`),still,'pause is available with editor closed')
   await pointerClick('customize world')
-  const palettes={meadow:['cloud','rock','grass'],alpine:['cloud','rock','grass'],coastal:['cloud','driftwood','dune grass']}
-  for(const scene of ['meadow','alpine','coastal']){
+  const palettes={alpine:['cloud','rock','grass'],coastal:['cloud','driftwood','dune grass']}
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#world-settings button[aria-label$=" scene"]')).map(b=>b.getAttribute('aria-label'))`),['alpine scene','coastal scene'])
+  for(const scene of ['alpine','coastal']){
     await pointerClick(scene+' scene');await pressKey('Escape')
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#world-settings button[aria-label^="add "]')).map(b=>b.getAttribute('aria-label').slice(4))`),palettes[scene])
     assert.equal(await evaluate(`!!document.querySelector('details,select,input[type="checkbox"]')`),false,'no centralized item form')
@@ -199,8 +200,8 @@ try {
   await sleep(180)
   assert.equal(await evaluate('window.__editorPixelReads'),reads,'cached masks are not read back per frame')
   results.push({label:'keyboard selection/movement/deselection and cached alpha hit maps'})
-  // Three visual states in both themes, on all three scenes, with no editor card.
-  for(const scene of ['meadow','alpine','coastal']){
+  // Three visual states in both themes, on both scenes, with no editor card.
+  for(const scene of ['alpine','coastal']){
     await pointerClick(scene+' scene')
     for(const theme of ['light','dark']){
       await evaluate(`localStorage.setItem('theme','${theme}');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'${theme}'}))`);await sleep(350)
@@ -237,6 +238,17 @@ try {
   await pointerClick('add cloud');await waitFor(`!${tools}.hidden`);assert.equal(await evaluate(`${store}.settings.layers.sky`),true);await pointerClick('remove selected scenery')
   await pointerClick('add dune grass');await waitFor(`!${tools}.hidden`);assert.equal(await evaluate(`${store}.settings.layers.ground`),true);await pointerClick('remove selected scenery')
   results.push({label:'explicit additions remain visible with older hidden-layer saves'})
+  // Retired selections migrate once, including before the earlier coastal-default migration.
+  for(const marker of [true,false]){
+    const preserved=await evaluate(`(()=>{const d=${store};d.settings.scene='meadow';d.scenes.meadow.ground[0][1]=123;d.scenes.alpine.ground[0][1]=456;localStorage.setItem('sack.world-preview.scene.v1',JSON.stringify(d));${marker?"localStorage.setItem('sack.world-preview.coastal-default.v1','1')":"localStorage.removeItem('sack.world-preview.coastal-default.v1')"};return d.scenes})()`)
+    await command('Page.reload');await waitFor(ready)
+    await waitFor(`${data}.scene==='alpine'&&${store}.settings.scene==='alpine'`)
+    assert.deepEqual(await evaluate(`${store}.scenes`),preserved,'retired scene migration preserves all saved layouts')
+    await pointerClick('customize world')
+    assert.equal(await evaluate(`!!document.querySelector('[aria-label="meadow scene"]')`),false)
+    assert.equal(await evaluate(`document.querySelector('[aria-label="alpine scene"]').getAttribute('aria-pressed')`),'true')
+  }
+  results.push({label:'retired meadow selections migrate to alpine and preserve all layouts with either default-migration state'})
   for(const route of ['/','/work','/play','/craft','/craft/flow-field-i']){
     await command('Page.navigate',{url:base+route})
     await waitFor(`location.pathname===${JSON.stringify(route)}&&document.readyState==='complete'`)

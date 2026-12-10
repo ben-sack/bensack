@@ -122,8 +122,8 @@ try {
   await viewport(1710,986)
   await command('Page.navigate',{url:base+'/world-preview'});await waitFor(ready);await waitFor(`${phase}==='autonomous'`)
   await click('customize world');await click('pause world')
-  await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='meadow scene').click()`)
-  await waitFor(`document.querySelector('canvas[data-phase]').dataset.scene==='meadow'`)
+  await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='alpine scene').click()`)
+  await waitFor(`document.querySelector('canvas[data-phase]').dataset.scene==='alpine'`)
   await click('close')
   for(const [width,height] of [[1710,986],[1440,900],[900,900],[620,986],[390,844],[320,844],[667,400]]){
     await viewport(width,height);await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:width/2,y:10});await sleep(350)

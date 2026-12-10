@@ -58,7 +58,8 @@ test('sprite-aware hits ignore transparent padding and reflect with the image',a
 })
 test('scene palettes use approved native objects and cloud mirroring preserves legacy v1 records',async()=>{
   const {SCENE_ADDITIONS}=await import('../lib/world/scene-objects.mjs')
-  assert.deepEqual(SCENE_ADDITIONS.meadow,['cloud','boulder','grass'])
+  assert.deepEqual(SCENE_ADDITIONS.alpine,['cloud','boulder','grass'])
+  assert.equal(SCENE_ADDITIONS.meadow,undefined)
   assert.deepEqual(SCENE_ADDITIONS.coastal,['cloud','driftwood','coast-grass'])
   const {createModules}=await import('../lib/world/modules.mjs'),{createSceneEditor}=await import('../lib/world/scene-config.mjs')
   const {readFileSync}=await import('node:fs'),M=createModules()
@@ -77,4 +78,21 @@ test('scene palettes use approved native objects and cloud mirroring preserves l
   assert.equal(editor.validate(legacy).scenes.alpine.clouds[0].mirror,true)
   legacy.scenes.alpine.clouds[0].mirror=false
   assert.equal('mirror' in editor.validate(legacy).scenes.alpine.clouds[0],false)
+})
+
+test('retired meadow selections migrate to alpine without losing either saved layout',async()=>{
+  const {ACTIVE_SCENES,createSceneEditor}=await import('../lib/world/scene-config.mjs')
+  const {createModules}=await import('../lib/world/modules.mjs'),{readFileSync}=await import('node:fs')
+  assert.deepEqual(ACTIVE_SCENES,['alpine','coastal'])
+  const M=createModules(),manifest=JSON.parse(readFileSync(new URL('../public/sprite-world/coastal/manifest.json',import.meta.url)))
+  const editor=createSceneEditor(M.SpriteSceneEditor,manifest)
+  const scenes=Object.fromEntries(['meadow','alpine'].map(name=>[name,{...M.SpriteSceneEditor.clone(M.SpriteNature.SCENES[name]),rocks:[],clouds:[],birds:[]}]))
+  scenes.meadow.ground[0][1]=123;scenes.alpine.ground[0][1]=456
+  const saved={version:1,scenes,settings:{scene:'meadow'}},before=structuredClone(saved)
+  const canonical=editor.validate({...saved,settings:{scene:'alpine'}})
+  const migrated=editor.validate(saved)
+  assert.equal(migrated.settings.scene,'alpine');assert.deepEqual(migrated.scenes,canonical.scenes)
+  assert.equal(migrated.scenes.meadow.ground[0][1],123);assert.equal(migrated.scenes.alpine.ground[0][1],456)
+  assert.deepEqual(saved,before,'migration never mutates the source')
+  assert.deepEqual(editor.validate(migrated),migrated,'v1 round-trip retains the archived layout')
 })

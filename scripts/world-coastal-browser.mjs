@@ -176,10 +176,10 @@ try {
   await command('Page.reload');await waitFor(ready);await click('customize world');await click('pause world')
   assert.deepEqual(await evaluate(`${storage}.scenes.coastal.rocks[0]`),['driftwood',520,480,39,.92,1])
   assert.equal(await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='coastal scene').getAttribute('aria-pressed')`),'true')
-  for(const name of ['alpine','meadow','coastal']){
+  for(const name of ['alpine','coastal']){
     await setScene(name);await waitFor(`${storage}.settings.scene===${JSON.stringify(name)}`)
   }
-  results.push({label:'three scenes, object edits and reload persistence'})
+  results.push({label:'two scenes, object edits and reload persistence'})
 
   // Real old-format storage: retain customized alpine, migrate the new scene.
   await evaluate(`(()=>{const d=${storage};delete d.scenes.coastal;d.settings.scene='alpine';d.scenes.alpine.rocks[0][1]=711;localStorage.setItem('sack.world-preview.scene.v1',JSON.stringify(d));sessionStorage.setItem('sack.world-preview.intro.v1','1')})()`)
