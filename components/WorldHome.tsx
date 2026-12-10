@@ -7,6 +7,7 @@ import styles from './WorldPreview.module.css'
 import WorldEditorToolbar, { WorldIcon } from './WorldEditorToolbar'
 import { ACTIVE_SCENES, DEFAULT_SCENE } from '../lib/world/scene-config.mjs'
 import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
+import { useWorldAmbience } from '../lib/useWorldAmbience'
 
 const WorldBehaviorReview=dynamic(()=>import('./WorldBehaviorReview'),{ssr:false})
 
@@ -58,6 +59,7 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   const worldTheme = forcedTheme || resolvedTheme
   const dark = useRef(worldTheme === 'dark')
   const [status, setStatus] = useState<WorldStatus>({ ready: false, paused: false, scene: DEFAULT_SCENE })
+  useWorldAmbience(status)
   const [controls, setControls] = useState(false)
   const [review, setReview] = useState(false)
   const [reviewRock, setReviewRock] = useState<string>()
@@ -100,7 +102,7 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
     <SEO description="Engineer. Maker. Venice." canonicalPath="/" noIndex={preview} />
     {review && <WorldBehaviorReview runtime={runtime} status={status.behavior} paused={status.paused} selected={status.selected?.id || reviewRock} />}
     <div className={styles.world}>
-      <canvas ref={canvas} className={styles.canvas} data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
+      <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
       <p id="world-edit-help" className="vh" hidden={!controls}>Press Enter to select the next scene object, or Shift and Enter for the previous one. Arrow keys move the selection. Delete removes it. Escape deselects.</p>
       <span ref={nameTag} className={styles.nameTag} role="tooltip" hidden />
       <WorldEditorToolbar ref={selection} selected={selected} disabled={!controls || !!status.destination}
@@ -116,7 +118,7 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
           <span ref={perch} data-world-perch className={styles.perch}>{COPY.perch}</span>
         </p>
         <h1 className="vh">Ben Sack — Engineer at Databricks. Venice, California.</h1>
-      <div ref={customize} className={styles.customize}>
+      <div ref={customize} className={styles.customize} data-world-audio-interaction>
         {status.error && <p className={styles.error} role="status">{status.error}</p>}
         {status.ready && <>
           <div className={styles.toggleRow}>

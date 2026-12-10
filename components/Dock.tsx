@@ -6,6 +6,8 @@ import useSound from 'use-sound'
 import { CSS } from '@stitches/react'
 import { css, config } from '../stitches.config'
 import { useSoundEnabled } from '../lib/useSound'
+import { WORLD_AUDIO_INTENT } from '../lib/world/ambience.mjs'
+import { useWorldAudioState } from '../lib/worldAudioState'
 import { useChromeHidden } from '../lib/uiChrome'
 import { useColorToggle } from '../lib/useColor'
 import Box from './Box'
@@ -20,7 +22,7 @@ const jumpSpring = { damping: 19, stiffness: 250 }
 
 const INPUT_RANGE = [-240, -192, -120, 0, 120, 192, 240]
 const ITEM_SIZE = 36
-const OUTPUT_SIZE = [ITEM_SIZE, 40, 50, 64, 50, 40, ITEM_SIZE]
+const OUTPUT_SIZE = [ITEM_SIZE, 38, 46, 56, 46, 38, ITEM_SIZE]
 
 function interpolate(input: number[], output: number[], value: number) {
   const clampedValue = Math.max(input[0], Math.min(input[input.length - 1], value))
@@ -89,12 +91,13 @@ function Separator({ desktopOnly = false }: { desktopOnly?: boolean }) {
 interface DockItemProps {
   href?: string
   label: string
+  pressed?: boolean
   onClick?: (e: React.MouseEvent) => void
   children: React.ReactNode
   css?: CSS<typeof config>
 }
 
-function DockItem({ href, label, onClick, children, css: cssProp }: DockItemProps) {
+function DockItem({ href, label, pressed, onClick, children, css: cssProp }: DockItemProps) {
   const mouseX = useContext(MouseContext)
   const ref = useRef<HTMLButtonElement>(null)
   const router = useRouter()
@@ -204,6 +207,7 @@ function DockItem({ href, label, onClick, children, css: cssProp }: DockItemProp
       <motion.button
         ref={ref}
         aria-label={label}
+        aria-pressed={pressed}
         className={dockButtonCss({ css: cssProp })}
         style={{ width: size, height: size, top: y, position: 'relative' }}
         onMouseDown={() => y.set(8)}
@@ -318,6 +322,8 @@ function ThemeToggle() {
 function SoundToggle() {
   const [mounted, setMounted] = useState(false)
   const [soundEnabled, toggleSound] = useSoundEnabled()
+  const worldAudio = useWorldAudioState()
+  const soundOn = soundEnabled && (!worldAudio.mounted || worldAudio.authorized)
   const [hasToggled, setHasToggled] = useState(false)
   const [playEnable]  = useSound('/sounds/enable-sound.mp3',  { soundEnabled })
   const [playDisable] = useSound('/sounds/disable-sound.mp3', { soundEnabled })
@@ -328,11 +334,15 @@ function SoundToggle() {
   return (
     <DockItem
       label="Toggle sound"
-      onClick={() => {
+      pressed={soundOn}
+      onClick={(event) => {
+        if (!soundOn && event.isTrusted) window.dispatchEvent(new Event(WORLD_AUDIO_INTENT))
         setHasToggled(true)
-        if (soundEnabled) playDisable()
+        if (soundOn) playDisable()
         else playEnable()
-        toggleSound()
+        // A saved enabled preference can still be waiting for this visit's
+        // permission. The first click starts ambience instead of muting it.
+        if (soundOn || !soundEnabled) toggleSound()
       }}
     >
       <svg width="24" height="24" viewBox="0 0 18 18" fill="none">
@@ -340,12 +350,12 @@ function SoundToggle() {
           d="M8.25 3.75L4.5 6.75H1.5V11.25H4.5L8.25 14.25V3.75Z"
           fill="currentColor"
           style={{
-            animation: soundEnabled && hasToggled ? 'speakerWiggle 350ms ease' : 'none',
+            animation: soundOn && hasToggled ? 'speakerWiggle 350ms ease' : 'none',
             transformOrigin: '30% center',
           }}
         />
-        <path d="M14.3025 3.69751C15.7086 5.10397 16.4984 7.01128 16.4984 9.00001C16.4984 10.9887 15.7086 12.8961 14.3025 14.3025" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" style={{ transition: 'opacity 200ms ease', transitionDelay: soundEnabled ? '150ms' : '0ms', opacity: soundEnabled ? 1 : 0 }} />
-        <path d="M11.655 6.34501C12.358 7.04824 12.753 8.00189 12.753 8.99626C12.753 9.99063 12.358 10.9443 11.655 11.6475" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" style={{ transition: 'opacity 200ms ease', transitionDelay: soundEnabled ? '0ms' : '150ms', opacity: soundEnabled ? 1 : 0 }} />
+        <path d="M14.3025 3.69751C15.7086 5.10397 16.4984 7.01128 16.4984 9.00001C16.4984 10.9887 15.7086 12.8961 14.3025 14.3025" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" style={{ transition: 'opacity 200ms ease', transitionDelay: soundOn ? '150ms' : '0ms', opacity: soundOn ? 1 : 0 }} />
+        <path d="M11.655 6.34501C12.358 7.04824 12.753 8.00189 12.753 8.99626C12.753 9.99063 12.358 10.9443 11.655 11.6475" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" style={{ transition: 'opacity 200ms ease', transitionDelay: soundOn ? '0ms' : '150ms', opacity: soundOn ? 1 : 0 }} />
       </svg>
     </DockItem>
   )
