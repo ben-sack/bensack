@@ -125,11 +125,14 @@ try {
   await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='alpine scene').click()`)
   await waitFor(`document.querySelector('canvas[data-phase]').dataset.scene==='alpine'`)
   await click('close')
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#footer button')).map(b=>b.getAttribute('aria-label'))`),['Home','Work','Craft','Email','Toggle sound'])
+  assert.equal(await evaluate(`document.querySelector('#footer').getBoundingClientRect().height`),50)
+  assert.equal(await evaluate(`document.querySelector('#footer button').getBoundingClientRect().width`),36)
   for(const [width,height] of [[1710,986],[1440,900],[900,900],[620,986],[390,844],[320,844],[667,400]]){
     await viewport(width,height);await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:width/2,y:10});await sleep(350)
     await screenshot(`responsive-${width}`);await metrics(`responsive ${width}x${height}`)
     if(width>720)continue
-    for(const label of ['Home','Craft','Toggle theme']){
+    for(const label of ['Home','Craft','Email']){
       const point=await evaluate(`(()=>{const b=document.querySelector('#footer button[aria-label="${label}"]');const track=document.querySelector('#footer').lastElementChild;track.scrollLeft=Math.max(0,b.parentElement.offsetLeft-track.clientWidth/2);const r=b.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`)
       await command('Input.dispatchMouseEvent',{type:'mouseMoved',...point});await sleep(200)
       for(let follow=0;follow<3;follow++){const center=await evaluate(`(()=>{const r=document.querySelector('#footer button[aria-label=\"${label}\"]').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()`);await command('Input.dispatchMouseEvent',{type:'mouseMoved',...center});await sleep(150)}
@@ -149,16 +152,17 @@ try {
   // The extra scroll height must not intercept the world above the visible Dock.
   await viewport(390,844);await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:195,y:10});await sleep(350)
   assert.equal(await evaluate(`document.elementFromPoint(innerWidth/2,innerHeight-145)?.tagName`),'CANVAS')
-  // Exercise the shared theme action and its upward click bounce in the expanded track.
-  await evaluate(`document.querySelector('#footer button[aria-label="Toggle theme"]').click()`);await sleep(100)
+  // Theme preferences still apply while the Dock's theme control is hidden.
+  assert.equal(await evaluate(`!!document.querySelector('#footer button[aria-label="Toggle theme"],#footer button[aria-label="Add some color"],#footer button[aria-label="GitHub"]')`),false)
+  await evaluate(`localStorage.setItem('theme','dark');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'dark'}))`);await sleep(100)
   assert.equal(await evaluate(`localStorage.getItem('theme')`),'dark')
   await sleep(500);await screenshot('responsive-dark-390')
   await viewport(1710,986);await sleep(200);await screenshot('responsive-dark-1710')
-  results.push({label:'Dock theme toggle and clear world hit area',passed:true})
+  results.push({label:'hidden Dock controls, stored theme and clear world hit area',passed:true})
   // Inspect the actual 2x pixel buffer, not a 1x screenshot of Retina scenery.
   for (const dark of [true, false]) {
     if (!dark) {
-      await evaluate(`document.querySelector('#footer button[aria-label="Toggle theme"]').click()`)
+      await evaluate(`localStorage.setItem('theme','light');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'light'}))`)
       await sleep(500)
       assert.equal(await evaluate(`localStorage.getItem('theme')`), 'light')
     }

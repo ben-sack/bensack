@@ -19,7 +19,8 @@ const itemSpring = { damping: 40, stiffness: 500, mass: 1 }
 const jumpSpring = { damping: 19, stiffness: 250 }
 
 const INPUT_RANGE = [-240, -192, -120, 0, 120, 192, 240]
-const OUTPUT_SIZE = [40, 44, 56.56, 80, 56.56, 44, 40]
+const ITEM_SIZE = 36
+const OUTPUT_SIZE = [ITEM_SIZE, 40, 50, 64, 50, 40, ITEM_SIZE]
 
 function interpolate(input: number[], output: number[], value: number) {
   const clampedValue = Math.max(input[0], Math.min(input[input.length - 1], value))
@@ -65,19 +66,20 @@ const dockButtonCss = css({
 })
 
 // ─── Separator ─────────────────────────────────────────────────────────────
-function Separator() {
+function Separator({ desktopOnly = false }: { desktopOnly?: boolean }) {
   return (
     <Box
       as="hr"
       css={{
         opacity: 1,
-        height: 36,
+        height: 30,
         width: 1,
         background: '$grayA6',
         border: 0,
         flexShrink: 0,
         WebkitMaskImage:
           'linear-gradient(0deg, transparent, #fff 16px, #fff calc(100% - 16px), transparent)',
+        ...(desktopOnly ? { '@mobile': { display: 'none' }, '@touch': { display: 'none' } } : {}),
       }}
     />
   )
@@ -107,7 +109,7 @@ function DockItem({ href, label, onClick, children, css: cssProp }: DockItemProp
     if (isInternal && href) router.prefetch(href)
   }, [isInternal, href, router])
 
-  const size = useSpring(40, itemSpring)
+  const size = useSpring(ITEM_SIZE, itemSpring)
   const y = useSpring(0, jumpSpring)
 
   async function handleClick(e: React.MouseEvent) {
@@ -134,7 +136,7 @@ function DockItem({ href, label, onClick, children, css: cssProp }: DockItemProp
       const newSize = interpolate(INPUT_RANGE, OUTPUT_SIZE, distance)
       size.set(newSize)
     } else {
-      size.set(40)
+      size.set(ITEM_SIZE)
     }
   }, [mouseX, size])
 
@@ -492,8 +494,8 @@ export default function Dock() {
         display: 'flex',
         ai: 'flex-end',
         width: 'auto',
-        height: 58,
-        px: 8,
+        height: 50,
+        px: 6,
         position: 'fixed',
         background: 'rgba(255, 255, 255, 0.7)',
         bs: '$large',
@@ -506,7 +508,6 @@ export default function Dock() {
         '.dark &': { background: 'rgba(22, 22, 22, 0.8)' },
         '@mobile': { maxWidth: 'calc(100vw - 24px)' },
         '@media (max-width: 374px)': {
-          width: 'calc(100% - 69px)',
           top: 'unset',
           bottom: 0,
         },
@@ -545,12 +546,12 @@ export default function Dock() {
         css={{
           display: 'flex',
           ai: 'flex-end',
-          gap: '8px',
+          gap: '6px',
           width: '100%',
-          py: 8,
+          py: 6,
           '@mobile': {
             // Keep horizontal scrolling, with room above it for magnification,
-            // click bounce and labels. The footer's visible shell stays 58px.
+            // click bounce and labels. The footer's visible shell stays 50px.
             height: '152px',
             marginTop: '-80px',
             overflowX: 'auto',
@@ -588,25 +589,24 @@ export default function Dock() {
 
           <Separator />
 
-          <DockItem href="https://github.com/ben-sack" label="GitHub">
+          {/* <DockItem href="https://github.com/ben-sack" label="GitHub">
             <GitHubIcon />
-          </DockItem>
+          </DockItem> */}
 
           <DockItem href="mailto:contact@bensack.io" label="Email">
             <MailIcon />
           </DockItem>
 
-          <Separator />
-
-          <ColorToggle />
+          {/* <ColorToggle />
 
           <DockItem
             label="Toggle theme"
             onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
           >
             <ThemeToggle />
-          </DockItem>
+          </DockItem> */}
 
+          <Separator desktopOnly />
           <SoundToggle />
         </MouseContext.Provider>
       </Box>
