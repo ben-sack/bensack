@@ -54,8 +54,9 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const perch = useRef<HTMLSpanElement>(null)
   const runtime = useRef<Runtime | null>(null)
-  const { resolvedTheme } = useTheme()
-  const dark = useRef(resolvedTheme === 'dark')
+  const { resolvedTheme, forcedTheme } = useTheme()
+  const worldTheme = forcedTheme || resolvedTheme
+  const dark = useRef(worldTheme === 'dark')
   const [status, setStatus] = useState<WorldStatus>({ ready: false, paused: false, scene: DEFAULT_SCENE })
   const [controls, setControls] = useState(false)
   const [review, setReview] = useState(false)
@@ -85,9 +86,9 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   }, [])
 
   useEffect(() => {
-    dark.current = resolvedTheme === 'dark'
+    dark.current = worldTheme === 'dark'
     runtime.current?.setTheme(dark.current)
-  }, [resolvedTheme])
+  }, [worldTheme])
 
   useEffect(() => {
     runtime.current?.setEditing(controls)

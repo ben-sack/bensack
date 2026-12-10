@@ -40,8 +40,11 @@ Existing saved layouts, the original v1 scene key, entrance session guard and
 ASCII `sf:*` preferences are preserved. Old ASCII preferences cannot choose the
 new homepage's scene. Customizing or switching scenes does not discard layouts.
 
-Ben and Andy continue using light artwork in either theme. Backgrounds, scenery,
-weather and UI retain normal theme switching. Reduced motion still starts a
+Home and preview force a light sketchbook theme: Ben, Andy, scenery and paper
+stay light, with dark text and a light Dock for contrast. The route-level theme
+override does not change the stored theme preference; other pages restore the
+visitor's chosen or system theme. The runtime follows the effective forced
+theme, including weather and editor overlays. Reduced motion still starts a
 static world; the public homepage has no playback control. Development playback
 controls remain on the separate preview route.
 

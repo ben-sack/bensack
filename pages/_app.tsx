@@ -46,7 +46,7 @@ export default function App({ Component, pageProps }: AppProps) {
         <link rel="preload" href="/X-Medium.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </Head>
 
-        <ThemeProvider disableTransitionOnChange attribute="class" value={{ dark: darkTheme.className }}>
+        <ThemeProvider disableTransitionOnChange attribute="class" value={{ dark: darkTheme.className }} forcedTheme={route === '/' || route === '/world-preview' ? 'light' : undefined}>
         {route !== '/' && route !== '/world-preview' && route !== '/archive/ascii' && route !== '/play' && route !== '/genart' && route !== '/craft' && route !== '/craft/[slug]' && (
           <div style={{ opacity: 0.13, pointerEvents: 'none' }}>
             <SignalField mode="density" maxFps={24} fullControls={false} />
