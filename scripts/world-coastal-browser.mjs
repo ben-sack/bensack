@@ -115,10 +115,10 @@ try {
   const actor=`document.querySelector('canvas[data-phase]').dataset.actor`
   const action=`document.querySelector('canvas[data-phase]').dataset.activity`
   const setScene=value=>evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')===${JSON.stringify(value+' scene')}).click()`)
-  const selectObject=id=>evaluate(`(()=>{const s=document.querySelector('[aria-label="scenery object"]');s.value=${JSON.stringify(id)};s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+  const selectObject=id=>evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.selectObject(${JSON.stringify(id)})`)
   const range=(label,value)=>evaluate(`(()=>{const e=document.querySelector('[aria-label=${JSON.stringify(label)}]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${value});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()`)
   async function seatAndWatch(label){
-    await click('sit on object');await click('close')
+    await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.seatObject('rocks:0')`);await click('close')
     let minY=490,samples=[]
     for(let i=0;i<240;i++){
       const sample=await evaluate(`({actor:${actor},action:${action}})`)
@@ -149,28 +149,28 @@ try {
   const after=await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`)
   assert.notEqual(before,after,'ambient scene animates')
   await evaluate('window.__coastalFast=true')
-  await click('customize world');await evaluate(`document.querySelector('details').open=true`);await selectObject('rocks:0')
+  await click('customize world');await selectObject('rocks:0')
   await seatAndWatch('coastal-default-log-seat')
   await waitFor(`${action}==='ledgeStandUp'`,18000)
   await waitFor(`${actor}.endsWith('490.0,idle')`,10000)
   results.push({label:'default log stand-up and descent'})
 
-  await click('customize world');await evaluate(`document.querySelector('details').open=true`);await selectObject('rocks:0')
-  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.updateObject('rocks:0',{x:520,y:480})`);await range('object size',45)
-  await evaluate(`Array.from(document.querySelectorAll('label')).find(l=>l.textContent.trim()==='mirror').querySelector('input').click()`)
+  await click('customize world');await selectObject('rocks:0')
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.updateObject('rocks:0',{x:520,y:480})`);await range('scale selected object',45)
+  await click('flip selected object horizontally')
   const custom=await evaluate(`${storage}.scenes.coastal.rocks[0]`)
   assert.deepEqual(custom,['driftwood',520,480,45,.92,1])
   await seatAndWatch('coastal-moved-mirrored-log-seat')
   // Editing an occupied support releases the actor instead of keeping a stale seat.
-  await click('customize world');await evaluate(`document.querySelector('details').open=true`);await range('object size',39)
+  await click('customize world');await selectObject('rocks:0');await range('scale selected object',39)
   await waitFor(`${actor}.includes('490.0')`)
   assert.notEqual(await evaluate(action),'ledgeDangle')
   await click('pause world')
   await click('add driftwood')
   await waitFor(`${storage}.scenes.coastal.rocks.length===3`)
-  await click('remove object');assert.equal(await evaluate(`${storage}.scenes.coastal.rocks.length`),2)
+  await click('remove selected scenery');assert.equal(await evaluate(`${storage}.scenes.coastal.rocks.length`),2)
   await click('add dune grass');await waitFor(`${storage}.scenes.coastal.ground.length===6`)
-  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.updateObject(document.querySelector('[aria-label=\"scenery object\"]').value,{x:600})`)
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.updateObject('ground:5',{x:600})`)
   assert.equal(await evaluate(`${storage}.scenes.coastal.ground.at(-1)[1]`),600)
   await click('close')
   await command('Page.reload');await waitFor(ready);await click('customize world');await click('pause world')

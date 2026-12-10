@@ -105,92 +105,143 @@ try {
     results.push({ label, ...value })
     return value
   }
+  await command('Page.addScriptToEvaluateOnNewDocument',{source:`sessionStorage.setItem('sack.world-preview.intro.v1','1');(()=>{const read=CanvasRenderingContext2D.prototype.getImageData;window.__editorPixelReads=0;CanvasRenderingContext2D.prototype.getImageData=function(...args){if(new Error().stack.includes('scenery-edit'))window.__editorPixelReads++;return read.apply(this,args)}})()`})
   const data=`document.querySelector('canvas[data-phase]').dataset`
-  const storage=`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1'))`
-  const button=label=>`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(label)}||b.getAttribute('aria-label')===${JSON.stringify(label)})`
+  const store=`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1'))`
+  const tools=`document.querySelector('[aria-label="selected scenery"]')`
+  const btn=label=>`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')===${JSON.stringify(label)}||b.textContent.trim()===${JSON.stringify(label)})`
   async function pointerClick(label){
-    const p=await evaluate(`(()=>{const b=${button(label)};if(!b)throw Error('Missing '+${JSON.stringify(label)});b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,t=document.elementFromPoint(x,y);if(!b.contains(t))throw Error('Blocked button '+${JSON.stringify(label)});return{x,y}})()`)
+    const p=await evaluate(`(()=>{const b=${btn(label)};if(!b)throw Error('Missing '+${JSON.stringify(label)});const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!b.contains(document.elementFromPoint(x,y)))throw Error('Blocked '+${JSON.stringify(label)});return{x,y}})()`)
     await command('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1})
     await command('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})
   }
-  async function checkLayout(label){
-    const layout=await evaluate(`(()=>{const copy=document.querySelector('p[class*=copy]').getBoundingClientRect(),toggle=${button('customize world')}.getBoundingClientRect(),panel=document.querySelector('#world-settings'),r=panel?.getBoundingClientRect();return{copy:copy.toJSON(),toggle:toggle.toJSON(),panel:r?.toJSON(),scroll:document.documentElement.scrollWidth,width:innerWidth,panelBackground:panel&&getComputedStyle(panel).backgroundColor,panelBorder:panel&&getComputedStyle(panel).borderTopWidth,checks:document.querySelectorAll('#world-settings input[type=checkbox]').length}})()`)
-    assert.equal(layout.scroll,layout.width,label+': no horizontal overflow')
-    assert.ok(layout.toggle.y>=layout.copy.bottom&&layout.toggle.y<layout.copy.bottom+70,label+': immediately below home copy')
-    if(layout.panel){assert.ok(layout.panel.bottom<height,'panel stays in viewport');assert.equal(layout.panelBorder,'0px')}
-    results.push({label,...layout})
+  const mouse=(type,p,held=false)=>command('Input.dispatchMouseEvent',{type,...p,button:'left',buttons:held?1:0,clickCount:1})
+  async function pressKey(key){await command('Input.dispatchKeyEvent',{type:'keyDown',key,code:key});await command('Input.dispatchKeyEvent',{type:'keyUp',key,code:key})}
+  const scale=value=>evaluate(`(()=>{const e=document.querySelector('[aria-label="scale selected object"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${value});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+  let width=1440,height=900
+  await viewport(width,height);await command('Page.navigate',{url:base+'/world-preview'});await waitFor(ready)
+  assert.equal(await evaluate('window.__editorPixelReads'),0,'no sprite reads outside editing')
+  await screenshot('minimal-editor-normal-coastal-light')
+  await pointerClick('pause world')
+  const still=await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`);await sleep(120)
+  assert.equal(await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`),still,'pause is available with editor closed')
+  await pointerClick('customize world')
+  const palettes={meadow:['cloud','rock','grass'],alpine:['cloud','rock','grass'],coastal:['cloud','driftwood','dune grass']}
+  for(const scene of ['meadow','alpine','coastal']){
+    await pointerClick(scene+' scene');await pressKey('Escape')
+    assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#world-settings button[aria-label^="add "]')).map(b=>b.getAttribute('aria-label').slice(4))`),palettes[scene])
+    assert.equal(await evaluate(`!!document.querySelector('details,select,input[type="checkbox"]')`),false,'no centralized item form')
+    const chrome=await evaluate(`(()=>{const s=getComputedStyle(document.querySelector('#world-settings'));return{background:s.backgroundColor,border:s.borderTopWidth,shadow:s.boxShadow}})()`)
+    assert.deepEqual(chrome,{background:'rgba(0, 0, 0, 0)',border:'0px',shadow:'none'})
+    await screenshot('minimal-editor-enabled-'+scene+'-light')
+    const baseline=await evaluate(store)
+    for(const label of palettes[scene]){
+      const layer=label==='cloud'?'clouds':['rock','driftwood'].includes(label)?'rocks':'ground'
+      const count=baseline.scenes[scene][layer].length
+      await pointerClick('add '+label);await waitFor(`${store}.scenes.${scene}.${layer}.length===${count+1}`)
+      await waitFor(`!${tools}.hidden`)
+      assert.equal(await evaluate(`${tools}.textContent.trim()`),'','context controls have no headings or instructions')
+      assert.equal(await evaluate(`${tools}.querySelectorAll('button').length`),2)
+      const original=await evaluate(`${store}.scenes.${scene}.${layer}.at(-1)`)
+      const value=label==='cloud'?48:label==='rock'?32:44
+      await scale(value)
+      const resized=await evaluate(`${store}.scenes.${scene}.${layer}.at(-1)`)
+      assert.equal(layer==='clouds'?resized.h:resized[3],value)
+      assert.equal(layer==='clouds'?resized.x:resized[1],layer==='clouds'?original.x:original[1],'scaling preserves position')
+      await pointerClick('flip selected object horizontally')
+      const flipped=await evaluate(`${store}.scenes.${scene}.${layer}.at(-1)`)
+      assert.ok(layer==='clouds'?flipped.mirror:flipped[5])
+      assert.equal(layer==='clouds'?flipped.x:flipped[1],layer==='clouds'?original.x:original[1],'flipping preserves position')
+      await screenshot('minimal-editor-selected-'+scene+'-'+label.replace(' ','-')+'-light')
+      await pointerClick('remove selected scenery');assert.equal(await evaluate(`${tools}.hidden`),true)
+      assert.equal(await evaluate(`${store}.scenes.${scene}.${layer}.length`),count)
+    }
+    assert.deepEqual(await evaluate(`${store}.scenes.${scene}`),baseline.scenes[scene],'transform/delete round trip leaves original layout intact')
+    results.push({label:scene+': palette, add/select, immediate scale, flip, delete and unchanged original layout'})
   }
-  let height=900
-  await viewport(1440,900);await command('Page.navigate',{url:base+'/world-preview'});await waitFor(ready)
-  await checkLayout('desktop collapsed')
-  await screenshot('customize-inline-collapsed-light')
-  await pointerClick('customize world');await pointerClick('pause world')
-  await checkLayout('desktop expanded')
-  assert.equal(await evaluate(`document.querySelectorAll('#world-settings input[type=checkbox]').length`),0,'no companion removal control')
-  await pointerClick('alpine scene')
-  const before=await evaluate(storage),count=before.scenes.alpine.clouds.length
-  await pointerClick('add cloud');await waitFor(`${storage}.scenes.alpine.clouds.length===${count+1}`)
-  await evaluate(`document.querySelector('details').open=true`)
-  assert.ok(await evaluate(`document.querySelector('[aria-label="scenery object"]').value.startsWith('cloud:')`))
-  async function range(label,value){await evaluate(`(()=>{const e=document.querySelector('[aria-label="'+${JSON.stringify(label)}+'"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${value});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()`)}
-  await range('object size',53)
-  await evaluate(`(()=>{const s=document.querySelector('[aria-label="cloud weather"]');s.value='rain';s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
-  await evaluate(`document.querySelector('details').open=false`)
-  const initial=await evaluate(`${storage}.scenes.alpine.clouds.at(-1)`)
-  const from={x:initial.x*1440/900,y:initial.y+900*.88-490-initial.h/2}
-  const to={x:610*1440/900,y:190+900*.88-490-initial.h/2}
-  await command('Input.dispatchMouseEvent',{type:'mousePressed',...from,button:'left',clickCount:1})
-  await command('Input.dispatchMouseEvent',{type:'mouseMoved',...to,button:'left',buttons:1})
-  await command('Input.dispatchMouseEvent',{type:'mouseReleased',...to,button:'left',clickCount:1})
-  const added=await evaluate(`${storage}.scenes.alpine.clouds.at(-1)`)
-  assert.ok(Math.abs(added.x-610)<1);assert.ok(Math.abs(added.y-190)<1);assert.equal(added.h,53);assert.equal(added.weather.type,'rain')
-  await screenshot('customize-inline-cloud-editor')
-  await pointerClick('customize world')
-  const p={x:610*1440/900,y:190+900*.88-490-53/2}
-  await command('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1})
-  await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:p.x+40,y:p.y+12,button:'left',buttons:1})
-  await command('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x+40,y:p.y+12,button:'left',clickCount:1})
-  assert.ok(await evaluate(`${storage}.scenes.alpine.clouds.at(-1).x>620`),'new clouds drag and persist')
-  await evaluate(`(()=>{const d=${storage};d.settings.dog=false;localStorage.setItem('sack.world-preview.scene.v1',JSON.stringify(d))})()`);
-  await command('Page.reload');await waitFor(ready);await pointerClick('customize world');await pointerClick('pause world')
-  await evaluate(`document.querySelector('details').open=true;const s=document.querySelector('[aria-label="scenery object"]');s.value=Array.from(s.options).filter(o=>o.value.startsWith('cloud:')).at(-1).value;s.dispatchEvent(new Event('change',{bubbles:true}))`)
-  assert.equal(await evaluate(`document.querySelector('[aria-label="cloud weather"]').value`),'rain','cloud weather restores')
+  // A native pointer gesture on the slider never becomes an object drag.
+  await pointerClick('add driftwood');const log=await evaluate(`${store}.scenes.coastal.rocks.at(-1)`)
+  const track=await evaluate(`document.querySelector('[aria-label="scale selected object"]').getBoundingClientRect().toJSON()`)
+  await mouse('mousePressed',{x:track.x+track.width*.35,y:track.y+track.height/2})
+  await mouse('mouseMoved',{x:track.x+track.width*.7,y:track.y+track.height/2},true)
+  assert.equal(await evaluate(`${tools}.hidden`),false,'native scale control never starts a scene drag')
+  await mouse('mouseReleased',{x:track.x+track.width*.7,y:track.y+track.height/2})
+  assert.equal(await evaluate(`${store}.scenes.coastal.rocks.at(-1)[1]`),log[1]);await pointerClick('remove selected scenery')
+  // Cloud mirror is an optional backward-compatible field and survives reload.
+  await pointerClick('add cloud');await pointerClick('flip selected object horizontally')
+  const cloud=await evaluate(`${store}.scenes.coastal.clouds.at(-1)`)
+  await command('Page.reload');await waitFor(ready);await pointerClick('pause world');await pointerClick('customize world')
+  assert.equal(await evaluate(`${store}.scenes.coastal.clouds.at(-1).mirror`),true)
+  const p={x:cloud.x*width/900,y:cloud.y+height*.88-490-cloud.h/2}
+  await mouse('mousePressed',p);await mouse('mouseReleased',p);await waitFor(`!${tools}.hidden`)
+  assert.equal(await evaluate(`${btn('flip selected object horizontally')}.getAttribute('aria-pressed')`),'true')
+  await pressKey('Escape');assert.equal(await evaluate(`${tools}.hidden`),true)
+  // Transparent cloud padding is not an interactive rectangle.
+  const aspect=await evaluate(`(async()=>{const m=await(await fetch('/sprite-world/ambient/manifest.json')).json();const a=m.assets['${cloud.name}'];return a.width/a.height})()`)
+  const corner={x:p.x-cloud.h*aspect/2+1,y:cloud.y+height*.88-490-cloud.h+1}
+  await mouse('mouseMoved',corner)
+  assert.equal(await evaluate(`document.querySelector('canvas[data-phase]').style.cursor`),'default')
+  await mouse('mousePressed',corner);await mouse('mouseReleased',corner);assert.equal(await evaluate(`${tools}.hidden`),true)
+  await mouse('mousePressed',p);await mouse('mouseReleased',p);await waitFor(`!${tools}.hidden`)
   await pointerClick('remove selected scenery')
-  assert.deepEqual(await evaluate(`${storage}.scenes.alpine.clouds`),before.scenes.alpine.clouds,'remove restores exact original cloud configuration')
-  assert.deepEqual(await evaluate(`${storage}.scenes.coastal`),before.scenes.coastal,'other scenes are untouched')
-  assert.equal(await evaluate(`${storage}.settings.dog`),true,'old disabled companion saves return Andy to the world')
-  results.push({label:'cloud creation, position/size/weather edits, dragging, reload and removal preserve scene data; Andy remains enabled'})
-  await pointerClick('add driftwood');await waitFor(`${storage}.scenes.alpine.rocks.length===${before.scenes.alpine.rocks.length+1}`)
-  await range('object size',44);await pointerClick('remove selected scenery')
-  await pointerClick('add dune grass');await waitFor(`${storage}.scenes.alpine.ground.length===${before.scenes.alpine.ground.length+1}`)
-  await pointerClick('remove selected scenery')
-  results.push({label:'driftwood and dune grass creation, editing and removal'})
-  await pointerClick('customize world')
-  for(const [width,h] of [[1440,900],[390,844],[320,740],[667,400]]){
-    height=h;await viewport(width,h);await sleep(100)
+  results.push({label:'native slider isolation, cloud flip persistence and sprite-aware transparent padding'})
+  // Keyboard selection remains available without a visible selection dropdown.
+  await evaluate(`document.querySelector('canvas[data-phase]').focus()`);await pressKey('Enter');await waitFor(`!${tools}.hidden`)
+  const beforeKeys=await evaluate(`${store}.scenes.coastal.clouds[0].x`)
+  await pressKey('ArrowRight');assert.ok(await evaluate(`${store}.scenes.coastal.clouds[0].x`)>beforeKeys)
+  await evaluate(`document.querySelector('[aria-label=\"scale selected object\"]').focus()`);await pressKey('Escape');assert.equal(await evaluate(`${tools}.hidden`),true,'Escape also deselects from the contextual slider')
+  await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',modifiers:8})
+  await command('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',modifiers:8})
+  assert.equal(Number(await evaluate(`document.querySelector('[aria-label=\"scale selected object\"]').value`)),await evaluate(`${store}.scenes.coastal.rocks.at(-1)[3]`),'reverse keyboard selection starts with the last item')
+  await pressKey('Escape')
+  const reads=await evaluate('window.__editorPixelReads');
+  if(await evaluate(`!!document.querySelector('canvas[data-phase]').__worldPreview`))assert.ok(reads>0,'development run observes initial mask construction')
+  await sleep(180)
+  assert.equal(await evaluate('window.__editorPixelReads'),reads,'cached masks are not read back per frame')
+  results.push({label:'keyboard selection/movement/deselection and cached alpha hit maps'})
+  // Three visual states in both themes, on all three scenes, with no editor card.
+  for(const scene of ['meadow','alpine','coastal']){
+    await pointerClick(scene+' scene')
     for(const theme of ['light','dark']){
-      await evaluate(`localStorage.setItem('theme','${theme}');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'${theme}'}))`);await sleep(80)
-      await checkLayout(width+' '+theme+' collapsed')
-      await pointerClick('customize world');await sleep(220);await checkLayout(width+' '+theme+' expanded')
-      await pointerClick('coastal scene');await pointerClick('alpine scene')
-      await screenshot('customize-inline-'+width+'-'+theme)
-      await pointerClick('customize world')
+      await evaluate(`localStorage.setItem('theme','${theme}');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'${theme}'}))`);await sleep(350)
+      await screenshot('minimal-editor-enabled-'+scene+'-'+theme)
+      await pointerClick('customize world');await screenshot('minimal-editor-normal-'+scene+'-'+theme)
+      await pointerClick('customize world');await pointerClick('add cloud');await screenshot('minimal-editor-selected-'+scene+'-'+theme);await pointerClick('remove selected scenery')
     }
   }
-  // Keyboard toggling and reduced motion keep hidden controls out of the tab order.
-  await evaluate(`${button('customize world')}.focus()`)
-  await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'})
-  await command('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13})
-  await waitFor(`${button('customize world')}.getAttribute('aria-expanded')==='true'`,3000)
+  // At edges and after resize, the one toolbar always stays within the viewport.
+  for(const [w,h] of [[390,844],[320,740],[667,400],[1440,900]]){
+    width=w;height=h;await viewport(w,h);await sleep(120)
+    await pointerClick('add cloud');const c=await evaluate(`${store}.scenes.coastal.clouds.at(-1)`)
+    const start={x:c.x*w/900,y:c.y+h*.88-490-c.h/2}
+    await mouse('mousePressed',start);await mouse('mouseMoved',{x:w-2,y:start.y+30},true)
+    assert.equal(await evaluate(`${tools}.hidden`),true,'toolbar gets out of the way while dragging')
+    await mouse('mouseReleased',{x:w-2,y:start.y+30});await waitFor(`!${tools}.hidden`)
+    const r=await evaluate(`${tools}.getBoundingClientRect().toJSON()`)
+    assert.ok(r.left>=7.5&&r.right<=w-7.5&&r.top>=7.5&&r.bottom<=h-7.5,'toolbar never clips at '+w)
+    assert.equal(await evaluate('document.documentElement.scrollWidth'),w)
+    await screenshot('minimal-editor-edge-'+w)
+    await pointerClick('remove selected scenery')
+  }
   await pointerClick('customize world')
-  assert.equal(await evaluate(`!!document.querySelector('#world-settings')`),false)
-  await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
-  await pointerClick('customize world');await pointerClick('coastal scene');await pointerClick('alpine scene')
-  assert.equal(await evaluate(data+".destination"),'')
+  assert.equal(await evaluate(`${tools}.hidden`),true);assert.equal(await evaluate(`!!document.querySelector('#world-settings')`),false)
+  // Inactive editing cannot move props, even with a pointer drag over one.
+  const frozen=await evaluate(`localStorage.getItem('sack.world-preview.scene.v1')`)
+  await mouse('mousePressed',{x:390*width/900,y:height*.88-20});await mouse('mouseMoved',{x:390*width/900+50,y:height*.88-20},true);await mouse('mouseReleased',{x:390*width/900+50,y:height*.88-20})
+  assert.equal(await evaluate(`localStorage.getItem('sack.world-preview.scene.v1')`),frozen)
+  await pointerClick('resume world');await sleep(150);await pointerClick('pause world')
+  results.push({label:'all scenes/themes and normal/empty/selected states, edge placement, resize and independent pause'})
+  // Explicit insertion reveals an older hidden sky/ground layer rather than creating invisible objects.
+  await evaluate(`(()=>{const d=${store};d.settings.layers.sky=false;d.settings.layers.ground=false;localStorage.setItem('sack.world-preview.scene.v1',JSON.stringify(d))})()`)
+  await command('Page.reload');await waitFor(ready);await pointerClick('pause world');await pointerClick('customize world')
+  await pointerClick('add cloud');await waitFor(`!${tools}.hidden`);assert.equal(await evaluate(`${store}.settings.layers.sky`),true);await pointerClick('remove selected scenery')
+  await pointerClick('add dune grass');await waitFor(`!${tools}.hidden`);assert.equal(await evaluate(`${store}.settings.layers.ground`),true);await pointerClick('remove selected scenery')
+  results.push({label:'explicit additions remain visible with older hidden-layer saves'})
   for(const route of ['/','/work','/play','/craft','/craft/flow-field-i']){
     await command('Page.navigate',{url:base+route})
     await waitFor(`location.pathname===${JSON.stringify(route)}&&document.readyState==='complete'`)
     assert.equal(await evaluate(`!!document.querySelector('canvas[data-phase]')`),false)
+    if(route==='/'){await waitFor(`!!document.querySelector('#footer button')`);await sleep(250);await screenshot('minimal-original-home-reference')}
   }
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   writeFileSync(join(output,'customization-browser-results.json'),JSON.stringify({base,results,errors,failures,existingRoutes:true},null,2))

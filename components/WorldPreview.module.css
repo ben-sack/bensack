@@ -73,88 +73,51 @@
   color: var(--colors-gray10);
   pointer-events: auto;
 }
-.customize button, .customize select { font: inherit; letter-spacing: inherit; color: inherit; }
-.customize button {
-  background: transparent;
-  border: 0;
-  padding: 4px 0;
-  min-height: 32px;
-  cursor: pointer;
-  transition: color 150ms ease;
-}
+.customize button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 32px; cursor: pointer; }
 .customize button:hover, .customize button[aria-pressed="true"], .toggle[aria-expanded="true"] { color: var(--colors-gray12); }
-.customize button:disabled { opacity: .45; cursor: default; }
-.customize :focus-visible { outline: 1px solid var(--colors-gray11); outline-offset: 4px; }
+.customize button:disabled { opacity: .4; cursor: default; }
+.customize :focus-visible, .selectionTools :focus-visible { outline: 1px solid var(--colors-gray11); outline-offset: 3px; }
+.canvas:focus-visible { outline: 1px solid var(--colors-gray5); outline-offset: -4px; }
 .toggleRow, .controlRow { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
 .rowLabel { display: inline-block; width: 28px; flex-shrink: 0; color: var(--colors-gray8); }
-.pause { margin-left: 8px; }
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-width: 360px;
-  background: var(--colors-gray1);
-  box-shadow: 0 8px 14px 12px var(--colors-gray1);
-  max-height: min(440px, max(96px, calc(88dvh - 260px)));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  padding: 0 8px 4px 0;
-  animation: controls-in 180ms ease both;
-}
-@keyframes controls-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-.additions, .sceneryEditor fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.additions:disabled, .sceneryEditor fieldset:disabled { opacity: .55; }
-.sceneryEditor { margin-left: 40px; }
-.sceneryEditor summary { min-height: 32px; align-content: center; cursor: pointer; width: fit-content; }
-.sceneryEditor summary:hover { color: var(--colors-gray12); }
-.sceneryEditor fieldset { display: flex; flex-direction: column; gap: 4px; max-width: 340px; }
-.panel label { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 36px; }
-.panel select { background: var(--colors-gray1); border: 0; border-radius: 0; padding: 6px 0; min-width: 0; max-width: 180px; }
-.panel input[type="range"] { width: min(120px, 40%); accent-color: var(--colors-gray11); min-height: 36px; }
-.objectActions { display: flex; flex-wrap: wrap; column-gap: 20px; }
-.notice, .hint { margin: 0 0 0 40px; line-height: 1.5; max-width: 300px; }
-.hint { margin-left: 0; }
-.mirror input { width: 16px; height: 16px; accent-color: var(--colors-gray11); }
+.customize .pause { display: inline-flex; align-items: center; justify-content: center; width: 32px; margin-left: 0; }
+.editorRows { display: flex; flex-direction: column; gap: 2px; }
+.additions { border: 0; padding: 0; margin: 0; min-width: 0; }
+.notice { margin: 0 0 0 40px; line-height: 1.5; max-width: 300px; }
 .error { max-width: 300px; line-height: 1.5; }
-@media (max-width: 639px) {
-  .copy { font-size: 18px; line-height: 27px; }
-  .customize button, .sceneryEditor summary, .panel label, .panel input[type="range"] { min-height: 44px; }
-  .toggleRow, .controlRow { column-gap: 10px; }
-  .rowLabel { width: 30px; }
-  .pause { margin-left: 0; }
-  .panel { padding-right: 4px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .panel { animation: none; }
-  .customize button { transition: none; }
-}
-
 .selectionTools {
   position: absolute;
   z-index: 4;
   transform: translate(-50%, -100%);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 188px;
+  width: 176px;
+  height: 36px;
   box-sizing: border-box;
-  padding: 2px 8px;
-  gap: 8px;
-  border: 1px solid var(--colors-gray4);
+  padding: 2px 6px;
+  gap: 4px;
+  border: 1px solid var(--colors-gray3);
   border-radius: 5px;
   background: var(--colors-gray1);
-  color: var(--colors-gray11);
+  color: var(--colors-gray10);
   font: 11px/16px var(--fonts-body);
   pointer-events: auto;
-  touch-action: none;
-  user-select: none;
 }
 .selectionTools[hidden] { display: none; }
-.selectionTools span { cursor: grab; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.selectionTools button { padding: 4px; min-height: 32px; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
-.selectionTools button:hover { color: var(--colors-gray12); }
-.selectionTools button:focus-visible { outline: 1px solid var(--colors-gray11); outline-offset: 1px; }
+.selectionTools button { flex: 0 0 32px; display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
+.selectionTools button:hover, .selectionTools button[aria-pressed="true"] { color: var(--colors-gray12); }
+.selectionTools button:disabled { opacity: .4; cursor: default; }
+.scale { appearance: none; -webkit-appearance: none; background: transparent; width: 84px; min-width: 0; height: 32px; margin: 0 6px 0 2px; cursor: ew-resize; }
+.scale::-webkit-slider-runnable-track { height: 2px; background: var(--colors-gray6); border-radius: 1px; }
+.scale::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 7px; height: 7px; border-radius: 50%; background: var(--colors-gray10); margin-top: -2.5px; }
+.scale::-moz-range-track { height: 2px; background: var(--colors-gray6); border-radius: 1px; }
+.scale::-moz-range-thumb { width: 7px; height: 7px; border: 0; border-radius: 50%; background: var(--colors-gray10); }
 @media (max-width: 639px) {
-  .selectionTools button { min-height: 44px; min-width: 32px; }
+  .copy { font-size: 18px; line-height: 27px; }
+  .customize button { min-height: 44px; }
+  .toggleRow, .controlRow { column-gap: 10px; }
+  .rowLabel { width: 30px; }
+  .selectionTools { width: 196px; height: 44px; padding: 0 4px; gap: 2px; }
+  .selectionTools button { flex-basis: 44px; height: 44px; }
+  .scale { height: 44px; flex: 1; margin-right: 4px; }
 }

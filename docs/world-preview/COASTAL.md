@@ -19,7 +19,8 @@ Paused/reduced-motion worlds switch without starting motion. Airborne actors or
 actors on objects switch scenes without a forced walk.
 
 With **customize world** open, select and drag driftwood directly. Use its floating
-**remove** control, or **item options** for size/mirroring and **sit on object**. Keep the world running to watch approach, low hop,
+**scale / flip / remove** toolbar. Sitting remains autonomous or internally
+available, without an editing-menu action. Keep the world running to watch approach, low hop,
 settling, dangle, stand-up and descent. Add/remove driftwood and dune grass there.
 Scene, prop, cloud and local weather edits autosave on interaction. Andy is always
 present; the inline customization pass is documented in [CUSTOMIZATION.md](CUSTOMIZATION.md).

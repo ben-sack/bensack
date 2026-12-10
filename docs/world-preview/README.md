@@ -1,8 +1,8 @@
 # World preview — first integration pass
 
 The [inline customization controls](CUSTOMIZATION.md) now sit beneath the home
-copy, matching the minimal playground structure. Drag selected scenery directly
-and remove it beside the object; coordinate sliders are gone. Andy is always present.
+copy, matching the minimal playground structure. Select art directly for the contextual scale/flip/delete controls. The primary UI
+has only customize/scene/add rows; the old item settings form is gone. Andy is always present.
 
 This is the sprite feature branch, `codex/world-preview`. The optional personal
 story is isolated on `codex/my-story`; its controls, controller and captions are

@@ -148,11 +148,13 @@ try {
   assert.equal(await evaluate(`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1')).settings.scene`), 'alpine')
   const cloud = await evaluate(`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1')).scenes.alpine.clouds[0]`)
   const cloudPoint = { x: cloud.x * 1280 / 900, y: cloud.y + 720 * .88 - 490 - cloud.h / 2 }
+  await click('customize world')
   await command('Input.dispatchMouseEvent', { type: 'mousePressed', ...cloudPoint, button: 'left', clickCount: 1 })
   await command('Input.dispatchMouseEvent', { type: 'mouseMoved', x: cloudPoint.x + 40, y: cloudPoint.y + 15, button: 'left', buttons: 1 })
   await command('Input.dispatchMouseEvent', { type: 'mouseReleased', x: cloudPoint.x + 40, y: cloudPoint.y + 15, button: 'left', clickCount: 1 })
   const movedCloud = await evaluate(`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1')).scenes.alpine.clouds[0]`)
   assert.ok(movedCloud.x > cloud.x + 10, 'dragged cloud position persists')
+  await click('close')
   results.push({label:'direct cloud interaction',response:'dragged and saved with rain source'})
 
   // Client-side leave/re-enter validates unmount and the tab-scoped guard.
@@ -203,7 +205,7 @@ try {
   await command('Page.reload'); await waitFor(ready)
   assert.equal(await evaluate(phase), 'autonomous')
   await click('customize world')
-  await waitFor(`Array.from(document.querySelectorAll('button')).some(b=>b.textContent==='resume world')`)
+  await waitFor(`!!document.querySelector('[aria-label="resume world"]')`)
   const frozen = await evaluate(`document.querySelector('canvas[data-phase]').dataset.actor`)
   await sleep(300)
   assert.equal(await evaluate(`document.querySelector('canvas[data-phase]').dataset.actor`), frozen)

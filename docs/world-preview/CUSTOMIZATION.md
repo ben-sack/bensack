@@ -1,82 +1,95 @@
-# Direct world customization
+# Graphite — minimal direct world editing
 
-On `codex/world-preview`, **customize world** sits beneath the home copy with the
-live playground's minimal text rows. Select meadow/alpine/coastal, or add clouds,
-driftwood and dune grass. Pause/resume remains available. Andy is always present.
-The production homepage and independent `codex/my-story` branch are unchanged.
+Implemented from the direct-editing / minimalist-UI brief on `codex/world-preview`.
+The production homepage, typography, approved artwork, original engine modules
+and separate `codex/my-story` branch remain intact. Nothing is deployed.
 
-## Move and remove
+## The interface
 
-With customization open, select an item directly in the scene and drag it. Its
-outline and small floating label identify the selection. **Remove** is beside it;
-the label is also a drag handle for overlapping scenery. Select empty space or
-use × to deselect. The active selection has grab priority in overlapping bounds,
-so a newly added plant can be moved even if it is behind an existing log.
+The primary editor is only three compact text rows: customize, scene and add.
+There is no panel background, shadow, divider, item accordion, object dropdown,
+coordinate form, checkbox or visible keyboard guide. Play/pause is an icon beside
+the toggle and remains usable when editing is closed. It does not enable or close
+editing. Add choices use approved scene-native art:
 
-Clouds move in both axes. Ground props move horizontally and retain their ground
-height, including existing elevated logs. Physical seats stay within the current
-walkable corridor. Nothing is rescaled by dragging, and ground props cannot be
-accidentally left floating in the sky. New clouds use a visible lower sky position
-on narrow viewports, and spawn beside the copy in short windows.
+- Meadow/alpine: cloud, rock, grass.
+- Coastal: cloud, driftwood, dune grass.
 
-The coordinate sliders are removed. Optional **item options** retains a selection
-menu for keyboard access, size, mirroring, local cloud weather and the existing
-seating action. Arrow keys move the selected item (Shift moves farther), while
-Delete/Backspace removes it. Text inputs and selects keep their normal keyboard
-behavior. Escape cancels an unfinished drag and deselects.
+Adding selects the new item. Hovering editable foreground art gives a faint
+outline and grab cursor. Select and drag directly, click empty space or press
+Escape to deselect, and use Delete/Backspace to remove. An active selection takes
+priority in overlaps. Ground objects retain their height; clouds move in both
+axes. Seats remain inside the existing walkable corridor.
 
-Outside customization, normal walking/petting and the existing cloud dragging
-remain available. Touch disables native canvas panning only during editing;
-selection/removal remains usable on small screens. The menu keeps its soft paper
-backing, with no bordered card. Optional details collapse when adding an item.
+One reusable contextual toolbar contains only a thin scale slider, horizontal
+flip icon and remove icon. No object names, headings, labels or drag handle appear
+in it. Accessible names and native tooltips identify the controls. The toolbar
+follows visible sprite bounds, selects an above/below/side placement, avoids
+cached copy/menu/Dock rectangles and clamps within the viewport. It hides during
+dragging and immediately on deselection, removal or leaving editing. Native
+slider and button interactions cannot start an object drag.
 
-## Persistence and lifecycle
+The old sit action is gone from the UI. Existing autonomous seating and its
+internal action remain available without adding a character interaction system.
 
-`scenery-edit.mjs` converts CSS-pixel drags back to normalized v1 coordinates,
-including responsive seat clamping. `runtime.mjs` reuses the current canvas,
-composition, geometry and pointer-capture paths. It previews in memory without
-React frame updates or storage writes. One save happens after a moved item is
-released; selecting without moving does not save.
+## Implementation
 
-Escape, pointer/touch cancellation, lost capture, resize, scene changes, closing
-customization, visibility suspension and unmount roll back unfinished placement.
-Source layouts, other scenes, saved weather and size/mirroring remain intact.
-An occupied support invalidates through the existing fall/landing physics; a
-new collider overlapping Ben is deferred while navigation steps him clear. Rock
-activity choices pause during a drag, without introducing a new simulation loop.
-Andy remains grounded and never receives obstacle jump geometry.
+- `components/WorldEditorToolbar.tsx`: one contextual control group and restrained
+  play/pause/flip/remove SVG icons. Mobile targets remain 44px high.
+- `pages/world-preview.tsx`, `WorldPreview.module.css`: three unboxed rows, no
+  central settings form, selection-only status projection, independent pause,
+  canvas keyboard focus and hidden accessibility instructions.
+- `lib/world/scene-objects.mjs`: shared scene palettes, source presets and scale
+  limits. Native rock/grass additions reuse already decoded native artwork.
+- `lib/world/scenery-edit.mjs`: CSS/world/source drag conversion, small cached
+  alpha hit maps, visible bounds, overlap priority and toolbar placement.
+- `lib/world/runtime.mjs`: existing instance-owned rendering, model, scheduler,
+  geometry, selection and persistence. Alpha maps use a reused 48×48 canvas once
+  per decoded asset and union wind frames; no animation-time pixel reads. Cloud
+  interiors are selectable while transparent frame padding is ignored. Selected
+  bounds stay easy to grab. Hover uses the existing animation frame when running.
+- `lib/world/scene-config.mjs`: optional cloud mirror state in the existing v1
+  schema. Old records are byte-equivalent after validation when mirroring is not
+  enabled. Clouds and boulders now render their mirror state without modifying
+  vendor modules or pixel values. Mirrored rocks also reflect their seating crown
+  without changing their support height or collider width.
 
-The v1 schema, approved artwork and vendor source hashes are unchanged. Wind and
-global weather engine APIs still exist; the main menu exposes only scene/add
-controls and optional item settings. The old companion-removal preference remains
-valid data, while the preview always enables Andy.
+Source transforms remain authoritative. React receives only a derived selected
+item on discrete actions, rather than a second persistent world model or frame
+updates. Drag previews save once on release; cancellation, capture loss, resize,
+scene changes, visibility suspension and unmount restore unfinished placement.
+Scaling and flipping preserve the world anchor and retain drifting cloud positions.
 
-## Validation
+Keyboard users can focus the canvas and press Enter / Shift+Enter to cycle
+objects, use arrows (Shift for larger steps), Escape to deselect, and Delete to
+remove. Native range-key behavior is preserved. Escape also works from the range,
+with focus returning to the editor. Closing restores focus to the customize
+trigger when appropriate. There are no additional editing modes or visible guides.
 
-- 40 Node tests pass: existing preview/coastal/companion/transitions plus drag
-  projection, grounded placement, clamping, sky bounds and overlapping selection.
-- TypeScript and the production build pass. Optimized direct-edit and scene-picker
-  browser checks pass with no browser errors or HTTP failures. Existing
-  entrance/weather/navigation/lifecycle and coastal
-  low-hop seating/editor/persistence browser regressions pass.
-- `world-scenery-edit-browser.mjs` verifies mouse and touch, both cloud axes,
-  foreground dragging, floating removal, keyboard move/delete, one save per drop,
-  no saved drafts, Escape/touch/resize cancellation, reload, overlapping selection,
-  scene isolation and exact restoration of the original saved layout.
-- Its development run also drags Ben's occupied log and observes physical descent
-  without a position snap or a dog jump. The original modified-seat regressions
-  remain covered separately.
-- `world-customization-browser.mjs` checks the minimal panel, cloud size/weather,
-  old companion preferences, both themes and 320/390/667/1440px pointer targets.
-  Screenshots and reports are local under `.screenshots/world-preview/`.
+Normal-mode scenery cannot be accidentally transformed. Ben walking/petting,
+Andy, name tags, weather, wind, wave/foam cycles, theme, reduced motion, offscreen
+suspension and route cleanup remain under the original runtime. Explicit additions
+reveal the relevant sky/ground layer if an older saved configuration hid it. Saved
+weather remains valid internally; there is no replacement centralized weather form.
 
-## Character name tags
+## Validation and review
 
-Hover Ben or Andy for a small matching name tag. Tight bounds for every approved
-pose were derived from unchanged light/dark atlas alpha in `actor-bounds.mjs`.
-The browser does no pixel reads. `actor-hover.mjs` applies the current renderer's
-facing, anchor, scale and pose offset. The existing draw loop positions one
-pointer-transparent tooltip, without React frame updates. It hides on exit,
-touch, drag, offscreen suspension, cleanup and when a moving actor leaves the
-pointer. `world-hover-browser.mjs` covers both themes, perching, ground poses,
-pointer exit, moving away, touch and mobile bounds.
+- 43 Node tests pass, including both approved asset inventories and all original
+  vendor-source hashes, projection/physics, palettes, cloud-mirror backward
+  compatibility, alpha hit behavior and viewport-safe toolbar placement.
+- TypeScript and the production build pass. Optimized editor, direct-drag and
+  scene-picker browser checks pass with zero browser errors or HTTP failures.
+- `world-customization-browser.mjs` checks all scenes and supported additions,
+  direct selection, native scaling, flipping, removal, persistence, transparent
+  padding, keyboard selection and focus, independent pause, hidden-layer saves,
+  all three UI states, both themes and 320/390/667/1440px boundary placement.
+- `world-scenery-edit-browser.mjs` covers dragging, overlaps, touch, cancellation,
+  one save per drop, scene isolation and moving an occupied log through physics.
+- Existing entrance/weather/navigation/lifecycle, coastal seating/editor, and
+  Ben/Andy hover browser regressions pass. Sitting tests call the internal action.
+- Local `minimal-editor-*.png` images cover normal, enabled/unselected and selected
+  states. `minimal-original-home-reference.png` captures the original homepage for
+  visual cross-reference. These files are ignored review artifacts, not assets.
+
+Physical touch hardware, Safari/Firefox and long-duration profiling remain the
+existing follow-up checks. No art, stepping animations or new physics are included.
