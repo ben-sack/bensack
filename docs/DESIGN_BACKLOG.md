@@ -41,8 +41,8 @@ Ideas captured from design brainstorm sessions. Roughly prioritized.
 ## Performance
 
 - ~~**Dynamically import `SignalField`**~~ — done; `next/dynamic` with `ssr: false` in `index.tsx` and `_app.tsx`
-- **Reduce global `SignalField` cost on content pages** — `_app.tsx` mounts a live density-field canvas behind most non-home routes; audit whether it can pause, render statically, or become opt-in per page without losing the site’s atmosphere
-- **Pause rAF loop on hidden tab** — add `visibilitychange` listener to SignalField to pause/resume the animation loop; currently burns CPU when user switches tabs
+- ~~**Reduce global `SignalField` cost on content pages**~~ — archived at `/archive/density`; active content pages no longer import or mount it. See `docs/world-preview/OPTIMIZATION.md`.
+- **Pause archived field on hidden tab** — deferred unless the ASCII experiment is reactivated; it is no longer part of normal content-page processing.
 - **ipinfo.io token** — deferred to prod; move to `NEXT_PUBLIC_IPINFO_TOKEN` env var
 
 ---

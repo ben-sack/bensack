@@ -124,6 +124,11 @@ try {
     await evaluate(`document.querySelector('[aria-label="behavior review"] details').open=true`)
   }
   async function action(name,options={}){
+    // Take ordinary ground intent before a new manual sequence. Without this,
+    // autonomous pet/rest selection races the next CDP round trip after spawn
+    // or place; the same intermittent rejection occurs on the baseline build.
+    const state=await evaluate(inspect)
+    if(!state.action.owner)await tap(state.world.x+1440/2-450,900*.88+12)
     assert.equal(await evaluate(`(async()=>{${api}.setPaused(false);return ${api}.requestAction(${JSON.stringify(name)},${JSON.stringify(options)})})()`),true,name+' admitted')
   }
   async function tap(x,y){await command('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});await command('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1})}

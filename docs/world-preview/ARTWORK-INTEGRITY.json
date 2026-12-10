@@ -1,0 +1,941 @@
+{
+  "source": "Production baseline before optimization, 2026-12-10. Canonical files are required; existing untracked duplicate backups are validated when present and remain untouched.",
+  "files": [
+    {
+      "path": "ambient/bird-flap-dark.webp",
+      "bytes": 70716,
+      "sha256": "72803463f18505444b3fad3a0f45842c05375b5d0769f3dd52dce518a17df124",
+      "required": true
+    },
+    {
+      "path": "ambient/bird-flap-light.webp",
+      "bytes": 70716,
+      "sha256": "918f8e256f1946734570883727693b023ab2dc1e4a4284da6bd9a2b77e075e85",
+      "required": true
+    },
+    {
+      "path": "ambient/bird-glide-dark.webp",
+      "bytes": 11562,
+      "sha256": "62707be1ab836e05732396adcbffddc03ec333a2a4f496d6ee3dfc64e1483ec7",
+      "required": true
+    },
+    {
+      "path": "ambient/bird-glide-light.webp",
+      "bytes": 11562,
+      "sha256": "0cc8e9584c43e52cfe510525f50a8242976c45cef00a107ac185a22a43dde449",
+      "required": true
+    },
+    {
+      "path": "ambient/cloud-large-dark.webp",
+      "bytes": 6292,
+      "sha256": "dbfd4a708a6873670a88f7b879e6f5343072aaa754d29b2c0965cf6997187106",
+      "required": true
+    },
+    {
+      "path": "ambient/cloud-large-light.webp",
+      "bytes": 6292,
+      "sha256": "f4e75a8ca2db301b884757740b2a1fddd4445501a8dbf413e6a619b58c019a3c",
+      "required": true
+    },
+    {
+      "path": "ambient/cloud-medium-dark.webp",
+      "bytes": 1660,
+      "sha256": "7a7db238c1f58930f62fc7f9b757e5ec59d32f87980c429297cbf7e6ae59d47c",
+      "required": true
+    },
+    {
+      "path": "ambient/cloud-medium-light.webp",
+      "bytes": 1660,
+      "sha256": "803b4b1193d67799c39c358526894b14856f76b919fd3d1c85dbedf547cf9d1a",
+      "required": true
+    },
+    {
+      "path": "ambient/cloud-small-dark.webp",
+      "bytes": 1104,
+      "sha256": "065c8edacbce2803335ae97f01f9e4c822c0d986d6e730c33eb9b57b05dc1b96",
+      "required": true
+    },
+    {
+      "path": "ambient/cloud-small-light.webp",
+      "bytes": 1100,
+      "sha256": "eb2c2836816b30b08988e6fdabf325659254035ee85618433f7516055adb1c16",
+      "required": true
+    },
+    {
+      "path": "ambient/grass-dark.webp",
+      "bytes": 47728,
+      "sha256": "fd8ad1f53ef815e7daaecc738282519b47cdd28edeebd49e03e6548402cc20c6",
+      "required": true
+    },
+    {
+      "path": "ambient/grass-light.webp",
+      "bytes": 47728,
+      "sha256": "e3644e80e7b9c155b8c47529f71750280ceae9a76739fd18011b0ae6d4265c08",
+      "required": true
+    },
+    {
+      "path": "ambient/grass-mirror-dark.webp",
+      "bytes": 47014,
+      "sha256": "62d8e13aa0806ef74f7ef13f39044ff3526c36bbc9393b9e43c5b70707af4858",
+      "required": true
+    },
+    {
+      "path": "ambient/grass-mirror-light.webp",
+      "bytes": 47014,
+      "sha256": "9758d493bff4c59594a7cd31258fb43c6cf1d45ab906b88b7fac8dc91a3c2b83",
+      "required": true
+    },
+    {
+      "path": "ambient/manifest.json",
+      "bytes": 13365,
+      "sha256": "120f06e5378a6cca4b366514c079d8f01462467255096af74811a9a9a60e5a91",
+      "required": true
+    },
+    {
+      "path": "ambient/pine-pair-dark.webp",
+      "bytes": 183624,
+      "sha256": "952810de0b5d7b50471d2618070a2af4b2d36ad694d209e887d5e6edf8dfc046",
+      "required": true
+    },
+    {
+      "path": "ambient/pine-pair-light.webp",
+      "bytes": 183624,
+      "sha256": "7b3604d08b57dd0f66543b0aea3f170aa161ed7d9bff1a6d408c6004ea16e255",
+      "required": true
+    },
+    {
+      "path": "ambient/pine-short-dark.webp",
+      "bytes": 118896,
+      "sha256": "def469c579c8f4a0f10748f656cf2b357dfcb12dd60bccffa3117582a9a25a3a",
+      "required": true
+    },
+    {
+      "path": "ambient/pine-short-light.webp",
+      "bytes": 118896,
+      "sha256": "4d4ffd7fcfe0067a284ad1b42c38d66cd797a1c50cba958737b46b540728ffca",
+      "required": true
+    },
+    {
+      "path": "ambient/pine-tall-dark.webp",
+      "bytes": 171418,
+      "sha256": "5aa2e967f3d1fc85241e4564aa2c0faaf7d6c64f374ad26ed1ca2f071c876ad6",
+      "required": true
+    },
+    {
+      "path": "ambient/pine-tall-light.webp",
+      "bytes": 171418,
+      "sha256": "7dd2eb9b7d15ba82f240c9f8fcaeee275d0c665f5dd55acec101d07cbe9b0a64",
+      "required": true
+    },
+    {
+      "path": "ambient/shrub-dark.webp",
+      "bytes": 104276,
+      "sha256": "cf8fd56f3964b328f5f7efd0c8947a2555066777b32a2f358f13f4e7cecaa5fd",
+      "required": true
+    },
+    {
+      "path": "ambient/shrub-light.webp",
+      "bytes": 104276,
+      "sha256": "a3c74f46088c395cfb6e2593b650c8015fc7b00a82920f5ec3d172a796596f82",
+      "required": true
+    },
+    {
+      "path": "ambient/tree-dark.webp",
+      "bytes": 159956,
+      "sha256": "4a3d73bb6b6deef2e497f30e36f4a17513a9b1ff334ebddd511c610e0cec4da9",
+      "required": true
+    },
+    {
+      "path": "ambient/tree-light.webp",
+      "bytes": 159956,
+      "sha256": "c3d64976da016011bcf934e2071bc7eadccdaaaf5b9f9f9300710aaed21fe418",
+      "required": true
+    },
+    {
+      "path": "atlas-dark.webp",
+      "bytes": 342616,
+      "sha256": "79d6bbda0d30d60e1c679046c1b93abaffdc337f4b27bdca33f9e949ba842b6e",
+      "required": true
+    },
+    {
+      "path": "atlas.webp",
+      "bytes": 343366,
+      "sha256": "d0276a3a6caba306d743f8a87b7580b15ddc8aba48109e7382f911a6fce33914",
+      "required": true
+    },
+    {
+      "path": "bow/dog-bow 2.png",
+      "bytes": 372710,
+      "sha256": "0bc76f803d02ff5e23df1ea3d303549da36211017abd7822a628d4d3f2f31c81",
+      "required": false
+    },
+    {
+      "path": "bow/dog-bow-dark 2.png",
+      "bytes": 372970,
+      "sha256": "27b120ffbe81dd323768ac3c2ed4fdb363f305b7b39968fd77e38aec2eb9f7d6",
+      "required": false
+    },
+    {
+      "path": "bow/dog-bow-dark.png",
+      "bytes": 372970,
+      "sha256": "27b120ffbe81dd323768ac3c2ed4fdb363f305b7b39968fd77e38aec2eb9f7d6",
+      "required": true
+    },
+    {
+      "path": "bow/dog-bow.png",
+      "bytes": 372710,
+      "sha256": "0bc76f803d02ff5e23df1ea3d303549da36211017abd7822a628d4d3f2f31c81",
+      "required": true
+    },
+    {
+      "path": "bow/manifest 2.json",
+      "bytes": 5801,
+      "sha256": "4fe97ec20444143029fcce4bc00d135d50fe2af4a520e2f29f5c720520d423dd",
+      "required": false
+    },
+    {
+      "path": "bow/manifest.json",
+      "bytes": 5801,
+      "sha256": "4fe97ec20444143029fcce4bc00d135d50fe2af4a520e2f29f5c720520d423dd",
+      "required": true
+    },
+    {
+      "path": "coastal/driftwood-dark.webp",
+      "bytes": 94914,
+      "sha256": "abec8e429decfa63b521a3733a119f72fd2e71aa1c338b7df0d4062548327465",
+      "required": true
+    },
+    {
+      "path": "coastal/driftwood-light.webp",
+      "bytes": 94914,
+      "sha256": "a5abbf344490f1ad64cff3542ed3f5599c0c758ac6924dd46deba95623bc7fda",
+      "required": true
+    },
+    {
+      "path": "coastal/foam-0-dark.webp",
+      "bytes": 15974,
+      "sha256": "31a21c4f073cfc408699bb55a043e5bd0436222eb8502a1f0129b0bedc3a0e87",
+      "required": true
+    },
+    {
+      "path": "coastal/foam-0-light.webp",
+      "bytes": 15974,
+      "sha256": "a60a86814afcb22848f6f05ccdf74295fa301caaf5893594b752e786cd007d4d",
+      "required": true
+    },
+    {
+      "path": "coastal/foam-1-dark 2.webp",
+      "bytes": 16532,
+      "sha256": "07b4f73b52b34619e408cad23426c0d4f4b3928a2302149d8a7202fc1e080f0d",
+      "required": false
+    },
+    {
+      "path": "coastal/foam-1-dark.webp",
+      "bytes": 16532,
+      "sha256": "07b4f73b52b34619e408cad23426c0d4f4b3928a2302149d8a7202fc1e080f0d",
+      "required": true
+    },
+    {
+      "path": "coastal/foam-1-light.webp",
+      "bytes": 16530,
+      "sha256": "2c14e0cec2d7db5613fad743054dd1f4b5cc20fb9b16703ba5e4ddad837d5cc7",
+      "required": true
+    },
+    {
+      "path": "coastal/foam-2-dark.webp",
+      "bytes": 16886,
+      "sha256": "1c5a3b312283b91884386835ba8a11f1d1f7ee963b1190ed61714984a7691b85",
+      "required": true
+    },
+    {
+      "path": "coastal/foam-2-light.webp",
+      "bytes": 16908,
+      "sha256": "00f8d531dff698c54194dfeec359842ce5636657c4b712d8dcdcd2f41801af58",
+      "required": true
+    },
+    {
+      "path": "coastal/foam-3-dark 2.webp",
+      "bytes": 16384,
+      "sha256": "bb347b20ffaf37ba3b47d8dda3d3d861b7bec84a741fc15cebf8b4872953df86",
+      "required": false
+    },
+    {
+      "path": "coastal/foam-3-dark.webp",
+      "bytes": 16384,
+      "sha256": "bb347b20ffaf37ba3b47d8dda3d3d861b7bec84a741fc15cebf8b4872953df86",
+      "required": true
+    },
+    {
+      "path": "coastal/foam-3-light.webp",
+      "bytes": 16382,
+      "sha256": "8494d514131da3280d8940195009187069e8231bd027bb1e5abc2f59f9f375aa",
+      "required": true
+    },
+    {
+      "path": "coastal/grass-0-dark.webp",
+      "bytes": 7540,
+      "sha256": "f8a3a57e563b3563ef20232799dad9589d49b62ef2c4267af73465b64c96b5a4",
+      "required": true
+    },
+    {
+      "path": "coastal/grass-0-light.webp",
+      "bytes": 7540,
+      "sha256": "99b2c7fadfb05d95917aba1c9998eb823d88e04e8c02d585a7a18aef178a3359",
+      "required": true
+    },
+    {
+      "path": "coastal/grass-1-dark.webp",
+      "bytes": 7728,
+      "sha256": "f17ea7bfe8f62ac607b58379ead53bdba3b4b5409d269ca639a2dd0d7c2b6c0a",
+      "required": true
+    },
+    {
+      "path": "coastal/grass-1-light.webp",
+      "bytes": 7728,
+      "sha256": "e62bb937b86f0919263ee5c83eb5571268082b9714ac224cac80d2439239bb57",
+      "required": true
+    },
+    {
+      "path": "coastal/grass-2-dark.webp",
+      "bytes": 7584,
+      "sha256": "b7303e5838af8b8535c31a4d234b1e53d914d74615b965ecd324edac58e30115",
+      "required": true
+    },
+    {
+      "path": "coastal/grass-2-light.webp",
+      "bytes": 7584,
+      "sha256": "839e7a1955e3aa5bb728c7ea5ad35fe009de3f3d3d6997c7fc680f5270950807",
+      "required": true
+    },
+    {
+      "path": "coastal/grass-3-dark.webp",
+      "bytes": 7912,
+      "sha256": "469269b003ddde7bd5a7e17e63e6d38a72bccd643e639f1ddb667f2eef79371e",
+      "required": true
+    },
+    {
+      "path": "coastal/grass-3-light.webp",
+      "bytes": 7912,
+      "sha256": "5e852fb355686fa0562131cd7c8f3b11374bac40a84ad99eea48633ce1e88c68",
+      "required": true
+    },
+    {
+      "path": "coastal/gull-0-dark.webp",
+      "bytes": 5876,
+      "sha256": "8bdb22441e1caac659be893cdda6750c8ee0e52c5a5bd819fca23d282902ddad",
+      "required": true
+    },
+    {
+      "path": "coastal/gull-0-light 2.webp",
+      "bytes": 5876,
+      "sha256": "91e161b369af73b5d3913121213c597f60ce548c80b944ac1a5b4be7cca530cf",
+      "required": false
+    },
+    {
+      "path": "coastal/gull-0-light.webp",
+      "bytes": 5876,
+      "sha256": "91e161b369af73b5d3913121213c597f60ce548c80b944ac1a5b4be7cca530cf",
+      "required": true
+    },
+    {
+      "path": "coastal/gull-1-dark.webp",
+      "bytes": 4884,
+      "sha256": "7fa1fb9b8f96056cfea3ab4b87ee95631e1c3888a3cb047877d140262aa73db0",
+      "required": true
+    },
+    {
+      "path": "coastal/gull-1-light 2.webp",
+      "bytes": 4884,
+      "sha256": "c412dd891f612a033f65e7ec2a2661487032ea55d515e0fc3b1b3a312b7294fd",
+      "required": false
+    },
+    {
+      "path": "coastal/gull-1-light.webp",
+      "bytes": 4884,
+      "sha256": "c412dd891f612a033f65e7ec2a2661487032ea55d515e0fc3b1b3a312b7294fd",
+      "required": true
+    },
+    {
+      "path": "coastal/gull-2-dark 2.webp",
+      "bytes": 4740,
+      "sha256": "2961ae252c8bd90f76c9229ed8b9e7bde3dea05892c0632da5ad5e4d30167b95",
+      "required": false
+    },
+    {
+      "path": "coastal/gull-2-dark.webp",
+      "bytes": 4740,
+      "sha256": "2961ae252c8bd90f76c9229ed8b9e7bde3dea05892c0632da5ad5e4d30167b95",
+      "required": true
+    },
+    {
+      "path": "coastal/gull-2-light.webp",
+      "bytes": 4740,
+      "sha256": "2e81a5bd88cafc6fa4c78d3e4b1852269d74241d9a1ae77169534e4fc9622e5e",
+      "required": true
+    },
+    {
+      "path": "coastal/gull-3-dark.webp",
+      "bytes": 4176,
+      "sha256": "1d41e4edfbfbac52de8d74a701d7d499f455d3c95c89d1d8966442f021ffcef7",
+      "required": true
+    },
+    {
+      "path": "coastal/gull-3-light.webp",
+      "bytes": 4176,
+      "sha256": "367aaea391ffb995e3fce71744007ca7ac844c6f60166987386adb7485cad3c8",
+      "required": true
+    },
+    {
+      "path": "coastal/horizon-dark.webp",
+      "bytes": 18728,
+      "sha256": "ed9b521aefc6a10e227697c22374cb627d3755a7d4d09460fc5edcf1c4b09bbc",
+      "required": true
+    },
+    {
+      "path": "coastal/horizon-light.webp",
+      "bytes": 18728,
+      "sha256": "6555c4ed4e1c89f8fde3fae17258ddea3f0273296fb77618390fdcc4aeacf26f",
+      "required": true
+    },
+    {
+      "path": "coastal/manifest.json",
+      "bytes": 1352,
+      "sha256": "aa7b1e301f5b71040163b1bbe96ffd73760bbe55f48b1a2b28876ad23adbfb68",
+      "required": true
+    },
+    {
+      "path": "coastal/sand-dark.webp",
+      "bytes": 4664,
+      "sha256": "2fad88824ea539bbdd630e89c0673514bd38d8c139cef6a816fcbd7b828c6171",
+      "required": true
+    },
+    {
+      "path": "coastal/sand-light.webp",
+      "bytes": 4664,
+      "sha256": "79bcc5aaa88b8344a209e3d91141c10f0e10cb6f9c1550effbe550301cd2d96f",
+      "required": true
+    },
+    {
+      "path": "coastal/wave-0-dark 2.webp",
+      "bytes": 7938,
+      "sha256": "9f3f851eb7c2c78f3900eec883468223803ed57276d6d1645c0f5fb2aaf73f78",
+      "required": false
+    },
+    {
+      "path": "coastal/wave-0-dark.webp",
+      "bytes": 7938,
+      "sha256": "9f3f851eb7c2c78f3900eec883468223803ed57276d6d1645c0f5fb2aaf73f78",
+      "required": true
+    },
+    {
+      "path": "coastal/wave-0-light 2.webp",
+      "bytes": 7938,
+      "sha256": "ea7c2e73ffb02b8fb0d7ea3cfb471c3cf14d6a7bf637c6f72c93b49fb9bdc93e",
+      "required": false
+    },
+    {
+      "path": "coastal/wave-0-light.webp",
+      "bytes": 7938,
+      "sha256": "ea7c2e73ffb02b8fb0d7ea3cfb471c3cf14d6a7bf637c6f72c93b49fb9bdc93e",
+      "required": true
+    },
+    {
+      "path": "coastal/wave-1-dark.webp",
+      "bytes": 9840,
+      "sha256": "cfdb43489af7ecda68537b31034d9cec227db32bb324ee4ac60190cef3c95522",
+      "required": true
+    },
+    {
+      "path": "coastal/wave-1-light.webp",
+      "bytes": 9842,
+      "sha256": "dbb75fb19477bf28536a047b96a38284aab3f5ad6cf611b13c9d183b9b07ff33",
+      "required": true
+    },
+    {
+      "path": "coastal/wave-2-dark 2.webp",
+      "bytes": 11162,
+      "sha256": "cda5a77fc23499908840d8f4e28541a08618c3c6dea730af5c4af2cbba686795",
+      "required": false
+    },
+    {
+      "path": "coastal/wave-2-dark.webp",
+      "bytes": 11162,
+      "sha256": "cda5a77fc23499908840d8f4e28541a08618c3c6dea730af5c4af2cbba686795",
+      "required": true
+    },
+    {
+      "path": "coastal/wave-2-light.webp",
+      "bytes": 11158,
+      "sha256": "b017508e6646af85bdfa5f98aab39b1b515c6f75d18944989c0e1c4390800a32",
+      "required": true
+    },
+    {
+      "path": "coastal/wave-3-dark.webp",
+      "bytes": 11384,
+      "sha256": "d4f542995afbc9a5e8cdc0baa19745200d158bf4350312d450ac358ba4a061c7",
+      "required": true
+    },
+    {
+      "path": "coastal/wave-3-light.webp",
+      "bytes": 11384,
+      "sha256": "bf8be1333c01df433bf083c16f6a92b181e45338556ac0146b0f57d9335b7f73",
+      "required": true
+    },
+    {
+      "path": "dog/atlas-dark.webp",
+      "bytes": 947756,
+      "sha256": "3974a08af6dea1d204a91e9b37cb01772cab7679fc2f0b778c5744b8671ea74f",
+      "required": true
+    },
+    {
+      "path": "dog/atlas.webp",
+      "bytes": 950906,
+      "sha256": "dd8380562ca20ae0c85674c143a054b8a422c6bdb247970e7cb70eb0f3cf7547",
+      "required": true
+    },
+    {
+      "path": "dog/manifest.json",
+      "bytes": 26229,
+      "sha256": "fe14fa08cc423efd4e2056d5e06b4e7a1fa0f38b0153497a737d4032f1547785",
+      "required": true
+    },
+    {
+      "path": "expression/atlas 2.webp",
+      "bytes": 89444,
+      "sha256": "ed668cba7f7401cb46cc84be425827bd2dd7f9132f8ac639e25411a515070b6c",
+      "required": false
+    },
+    {
+      "path": "expression/atlas-dark 2.webp",
+      "bytes": 89486,
+      "sha256": "1c143451c8450aeae1bf1240d37140fe8cade12607d66b743bf3edda256a2084",
+      "required": false
+    },
+    {
+      "path": "expression/atlas-dark.webp",
+      "bytes": 89486,
+      "sha256": "1c143451c8450aeae1bf1240d37140fe8cade12607d66b743bf3edda256a2084",
+      "required": true
+    },
+    {
+      "path": "expression/atlas.webp",
+      "bytes": 89444,
+      "sha256": "ed668cba7f7401cb46cc84be425827bd2dd7f9132f8ac639e25411a515070b6c",
+      "required": true
+    },
+    {
+      "path": "expression/manifest 2.json",
+      "bytes": 9716,
+      "sha256": "c33d0a810222ef3240bf0f4dca0fa67f090c0e20f97c72249ed463c6bcaca901",
+      "required": false
+    },
+    {
+      "path": "expression/manifest.json",
+      "bytes": 9716,
+      "sha256": "c33d0a810222ef3240bf0f4dca0fa67f090c0e20f97c72249ed463c6bcaca901",
+      "required": true
+    },
+    {
+      "path": "fetch/manifest 2.json",
+      "bytes": 15065,
+      "sha256": "fa0a1d48d8f6a99e9b1ca88d8c490d9be1a8575b4cd412e3800ce85b971a01c4",
+      "required": false
+    },
+    {
+      "path": "fetch/manifest.json",
+      "bytes": 15065,
+      "sha256": "fa0a1d48d8f6a99e9b1ca88d8c490d9be1a8575b4cd412e3800ce85b971a01c4",
+      "required": true
+    },
+    {
+      "path": "fetch/retrieve 2.png",
+      "bytes": 121934,
+      "sha256": "fc3675e0d4cfaa812fcfc52e97205ebe7458aa2312b4f8a5feecb4b05a7fb736",
+      "required": false
+    },
+    {
+      "path": "fetch/retrieve-dark.png",
+      "bytes": 121918,
+      "sha256": "9e86ca39f74e8e7d9beed226b9aa8d97200626b0ff4cb4d791e515275fe1b878",
+      "required": true
+    },
+    {
+      "path": "fetch/retrieve.png",
+      "bytes": 121934,
+      "sha256": "fc3675e0d4cfaa812fcfc52e97205ebe7458aa2312b4f8a5feecb4b05a7fb736",
+      "required": true
+    },
+    {
+      "path": "graphite/atlas-dark.webp",
+      "bytes": 445166,
+      "sha256": "b18f05e9ea3d038d1bd79ec4990b3d95152d6bcb061b1b44e235a87e5e2e72b2",
+      "required": true
+    },
+    {
+      "path": "graphite/atlas.webp",
+      "bytes": 445538,
+      "sha256": "9d917457b8281f03a1203b8f5cf3a5d8282ceb56113b0296cf3d3669185e4f79",
+      "required": true
+    },
+    {
+      "path": "graphite/manifest.json",
+      "bytes": 33719,
+      "sha256": "4ef17241ede86d79713cf1fd8731f5ad520342fbd93e29ef8602b583a7656275",
+      "required": true
+    },
+    {
+      "path": "handling/atlas 2.webp",
+      "bytes": 69210,
+      "sha256": "a3dfe7bcee8c1a5bc946754ef9e50959212217875d804b6a65c57f13acd3cbd3",
+      "required": false
+    },
+    {
+      "path": "handling/atlas-dark 2.webp",
+      "bytes": 69136,
+      "sha256": "d3f7548b72ccdf22555eefcd68bd463a98bd318f6080157f7f2a412a5f1bb29b",
+      "required": false
+    },
+    {
+      "path": "handling/atlas-dark.webp",
+      "bytes": 69136,
+      "sha256": "d3f7548b72ccdf22555eefcd68bd463a98bd318f6080157f7f2a412a5f1bb29b",
+      "required": true
+    },
+    {
+      "path": "handling/atlas.webp",
+      "bytes": 69210,
+      "sha256": "a3dfe7bcee8c1a5bc946754ef9e50959212217875d804b6a65c57f13acd3cbd3",
+      "required": true
+    },
+    {
+      "path": "handling/manifest 2.json",
+      "bytes": 6117,
+      "sha256": "b2d93d0370fa054213949c261c888e94f256926e1a98e6d31bdf2859ce45357c",
+      "required": false
+    },
+    {
+      "path": "handling/manifest.json",
+      "bytes": 6117,
+      "sha256": "b2d93d0370fa054213949c261c888e94f256926e1a98e6d31bdf2859ce45357c",
+      "required": true
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 36412,
+      "sha256": "c8f94bae0b3e10937f0e4797879ab9f6187614762191e7efd594753c735dc67f",
+      "required": true
+    },
+    {
+      "path": "manipulation/atlas-dark 2.webp",
+      "bytes": 52666,
+      "sha256": "ae4c564a16d537fd90760d2e9df66661868038e3b94deab0a9b3222843a4a4c2",
+      "required": false
+    },
+    {
+      "path": "manipulation/atlas-dark.webp",
+      "bytes": 52666,
+      "sha256": "ae4c564a16d537fd90760d2e9df66661868038e3b94deab0a9b3222843a4a4c2",
+      "required": true
+    },
+    {
+      "path": "manipulation/atlas.webp",
+      "bytes": 52704,
+      "sha256": "6ae07a00e9f2a6d5c6f391b76d96ab0470eafb14225cf7ffc4842031188f6c2f",
+      "required": true
+    },
+    {
+      "path": "manipulation/manifest 2.json",
+      "bytes": 2959,
+      "sha256": "38f9697a08ceb5c2a7dc192a861a64cc5ea1374abf60df50342544809e84ad5a",
+      "required": false
+    },
+    {
+      "path": "manipulation/manifest.json",
+      "bytes": 2959,
+      "sha256": "38f9697a08ceb5c2a7dc192a861a64cc5ea1374abf60df50342544809e84ad5a",
+      "required": true
+    },
+    {
+      "path": "nature/boulder-dark.webp",
+      "bytes": 16938,
+      "sha256": "cf8fcc427eee3d1ca2e0f18a019f782215f0e846e7f55ff10bdf2a2444966bc2",
+      "required": true
+    },
+    {
+      "path": "nature/boulder-light.webp",
+      "bytes": 16938,
+      "sha256": "738357437d8424160e156498c87d1186522dcd43b5978e1cddf2a4b744fa2383",
+      "required": true
+    },
+    {
+      "path": "nature/cloud-dark.webp",
+      "bytes": 6496,
+      "sha256": "b2902e214b9c00138d7a854ceb7a4474db1e8eea5bc1e7cad34d8768fe0d96c8",
+      "required": true
+    },
+    {
+      "path": "nature/cloud-light.webp",
+      "bytes": 6496,
+      "sha256": "3369ac95b8c357f2deab561c30e1f133d93418e32f563959b8b24d19d67ed77d",
+      "required": true
+    },
+    {
+      "path": "nature/clouds-dark.webp",
+      "bytes": 5360,
+      "sha256": "9006325cc3152fc52a48f9ae0096a093f96126a38fff65006278aa6758b87fe1",
+      "required": true
+    },
+    {
+      "path": "nature/clouds-light.webp",
+      "bytes": 5360,
+      "sha256": "aa4783120dd3e568874e31e4f8f85e145964576330a8b64c8e9e5ed1d33a078b",
+      "required": true
+    },
+    {
+      "path": "nature/grass-dark.webp",
+      "bytes": 5622,
+      "sha256": "ec26dccb4e460695c6d513cfda9b3a539aed1f7b612020b86809ec9a8df27ca0",
+      "required": true
+    },
+    {
+      "path": "nature/grass-light.webp",
+      "bytes": 5622,
+      "sha256": "a30f01ab4b14286aafbc3fca84a85da412788dc0a5eec1ff12442d4d2cdf428b",
+      "required": true
+    },
+    {
+      "path": "nature/hills-dark.webp",
+      "bytes": 12708,
+      "sha256": "38bedc08aae077bc4be268d934791afee02f7619eb45b7ef3430e79f106b036f",
+      "required": true
+    },
+    {
+      "path": "nature/hills-light.webp",
+      "bytes": 12708,
+      "sha256": "250be383dcb27ea185c1c12dba8b27fbafa909824cfdfe32cc8e6f0843c03614",
+      "required": true
+    },
+    {
+      "path": "nature/manifest.json",
+      "bytes": 3400,
+      "sha256": "eefc4a28f3e71ed1a467984fbb6404e7cd6e1c076043c021de82bcdcf2d637fa",
+      "required": true
+    },
+    {
+      "path": "nature/mountains-dark.webp",
+      "bytes": 13538,
+      "sha256": "2add7434ef2e18c6f4cc55b2dabdcbf2f10ba54b0fe4bb4e2e42181779083076",
+      "required": true
+    },
+    {
+      "path": "nature/mountains-light.webp",
+      "bytes": 13538,
+      "sha256": "d13bfdd6550487f188747ad4dd50c222b93b0e9e4378d0a0407e57b278ec0a4a",
+      "required": true
+    },
+    {
+      "path": "nature/pine-pair-dark.webp",
+      "bytes": 23446,
+      "sha256": "7c429db7d6e20d9e70f4a81be2a88b22de7d8932155e6aedf9b921a86ce34e02",
+      "required": true
+    },
+    {
+      "path": "nature/pine-pair-light.webp",
+      "bytes": 23446,
+      "sha256": "9c8249c4efd941b4fb11f9d70a96e17663b5fb6412de11ac96b11dd9754a42ba",
+      "required": true
+    },
+    {
+      "path": "nature/pine-short-dark.webp",
+      "bytes": 14610,
+      "sha256": "a85ca9b6e2ce729889048c0511fc8c88254204df08f52b9b0c50d6dba714f076",
+      "required": true
+    },
+    {
+      "path": "nature/pine-short-light.webp",
+      "bytes": 14610,
+      "sha256": "c20902d63549b9cd3c70e590c587b834ddce5cfaad93644db7f391511f85725a",
+      "required": true
+    },
+    {
+      "path": "nature/pine-tall-dark.webp",
+      "bytes": 20292,
+      "sha256": "e33ce2a459e9ec65490ce8e46424cf36cdaceed0ffe488a31dbeee7b8dbd520f",
+      "required": true
+    },
+    {
+      "path": "nature/pine-tall-light.webp",
+      "bytes": 20292,
+      "sha256": "075c6fe9d754108a8d4d9ac12a24acf65a974595136729da06cd784070963e3a",
+      "required": true
+    },
+    {
+      "path": "nature/rocks-dark.webp",
+      "bytes": 13500,
+      "sha256": "6b0e536705cf120a8b9199eca6b34378485f368630062e5613687fe5e3f634b7",
+      "required": true
+    },
+    {
+      "path": "nature/rocks-light.webp",
+      "bytes": 13500,
+      "sha256": "f8ea7a5a946b670f5117af3f6144c2d3c6489c7a684b95b08a238ddba49467eb",
+      "required": true
+    },
+    {
+      "path": "nature/shrub-dark.webp",
+      "bytes": 13520,
+      "sha256": "d9547ee1000e8b63e97e0fb84b5973167a4f97d7c42abde5cecbfdbac8cbfe64",
+      "required": true
+    },
+    {
+      "path": "nature/shrub-light.webp",
+      "bytes": 13520,
+      "sha256": "440f566f1896f359e8ae367d2241565730b338fb7719239fecb634be6fd38f8e",
+      "required": true
+    },
+    {
+      "path": "nature/tree-dark.webp",
+      "bytes": 19546,
+      "sha256": "a3a5d594eef9370a6915e07a59a8b09d0121fd1861daa94137b99b887ab2a256",
+      "required": true
+    },
+    {
+      "path": "nature/tree-light.webp",
+      "bytes": 19546,
+      "sha256": "8057408486957b6ca38aa1e265ca0310f82be8ac83065bb64bedd992362d06a3",
+      "required": true
+    },
+    {
+      "path": "relaxation/atlas-dark.webp",
+      "bytes": 61274,
+      "sha256": "d98ea10468663becdc550bb2d213b7a63eb0438b37e187e5edf22400b0e52e25",
+      "required": true
+    },
+    {
+      "path": "relaxation/atlas.webp",
+      "bytes": 61278,
+      "sha256": "05cd2e363868171946e67bbce8cc2594d3a1d1dd6b0d809372f01dc9a91b4c2b",
+      "required": true
+    },
+    {
+      "path": "relaxation/manifest.json",
+      "bytes": 6841,
+      "sha256": "e6aa64a3e5dee26c72748e0b08fd332f9eb4ada041996c027aca3f68e45b985a",
+      "required": true
+    },
+    {
+      "path": "style/human/balanced-dark 2.webp",
+      "bytes": 350090,
+      "sha256": "ec1c638e5dffd1867cb7ab49b2d9208e15c12c11e9c8fe8c6a820881f916ad27",
+      "required": false
+    },
+    {
+      "path": "style/human/balanced-dark.webp",
+      "bytes": 350090,
+      "sha256": "ec1c638e5dffd1867cb7ab49b2d9208e15c12c11e9c8fe8c6a820881f916ad27",
+      "required": true
+    },
+    {
+      "path": "style/human/balanced-light 2.webp",
+      "bytes": 350144,
+      "sha256": "e535948a1afefa5afafb59392fc038b814322a9ad77f6e09d4b0963be6ed7619",
+      "required": false
+    },
+    {
+      "path": "style/human/balanced-light.webp",
+      "bytes": 350144,
+      "sha256": "e535948a1afefa5afafb59392fc038b814322a9ad77f6e09d4b0963be6ed7619",
+      "required": true
+    },
+    {
+      "path": "style/human/soft-dark 2.webp",
+      "bytes": 342324,
+      "sha256": "f7ca6acb583725ffd2dc0d2ffb775b41cf79979a73adc68f37dd14c9078f4a07",
+      "required": false
+    },
+    {
+      "path": "style/human/soft-dark.webp",
+      "bytes": 342324,
+      "sha256": "f7ca6acb583725ffd2dc0d2ffb775b41cf79979a73adc68f37dd14c9078f4a07",
+      "required": true
+    },
+    {
+      "path": "style/human/soft-light 2.webp",
+      "bytes": 342646,
+      "sha256": "884991c42887f41ed35980fa97e33eca9ec515758670bffa092f1524852a484c",
+      "required": false
+    },
+    {
+      "path": "style/human/soft-light.webp",
+      "bytes": 342646,
+      "sha256": "884991c42887f41ed35980fa97e33eca9ec515758670bffa092f1524852a484c",
+      "required": true
+    },
+    {
+      "path": "style/relaxation/balanced-dark 2.webp",
+      "bytes": 62178,
+      "sha256": "0ea250ce9d9cea44886c09641451bfd4cb6bf9a7df450748d33574a55e5b380a",
+      "required": false
+    },
+    {
+      "path": "style/relaxation/balanced-dark.webp",
+      "bytes": 62178,
+      "sha256": "0ea250ce9d9cea44886c09641451bfd4cb6bf9a7df450748d33574a55e5b380a",
+      "required": true
+    },
+    {
+      "path": "style/relaxation/balanced-light 2.webp",
+      "bytes": 62356,
+      "sha256": "827fd56e89a0437a99ace83490adf2fc971e5b832e1ba48f4750ca2f1e1fd670",
+      "required": false
+    },
+    {
+      "path": "style/relaxation/balanced-light.webp",
+      "bytes": 62356,
+      "sha256": "827fd56e89a0437a99ace83490adf2fc971e5b832e1ba48f4750ca2f1e1fd670",
+      "required": true
+    },
+    {
+      "path": "style/relaxation/soft-dark 2.webp",
+      "bytes": 61388,
+      "sha256": "ecfc47bb5c23e89ecd88fcfcf87a26eb793fdcf023e8f532da4822aecfc2f52d",
+      "required": false
+    },
+    {
+      "path": "style/relaxation/soft-dark.webp",
+      "bytes": 61388,
+      "sha256": "ecfc47bb5c23e89ecd88fcfcf87a26eb793fdcf023e8f532da4822aecfc2f52d",
+      "required": true
+    },
+    {
+      "path": "style/relaxation/soft-light 2.webp",
+      "bytes": 61426,
+      "sha256": "506b7886b5a9e4c0007ebf94f4790e794c0c1c4d2307e30aaae9f8c576ce0f35",
+      "required": false
+    },
+    {
+      "path": "style/relaxation/soft-light.webp",
+      "bytes": 61426,
+      "sha256": "506b7886b5a9e4c0007ebf94f4790e794c0c1c4d2307e30aaae9f8c576ce0f35",
+      "required": true
+    },
+    {
+      "path": "traversal/atlas-dark.png",
+      "bytes": 241536,
+      "sha256": "8ed759171afadab19ab817bfc3334f566155f58952a2709ae4a21961b5b72911",
+      "required": true
+    },
+    {
+      "path": "traversal/atlas.png",
+      "bytes": 241487,
+      "sha256": "fe99c41841c09a4fda517c3fc19a99014f3cd882d00c1bc17d9a67021f9a1c44",
+      "required": true
+    },
+    {
+      "path": "traversal/manifest.json",
+      "bytes": 11180,
+      "sha256": "ddddc7fb87e5468d18507ccfe080fde3452be6937c66064856b1bec9d48df1e6",
+      "required": true
+    }
+  ]
+}

@@ -110,11 +110,15 @@ try {
   const store=`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1'))`
   const tools=`document.querySelector('[aria-label="selected scenery"]')`
   const key='sack.world-preview.scene.v1'
-  const btn=label=>`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')===${JSON.stringify(label)}||b.textContent.trim()===${JSON.stringify(label)})`
+  const btn=label=>`Array.from(document.querySelectorAll('button')).find(b=>b.getClientRects().length&&(b.getAttribute('aria-label')===${JSON.stringify(label)}||b.textContent.trim()===${JSON.stringify(label)}))`
   const clickAt=async label=>{
+    const layer=label==='add cloud'?'clouds':label.includes('grass')?'ground':'rocks'
+    const addition=label.startsWith('add ')?await evaluate(`(()=>{const scene=document.querySelector('canvas[data-phase]').dataset.scene;return {scene,count:${store}.scenes[scene].${layer}.length}})()`):null
     const p=await evaluate(`(()=>{const b=${btn(label)};b.scrollIntoView({block:'nearest'});const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!b.contains(document.elementFromPoint(x,y)))throw Error('Blocked '+${JSON.stringify(label)});return{x,y}})()`)
     await command('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1})
     await command('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})
+    if(addition)await waitFor(`${store}.scenes['${addition.scene}'].${layer}.length===${addition.count+1}`)
+    if(['alpine scene','coastal scene'].includes(label))await waitFor(`document.querySelector('canvas[data-phase]').dataset.scene==='${label.split(' ')[0]}'&&!document.querySelector('canvas[data-phase]').dataset.destination`)
   }
   const mouse=(type,p,held=false)=>command('Input.dispatchMouseEvent',{type,...p,button:'left',...(held?{buttons:1}:{}),clickCount:1})
   const pressKey=async key=>{await command('Input.dispatchKeyEvent',{type:'keyDown',key,code:key});await command('Input.dispatchKeyEvent',{type:'keyUp',key,code:key})}
@@ -166,7 +170,7 @@ try {
   p={x:cloud.x*width/900,y:cloud.y+height*.88-490-cloud.h/2}
   await mouse('mousePressed',p);await mouse('mouseMoved',{x:p.x+80,y:p.y+35},true);await mouse('mouseReleased',{x:p.x+80,y:p.y+35})
   const cloudMove=await evaluate(`${store}.scenes.coastal.clouds.at(-1)`)
-  assert.ok(Math.abs(cloudMove.x-cloud.x-50)<1);assert.ok(Math.abs(cloudMove.y-cloud.y-35)<1)
+  assert.ok(Math.abs(cloudMove.x-cloud.x-50)<1,JSON.stringify({cloud,cloudMove,paused:await evaluate(`document.querySelector('button[aria-label="resume world"]')!==null`)}));assert.ok(Math.abs(cloudMove.y-cloud.y-35)<1)
   await command('Page.reload');await waitFor(ready);await clickAt('customize world');await clickAt('pause world')
   assert.deepEqual(await evaluate(`${store}.scenes.coastal.clouds.at(-1)`),cloudMove,'drop survives reload')
   // Existing objects remain selectable directly, including after reloading.

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, animate, useMotionValue, useInView, AnimatePresence } from 'framer-motion'
+import { motion, useInView, AnimatePresence } from 'framer-motion'
 import type { GetStaticProps } from 'next'
 import { useTheme } from 'next-themes'
 import SEO from '../components/SEO'
+import DocumentWorld, { settledSurface } from '../components/DocumentWorld'
 import Box from '../components/Box'
 import Text from '../components/Text'
 import { styled } from '../stitches.config'
@@ -112,6 +113,7 @@ interface WorkEntryProps {
 }
 
 function WorkEntry({ company, title, start, end, delay = 0 }: WorkEntryProps) {
+  const dividerRef = useRef<HTMLSpanElement>(null)
   const companyRef = useRef<HTMLSpanElement>(null)
   const titleRef   = useRef<HTMLSpanElement>(null)
   const dateRef    = useRef<HTMLSpanElement>(null)
@@ -139,7 +141,10 @@ function WorkEntry({ company, title, start, end, delay = 0 }: WorkEntryProps) {
         <span ref={companyRef} style={{ fontSize: 14, fontWeight: 500, color: 'var(--colors-gray12)', fontFamily: 'var(--fonts-body)', flexShrink: 0 }}>{company}</span>
         <span ref={titleRef} style={{ fontSize: 13, color: 'var(--colors-gray11)', fontFamily: 'var(--fonts-body)', flexShrink: 0 }}>{title}</span>
         <motion.span
+          ref={dividerRef}
           data-platform="work"
+          data-world-settled="false"
+          onAnimationComplete={() => settledSurface(dividerRef.current)}
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ duration: 0.6, ease: 'easeOut', delay: delay + 0.35 }}
@@ -158,735 +163,6 @@ function WorkEntry({ company, title, start, end, delay = 0 }: WorkEntryProps) {
   )
 }
 
-// ─── Mushroom walker ──────────────────────────────────────────────────────
-const MUSH_FRAMES = [
-  ['            ', ' .-o-OO-o-. ', '(__________)', '   | · ·|   ', '   |____|   '],
-  ['            ', ' .-O-oo-O-. ', '(__________)', '   | · ·|   ', '   |____|   '],
-  ['   . o  .   ', ' .-o-OO-o-. ', '(__________)', '   | · ·|   ', '   |____|   '],
-]
-const MUSH_NEUTRAL   = ['            ', ' .-o-OO-o-. ', '(__________)', '   | · ·|   ', '   |____|   ']
-const MUSH_LOOK_LEFT = ['            ', ' .-o-OO-o-. ', '(__________)', '   |· · |   ', '   |____|   ']
-const MUSH_ARM_REACH = ['            ', ' .-o-OO-o-. ', '(__________)', ' o=|· · |   ', '   |____|   ']
-const MUSH_ARM_PULL  = ['            ', ' .-o-OO-o-. ', '(__________)', '  /|· · |   ', '   |____|   ']
-const MUSH_LOOK_UP   = ['    * *     ', ' .-o-OO-o-. ', '(__________)', '   | ^ ^|   ', '   |____|   ']
-const DUST_CHARS = ['·', '.', "'"]
-
-type Particle = { x: number; y: number; vx: number; vy: number; life: number; ch: string }
-
-function MushWalker({ wrapRef, onComplete }: { wrapRef: React.RefObject<HTMLDivElement>; onComplete: () => void }) {
-  const canvasRef    = useRef<HTMLCanvasElement>(null)
-  const isInView     = useInView(wrapRef, { once: true, amount: 0 })
-
-  const xMotion      = useMotionValue(-100)
-  const topMotion    = useMotionValue(0)
-  const rotateMotion = useMotionValue(0)
-  const leverOpacity = useMotionValue(0)
-  const leverY       = useMotionValue(0)
-  const leverX       = useMotionValue(0)
-  const mushX   = useRef(-100)
-  const mushTop = useRef(0)
-  const particles = useRef<Particle[]>([])
-  const isWalking = useRef(false)
-  const spawnT    = useRef(0)
-  const rafId     = useRef<number>()
-  const lastT     = useRef(0)
-
-  const [display,       setDisplay]       = useState(MUSH_NEUTRAL)
-  const [done,          setDone]          = useState(false)
-  const [btnPressed,    setBtnPressed]    = useState(false)
-
-  useEffect(() => xMotion.on('change',   v => { mushX.current   = v }), [xMotion])
-  useEffect(() => topMotion.on('change', v => { mushTop.current = v }), [topMotion])
-
-  // Canvas particle loop
-  useEffect(() => {
-    const container = wrapRef.current
-    const canvas    = canvasRef.current
-    if (!container || !canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    const BH = 5 * 13  // sprite height
-
-    const resize = () => {
-      canvas.width  = container.offsetWidth
-      canvas.height = container.scrollHeight || container.offsetHeight
-      ctx.font = '10px Menlo, monospace'
-      ctx.textBaseline = 'bottom'
-    }
-    resize()
-    const ro = new ResizeObserver(resize)
-    ro.observe(container)
-
-    function tick(now: number) {
-      rafId.current = requestAnimationFrame(tick)
-      const dt = Math.min((now - (lastT.current || now)) / 1000, 0.05)
-      lastT.current = now
-      ctx!.clearRect(0, 0, canvas!.width, canvas!.height)
-      ctx!.font = '10px Menlo, monospace'
-
-      if (isWalking.current) {
-        spawnT.current += dt
-        if (spawnT.current > 0.10) {
-          spawnT.current = 0
-          const footX = mushX.current + 36
-          const footY = mushTop.current + BH
-          for (let p = 0; p < 4; p++) {
-            const side = p < 2 ? -1 : 1
-            particles.current.push({
-              x:    footX + (Math.random() - 0.5) * 20,
-              y:    footY,
-              vx:   side * (20 + Math.random() * 50),
-              vy:   -(10 + Math.random() * 30),
-              life: 1.0,
-              ch:   DUST_CHARS[Math.floor(Math.random() * DUST_CHARS.length)],
-            })
-          }
-        }
-      }
-
-      const dark = document.documentElement.classList.contains('dark')
-      for (let i = particles.current.length - 1; i >= 0; i--) {
-        const p = particles.current[i]
-        p.x    += p.vx * dt
-        p.y    += p.vy * dt
-        p.vy   += 180 * dt
-        p.life -= dt * 2.8
-        if (p.life <= 0) { particles.current.splice(i, 1); continue }
-        const pa = (dark ? 0.55 : 0.45) * p.life
-        ctx!.fillStyle = dark ? `rgba(255,255,255,${pa})` : `rgba(30,30,30,${pa})`
-        ctx!.fillText(p.ch, p.x, p.y)
-      }
-    }
-
-    rafId.current = requestAnimationFrame(tick)
-    return () => {
-      if (rafId.current) cancelAnimationFrame(rafId.current)
-      ro.disconnect()
-    }
-  }, [wrapRef])
-
-  // Walk sequence — mushroom walks along the top borders of the first two project cards
-  useEffect(() => {
-    if (!isInView) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setDone(true)
-      return
-    }
-
-    const container = wrapRef.current
-    if (!container) return
-    const w          = container.offsetWidth
-    const WALK_SPEED             = 105  // px/s
-    const BH                     = 5 * 13
-    const PROJECTS_ENTRANCE_MS   = 900
-    const PROJECTS_FADE_IN_MS    = 350
-    const MUSHROOM_SETTLE_WAIT_MS = 2200
-    const sleep                  = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
-    let cancelled                = false
-    let walkIdx                  = 0
-    let walkTimer: ReturnType<typeof setInterval>
-
-    const startWalk = () => {
-      isWalking.current = true
-      walkTimer = setInterval(() => {
-        if (cancelled) return
-        walkIdx = (walkIdx + 1) % 3
-        setDisplay(MUSH_FRAMES[walkIdx])
-      }, 180)
-    }
-    const stopWalk = () => {
-      isWalking.current = false
-      clearInterval(walkTimer)
-    }
-
-    const measureCards = () => {
-      const cr = container.getBoundingClientRect()
-      return Array.from(container.querySelectorAll<HTMLElement>('[data-mush-plat]'))
-        .slice(0, 2)
-        .map(el => {
-          const r = el.getBoundingClientRect()
-          return { left: r.left - cr.left, right: r.right - cr.left, top: r.top - cr.top, width: r.width }
-        })
-    }
-
-    const sparkBurst = () => {
-      const sx = mushX.current + 10
-      const sy = mushTop.current + 3 * 13 + 6
-      for (let p = 0; p < 5; p++) {
-        particles.current.push({
-          x: sx + (Math.random() - 0.5) * 20,
-          y: sy + (Math.random() - 0.5) * 12,
-          vx: (Math.random() - 0.5) * 90,
-          vy: -25 - Math.random() * 35,
-          life: 0.7,
-          ch: ['*', '+', '·', '×'][Math.floor(Math.random() * 4)],
-        })
-      }
-    }
-
-    async function run() {
-      // Let the projects section fully appear, then give the page a beat to settle.
-      await sleep(PROJECTS_ENTRANCE_MS + PROJECTS_FADE_IN_MS + MUSHROOM_SETTLE_WAIT_MS)
-      if (cancelled) return
-
-      const cards  = measureCards()
-      const platTop = cards.length >= 2 ? cards[0].top : 40
-      const card1   = cards[0] ?? { left: 0,         right: w * 0.47, top: platTop, width: w * 0.47 }
-      const card2   = cards[1] ?? { left: w * 0.53,  right: w,        top: platTop, width: w * 0.47 }
-
-      // On mobile the grid is single-column so card2 is stacked below card1
-      const isMobile = cards.length >= 2 && card2.top > card1.top + 20
-
-      // Snap to card-border height before appearing
-      topMotion.set(platTop - BH - 10)
-
-      startWalk()
-      if (isMobile) {
-        // Mobile: walk to 45% of the full-width card, pause, walk off
-        const pauseX = card1.left + card1.width * 0.45
-        await animate(xMotion, pauseX, {
-          duration: (pauseX + 100) / WALK_SPEED,
-          ease: 'linear',
-        })
-      } else {
-        // Desktop: walk to end of card 1, hop gap, walk to 40% of card 2
-        await animate(xMotion, card1.right - 42, {
-          duration: (card1.right - 42 + 100) / WALK_SPEED,
-          ease: 'linear',
-        })
-        if (cancelled) return
-
-        stopWalk()
-        await Promise.all([
-          animate(xMotion, card2.left - 4, { duration: 0.52, ease: 'linear' }),
-          (async () => {
-            await animate(topMotion, platTop - BH - 36, { duration: 0.18, ease: 'easeOut' })
-            await animate(topMotion, platTop - BH - 10, { duration: 0.18, ease: 'easeIn'  })
-          })(),
-        ])
-        if (cancelled) return
-
-        startWalk()
-        const pauseX = card2.left + card2.width * 0.4
-        await animate(xMotion, pauseX, {
-          duration: (pauseX - card2.left) / WALK_SPEED,
-          ease: 'linear',
-        })
-      }
-      if (cancelled) return
-
-      stopWalk()
-      setDisplay(MUSH_NEUTRAL)
-      await sleep(250)
-      if (cancelled) return
-      setDisplay(MUSH_LOOK_LEFT)
-      await sleep(700)
-      if (cancelled) return
-      setDisplay(MUSH_NEUTRAL)
-      await sleep(250)
-      if (cancelled) return
-
-      startWalk()
-      await animate(xMotion, w + 100, {
-        duration: (w + 100 - xMotion.get()) / WALK_SPEED,
-        ease: 'linear',
-      })
-      stopWalk()
-      if (cancelled) return
-
-      // Peek back from right edge — lean in, pull lever, watch buddies fall, retreat.
-      // Mobile still needs a little more exposure than desktop, but not as much as before.
-      const peekX = isMobile ? w * 0.8 : w * 0.91
-      await sleep(500)
-      if (cancelled) return
-      setDisplay(MUSH_LOOK_LEFT)
-      await Promise.all([
-        animate(xMotion,      peekX, { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }),
-        animate(rotateMotion, -28,   { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }),
-      ])
-      if (cancelled) return
-
-      // Button appears — mounted just left of where the arm reaches
-      setBtnPressed(false)
-      leverX.set(peekX - 10)
-      leverY.set(mushTop.current + 3 * 13)
-      leverOpacity.set(0)
-      await sleep(200)
-      if (cancelled) return
-      animate(leverOpacity, 1, { duration: 0.3, ease: 'easeOut' })
-      await sleep(400)
-      if (cancelled) return
-
-      setDisplay(MUSH_ARM_REACH)
-      await sleep(500)
-      if (cancelled) return
-
-      // Smash — button squishes flat, sparks fly, buddies drop
-      setDisplay(MUSH_ARM_PULL)
-      setBtnPressed(true)
-      sparkBurst()
-      onComplete()
-      await Promise.all([
-        animate(leverY,       mushTop.current + 3 * 13 + 5, { duration: 0.07, ease: 'easeIn' }),
-        animate(leverOpacity, 0,                             { duration: 0.4,  ease: 'easeOut', delay: 0.2 }),
-      ])
-      if (cancelled) return
-
-      await sleep(150)
-      if (cancelled) return
-      setDisplay(MUSH_LOOK_UP)
-      await sleep(900)
-      if (cancelled) return
-
-      // Snap lean upright before bolting — animating rotation from -28→0 while
-      // easeIn position barely moves causes the left edge to drift left first.
-      rotateMotion.set(0)
-      startWalk()
-      await animate(xMotion, w + 100, { duration: 0.45, ease: [0.4, 0, 1, 1] })
-      stopWalk()
-      if (!cancelled) { sessionAnimPlayed = true; setDone(true) }
-    }
-
-    run()
-    return () => { cancelled = true; stopWalk() }
-  }, [isInView, xMotion, topMotion, rotateMotion, wrapRef])
-
-  if (done) return null
-
-  return (
-    <>
-      <canvas ref={canvasRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 2 }} />
-      <motion.div
-        style={{
-          x: leverX,
-          y: leverY,
-          opacity: leverOpacity,
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          pointerEvents: 'none',
-          userSelect: 'none',
-          zIndex: 2,
-        }}
-      >
-        <pre style={{
-          fontSize: 10,
-          lineHeight: '13px',
-          fontFamily: 'var(--fonts-mono)',
-          color: 'var(--colors-gray10)',
-          margin: 0,
-          letterSpacing: 0,
-        }}>{btnPressed ? '(-)\n │ ' : '(O)\n │ '}</pre>
-      </motion.div>
-      <motion.div
-        style={{
-          x: xMotion,
-          y: topMotion,
-          rotate: rotateMotion,
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          pointerEvents: 'none',
-          userSelect: 'none',
-          zIndex: 2,
-        }}
-      >
-        <pre style={{
-          fontSize: 10,
-          lineHeight: '13px',
-          fontFamily: 'var(--fonts-mono)',
-          color: 'var(--colors-gray10)',
-          margin: 0,
-          letterSpacing: 0,
-        }}>
-          {display.join('\n')}
-        </pre>
-      </motion.div>
-    </>
-  )
-}
-
-// ─── Line buddies ─────────────────────────────────────────────────────────
-// ASCII creatures that walk on the divider lines, jump between them, and
-// spawn landing dust on arrival — physics identical to SignalField.
-
-function mirrorLine(line: string): string {
-  return line.split('').reverse().map(c => {
-    switch (c) {
-      case '(': return ')'
-      case ')': return '('
-      case '[': return ']'
-      case ']': return '['
-      case '{': return '}'
-      case '}': return '{'
-      case '<': return '>'
-      case '>': return '<'
-      case '/': return '\\'
-      case '\\': return '/'
-      default:   return c
-    }
-  }).join('')
-}
-
-const LB_EYES = ['·', '◉', '×', '°', '@', '✦']
-
-// prettier-ignore
-const LB_BODIES: Record<string, string[][]> = {
-  duck:     [['            ','    __      ','  <(·)___   ','   (  ._>   ','    `--´    '],['            ','    __      ','  <(·)___   ','   (  ._>   ','    `--´~   '],['            ','    __      ','  <(·)___   ','   (  .__>  ','    `--´    ']],
-  goose:    [['            ','     (·>    ','     ||     ','   _(__)_   ','    ^^^^    '],['            ','    (·>     ','     ||     ','   _(__)_   ','    ^^^^    '],['            ','     (·>>   ','     ||     ','   _(__)_   ','    ^^^^    ']],
-  blob:     [['            ','   .----.   ','  ( ·  · )  ','  (      )  ','   `----´   '],['            ','  .------.  ',' (  ·  ·  ) ',' (        ) ','  `------´  '],['            ','    .--.    ','   (·  ·)   ','   (    )   ','    `--´    ']],
-  cat:      [['            ','   /\\_/\\    ','  ( ·   ·)  ','  (  ω  )   ','  (")_(")   '],['            ','   /\\_/\\    ','  ( ·   ·)  ','  (  ω  )   ','  (")_(")~  '],['            ','   /\\-/\\    ','  ( ·   ·)  ','  (  ω  )   ','  (")_(")   ']],
-  dragon:   [['            ','  /^\\  /^\\  ',' <  ·  ·  > ',' (   ~~   ) ','  `-vvvv-´  '],['            ','  /^\\  /^\\  ',' <  ·  ·  > ',' (        ) ','  `-vvvv-´  '],['   ~    ~   ','  /^\\  /^\\  ',' <  ·  ·  > ',' (   ~~   ) ','  `-vvvv-´  ']],
-  octopus:  [['            ','   .----.   ','  ( ·  · )  ','  (______)  ','  /\\/\\/\\/\\  '],['            ','   .----.   ','  ( ·  · )  ','  (______)  ','  \\/\\/\\/\\/  '],['     o      ','   .----.   ','  ( ·  · )  ','  (______)  ','  /\\/\\/\\/\\  ']],
-  owl:      [['            ','   /\\  /\\   ','  ((·)(·))  ','  (  ><  )  ','   `----´   '],['            ','   /\\  /\\   ','  ((·)(·))  ','  (  ><  )  ','   .----.   '],['            ','   /\\  /\\   ','  ((·)(-))  ','  (  ><  )  ','   `----´   ']],
-  penguin:  [['            ','  .---.     ','  (·>·)     ',' /(   )\\    ','  `---´     '],['            ','  .---.     ','  (·>·)     ',' |(   )|    ','  `---´     '],['  .---.     ','  (·>·)     ',' /(   )\\    ','  `---´     ','   ~ ~      ']],
-  turtle:   [['            ','   _,--._   ','  ( ·  · )  ',' /[______]\\ ','  ``    ``  '],['            ','   _,--._   ','  ( ·  · )  ',' /[______]\\ ','   ``  ``   '],['            ','   _,--._   ','  ( ·  · )  ',' /[======]\\ ','  ``    ``  ']],
-  snail:    [['            ',' ·    .--.  ','  \\  ( @ )  ','   \\_`--´   ','  ~~~~~~~   '],['            ','  ·   .--.  ','  |  ( @ )  ','   \\_`--´   ','  ~~~~~~~   '],['            ',' ·    .--.  ','  \\  ( @  ) ','   \\_`--´   ','   ~~~~~~   ']],
-  ghost:    [['            ','   .----.   ','  / ·  · \\  ','  |      |  ','  ~`~``~`~  '],['            ','   .----.   ','  / ·  · \\  ','  |      |  ','  `~`~~`~`  '],['    ~  ~    ','   .----.   ','  / ·  · \\  ','  |      |  ','  ~~`~~`~~  ']],
-  axolotl:  [['            ','}~(______)~{','}~(· .. ·)~{','  ( .--. )  ','  (_/  \\_)  '],['            ','~}(______){~','~}(· .. ·){~','  ( .--. )  ','  (_/  \\_)  '],['            ','}~(______)~{','}~(· .. ·)~{','  (  --  )  ','  ~_/  \\_~  ']],
-  capybara: [['            ','  n______n  ',' ( ·    · ) ',' (   oo   ) ','  `------´  '],['            ','  n______n  ',' ( ·    · ) ',' (   Oo   ) ','  `------´  '],['    ~  ~    ','  u______n  ',' ( ·    · ) ',' (   oo   ) ','  `------´  ']],
-  cactus:   [['            ',' n  ____  n ',' | |·  ·| | ',' |_|    |_| ','   |    |   '],['            ','    ____    ',' n |·  ·| n ',' |_|    |_| ','   |    |   '],[' n        n ',' |  ____  | ',' | |·  ·| | ',' |_|    |_| ','   |    |   ']],
-  robot:    [['            ','   .[||].   ','  [ ·  · ]  ','  [ ==== ]  ','  `------´  '],['            ','   .[||].   ','  [ ·  · ]  ','  [ -==- ]  ','  `------´  '],['     *      ','   .[||].   ','  [ ·  · ]  ','  [ ==== ]  ','  `------´  ']],
-  rabbit:   [['            ','   (\\__/)   ','  ( ·  · )  ',' =(  ..  )= ','  (")__(")  '],['            ','   (|__/)   ','  ( ·  · )  ',' =(  ..  )= ','  (")__(")  '],['            ','   (\\__/)   ','  ( ·  · )  ',' =( .  . )= ','  (")__(")  ']],
-  mushroom: [['            ',' .-o-OO-o-. ','(__________)','   |·  ·|   ','   |____|   '],['            ',' .-O-oo-O-. ','(__________)','   |·  ·|   ','   |____|   '],['   . o  .   ',' .-o-OO-o-. ','(__________)','   |·  ·|   ','   |____|   ']],
-  chonk:    [['            ','  /\\    /\\  ',' ( ·    · ) ',' (   ..   ) ','  `------´  '],['            ','  /\\    /|  ',' ( ·    · ) ',' (   ..   ) ','  `------´  '],['            ','  /\\    /\\  ',' ( ·    · ) ',' (   ..   ) ','  `------´~ ']],
-}
-
-interface LBPart { x: number; y: number; vx: number; vy: number; life: number; ch: string; noGravity?: boolean }
-interface LBPlat { x: number; y: number; w: number }
-interface LBud {
-  species:   string
-  eye:       string
-  x:         number
-  y:         number
-  vx:        number
-  vy:        number
-  facing:    1 | -1
-  onGround:  boolean
-  state:     'walk' | 'airborne' | 'pause' | 'sleep'
-  timer:     number
-  jumpCool:  number
-  animFrame: number
-  animTimer: number
-  parts:     LBPart[]
-}
-
-function LineBuddies({ containerRef, triggered }: { containerRef: React.RefObject<HTMLDivElement>; triggered: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const spawnRef  = useRef(false)
-
-  useEffect(() => { if (triggered) spawnRef.current = true }, [triggered])
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const container = containerRef.current
-    const canvas    = canvasRef.current
-    if (!container || !canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    ctx.font = '10px Menlo, "Courier New", monospace'
-    const CELL_W = ctx.measureText('m').width
-    const CELL_H = 13
-    const BW     = 12 * CELL_W
-    const BH     = 5  * CELL_H
-
-    const GRAVITY = 700
-    const JUMP_VY = -420
-    const WALK_VX = 52
-    const MAX_FALL = 500
-    const REPEL_R  = 100
-    const DUST_CH  = ['·', '.', "'"]
-
-    const resize = () => {
-      canvas.width  = container.offsetWidth
-      canvas.height = container.scrollHeight || container.offsetHeight
-      ctx.font = '10px Menlo, "Courier New", monospace'
-      ctx.textBaseline = 'top'
-    }
-    resize()
-
-    // Use getBoundingClientRect so nested flex / grid positions are exact.
-    // hr  → platform y = top of the line
-    // [data-platform] → platform y = bottom edge (buddy stands below the row)
-    const getPlats = (): LBPlat[] => {
-      const cr = container.getBoundingClientRect()
-      return Array.from(container.querySelectorAll<HTMLElement>('hr, [data-platform]'))
-        .flatMap(el => {
-          const r = el.getBoundingClientRect()
-          const x = r.left  - cr.left
-          const w = r.width
-          if (w < 40) return []  // skip zero-width (mid-animation)
-          if (el.tagName === 'HR') return [{ x, y: r.top    - cr.top, w }]
-          return                          [{ x, y: r.bottom - cr.top, w }]
-        })
-    }
-    let plats = getPlats()
-
-    let buds: LBud[] = []
-
-    const landDust = (b: LBud, platY: number) => {
-      for (let p = 0; p < 5; p++) {
-        const side = p < 3 ? -1 : 1
-        b.parts.push({
-          x: b.x + BW / 2 + (Math.random() - 0.5) * BW * 0.5,
-          y: platY - 2,
-          vx: side * (20 + Math.random() * 50),
-          vy: -(10 + Math.random() * 30),
-          life: 1.0,
-          ch: DUST_CH[Math.floor(Math.random() * DUST_CH.length)],
-        })
-      }
-    }
-
-    // ── Mouse + drag ──────────────────────────────────────────────────────────
-    const mouse = { x: -999, y: -999 }
-    let dragIdx = -1, dragOffX = 0, dragOffY = 0
-
-    const getPos = (e: MouseEvent) => {
-      const r = container.getBoundingClientRect()
-      return { x: e.clientX - r.left, y: e.clientY - r.top }
-    }
-
-    const onMove = (e: MouseEvent) => {
-      const { x, y } = getPos(e)
-      mouse.x = x; mouse.y = y
-      if (dragIdx >= 0) {
-        const b = buds[dragIdx]
-        b.x = x - dragOffX; b.y = y - dragOffY
-        b.vx = 0; b.vy = 0; b.onGround = false; b.state = 'airborne'
-      }
-      const over = buds.some(b => x >= b.x && x <= b.x + BW && y >= b.y && y <= b.y + BH)
-      container.style.cursor = dragIdx >= 0 ? 'grabbing' : over ? 'grab' : ''
-    }
-
-    const onDown = (e: MouseEvent) => {
-      const { x, y } = getPos(e)
-      for (let i = 0; i < buds.length; i++) {
-        const b = buds[i]
-        if (x >= b.x && x <= b.x + BW && y >= b.y && y <= b.y + BH) {
-          dragIdx = i; dragOffX = x - b.x; dragOffY = y - b.y
-          b.state = 'airborne'; b.onGround = false
-          e.preventDefault(); break
-        }
-      }
-    }
-
-    const onUp = () => {
-      if (dragIdx >= 0) {
-        const b = buds[dragIdx]
-        b.vx = (Math.random() - 0.5) * 60; b.vy = 0
-      }
-      dragIdx = -1; container.style.cursor = ''
-    }
-
-    container.addEventListener('mousemove', onMove)
-    container.addEventListener('mousedown', onDown)
-    window.addEventListener('mouseup', onUp)
-
-    const mo = new MutationObserver(() => { plats = getPlats(); resize() })
-    mo.observe(container, { childList: true, subtree: true })
-    const ro = new ResizeObserver(() => { plats = getPlats(); resize() })
-    ro.observe(container)
-
-    let lastT = 0, platTimer = 0, rafId: number
-
-    const tick = (now: number) => {
-      rafId = requestAnimationFrame(tick)
-
-      // Spawn two buddies falling from sky when mushroom finishes
-      if (spawnRef.current && buds.length === 0) {
-        spawnRef.current = false
-        plats = getPlats()
-        const allSpecies = Object.keys(LB_BODIES)
-        const picked = [...allSpecies].sort(() => Math.random() - 0.5).slice(0, 2)
-        buds = picked.map((sp, i) => ({
-          species:   sp,
-          eye:       LB_EYES[Math.floor(Math.random() * LB_EYES.length)],
-          x:         BW + Math.random() * Math.max(0, canvas.width - BW * 3),
-          y:         -BH - i * 90,
-          vx:        (Math.random() - 0.5) * 20,
-          vy:        180 + Math.random() * 80,
-          facing:    (Math.random() < 0.5 ? 1 : -1) as 1 | -1,
-          onGround:  false,
-          state:     'airborne' as const,
-          timer:     0,
-          jumpCool:  1,
-          animFrame: 0,
-          animTimer: 0.3,
-          parts:     [],
-        }))
-      }
-
-      if (buds.length === 0) return
-
-      const dt = Math.min((now - (lastT || now)) / 1000, 0.05)
-      lastT = now
-
-      // Re-measure platforms periodically — catches CSS transform animations completing
-      platTimer -= dt
-      if (platTimer <= 0) { platTimer = 4; plats = getPlats() }
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-      ctx.font = '10px Menlo, "Courier New", monospace'
-      ctx.textBaseline = 'top'
-      const dark = document.documentElement.classList.contains('dark')
-
-      const drawBuddy = (b: LBud) => {
-        const frames = LB_BODIES[b.species]
-        if (!frames) return
-        const frame = frames[b.animFrame % frames.length]
-        ctx.fillStyle = dark ? `rgba(255,255,255,0.5)` : `rgba(40,40,40,0.42)`
-        ctx.font = '10px Menlo, "Courier New", monospace'
-        for (let li = 0; li < frame.length; li++) {
-          let line = frame[li].replace(/·/g, b.eye)
-          if (b.facing === -1) line = mirrorLine(line)
-          ctx.fillText(line, b.x, b.y + li * CELL_H)
-        }
-        // Species label on hover
-        const d = Math.hypot(mouse.x - (b.x + BW / 2), mouse.y - (b.y + BH / 2))
-        if (d < 90) {
-          const la = (dark ? 0.65 : 0.5) * (1 - d / 90)
-          ctx.fillStyle = dark ? `rgba(255,255,255,${la})` : `rgba(40,40,40,${la})`
-          ctx.font = '9px Menlo, "Courier New", monospace'
-          ctx.textAlign = 'center'
-          ctx.fillText(b.species, b.x + BW / 2, b.y - CELL_H * 1.1)
-          ctx.textAlign = 'left'
-        }
-      }
-
-      for (let bi = 0; bi < buds.length; bi++) {
-        const b = buds[bi]
-
-        // Dragged — skip physics
-        if (bi === dragIdx) {
-          b.animTimer -= dt
-          if (b.animTimer <= 0) { b.animFrame = (b.animFrame + 1) % 3; b.animTimer = 0.25 }
-          drawBuddy(b); continue
-        }
-
-        b.animTimer -= dt
-        if (b.animTimer <= 0) { b.animFrame = (b.animFrame + 1) % 3; b.animTimer = 0.30 + Math.random() * 0.25 }
-        b.timer -= dt; b.jumpCool -= dt
-
-        // Mouse repel — exact SignalField
-        const cx = b.x + BW / 2, cy = b.y + BH / 2
-        const mdx = cx - mouse.x, mdy = cy - mouse.y
-        const md2 = mdx * mdx + mdy * mdy
-        if (md2 < REPEL_R * REPEL_R && md2 > 1) {
-          const md = Math.sqrt(md2)
-          b.vx += (mdx / md) * (1 - md / REPEL_R) * 320 * dt
-          b.vy -= (1 - md / REPEL_R) * 80 * dt
-        }
-
-        // State machine
-        if (b.state === 'walk') {
-          b.vx = b.facing * WALK_VX
-          if (b.timer <= 0) {
-            const roll = Math.random()
-            if (roll < 0.12 && b.onGround) {
-              b.state = 'sleep'; b.timer = 4 + Math.random() * 6
-            } else if (roll < 0.35 && b.jumpCool <= 0 && b.onGround) {
-              const feetY = b.y + BH
-              const above = plats
-                .filter(p => p.y < feetY - 20 && b.x + BW / 2 > p.x && b.x + BW / 2 < p.x + p.w)
-                .sort((a, z) => z.y - a.y)[0]
-              b.vy       = above ? -Math.sqrt(2 * GRAVITY * (feetY - above.y + 40)) : JUMP_VY
-              b.vx       = b.facing * WALK_VX * 1.6
-              b.state    = 'airborne'; b.jumpCool = 2.5
-            } else if (roll < 0.60) {
-              b.facing = b.facing === 1 ? -1 : 1; b.timer = 1.5 + Math.random() * 2.5
-            } else {
-              b.timer = 1 + Math.random() * 2
-            }
-          }
-        } else if (b.state === 'pause') {
-          b.vx = 0; if (b.timer <= 0) b.state = 'walk'
-        } else if (b.state === 'sleep') {
-          b.vx = 0
-          if (Math.random() < dt * 1.2) {
-            b.parts.push({
-              x: b.x + BW * 0.62 + Math.random() * 8,
-              y: b.y + BH * 0.15,
-              vx: 8 + Math.random() * 10,
-              vy: -(14 + Math.random() * 12),
-              life: 1.8,
-              ch: Math.random() < 0.5 ? 'z' : 'Z',
-              noGravity: true,
-            })
-          }
-          if (b.timer <= 0) { b.state = 'walk'; b.timer = 1 + Math.random() * 2 }
-        }
-
-        if (!b.onGround) b.vy = Math.min(b.vy + GRAVITY * dt, MAX_FALL)
-        b.x += b.vx * dt; b.y += b.vy * dt
-
-        if (b.x < 0)                 { b.x = 0;                  b.vx =  Math.abs(b.vx) * 0.6; b.facing =  1 }
-        if (b.x + BW > canvas.width) { b.x = canvas.width - BW;  b.vx = -Math.abs(b.vx) * 0.6; b.facing = -1 }
-        if (b.y < 0)                 { b.y = 0; b.vy = Math.abs(b.vy) * 0.4 }
-
-        // Platform collision — exact SignalField
-        b.onGround = false
-        const bCenter = b.x + BW / 2
-        for (const plat of plats) {
-          const bBottom = b.y + BH
-          if (bCenter > plat.x && bCenter < plat.x + plat.w) {
-            if (bBottom >= plat.y && bBottom <= plat.y + Math.abs(b.vy) * dt + CELL_H && b.vy >= 0) {
-              b.y = plat.y - BH; b.vy = b.vy > 120 ? -b.vy * 0.22 : 0; b.onGround = true
-              if (b.state === 'airborne') {
-                b.state = 'pause'; b.timer = 0.4 + Math.random() * 0.5; landDust(b, plat.y)
-              }
-              break
-            }
-          }
-        }
-        if (!b.onGround && b.state !== 'airborne') b.state = 'airborne'
-
-        if (b.y > canvas.height + BH) {
-          const p0 = plats[0]
-          if (p0) {
-            b.x = p0.x + Math.random() * Math.max(0, p0.w - BW)
-            b.y = p0.y - BH; b.vy = 0
-            b.vx = WALK_VX * (Math.random() < 0.5 ? 1 : -1); b.facing = b.vx > 0 ? 1 : -1
-            b.onGround = true; b.state = 'walk'; b.timer = 1
-          }
-        }
-
-        // Particles
-        ctx.font = '9px Menlo, "Courier New", monospace'
-        for (let i = b.parts.length - 1; i >= 0; i--) {
-          const p = b.parts[i]
-          p.x += p.vx * dt; p.y += p.vy * dt
-          if (!p.noGravity) p.vy += GRAVITY * dt
-          p.life -= dt * (p.noGravity ? 1.0 : 2.8)
-          if (p.life <= 0) { b.parts.splice(i, 1); continue }
-          const pa = (dark ? 0.55 : 0.45) * p.life
-          ctx.fillStyle = dark ? `rgba(255,255,255,${pa})` : `rgba(30,30,30,${pa})`
-          ctx.fillText(p.ch, p.x, p.y)
-        }
-
-        drawBuddy(b)
-      }
-    }
-
-    rafId = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(rafId)
-      container.removeEventListener('mousemove', onMove)
-      container.removeEventListener('mousedown', onDown)
-      window.removeEventListener('mouseup', onUp)
-      container.style.cursor = ''
-      mo.disconnect(); ro.disconnect()
-    }
-  }, [containerRef])
-
-  return (
-    <canvas ref={canvasRef} style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: 1 }} />
-  )
-}
-
 // ─── Project card ──────────────────────────────────────────────────────────
 interface ProjectCardProps {
   title: string
@@ -895,10 +171,10 @@ interface ProjectCardProps {
   href?: string
   ogImage?: string | null
   index?: number
-  mushPlat?: boolean
 }
 
-function ProjectCard({ title, description, stack, href, ogImage, index = 0, mushPlat }: ProjectCardProps) {
+function ProjectCard({ title, description, stack, href, ogImage, index = 0 }: ProjectCardProps) {
+  const surfaceRef = useRef<HTMLAnchorElement & HTMLDivElement>(null)
   const { resolvedTheme } = useTheme()
   const isFig = title === 'Fig'
   const darkMode = resolvedTheme === 'dark'
@@ -908,7 +184,13 @@ function ProjectCard({ title, description, stack, href, ogImage, index = 0, mush
     viewport:   { once: true },
     transition: { duration: 0.25, delay: index * 0.07 },
   }
-  const platAttr = mushPlat ? { 'data-mush-plat': '' } : {}
+  const platAttr = {
+    ref: surfaceRef,
+    'data-platform': 'project',
+    'data-world-settled': 'false',
+    onAnimationStart: () => settledSurface(surfaceRef.current, false),
+    onAnimationComplete: () => settledSurface(surfaceRef.current),
+  }
 
   const inner = (
     <>
@@ -1041,17 +323,13 @@ function SkillGroup({ label, skills, index = 0 }: { label: string; skills: strin
 }
 
 // ─── Page ──────────────────────────────────────────────────────────────────
-// Persists across client-side navigations, resets on full page reload
-let sessionAnimPlayed = false
-
 interface Props {
   ogImages: Record<string, string | null>
 }
 
 export default function Resume({ ogImages = {} }: Props) {
   const contentRef      = useRef<HTMLDivElement>(null)
-  const mushWrapRef     = useRef<HTMLDivElement>(null)
-  const [mushDone,     setMushDone]     = useState(sessionAnimPlayed)
+  const [worldReady, setWorldReady] = useState(false)
   // Gate the projects section until the work-entry text animations above finish.
   // Work entries stagger up to ~0.33s delay + 0.25s duration + ~0.2s shuffle = ~0.8s.
   // Waiting 900ms lets everything settle before projects appears.
@@ -1145,15 +423,8 @@ export default function Resume({ ogImages = {} }: Props) {
         )}
       </AnimatePresence>
 
-      {/* Mushroom + Projects — mushroom walks on the card top-border lines */}
-      <div ref={mushWrapRef} style={{ position: 'relative', marginTop: 24, paddingTop: 72, overflow: 'hidden' }}>
-        {!sessionAnimPlayed && (
-          <MushWalker
-            wrapRef={mushWrapRef}
-            onComplete={() => setMushDone(true)}
-          />
-        )}
-
+      {/* Preserve the original project spacing and staggered entrance. */}
+      <div style={{ position: 'relative', marginTop: 24, paddingTop: 72, overflow: 'hidden' }}>
         <AnimatePresence>
           {textAnimDone && (
             <motion.div
@@ -1179,7 +450,6 @@ export default function Resume({ ogImages = {} }: Props) {
                     href={p.href}
                     ogImage={ogImages[p.title] ?? null}
                     index={i}
-                    mushPlat={i < 2}
                   />
                 ))}
               </Box>
@@ -1212,6 +482,7 @@ export default function Resume({ ogImages = {} }: Props) {
         {educationAnimDone && (
           <motion.div
             key="education"
+            onAnimationComplete={() => setWorldReady(true)}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
@@ -1237,7 +508,7 @@ export default function Resume({ ogImages = {} }: Props) {
       </AnimatePresence>
 
       <Box css={{ height: '$4' }} />
-      <LineBuddies containerRef={contentRef} triggered={mushDone && educationAnimDone} />
+      <DocumentWorld containerRef={contentRef} ready={worldReady} />
       </div>
     </>
   )

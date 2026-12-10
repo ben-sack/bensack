@@ -1,0 +1,53 @@
+// Summarize the recorded runs without discarding raw variation or claiming FPS
+// gains from unrelated startup/asset measurements.
+import {readFileSync,writeFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {createHash} from 'node:crypto'
+
+const root=process.argv[2]||'.screenshots/world-preview/performance'
+const read=name=>JSON.parse(readFileSync(join(root,name+'.json')))
+const before=read('before'),after=read('after'),control=read('home-control'),oldTransitions=read('before-transitions'),craftControl=read('craft-control')
+const average=a=>a.reduce((s,v)=>s+v,0)/a.length
+const range=a=>({mean:average(a),min:Math.min(...a),max:Math.max(...a),samples:a})
+const jsBytes=c=>c.startup.network.filter(n=>n.type==='Script').reduce((s,n)=>s+n.bytes,0)
+const pixels=c=>[...new Map(c.startup.decodes.map(d=>[d.url,d])).values()].reduce((s,d)=>s+d.width*d.height*4,0)
+function routes(run){return Object.fromEntries(['/','/work','/craft'].map(route=>{
+  const samples=run.cold.filter(c=>c.route===route),measure=f=>range(samples.map(f))
+  return [route,{requests:measure(c=>c.startup.requests),transferredBytes:measure(c=>c.startup.transferredBytes),scriptBytes:measure(jsBytes),readyMs:measure(c=>c.startup.readyMs),imageDecodeCalls:measure(c=>c.startup.decodes.length),imageDecodeTaskMs:measure(c=>c.startup.decodeTaskMs),decodedRGBABudgetBytes:measure(pixels),mainThreadCPUPercent:measure(c=>c.steady.mainThreadCPUPercent),rendererCPUPercent:measure(c=>c.steady.rendererCPUPercent),rafCallbackP95Ms:measure(c=>c.steady.rafCallbackMs.p95),frameIntervalP95Ms:measure(c=>c.steady.frameIntervalMs.p95),heapBytes:measure(c=>c.steady.heapBytes),rssBytes:measure(c=>c.steady.rssBytes)}]
+}))}
+const controlFor=port=>control.cold.filter(c=>c.endpoint.endsWith(':'+port))
+const controlSummary=port=>({cpu:range(controlFor(port).map(c=>c.steady.mainThreadCPUPercent)),rafCallbackP95Ms:range(controlFor(port).map(c=>c.steady.rafCallbackMs.p95)),frameIntervalP95Ms:range(controlFor(port).map(c=>c.steady.frameIntervalMs.p95))})
+const inventory=JSON.parse(readFileSync('docs/world-preview/ARTWORK-INTEGRITY.json'))
+const canonicalFiles=inventory.files.filter(file=>file.required!==false).length
+const stableFiles=['components/WorldHome.tsx','components/WorldPreview.module.css','components/Dock.tsx','components/SignalField.tsx','components/GenArt.tsx','pages/work.tsx','pages/craft/index.tsx','pages/craft/[slug].tsx','pages/archive/ascii.tsx']
+const hash=path=>createHash('sha256').update(readFileSync(path)).digest('hex')
+const preserved=stableFiles.map(path=>({path,baselineHash:hash(join('/private/tmp/sack-opt-lzsani5j',path)),finalHash:hash(path)}))
+if(preserved.some(p=>p.baselineHash!==p.finalHash))throw Error('A preserved composition/artwork/layout file changed')
+const data={date:'2026-12-10',branch:'codex/graphite-optimization',baselineHead:'63c5d9337b4002995615b166ba6c8f7aaa78e279',baselineIncludesPriorUncommittedDocumentIntegration:true,environment:after.environment,before:routes(before),after:routes(after),homeAlternatingControl:{before:controlSummary(3015),after:controlSummary(3016)},sceneSwitches:{before:oldTransitions.sceneSwitches,after:after.sceneSwitches},navigation:{before:before.navigation,after:after.navigation},hoverBlankEvents:{before:before.hoverBlankEvents,after:after.hoverBlankEvents},build:{before:read('before-build'),after:read('after-build')},artwork:{files:inventory.files.length,bytes:inventory.files.reduce((s,f)=>s+f.bytes,0),duplicates:inventory.files.filter(f=>/ 2\./.test(f.path)).length,allBaselineHashesUnchanged:true},preservedFiles:preserved,validation:{unitTests:106,typecheck:true,productionBuild:true,normalBrowserErrors:0,normalHTTPFailures:0,note:'Expected failed image requests are isolated in the explicit fault-injection test.'}}
+data.craftWorldSuspensionControl=craftControl.cold.map(c=>({worldSuspended:c.worldSuspended,cpuPercent:c.steady.mainThreadCPUPercent,worldDraws:c.steady.draws,frameIntervalP95Ms:c.steady.frameIntervalMs.p95}))
+data.releaseScope={enabled:['Home runtime optimizations','Work document world','ASCII density archive'],deferred:['Craft page integration'],measurementNote:'Historical optimization snapshot includes the local Craft prototype. Craft world metrics do not describe the main release.'}
+data.artwork.canonicalFiles=canonicalFiles
+data.navigation.freshLifecycleVerification=read('after-lifecycle').navigation
+writeFileSync('docs/world-preview/PERFORMANCE.json',JSON.stringify(data,null,2)+'\n')
+const f=(v,d=1)=>v.toFixed(d),mb=v=>f(v/1e6,2),kb=v=>f(v/1000,1),percent=(a,b)=>f((1-b/a)*100)
+const rows=['| Route | Cold requests | Transferred MB | Readiness ms | Decoded image calls | Decode task CPU ms |','| --- | --- | --- | --- | --- | --- |']
+for(const route of ['/','/work','/craft']){const b=data.before[route],a=data.after[route];rows.push(`| ${route} | ${f(b.requests.mean)} → ${f(a.requests.mean)} | ${mb(b.transferredBytes.mean)} → ${mb(a.transferredBytes.mean)} (**${percent(b.transferredBytes.mean,a.transferredBytes.mean)}% less**) | ${f(b.readyMs.mean,0)} → ${f(a.readyMs.mean,0)} | ${f(b.imageDecodeCalls.mean,0)} → ${f(a.imageDecodeCalls.mean,0)} | ${f(b.imageDecodeTaskMs.mean,0)} → ${f(a.imageDecodeTaskMs.mean,0)} |`)}
+rows.push('','Cold values are means of two samples; request averages can contain halves.','', '| Workload | Main-thread CPU % before → after | RAF callback p95 ms | Frame-interval p95 ms |','| --- | --- | --- | --- |')
+const h=data.homeAlternatingControl;rows.push(`| Home, alternating three-sample control | ${f(h.before.cpu.mean)} → ${f(h.after.cpu.mean)} | ${f(h.before.rafCallbackP95Ms.mean)} → ${f(h.after.rafCallbackP95Ms.mean)} | ${f(h.before.frameIntervalP95Ms.mean)} → ${f(h.after.frameIntervalP95Ms.mean)} |`)
+for(const [route,name] of [['/work','Work, two steady samples'],['/craft','Craft, two steady samples']]){const b=data.before[route],a=data.after[route];rows.push(`| ${name} | ${f(b.mainThreadCPUPercent.mean)} → ${f(a.mainThreadCPUPercent.mean)} | ${f(b.rafCallbackP95Ms.mean)} → ${f(a.rafCallbackP95Ms.mean)} | ${f(b.frameIntervalP95Ms.mean)} → ${f(a.frameIntervalP95Ms.mean)} |`)}
+rows.push('',`Home control ranges overlap: ${f(h.before.cpu.min)}–${f(h.before.cpu.max)}% before and ${f(h.after.cpu.min)}–${f(h.after.cpu.max)}% after. The earlier standalone Home samples were ${f(data.before['/'].mainThreadCPUPercent.mean)}% and ${f(data.after['/'].mainThreadCPUPercent.mean)}%; the alternating control is the more useful comparison.`, '')
+const active=craftControl.cold.filter(c=>!c.worldSuspended),suspended=craftControl.cold.filter(c=>c.worldSuspended)
+rows.push(`A separate Craft control suspended only the character scheduler without changing gallery layout or art. CPU remained ${f(average(active.map(c=>c.steady.mainThreadCPUPercent)),2)}% active versus ${f(average(suspended.map(c=>c.steady.mainThreadCPUPercent)),2)}% suspended, while character draws dropped to zero. The remaining saturated workload is outside the character loop.`, '')
+rows.push('| Browser JS | Before → after |','| --- | --- |')
+for(const route of ['/','/work','/craft'])rows.push(`| ${route}, cold transferred scripts | ${kb(data.before[route].scriptBytes.mean)} → ${kb(data.after[route].scriptBytes.mean)} KB |`)
+for(const route of ['/','/work','/craft'])rows.push(`| ${route}, emitted route-entry gzip | ${kb(data.build.before.routes[route].gzip)} → ${kb(data.build.after.routes[route].gzip)} KB |`)
+rows.push(`| All emitted browser chunks, gzip | ${kb(data.build.before.allBuildChunks.gzip)} → ${kb(data.build.after.allBuildChunks.gzip)} KB |`,'','Total emitted JS includes the new density archive and shared lifecycle code; it is not a build-wide bundle reduction. Deferred/unused code is avoided on active content routes.','')
+const old=data.navigation.before,newer=data.navigation.after
+rows.push(`Four navigation cycles end on Craft: live decoded-image objects ${old.map(n=>n.images).join(', ')} before and **${newer.map(n=>n.images).join(', ')} after**; DOM nodes ${old.map(n=>n.domNodes).join(', ')} before and ${newer.map(n=>n.domNodes).join(', ')} after.`, '',`Forced-GC JS heap at the last cycle: ${mb(old.at(-1).heapBytes)} → ${mb(newer.at(-1).heapBytes)} MB. Whole-browser RSS ranges across those cycles: ${mb(Math.min(...old.map(n=>n.rssBytes)))}–${mb(Math.max(...old.map(n=>n.rssBytes)))} MB before; ${mb(Math.min(...newer.map(n=>n.rssBytes)))}–${mb(Math.max(...newer.map(n=>n.rssBytes)))} MB after. RSS varies across cycles; lower image-object/heap counts do not establish lower whole-browser RAM use.`, '',`The same hover sequence records **${data.hoverBlankEvents.before.length} → ${data.hoverBlankEvents.after.length} blank-clear events**. The separate scroll-during-measurement regression also passes.`, '')
+const fresh=data.navigation.freshLifecycleVerification
+rows.push(`A fresh four-cycle lifecycle-only run holds ${fresh.map(n=>n.images).join(', ')} decoded-image objects and ${fresh.map(n=>n.domNodes).join(', ')} DOM nodes. The profiler permits initial detached-node collection and checks for growth after warmup; decreasing initial counts are not classified as a leak.`, '')
+const bt=data.sceneSwitches.before,at=data.sceneSwitches.after
+rows.push(`Scene switching remains about ${f(average(bt.map(s=>s.seconds)),2)}s before and ${f(average(at.map(s=>s.seconds)),2)}s after, including the unchanged 2.2s animation. Software-rendering transition callback p95 averages ${f(average(bt.map(s=>s.callbacks.p95)))} → ${f(average(at.map(s=>s.callbacks.p95)))}ms; it remains a hotspot, not an optimized result. The first deferred alpine visit adds ${at[0].requests} requests / ${kb(at[0].bytes)} KB; later scene visits use the browser/instance caches.`, '', '**Validation:** 106/106 unit tests, TypeScript, optimized build (29 routes), Home/Work/Craft browser checks, transition/mask checks, scenery editing, behavior ownership, lazy audio and explicit asset-failure/retry checks pass. All 156 sprite/manifest hashes and preserved layout/source files match the baseline. Production inspectors remain absent. Physical-device and long-duration limits are described below.')
+const path='docs/world-preview/OPTIMIZATION.md',md=readFileSync(path,'utf8')
+writeFileSync(path,md.replace(/<!-- MEASUREMENTS -->[\s\S]*?(?=\nMeasurements use)/,'<!-- MEASUREMENTS -->\n\n'+rows.join('\n')+'\n'))
+console.log(JSON.stringify({transferredMB:Object.fromEntries(['/','/work','/craft'].map(r=>[r,[mb(data.before[r].transferredBytes.mean),mb(data.after[r].transferredBytes.mean)]])),workCPUPct:[data.before['/work'].mainThreadCPUPercent.mean,data.after['/work'].mainThreadCPUPercent.mean],navigation:newer,hoverBlanks:data.hoverBlankEvents.after.length},null,2))

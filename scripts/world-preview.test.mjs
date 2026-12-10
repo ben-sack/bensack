@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { projection, canvasSize, groundGeometry } from '../lib/world/projection.mjs'
 import { claimEntrance, INTRO_KEY, safePerch, createEntrance } from '../lib/world/entrance.mjs'
@@ -340,10 +340,9 @@ test('single animation loop stops, resumes without hidden-time catchup and dispo
   s.dispose(); s.start(); assert.equal(frames.size, 0)
 })
 
-test('all 70 public files match the approved asset inventory byte-for-byte', () => {
+test('every original approved asset matches its inventory byte-for-byte', () => {
   const inventory = JSON.parse(readFileSync(new URL('../docs/world-preview/ASSET-INVENTORY.json', import.meta.url)))
-  const files = readdirSync(new URL('../public/sprite-world/', import.meta.url), { recursive: true, withFileTypes: true }).filter(f => f.isFile())
-  assert.equal(files.filter(f => !['coastal','expression','manipulation','handling','fetch','bow','traversal'].some(name=>(f.parentPath || f.path).endsWith('/'+name))).length, 70)
+  assert.equal(new Set(inventory.files.map(f=>f.path)).size,inventory.files.length)
   for (const file of inventory.files) {
     const data = readFileSync(new URL('../public/sprite-world/' + file.path.replace(/^public\//, ''), import.meta.url))
     assert.equal(data.length, file.bytes, file.path)

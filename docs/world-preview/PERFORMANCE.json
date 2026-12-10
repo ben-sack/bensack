@@ -1,0 +1,1494 @@
+{
+  "date": "2026-12-10",
+  "branch": "codex/graphite-optimization",
+  "baselineHead": "63c5d9337b4002995615b166ba6c8f7aaa78e279",
+  "baselineIncludesPriorUncommittedDocumentIntegration": true,
+  "environment": {
+    "viewport": [
+      1440,
+      1000
+    ],
+    "dpr": 1,
+    "browser": "Chrome/158.0.8127.108",
+    "headless": true,
+    "gpuDisabled": true,
+    "sampleSeconds": 4,
+    "note": "Loopback production; two cold-cache samples. CPU is wall-normalized task/process CPU (one core = 100%). Instrumented decode waits include fetch; trace Decode Image tasks are separately reported. RSS includes owned Chrome processes; not pure GPU image memory."
+  },
+  "before": {
+    "/": {
+      "requests": {
+        "mean": 126.5,
+        "min": 126,
+        "max": 127,
+        "samples": [
+          127,
+          126
+        ]
+      },
+      "transferredBytes": {
+        "mean": 6051391.5,
+        "min": 6051053,
+        "max": 6051730,
+        "samples": [
+          6051730,
+          6051053
+        ]
+      },
+      "scriptBytes": {
+        "mean": 218771,
+        "min": 218771,
+        "max": 218771,
+        "samples": [
+          218771,
+          218771
+        ]
+      },
+      "readyMs": {
+        "mean": 514.5999999642372,
+        "min": 359.7999999523163,
+        "max": 669.3999999761581,
+        "samples": [
+          669.3999999761581,
+          359.7999999523163
+        ]
+      },
+      "imageDecodeCalls": {
+        "mean": 90,
+        "min": 90,
+        "max": 90,
+        "samples": [
+          90,
+          90
+        ]
+      },
+      "imageDecodeTaskMs": {
+        "mean": 490.05649999999997,
+        "min": 461.3389999999998,
+        "max": 518.7740000000001,
+        "samples": [
+          518.7740000000001,
+          461.3389999999998
+        ]
+      },
+      "decodedRGBABudgetBytes": {
+        "mean": 170464224,
+        "min": 170464224,
+        "max": 170464224,
+        "samples": [
+          170464224,
+          170464224
+        ]
+      },
+      "mainThreadCPUPercent": {
+        "mean": 28.247263868065964,
+        "min": 28.16929035482259,
+        "max": 28.325237381309336,
+        "samples": [
+          28.325237381309336,
+          28.16929035482259
+        ]
+      },
+      "rendererCPUPercent": {
+        "mean": 30.352936031984015,
+        "min": 30.13850574712643,
+        "max": 30.567366316841603,
+        "samples": [
+          30.13850574712643,
+          30.567366316841603
+        ]
+      },
+      "rafCallbackP95Ms": {
+        "mean": 4.650000035762787,
+        "min": 4.600000023841858,
+        "max": 4.700000047683716,
+        "samples": [
+          4.700000047683716,
+          4.600000023841858
+        ]
+      },
+      "frameIntervalP95Ms": {
+        "mean": 16.700000000000728,
+        "min": 16.700000000000728,
+        "max": 16.700000000000728,
+        "samples": [
+          16.700000000000728,
+          16.700000000000728
+        ]
+      },
+      "heapBytes": {
+        "mean": 5543170,
+        "min": 5243804,
+        "max": 5842536,
+        "samples": [
+          5842536,
+          5243804
+        ]
+      },
+      "rssBytes": {
+        "mean": 1282703360,
+        "min": 1268416512,
+        "max": 1296990208,
+        "samples": [
+          1268416512,
+          1296990208
+        ]
+      }
+    },
+    "/work": {
+      "requests": {
+        "mean": 47,
+        "min": 47,
+        "max": 47,
+        "samples": [
+          47,
+          47
+        ]
+      },
+      "transferredBytes": {
+        "mean": 2493478,
+        "min": 2493478,
+        "max": 2493478,
+        "samples": [
+          2493478,
+          2493478
+        ]
+      },
+      "scriptBytes": {
+        "mean": 211223,
+        "min": 211223,
+        "max": 211223,
+        "samples": [
+          211223,
+          211223
+        ]
+      },
+      "readyMs": {
+        "mean": 2996.900000035763,
+        "min": 2976.2000000476837,
+        "max": 3017.600000023842,
+        "samples": [
+          3017.600000023842,
+          2976.2000000476837
+        ]
+      },
+      "imageDecodeCalls": {
+        "mean": 8,
+        "min": 8,
+        "max": 8,
+        "samples": [
+          8,
+          8
+        ]
+      },
+      "imageDecodeTaskMs": {
+        "mean": 279.684,
+        "min": 245.65400000000002,
+        "max": 313.71400000000006,
+        "samples": [
+          313.71400000000006,
+          245.65400000000002
+        ]
+      },
+      "decodedRGBABudgetBytes": {
+        "mean": 119701152,
+        "min": 119701152,
+        "max": 119701152,
+        "samples": [
+          119701152,
+          119701152
+        ]
+      },
+      "mainThreadCPUPercent": {
+        "mean": 18.262578684581914,
+        "min": 18.00247438140465,
+        "max": 18.52268298775918,
+        "samples": [
+          18.52268298775918,
+          18.00247438140465
+        ]
+      },
+      "rendererCPUPercent": {
+        "mean": 21.670916823005086,
+        "min": 21.211791156632525,
+        "max": 22.13004248937765,
+        "samples": [
+          21.211791156632525,
+          22.13004248937765
+        ]
+      },
+      "rafCallbackP95Ms": {
+        "mean": 2.400000035762787,
+        "min": 2.3000000715255737,
+        "max": 2.5,
+        "samples": [
+          2.3000000715255737,
+          2.5
+        ]
+      },
+      "frameIntervalP95Ms": {
+        "mean": 16.799999999999727,
+        "min": 16.799999999999272,
+        "max": 16.800000000000182,
+        "samples": [
+          16.799999999999272,
+          16.800000000000182
+        ]
+      },
+      "heapBytes": {
+        "mean": 9517344,
+        "min": 9505996,
+        "max": 9528692,
+        "samples": [
+          9528692,
+          9505996
+        ]
+      },
+      "rssBytes": {
+        "mean": 1616863232,
+        "min": 1522761728,
+        "max": 1710964736,
+        "samples": [
+          1710964736,
+          1522761728
+        ]
+      }
+    },
+    "/craft": {
+      "requests": {
+        "mean": 37,
+        "min": 37,
+        "max": 37,
+        "samples": [
+          37,
+          37
+        ]
+      },
+      "transferredBytes": {
+        "mean": 2027213,
+        "min": 2027213,
+        "max": 2027213,
+        "samples": [
+          2027213,
+          2027213
+        ]
+      },
+      "scriptBytes": {
+        "mean": 187274,
+        "min": 187274,
+        "max": 187274,
+        "samples": [
+          187274,
+          187274
+        ]
+      },
+      "readyMs": {
+        "mean": 1100.25,
+        "min": 1079.5,
+        "max": 1121,
+        "samples": [
+          1079.5,
+          1121
+        ]
+      },
+      "imageDecodeCalls": {
+        "mean": 6,
+        "min": 6,
+        "max": 6,
+        "samples": [
+          6,
+          6
+        ]
+      },
+      "imageDecodeTaskMs": {
+        "mean": 267.22749999999996,
+        "min": 266.497,
+        "max": 267.95799999999997,
+        "samples": [
+          267.95799999999997,
+          266.497
+        ]
+      },
+      "decodedRGBABudgetBytes": {
+        "mean": 116785152,
+        "min": 116785152,
+        "max": 116785152,
+        "samples": [
+          116785152,
+          116785152
+        ]
+      },
+      "mainThreadCPUPercent": {
+        "mean": 99.95281873299115,
+        "min": 99.91943056943057,
+        "max": 99.98620689655172,
+        "samples": [
+          99.91943056943057,
+          99.98620689655172
+        ]
+      },
+      "rendererCPUPercent": {
+        "mean": 101.30348339192044,
+        "min": 101.25946553446555,
+        "max": 101.34750124937533,
+        "samples": [
+          101.25946553446555,
+          101.34750124937533
+        ]
+      },
+      "rafCallbackP95Ms": {
+        "mean": 10.550000011920929,
+        "min": 10.5,
+        "max": 10.600000023841858,
+        "samples": [
+          10.5,
+          10.600000023841858
+        ]
+      },
+      "frameIntervalP95Ms": {
+        "mean": 83.40000000000032,
+        "min": 83.40000000000009,
+        "max": 83.40000000000055,
+        "samples": [
+          83.40000000000055,
+          83.40000000000009
+        ]
+      },
+      "heapBytes": {
+        "mean": 30845000,
+        "min": 25143244,
+        "max": 36546756,
+        "samples": [
+          25143244,
+          36546756
+        ]
+      },
+      "rssBytes": {
+        "mean": 1507016704,
+        "min": 1450262528,
+        "max": 1563770880,
+        "samples": [
+          1563770880,
+          1450262528
+        ]
+      }
+    }
+  },
+  "after": {
+    "/": {
+      "requests": {
+        "mean": 62.5,
+        "min": 62,
+        "max": 63,
+        "samples": [
+          63,
+          62
+        ]
+      },
+      "transferredBytes": {
+        "mean": 2273172.5,
+        "min": 2272834,
+        "max": 2273511,
+        "samples": [
+          2273511,
+          2272834
+        ]
+      },
+      "scriptBytes": {
+        "mean": 220457,
+        "min": 220457,
+        "max": 220457,
+        "samples": [
+          220457,
+          220457
+        ]
+      },
+      "readyMs": {
+        "mean": 268.75,
+        "min": 189.29999995231628,
+        "max": 348.2000000476837,
+        "samples": [
+          348.2000000476837,
+          189.29999995231628
+        ]
+      },
+      "imageDecodeCalls": {
+        "mean": 26,
+        "min": 26,
+        "max": 26,
+        "samples": [
+          26,
+          26
+        ]
+      },
+      "imageDecodeTaskMs": {
+        "mean": 218.6705,
+        "min": 201.622,
+        "max": 235.71899999999997,
+        "samples": [
+          235.71899999999997,
+          201.622
+        ]
+      },
+      "decodedRGBABudgetBytes": {
+        "mean": 69999528,
+        "min": 69999528,
+        "max": 69999528,
+        "samples": [
+          69999528,
+          69999528
+        ]
+      },
+      "mainThreadCPUPercent": {
+        "mean": 35.196976511744126,
+        "min": 34.307821089455274,
+        "max": 36.08613193403298,
+        "samples": [
+          34.307821089455274,
+          36.08613193403298
+        ]
+      },
+      "rendererCPUPercent": {
+        "mean": 36.50813343328336,
+        "min": 35.75947026486756,
+        "max": 37.25679660169916,
+        "samples": [
+          35.75947026486756,
+          37.25679660169916
+        ]
+      },
+      "rafCallbackP95Ms": {
+        "mean": 6.100000023841858,
+        "min": 6,
+        "max": 6.200000047683716,
+        "samples": [
+          6.200000047683716,
+          6
+        ]
+      },
+      "frameIntervalP95Ms": {
+        "mean": 16.75,
+        "min": 16.700000000000728,
+        "max": 16.799999999999272,
+        "samples": [
+          16.700000000000728,
+          16.799999999999272
+        ]
+      },
+      "heapBytes": {
+        "mean": 7808894,
+        "min": 6362296,
+        "max": 9255492,
+        "samples": [
+          6362296,
+          9255492
+        ]
+      },
+      "rssBytes": {
+        "mean": 1474519040,
+        "min": 1446215680,
+        "max": 1502822400,
+        "samples": [
+          1446215680,
+          1502822400
+        ]
+      }
+    },
+    "/work": {
+      "requests": {
+        "mean": 38,
+        "min": 38,
+        "max": 38,
+        "samples": [
+          38,
+          38
+        ]
+      },
+      "transferredBytes": {
+        "mean": 1289535,
+        "min": 1289535,
+        "max": 1289535,
+        "samples": [
+          1289535,
+          1289535
+        ]
+      },
+      "scriptBytes": {
+        "mean": 189588,
+        "min": 189588,
+        "max": 189588,
+        "samples": [
+          189588,
+          189588
+        ]
+      },
+      "readyMs": {
+        "mean": 2908.25,
+        "min": 2903.899999976158,
+        "max": 2912.600000023842,
+        "samples": [
+          2912.600000023842,
+          2903.899999976158
+        ]
+      },
+      "imageDecodeCalls": {
+        "mean": 2,
+        "min": 2,
+        "max": 2,
+        "samples": [
+          2,
+          2
+        ]
+      },
+      "imageDecodeTaskMs": {
+        "mean": 100.22049999999999,
+        "min": 89.04899999999998,
+        "max": 111.392,
+        "samples": [
+          89.04899999999998,
+          111.392
+        ]
+      },
+      "decodedRGBABudgetBytes": {
+        "mean": 38616912,
+        "min": 38616912,
+        "max": 38616912,
+        "samples": [
+          38616912,
+          38616912
+        ]
+      },
+      "mainThreadCPUPercent": {
+        "mean": 5.334732068764518,
+        "min": 4.964942528735632,
+        "max": 5.704521608793405,
+        "samples": [
+          4.964942528735632,
+          5.704521608793405
+        ]
+      },
+      "rendererCPUPercent": {
+        "mean": 7.492856107544537,
+        "min": 7.005997001499244,
+        "max": 7.979715213589829,
+        "samples": [
+          7.005997001499244,
+          7.979715213589829
+        ]
+      },
+      "rafCallbackP95Ms": {
+        "mean": 0.8500000238418579,
+        "min": 0.8000000715255737,
+        "max": 0.8999999761581421,
+        "samples": [
+          0.8000000715255737,
+          0.8999999761581421
+        ]
+      },
+      "frameIntervalP95Ms": {
+        "mean": 16.75,
+        "min": 16.700000000000728,
+        "max": 16.799999999999272,
+        "samples": [
+          16.799999999999272,
+          16.700000000000728
+        ]
+      },
+      "heapBytes": {
+        "mean": 6504314,
+        "min": 6133232,
+        "max": 6875396,
+        "samples": [
+          6875396,
+          6133232
+        ]
+      },
+      "rssBytes": {
+        "mean": 1535762432,
+        "min": 1385791488,
+        "max": 1685733376,
+        "samples": [
+          1685733376,
+          1385791488
+        ]
+      }
+    },
+    "/craft": {
+      "requests": {
+        "mean": 31,
+        "min": 29,
+        "max": 33,
+        "samples": [
+          29,
+          33
+        ]
+      },
+      "transferredBytes": {
+        "mean": 915400.5,
+        "min": 906979,
+        "max": 923822,
+        "samples": [
+          906979,
+          923822
+        ]
+      },
+      "scriptBytes": {
+        "mean": 187335,
+        "min": 179867,
+        "max": 194803,
+        "samples": [
+          179867,
+          194803
+        ]
+      },
+      "readyMs": {
+        "mean": 736.75,
+        "min": 623.8000000715256,
+        "max": 849.6999999284744,
+        "samples": [
+          849.6999999284744,
+          623.8000000715256
+        ]
+      },
+      "imageDecodeCalls": {
+        "mean": 1,
+        "min": 1,
+        "max": 1,
+        "samples": [
+          1,
+          1
+        ]
+      },
+      "imageDecodeTaskMs": {
+        "mean": 79.65899999999999,
+        "min": 73.338,
+        "max": 85.98,
+        "samples": [
+          73.338,
+          85.98
+        ]
+      },
+      "decodedRGBABudgetBytes": {
+        "mean": 37158912,
+        "min": 37158912,
+        "max": 37158912,
+        "samples": [
+          37158912,
+          37158912
+        ]
+      },
+      "mainThreadCPUPercent": {
+        "mean": 99.97501249375313,
+        "min": 99.96746626686657,
+        "max": 99.98255872063967,
+        "samples": [
+          99.96746626686657,
+          99.98255872063967
+        ]
+      },
+      "rendererCPUPercent": {
+        "mean": 101.41504247876063,
+        "min": 101.26631684157923,
+        "max": 101.56376811594201,
+        "samples": [
+          101.56376811594201,
+          101.26631684157923
+        ]
+      },
+      "rafCallbackP95Ms": {
+        "mean": 10.050000011920929,
+        "min": 10,
+        "max": 10.100000023841858,
+        "samples": [
+          10.100000023841858,
+          10
+        ]
+      },
+      "frameIntervalP95Ms": {
+        "mean": 83.40000000000009,
+        "min": 83.40000000000009,
+        "max": 83.40000000000009,
+        "samples": [
+          83.40000000000009,
+          83.40000000000009
+        ]
+      },
+      "heapBytes": {
+        "mean": 23547752,
+        "min": 20984304,
+        "max": 26111200,
+        "samples": [
+          26111200,
+          20984304
+        ]
+      },
+      "rssBytes": {
+        "mean": 1437696000,
+        "min": 1431879680,
+        "max": 1443512320,
+        "samples": [
+          1443512320,
+          1431879680
+        ]
+      }
+    }
+  },
+  "homeAlternatingControl": {
+    "before": {
+      "cpu": {
+        "mean": 34.34568867826891,
+        "min": 32.86172870347239,
+        "max": 35.16064467766117,
+        "samples": [
+          32.86172870347239,
+          35.16064467766117,
+          35.014692653673166
+        ]
+      },
+      "rafCallbackP95Ms": {
+        "mean": 6.099999984105428,
+        "min": 6.099999904632568,
+        "max": 6.100000023841858,
+        "samples": [
+          6.100000023841858,
+          6.100000023841858,
+          6.099999904632568
+        ]
+      },
+      "frameIntervalP95Ms": {
+        "mean": 16.766666666666424,
+        "min": 16.700000000000728,
+        "max": 16.799999999999272,
+        "samples": [
+          16.799999999999272,
+          16.799999999999272,
+          16.700000000000728
+        ]
+      }
+    },
+    "after": {
+      "cpu": {
+        "mean": 34.773588205897056,
+        "min": 33.87573713143429,
+        "max": 35.51546726636682,
+        "samples": [
+          35.51546726636682,
+          33.87573713143429,
+          34.92956021989006
+        ]
+      },
+      "rafCallbackP95Ms": {
+        "mean": 6.233333349227905,
+        "min": 6.100000023841858,
+        "max": 6.399999976158142,
+        "samples": [
+          6.100000023841858,
+          6.399999976158142,
+          6.200000047683716
+        ]
+      },
+      "frameIntervalP95Ms": {
+        "mean": 16.733333333333576,
+        "min": 16.700000000000728,
+        "max": 16.799999999999272,
+        "samples": [
+          16.799999999999272,
+          16.700000000000728,
+          16.700000000000728
+        ]
+      }
+    }
+  },
+  "sceneSwitches": {
+    "before": [
+      {
+        "cycle": 0,
+        "scene": "alpine",
+        "seconds": 2.25,
+        "mainThreadCPUPercent": 93.22902222222224,
+        "callbacks": {
+          "count": 88,
+          "mean": 23.424999997019768,
+          "p50": 21.5,
+          "p95": 45.200000047683716,
+          "max": 53
+        },
+        "requests": 0,
+        "bytes": 0
+      },
+      {
+        "cycle": 0,
+        "scene": "beach",
+        "seconds": 2.272,
+        "mainThreadCPUPercent": 93.68437500000002,
+        "callbacks": {
+          "count": 88,
+          "mean": 23.83750000189651,
+          "p50": 23.899999976158142,
+          "p95": 43.60000002384186,
+          "max": 48.199999928474426
+        },
+        "requests": 0,
+        "bytes": 0
+      },
+      {
+        "cycle": 1,
+        "scene": "alpine",
+        "seconds": 2.263,
+        "mainThreadCPUPercent": 93.9430402121078,
+        "callbacks": {
+          "count": 131,
+          "mean": 15.858778623224214,
+          "p50": 15.5,
+          "p95": 43.60000002384186,
+          "max": 55.700000047683716
+        },
+        "requests": 0,
+        "bytes": 0
+      },
+      {
+        "cycle": 1,
+        "scene": "beach",
+        "seconds": 2.283,
+        "mainThreadCPUPercent": 92.7851511169514,
+        "callbacks": {
+          "count": 89,
+          "mean": 23.474157309264278,
+          "p50": 24.300000071525574,
+          "p95": 43.89999997615814,
+          "max": 49.800000071525574
+        },
+        "requests": 0,
+        "bytes": 0
+      }
+    ],
+    "after": [
+      {
+        "cycle": 0,
+        "scene": "alpine",
+        "seconds": 2.26,
+        "mainThreadCPUPercent": 94.24938053097345,
+        "callbacks": {
+          "count": 134,
+          "mean": 15.401492529840612,
+          "p50": 11.600000023841858,
+          "p95": 45,
+          "max": 55.300000071525574
+        },
+        "requests": 10,
+        "bytes": 667484
+      },
+      {
+        "cycle": 0,
+        "scene": "beach",
+        "seconds": 2.231,
+        "mainThreadCPUPercent": 95.00309278350517,
+        "callbacks": {
+          "count": 84,
+          "mean": 24.83452381690343,
+          "p50": 25.100000023841858,
+          "p95": 45.5,
+          "max": 50.299999952316284
+        },
+        "requests": 0,
+        "bytes": 0
+      },
+      {
+        "cycle": 1,
+        "scene": "alpine",
+        "seconds": 2.318,
+        "mainThreadCPUPercent": 92.17467644521139,
+        "callbacks": {
+          "count": 136,
+          "mean": 15.265441174892818,
+          "p50": 11.699999928474426,
+          "p95": 44.300000071525574,
+          "max": 55.39999997615814
+        },
+        "requests": 10,
+        "bytes": 2434
+      },
+      {
+        "cycle": 1,
+        "scene": "beach",
+        "seconds": 2.285,
+        "mainThreadCPUPercent": 94.09002188183806,
+        "callbacks": {
+          "count": 82,
+          "mean": 25.793902429138743,
+          "p50": 25.09999990463257,
+          "p95": 49.89999997615814,
+          "max": 58.299999952316284
+        },
+        "requests": 0,
+        "bytes": 0
+      },
+      {
+        "cycle": 2,
+        "scene": "alpine",
+        "seconds": 2.294,
+        "mainThreadCPUPercent": 93.89585876198781,
+        "callbacks": {
+          "count": 134,
+          "mean": 15.56791044882874,
+          "p50": 12.300000071525574,
+          "p95": 43.60000002384186,
+          "max": 54
+        },
+        "requests": 10,
+        "bytes": 2434
+      },
+      {
+        "cycle": 2,
+        "scene": "beach",
+        "seconds": 2.287,
+        "mainThreadCPUPercent": 93.08399650196765,
+        "callbacks": {
+          "count": 86,
+          "mean": 24.3430232544278,
+          "p50": 25.5,
+          "p95": 44.59999990463257,
+          "max": 49.799999952316284
+        },
+        "requests": 0,
+        "bytes": 0
+      },
+      {
+        "cycle": 3,
+        "scene": "alpine",
+        "seconds": 2.27,
+        "mainThreadCPUPercent": 94.96127753303965,
+        "callbacks": {
+          "count": 130,
+          "mean": 16.010769233336816,
+          "p50": 12.5,
+          "p95": 45.199999928474426,
+          "max": 57.299999952316284
+        },
+        "requests": 10,
+        "bytes": 2434
+      },
+      {
+        "cycle": 3,
+        "scene": "beach",
+        "seconds": 2.262,
+        "mainThreadCPUPercent": 94.99628647214854,
+        "callbacks": {
+          "count": 85,
+          "mean": 24.860000003085418,
+          "p50": 24.5,
+          "p95": 47.09999990463257,
+          "max": 51.799999952316284
+        },
+        "requests": 0,
+        "bytes": 0
+      }
+    ]
+  },
+  "navigation": {
+    "before": [
+      {
+        "cycle": 0,
+        "heapBytes": 10809492,
+        "domNodes": 1017,
+        "rssBytes": 1288241152,
+        "images": 6
+      },
+      {
+        "cycle": 1,
+        "heapBytes": 11179748,
+        "domNodes": 1017,
+        "rssBytes": 1364164608,
+        "images": 6
+      },
+      {
+        "cycle": 2,
+        "heapBytes": 11710148,
+        "domNodes": 1017,
+        "rssBytes": 1276280832,
+        "images": 6
+      },
+      {
+        "cycle": 3,
+        "heapBytes": 11710332,
+        "domNodes": 1017,
+        "rssBytes": 1286389760,
+        "images": 6
+      }
+    ],
+    "after": [
+      {
+        "cycle": 0,
+        "heapBytes": 10389296,
+        "domNodes": 1247,
+        "rssBytes": 1437564928,
+        "images": 1
+      },
+      {
+        "cycle": 1,
+        "heapBytes": 10771016,
+        "domNodes": 1005,
+        "rssBytes": 1472823296,
+        "images": 1
+      },
+      {
+        "cycle": 2,
+        "heapBytes": 11040232,
+        "domNodes": 1005,
+        "rssBytes": 1238532096,
+        "images": 1
+      },
+      {
+        "cycle": 3,
+        "heapBytes": 11141604,
+        "domNodes": 1005,
+        "rssBytes": 1168621568,
+        "images": 1
+      }
+    ],
+    "freshLifecycleVerification": [
+      {
+        "cycle": 0,
+        "heapBytes": 6239240,
+        "domNodes": 336,
+        "rssBytes": 1600618496,
+        "images": 1
+      },
+      {
+        "cycle": 1,
+        "heapBytes": 6550836,
+        "domNodes": 336,
+        "rssBytes": 1590624256,
+        "images": 1
+      },
+      {
+        "cycle": 2,
+        "heapBytes": 6790608,
+        "domNodes": 336,
+        "rssBytes": 1398980608,
+        "images": 1
+      },
+      {
+        "cycle": 3,
+        "heapBytes": 6900380,
+        "domNodes": 336,
+        "rssBytes": 1487290368,
+        "images": 1
+      }
+    ]
+  },
+  "hoverBlankEvents": {
+    "before": [
+      {
+        "at": 3727.8000000715256,
+        "duration": null
+      },
+      {
+        "at": 3727.8000000715256,
+        "duration": 181.60000002384186
+      },
+      {
+        "at": 3988.2000000476837,
+        "duration": null
+      },
+      {
+        "at": 3988.2000000476837,
+        "duration": null
+      },
+      {
+        "at": 4023.2000000476837,
+        "duration": null
+      },
+      {
+        "at": 4023.2000000476837,
+        "duration": 182.39999997615814
+      },
+      {
+        "at": 4275,
+        "duration": null
+      },
+      {
+        "at": 4275,
+        "duration": null
+      },
+      {
+        "at": 4288.800000071526,
+        "duration": null
+      },
+      {
+        "at": 4288.800000071526,
+        "duration": 181.39999997615814
+      },
+      {
+        "at": 4538.800000071526,
+        "duration": null
+      },
+      {
+        "at": 4538.800000071526,
+        "duration": null
+      },
+      {
+        "at": 4555.300000071526,
+        "duration": null
+      },
+      {
+        "at": 4555.300000071526,
+        "duration": 181.39999997615814
+      },
+      {
+        "at": 4805.700000047684,
+        "duration": null
+      },
+      {
+        "at": 4805.700000047684,
+        "duration": null
+      },
+      {
+        "at": 4821.900000095367,
+        "duration": null
+      },
+      {
+        "at": 4821.900000095367,
+        "duration": 182.5
+      },
+      {
+        "at": 5074.300000071526,
+        "duration": null
+      },
+      {
+        "at": 5074.300000071526,
+        "duration": null
+      },
+      {
+        "at": 5089,
+        "duration": null
+      },
+      {
+        "at": 5089,
+        "duration": 181.80000007152557
+      },
+      {
+        "at": 5338.700000047684,
+        "duration": null
+      },
+      {
+        "at": 5338.700000047684,
+        "duration": null
+      },
+      {
+        "at": 5355,
+        "duration": null
+      },
+      {
+        "at": 5355,
+        "duration": 181.5
+      },
+      {
+        "at": 5605.700000047684,
+        "duration": null
+      },
+      {
+        "at": 5605.700000047684,
+        "duration": null
+      },
+      {
+        "at": 5622.400000095367,
+        "duration": null
+      },
+      {
+        "at": 5622.400000095367,
+        "duration": 181.69999992847443
+      },
+      {
+        "at": 5874.800000071526,
+        "duration": null
+      },
+      {
+        "at": 5874.800000071526,
+        "duration": null
+      },
+      {
+        "at": 5888.400000095367,
+        "duration": null
+      },
+      {
+        "at": 5888.400000095367,
+        "duration": 181.79999995231628
+      },
+      {
+        "at": 6138.5,
+        "duration": null
+      },
+      {
+        "at": 6138.5,
+        "duration": null
+      },
+      {
+        "at": 6155.200000047684,
+        "duration": null
+      },
+      {
+        "at": 6155.200000047684,
+        "duration": 182
+      },
+      {
+        "at": 6405.800000071526,
+        "duration": null
+      },
+      {
+        "at": 6405.800000071526,
+        "duration": null
+      },
+      {
+        "at": 6421.600000023842,
+        "duration": null
+      },
+      {
+        "at": 6421.600000023842,
+        "duration": 182
+      },
+      {
+        "at": 6674.400000095367,
+        "duration": null
+      },
+      {
+        "at": 6674.400000095367,
+        "duration": null
+      },
+      {
+        "at": 6689,
+        "duration": null
+      },
+      {
+        "at": 6689,
+        "duration": 182.20000004768372
+      },
+      {
+        "at": 6938.900000095367,
+        "duration": null
+      },
+      {
+        "at": 6938.900000095367,
+        "duration": null
+      },
+      {
+        "at": 6955,
+        "duration": null
+      },
+      {
+        "at": 6955,
+        "duration": 181.5
+      },
+      {
+        "at": 7205.600000023842,
+        "duration": null
+      },
+      {
+        "at": 7205.600000023842,
+        "duration": null
+      },
+      {
+        "at": 7222.200000047684,
+        "duration": null
+      },
+      {
+        "at": 7222.200000047684,
+        "duration": 181.29999995231628
+      },
+      {
+        "at": 7474.5,
+        "duration": null
+      },
+      {
+        "at": 7474.5,
+        "duration": null
+      },
+      {
+        "at": 7488.400000095367,
+        "duration": null
+      },
+      {
+        "at": 7488.400000095367,
+        "duration": 182.19999992847443
+      },
+      {
+        "at": 7738.700000047684,
+        "duration": null
+      },
+      {
+        "at": 7738.700000047684,
+        "duration": null
+      },
+      {
+        "at": 7754.900000095367,
+        "duration": null
+      },
+      {
+        "at": 7754.900000095367,
+        "duration": 182.29999995231628
+      },
+      {
+        "at": 8005.600000023842,
+        "duration": null
+      },
+      {
+        "at": 8005.600000023842,
+        "duration": null
+      }
+    ],
+    "after": []
+  },
+  "build": {
+    "before": {
+      "label": "before",
+      "routes": {
+        "/": {
+          "raw": 457570,
+          "gzip": 146531,
+          "files": 6
+        },
+        "/work": {
+          "raw": 455847,
+          "gzip": 144538,
+          "files": 6
+        },
+        "/craft": {
+          "raw": 451586,
+          "gzip": 144199,
+          "files": 6
+        }
+      },
+      "allBuildChunks": {
+        "raw": 907628,
+        "gzip": 298764,
+        "files": 27
+      },
+      "note": "Uncompressed and gzip bytes of emitted browser JS. Route entries exclude deferred chunks; cold-load transferred JS is recorded separately by CDP."
+    },
+    "after": {
+      "label": "after",
+      "routes": {
+        "/": {
+          "raw": 457238,
+          "gzip": 146427,
+          "files": 6
+        },
+        "/work": {
+          "raw": 455515,
+          "gzip": 144434,
+          "files": 6
+        },
+        "/craft": {
+          "raw": 451254,
+          "gzip": 144095,
+          "files": 6
+        }
+      },
+      "allBuildChunks": {
+        "raw": 918522,
+        "gzip": 302750,
+        "files": 28
+      },
+      "note": "Uncompressed and gzip bytes of emitted browser JS. Route entries exclude deferred chunks; cold-load transferred JS is recorded separately by CDP."
+    }
+  },
+  "artwork": {
+    "files": 156,
+    "bytes": 13012377,
+    "duplicates": 29,
+    "allBaselineHashesUnchanged": true,
+    "canonicalFiles": 127
+  },
+  "preservedFiles": [
+    {
+      "path": "components/WorldHome.tsx",
+      "baselineHash": "a1a592da4a148f04ae496db91f5a55ed21f4944ace8cc2255ac5527faf0da276",
+      "finalHash": "a1a592da4a148f04ae496db91f5a55ed21f4944ace8cc2255ac5527faf0da276"
+    },
+    {
+      "path": "components/WorldPreview.module.css",
+      "baselineHash": "c4d53d2ec4e2457a368b28f3618f90a0fae205c4cab4d100e007481c1043643a",
+      "finalHash": "c4d53d2ec4e2457a368b28f3618f90a0fae205c4cab4d100e007481c1043643a"
+    },
+    {
+      "path": "components/Dock.tsx",
+      "baselineHash": "7e8425ec8fe7ab6088262d434f7f1fb5fee31b854ce17622c429e6392178974a",
+      "finalHash": "7e8425ec8fe7ab6088262d434f7f1fb5fee31b854ce17622c429e6392178974a"
+    },
+    {
+      "path": "components/SignalField.tsx",
+      "baselineHash": "25144312470ee61cd7edf1bf7ebc4b56ee3c30d8c5e79c4b3b00111c89339349",
+      "finalHash": "25144312470ee61cd7edf1bf7ebc4b56ee3c30d8c5e79c4b3b00111c89339349"
+    },
+    {
+      "path": "components/GenArt.tsx",
+      "baselineHash": "49de1ded6b3bc8be239947c1d8721af322ec0e90dec797eee968a6af81233c64",
+      "finalHash": "49de1ded6b3bc8be239947c1d8721af322ec0e90dec797eee968a6af81233c64"
+    },
+    {
+      "path": "pages/work.tsx",
+      "baselineHash": "2e787dfa61da99e4f1f66d271c3656636ab1ea92abb473c9cfe0e1640852dcee",
+      "finalHash": "2e787dfa61da99e4f1f66d271c3656636ab1ea92abb473c9cfe0e1640852dcee"
+    },
+    {
+      "path": "pages/craft/index.tsx",
+      "baselineHash": "d9dcd1a77b844f413d7f66ad9b5ec91985bf6e6b367b0f994207867726d8b8a0",
+      "finalHash": "d9dcd1a77b844f413d7f66ad9b5ec91985bf6e6b367b0f994207867726d8b8a0"
+    },
+    {
+      "path": "pages/craft/[slug].tsx",
+      "baselineHash": "5d5bcbc1371afe5af08a3b2170b8cb5ac4c97d72471c86e75a4aa409e12091f2",
+      "finalHash": "5d5bcbc1371afe5af08a3b2170b8cb5ac4c97d72471c86e75a4aa409e12091f2"
+    },
+    {
+      "path": "pages/archive/ascii.tsx",
+      "baselineHash": "f0e937ffd1e8f840c7e4955d92543e8c2ce6ec325a887a08bd68a0b0fddb47d1",
+      "finalHash": "f0e937ffd1e8f840c7e4955d92543e8c2ce6ec325a887a08bd68a0b0fddb47d1"
+    }
+  ],
+  "validation": {
+    "unitTests": 106,
+    "typecheck": true,
+    "productionBuild": true,
+    "normalBrowserErrors": 0,
+    "normalHTTPFailures": 0,
+    "note": "Expected failed image requests are isolated in the explicit fault-injection test."
+  },
+  "craftWorldSuspensionControl": [
+    {
+      "worldSuspended": false,
+      "cpuPercent": 99.9870032491877,
+      "worldDraws": 55,
+      "frameIntervalP95Ms": 83.40000000000009
+    },
+    {
+      "worldSuspended": true,
+      "cpuPercent": 99.98312921769556,
+      "worldDraws": 0,
+      "frameIntervalP95Ms": 83.39999999999964
+    },
+    {
+      "worldSuspended": false,
+      "cpuPercent": 99.95789605197403,
+      "worldDraws": 57,
+      "frameIntervalP95Ms": 83.40000000000009
+    },
+    {
+      "worldSuspended": true,
+      "cpuPercent": 99.98122969257686,
+      "worldDraws": 0,
+      "frameIntervalP95Ms": 83.40000000000009
+    }
+  ],
+  "releaseScope": {
+    "enabled": [
+      "Home runtime optimizations",
+      "Work document world",
+      "ASCII density archive"
+    ],
+    "deferred": [
+      "Craft page integration"
+    ],
+    "measurementNote": "Historical optimization snapshot includes the local Craft prototype. Craft world metrics do not describe the main release."
+  }
+}

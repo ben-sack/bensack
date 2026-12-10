@@ -6,6 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "node --test scripts/*.test.mjs",
+    "test:browser": "node scripts/world-production-checks.mjs",
+    "typecheck": "tsc --noEmit --incremental false",
+    "check": "npm run typecheck && npm test",
     "gen:attractor-scout": "node scripts/attractor-scout.mjs"
   },
   "dependencies": {

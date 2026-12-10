@@ -8,7 +8,6 @@ import { globalStyles, darkTheme, config } from '../stitches.config'
 import Box from '../components/Box'
 import Dock from '../components/Dock'
 
-const SignalField = dynamic(() => import('../components/SignalField'), { ssr: false })
 const ColorWash   = dynamic(() => import('../components/ColorWash'),   { ssr: false })
 
 globalStyles()
@@ -47,11 +46,8 @@ export default function App({ Component, pageProps }: AppProps) {
       </Head>
 
         <ThemeProvider disableTransitionOnChange attribute="class" value={{ dark: darkTheme.className }} forcedTheme={route === '/' || route === '/world-preview' ? 'light' : undefined}>
-        {route !== '/' && route !== '/world-preview' && route !== '/archive/ascii' && route !== '/play' && route !== '/genart' && route !== '/craft' && route !== '/craft/[slug]' && (
-          <div style={{ opacity: 0.13, pointerEvents: 'none' }}>
-            <SignalField mode="density" maxFps={24} fullControls={false} />
-          </div>
-        )}
+        {/* The ASCII field remains available at /archive/density and /archive/ascii. Content routes
+            no longer mount its independent background animation loop. */}
         <Dock />
         <Box as="main" css={mainCss}>
           <Component {...pageProps} key={router.route} />

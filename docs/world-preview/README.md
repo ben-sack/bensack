@@ -1,5 +1,10 @@
 # Living world homepage — formerly world preview
 
+See [the optimization audit](OPTIMIZATION.md) for current asset admission, shared
+runtime boundaries, measurements and regression results. The former content-page
+ASCII density background is preserved at `/archive/density`; it is no longer
+mounted behind active content pages.
+
 The living world now serves `/`, with coastal as the default and no public pause
 button. The original ASCII playground is preserved at `/archive/ascii`. The
 preview remains available for testing, and both routes use one shared component.
