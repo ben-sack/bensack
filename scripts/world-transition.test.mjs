@@ -63,3 +63,26 @@ test('foreground props return to native rendering before the final third of the 
   assert.deepEqual(calls.find(c=>c.name==='coastal'),{native:true,name:'coastal',group:'props'})
   transition.dispose()
 })
+
+test('blank-paper arrivals reuse incoming layers and finish with native scenery',()=>{
+  const g={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){},createPattern(){},setTransform(){},clearRect(){},drawImage(){}}
+  const compositor=new EnvironmentTransition(()=>({getContext:()=>g}))
+  const destination={save(){},restore(){},getTransform:()=>({a:2,d:2}),setTransform(){},drawImage(){}}
+  const calls=[],masks=[]
+  compositor.coverage=(group,progress,_bounds,erase)=>masks.push({group,progress,erase})
+  const options={from:null,to:'coastal',view:{width:1440,height:900,x:270,y:302},
+    boundsFor:(name,group)=>{assert.equal(name,'coastal');return group==='props'?{x:0,y:700,w:1440,h:140}:null},
+    paintGroup:(ctx,name,group)=>calls.push({native:ctx===destination,name,group}),paintNative:(_ctx,name)=>calls.push({endpoint:name})}
+  compositor.render(destination,{...options,progress:0})
+  assert.deepEqual(calls,[],'no outgoing scene or first-frame full-scene flash')
+  compositor.render(destination,{...options,progress:.53})
+  assert.deepEqual(masks,[{group:'props',progress:layerProgress('props',.53,true),erase:false}])
+  assert.deepEqual(calls,[{native:false,name:'coastal',group:'props'}])
+  calls.length=0
+  compositor.render(destination,{...options,progress:.64})
+  assert.deepEqual(calls,[{native:true,name:'coastal',group:'props'}],'props regain sharp native drawing early')
+  calls.length=0
+  compositor.render(destination,{...options,progress:1})
+  assert.deepEqual(calls,[{endpoint:'coastal'}])
+  compositor.dispose()
+})

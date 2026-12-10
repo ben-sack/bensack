@@ -19,6 +19,18 @@ The preview also uses `noindex,follow` and points its canonical URL to `/`.
 The homepage canonical URL excludes development query strings. No new links to
 the archive or review UI are added to the homepage or Dock.
 
+## Load reveal
+
+Each mount draws the landscape from blank paper using the existing scene-change
+compositor’s incoming graphite passes and 2.2-second timing. It runs alongside
+Ben’s existing typography entrance in the same scheduler; the text entrance still
+runs only once per tab session. Foreground props regain native sharpness early.
+No new artwork, animation loop or React frame updates are added. Reduced motion
+shows the full scene immediately. Editing, explicit world input, scene changes,
+pausing in the preview or resizing settle the reveal to the native scene. Hidden
+or offscreen time stays suspended, and temporary surfaces are released on finish
+or teardown.
+
 ## Default and saved worlds
 
 `DEFAULT_SCENE` is coastal in both the runtime and initial UI. Missing/invalid
@@ -50,14 +62,15 @@ controls remain on the separate preview route.
 
 ## Validation
 
-- 68 Node tests pass, including the shared coastal default, missing/invalid
+- 69 Node tests pass, including the shared coastal default, missing/invalid
   preferences and preservation of saved alpine/retired meadow data, as well as
   existing asset/source hashes, physics, entrances, companion and behavior tests.
 - TypeScript and the optimized production build pass. Home, preview and editor
   acceptance checks pass against that build with zero page errors or failed
   requests; the archive and existing content routes remain functional.
 - `world-home-browser.mjs` checks the real Home route: coastal default despite
-  old ASCII preferences, typography entrance, single canvas, absence of ASCII
+  old ASCII preferences, progressive sketch coverage alongside the typography
+  entrance, single canvas, absence of ASCII
   code loading, no public pause/review tools, SEO, customization, Dock route
   return/disposal, persistence, preview tools, archive, arcade/Craft and mobile.
 - Existing entrance/weather/lifecycle, responsive/Dock, scene picker and editor
