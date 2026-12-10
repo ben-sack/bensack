@@ -19,6 +19,14 @@ Home/Work measurements remain representative of the approved changes.
 The default production browser command covers Home/Work and verifies that Craft
 has no character layer; `--craft-control` requires the deferred prototype.
 
+Release verification after combining the existing `main` navigation fix
+(`9ddf9ad`): a clean export of the committed tree passes TypeScript, **110/110
+unit tests**, the 29-route production build, Home/Work production browser checks
+and production rock-navigation/opt-in-stepping checks. The exported Craft page
+is byte-identical to `main`; no gallery character layer is enabled. Browser
+suites run serially to avoid software-rendering contention during finite
+entrance/transition windows. No framework or dependency upgrades were made.
+
 ## Prioritized findings and changes
 
 | Priority | Evidence and consequence | Resolution and source |
