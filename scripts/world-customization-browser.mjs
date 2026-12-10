@@ -249,11 +249,11 @@ try {
     assert.equal(await evaluate(`document.querySelector('[aria-label="alpine scene"]').getAttribute('aria-pressed')`),'true')
   }
   results.push({label:'retired meadow selections migrate to alpine and preserve all layouts with either default-migration state'})
-  for(const route of ['/','/work','/play','/craft','/craft/flow-field-i']){
+  for(const route of ['/archive/ascii','/work','/play','/craft','/craft/flow-field-i']){
     await command('Page.navigate',{url:base+route})
     await waitFor(`location.pathname===${JSON.stringify(route)}&&document.readyState==='complete'`)
     assert.equal(await evaluate(`!!document.querySelector('canvas[data-phase]')`),false)
-    if(route==='/'){await waitFor(`!!document.querySelector('#footer button')`);await sleep(250);await screenshot('minimal-original-home-reference')}
+    if(route==='/archive/ascii'){await waitFor(`!!document.querySelector('#footer button')`);await sleep(250);await screenshot('minimal-ascii-archive-reference')}
   }
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   writeFileSync(join(output,'customization-browser-results.json'),JSON.stringify({base,results,errors,failures,existingRoutes:true},null,2))

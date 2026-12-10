@@ -1,6 +1,8 @@
 # bensack
 
-Personal portfolio site built with Next.js. The repo combines resume/work content, ASCII-driven interactive scenes, and generative art experiments under `craft/`.
+Personal portfolio site built with Next.js. The coastal Graphite world is the homepage, alongside resume/work content and generative art under `craft/`. The original ASCII playground is preserved at `/archive/ascii`.
+
+The homepage and `/world-preview` share one implementation. Coastal is the default, saved world choices remain valid, and optional behavior review tools stay on `/world-preview?behaviors=1`. The homepage has no pause button. See [homepage integration and archive notes](docs/world-preview/HOMEPAGE.md).
 
 ## Stack
 
@@ -35,7 +37,7 @@ Defined in [.env.example](.env.example):
 - `NEXT_PUBLIC_SITE_URL`
   Use the canonical public site URL for SEO and OG tags.
 - `NEXT_PUBLIC_IPINFO_TOKEN`
-  Optional. Enables the homepage "last visit from ..." location lookup.
+  Optional. Enables the "last visit from ..." lookup in the archived ASCII homepage.
 
 ## Scripts
 

@@ -134,7 +134,7 @@ try {
     await screenshot('production-picker-reduced-'+width)
   }
   results.push({label:'optimized mobile/short reduced-motion scene selection'})
-  for(const route of ['/','/work','/play','/craft','/craft/flow-field-i']){
+  for(const route of ['/archive/ascii','/work','/play','/craft','/craft/flow-field-i']){
     await command('Page.navigate',{url:base+route})
     await waitFor(`location.pathname===${JSON.stringify(route)}&&document.readyState==='complete'`)
     assert.equal(await evaluate(`!!document.querySelector('canvas[data-phase]')`),false)

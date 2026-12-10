@@ -7,16 +7,20 @@ interface SEOProps {
   title?: string
   description?: string
   ogImage?: string
+  noIndex?: boolean
+  canonicalPath?: string
 }
 
 export default function SEO({
   title,
   description = 'Engineer. Maker. Venice.',
   ogImage,
+  noIndex = false,
+  canonicalPath,
 }: SEOProps) {
   const router = useRouter()
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_BASE_URL).replace(/\/$/, '')
-  const path = router.asPath.split('#')[0]
+  const path = canonicalPath ?? router.asPath.split('#')[0]
   const canonicalUrl = `${baseUrl}${path === '/' ? '' : path}`
   const ogImageUrl = ogImage ? `${baseUrl}${ogImage}` : `${baseUrl}/og.png`
   const fullTitle = title ? `${title} — Ben Sack` : 'Ben Sack'
@@ -26,7 +30,7 @@ export default function SEO({
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <meta name="author" content="Benjamin Sack" />
-      <meta name="robots" content="index,follow" />
+      <meta name="robots" content={noIndex ? 'noindex,follow' : 'index,follow'} />
       <link rel="canonical" href={canonicalUrl} />
       <meta property="og:type" content="website" key="og:type" />
       <meta property="og:url" content={canonicalUrl} key="og:url" />

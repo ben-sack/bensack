@@ -1,4 +1,10 @@
-# World preview — first integration pass
+# Living world homepage — formerly world preview
+
+The living world now serves `/`, with coastal as the default and no public pause
+button. The original ASCII playground is preserved at `/archive/ascii`. The
+preview remains available for testing, and both routes use one shared component.
+See [homepage promotion and archive notes](HOMEPAGE.md). Earlier integration and
+validation notes below are retained for provenance.
 
 Andy’s [bow/stretch/invitation pack](ANDY-BOW.md) is integrated with configurable
 timings and opt-in autonomous triggers.
@@ -21,7 +27,7 @@ picker. See [branch separation and transition notes](BRANCHES.md).
 The v0.14 coastal supplement is integrated. See [COASTAL.md](COASTAL.md) for the
 current environment controls, changed files, migration behavior and validation.
 
-Open **http://127.0.0.1:3000/world-preview**. Work is on `codex/world-preview`; local commits separate the features; nothing has been pushed, merged, or deployed. `/` has not been replaced.
+Open **http://127.0.0.1:3000/**. The review route remains **http://127.0.0.1:3000/world-preview**. Work is on `codex/world-preview`; local commits separate the features; nothing has been pushed, merged, or deployed. `/` now uses the approved world homepage; the ASCII version is archived.
 
 ## Run locally
 
@@ -40,11 +46,11 @@ npm run start -- --hostname 127.0.0.1 --port 3000
 
 The machine's old Homebrew Node 21 binary cannot start because its ICU 73 library is missing. The working runtime is `/Users/ben/.nvm/versions/node/v22.22.2/bin/node`; no runtime packages or framework versions were changed.
 
-The entrance runs once per tab session, including refreshes and route revisits. To review it again, use a fresh tab session or clear only `sack.world-preview.intro.v1` from sessionStorage and reload. Widths below 640px, heights below 520px, unsafe text perches, and reduced motion skip the entrance. Reduced motion starts a still scene; `customize world` → `resume world` opts into motion.
+The entrance runs once per tab session, including refreshes and route revisits. To review it again, use a fresh tab session or clear only `sack.world-preview.intro.v1` from sessionStorage and reload. Widths below 640px, heights below 520px, unsafe text perches, and reduced motion skip the entrance. Reduced motion starts a still scene. Home has no playback control; `resume world` remains available on the development preview.
 
 ## Changed files and behavior
 
-- `pages/world-preview.tsx`: real HTML intro and link, Los Angeles clock, editable working copy, and accessible hidden controls. Uses the existing font, theme tokens, shared Dock, and provider.
+- `components/WorldHome.tsx` (shared by Home and preview): real HTML intro and link, Los Angeles clock, editable working copy, and accessible hidden controls. Uses the existing font, theme tokens, shared Dock, and provider.
 - `components/WorldPreview.module.css`: full-viewport, borderless composition; responsive copy and controls, with no body style mutation.
 - `components/Dock.tsx`: shared mobile overflow fix. The horizontal scroll track reserves space for enlarged icons, labels and click bounce, stays within the screen, and keeps hovered edge icons in view. The transparent space above the visible shell does not intercept the canvas.
 - `pages/_app.tsx`: two route-specific changes: remove preview padding and exclude its background ASCII density. Existing route conditions and components are preserved.

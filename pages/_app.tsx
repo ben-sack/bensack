@@ -26,8 +26,7 @@ export default function App({ Component, pageProps }: AppProps) {
     py: '120px',
     margin: '0 auto',
     '@mobile': { pt: '40px' },
-    ...(route === '/' ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden' } : {}),
-    ...(route === '/world-preview' ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden', '@mobile': { padding: 0 } } : {}),
+    ...(['/', '/world-preview', '/archive/ascii'].includes(route) ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden', '@mobile': { padding: 0 } } : {}),
     ...(route === '/play' ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden' } : {}),
     ...(route === '/work'   ? { maxWidth: 720 } : {}),
     ...(route === '/genart' ? { maxWidth: 900, py: '40px' } : {}),
@@ -48,7 +47,7 @@ export default function App({ Component, pageProps }: AppProps) {
       </Head>
 
         <ThemeProvider disableTransitionOnChange attribute="class" value={{ dark: darkTheme.className }}>
-        {route !== '/' && route !== '/world-preview' && route !== '/play' && route !== '/genart' && route !== '/craft' && route !== '/craft/[slug]' && (
+        {route !== '/' && route !== '/world-preview' && route !== '/archive/ascii' && route !== '/play' && route !== '/genart' && route !== '/craft' && route !== '/craft/[slug]' && (
           <div style={{ opacity: 0.13, pointerEvents: 'none' }}>
             <SignalField mode="density" maxFps={24} fullControls={false} />
           </div>

@@ -96,3 +96,15 @@ test('retired meadow selections migrate to alpine without losing either saved la
   assert.deepEqual(saved,before,'migration never mutates the source')
   assert.deepEqual(editor.validate(migrated),migrated,'v1 round-trip retains the archived layout')
 })
+
+test('coastal is the shared default while valid saved scenes and retired layouts remain valid',async()=>{
+  const {DEFAULT_SCENE,createSceneEditor}=await import('../lib/world/scene-config.mjs')
+  const {createModules}=await import('../lib/world/modules.mjs'),{readFileSync}=await import('node:fs')
+  const M=createModules(),manifest=JSON.parse(readFileSync(new URL('../public/sprite-world/coastal/manifest.json',import.meta.url)))
+  const editor=createSceneEditor(M.SpriteSceneEditor,manifest)
+  const scenes=Object.fromEntries(['meadow','alpine'].map(name=>[name,{...M.SpriteSceneEditor.clone(M.SpriteNature.SCENES[name]),rocks:[],clouds:[],birds:[]}]))
+  assert.equal(DEFAULT_SCENE,'coastal')
+  for(const settings of [undefined,{}, {scene:'unknown'}])assert.equal(editor.validate({version:1,scenes,settings}).settings.scene,'coastal')
+  assert.equal(editor.validate({version:1,scenes,settings:{scene:'alpine'}}).settings.scene,'alpine')
+  assert.equal(editor.validate({version:1,scenes,settings:{scene:'meadow'}}).settings.scene,'alpine')
+})

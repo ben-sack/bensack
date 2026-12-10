@@ -575,7 +575,7 @@ export default function Dock() {
 
           {/*
           Play/game intentionally omitted from the dock — it lives as an easter egg
-          behind an arcade buddy in the playground world (see lib/zones.ts).
+          behind an arcade buddy in the archived playground at /archive/ascii.
 
           <DockItem href="/play" label="Play">
             <PlayIcon />

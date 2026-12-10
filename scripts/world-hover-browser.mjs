@@ -156,7 +156,7 @@ try {
   await locate('Andy');const r=await evaluate(`${tag}.getBoundingClientRect().toJSON()`)
   assert.ok(r.left>=0&&r.right<=390,'tag remains in mobile viewport')
   await screenshot('hover-andy-mobile')
-  for(const route of ['/','/work','/play','/craft','/craft/flow-field-i']){
+  for(const route of ['/archive/ascii','/work','/play','/craft','/craft/flow-field-i']){
     await command('Page.navigate',{url:base+route})
     await waitFor(`location.pathname===${JSON.stringify(route)}&&document.readyState==='complete'`)
     assert.equal(await evaluate(`!!document.querySelector('canvas[data-phase]')`),false)

@@ -1,0 +1,186 @@
+// Dependency-free Chromium/CDP smoke test for an existing optimized local server.
+// Usage: node scripts/world-home-browser.mjs [http://127.0.0.1:3001]
+import { spawn } from 'node:child_process'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
+import assert from 'node:assert/strict'
+
+const base = process.argv[2] || 'http://127.0.0.1:3001'
+const output = join(process.cwd(), '.screenshots/world-preview')
+mkdirSync(output, { recursive: true })
+const profile = mkdtempSync(join(tmpdir(), 'sack-world-browser-'))
+const port = 9360
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
+  '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars',
+  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank',
+], { stdio: 'ignore' })
+let socket
+try {
+  let connection
+  for (let i = 0; i < 80; i++) {
+    try { connection = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); break } catch { await sleep(100) }
+  }
+  assert.ok(connection?.webSocketDebuggerUrl, 'Chromium debugging endpoint')
+  socket = new WebSocket(connection.webSocketDebuggerUrl)
+  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject })
+  let sequence = 0, sessionId
+  const pending = new Map(), errors = [], failures = [], results = []
+  socket.onmessage = event => {
+    const message = JSON.parse(event.data)
+    if (message.id) {
+      const p = pending.get(message.id)
+      if (p) { pending.delete(message.id); message.error ? p.reject(Error(JSON.stringify(message.error))) : p.resolve(message.result) }
+    } else if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails)
+    else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') errors.push(message.params.args.map(a => a.value || a.description).join(' '))
+    else if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) failures.push({ url: message.params.response.url, status: message.params.response.status })
+  }
+  function command(method, params = {}, attached = true) {
+    return new Promise((resolve, reject) => {
+      const id = ++sequence; pending.set(id, { resolve, reject })
+      socket.send(JSON.stringify({ id, method, params, ...(attached && sessionId ? { sessionId } : {}) }))
+    })
+  }
+  const { targetId } = await command('Target.createTarget', { url: 'about:blank' }, false)
+  ;({ sessionId } = await command('Target.attachToTarget', { targetId, flatten: true }, false))
+  await command('Page.enable'); await command('Runtime.enable'); await command('Network.enable')
+  await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+  await command('Page.addScriptToEvaluateOnNewDocument', { source: `
+    (()=>{
+      const frames=new Set(),listeners=[];
+      const request=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window);
+      window.requestAnimationFrame=callback=>{
+        const owned=new Error().stack.includes('lib/world/');
+        const id=request(now=>{frames.delete(id);callback(now)});
+        if(owned)frames.add(id);return id;
+      };
+      window.cancelAnimationFrame=id=>{frames.delete(id);cancel(id)};
+      const add=EventTarget.prototype.addEventListener,remove=EventTarget.prototype.removeEventListener;
+      EventTarget.prototype.addEventListener=function(type,handler,options){
+        if(new Error().stack.includes('lib/world/'))listeners.push({target:this,type,handler});
+        return add.call(this,type,handler,options);
+      };
+      EventTarget.prototype.removeEventListener=function(type,handler,options){
+        const index=listeners.findIndex(v=>v.target===this&&v.type===type&&v.handler===handler);
+        if(index>=0)listeners.splice(index,1);
+        return remove.call(this,type,handler,options);
+      };
+      window.__worldReview={frames,listeners};
+    })();
+  ` })
+  async function evaluate(expression) {
+    const response = await command('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
+    if (response.exceptionDetails) throw Error(JSON.stringify(response.exceptionDetails))
+    return response.result.value
+  }
+  async function waitFor(expression, timeout = 18000) {
+    const start = Date.now()
+    while (Date.now() - start < timeout) { if (await evaluate(expression)) return; await sleep(100) }
+    console.error(JSON.stringify({ errors, failures, page: await evaluate('document.body.innerText') }, null, 2))
+    await screenshot('failure')
+    throw Error(`Timed out: ${expression}`)
+  }
+  const phase = `document.querySelector('canvas[data-phase]')?.dataset.phase`
+  const ready = `!!document.querySelector('canvas[data-phase]')`
+  const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>${JSON.stringify(text)}==='close' ? b.getAttribute('aria-controls')==='world-settings' : b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)})?.click()`)
+  async function viewport(width, height) {
+    await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
+  }
+  async function screenshot(name) {
+    const { data } = await command('Page.captureScreenshot', { format: 'png' })
+    writeFileSync(join(output, name + '.png'), Buffer.from(data, 'base64'))
+  }
+  async function metrics(label) {
+    const value = await evaluate(`({
+      width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
+      canvas:document.querySelector('canvas[data-phase]')?.getBoundingClientRect().toJSON(),
+      phase:${phase},actor:document.querySelector('canvas[data-phase]')?.dataset.actor,
+      copy:document.querySelector('p[class*="copy"]')?.getBoundingClientRect().toJSON(),
+      theme:document.documentElement.className,
+      linkClickable:(()=>{const a=document.querySelector('a[href="https://databricks.com"]');if(!a)return null;const r=a.getClientRects()[0];return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===a})()
+    })`)
+    assert.equal(value.scrollWidth, value.width, label + ': no horizontal overflow')
+    if (value.canvas) { assert.equal(value.canvas.width, value.width); assert.equal(value.canvas.height, value.height); assert.equal(value.linkClickable, true) }
+    results.push({ label, ...value })
+    return value
+  }
+  await command('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('sf:playground','1');localStorage.setItem('sf:scene','city')`})
+  const data=`document.querySelector('canvas[data-phase]').dataset`
+  const store=`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1'))`
+  const root=base+'/'
+  await viewport(1440,900);await command('Page.navigate',{url:root});await waitFor(`${phase}==='perched'`)
+  assert.equal(await evaluate(`${data}.scene`),'coastal','fresh homepage defaults coastal despite old ASCII preferences')
+  assert.equal(await evaluate(`document.querySelectorAll('canvas').length`),1,'no ASCII canvas under the homepage')
+  assert.equal(await evaluate(`!!document.querySelector('[aria-label="pause world"],[aria-label="resume world"]')`),false,'no public pause control')
+  assert.equal(await evaluate(`Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='playground')`),false)
+  assert.equal(await evaluate(`document.querySelector('meta[name="robots"]').content`),'index,follow')
+  assert.equal(await evaluate(`new URL(document.querySelector('link[rel="canonical"]').href).pathname`),'/')
+  const main=await evaluate(`(()=>{const e=document.querySelector('main'),r=e.getBoundingClientRect(),s=getComputedStyle(e);return{width:r.width,x:r.x,padding:s.padding}})()`)
+  assert.deepEqual(main,{width:1440,x:0,padding:'0px'})
+  await screenshot('home-coastal-perched')
+  await waitFor(`${phase}==='autonomous'`,18000)
+  await screenshot('home-coastal-landed')
+  const loadable=JSON.parse(readFileSync(join(process.cwd(),'.next/react-loadable-manifest.json')))
+  const asciiFiles=Object.entries(loadable).filter(([key])=>key.includes('SignalField')).flatMap(([,value])=>value.files)
+  const resources=await evaluate(`performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname)`)
+  assert.ok(asciiFiles.length>0)
+  assert.equal(asciiFiles.some(f=>resources.includes('/_next/'+f)),false,'ASCII code loads only on routes that use it')
+  results.push({label:'real homepage: coastal default, typography entrance, single canvas, no pause or ASCII load, canonical metadata'})
+  // The homepage intentionally excludes the optional development controls.
+  await command('Page.navigate',{url:root+'?behaviors=1'});await waitFor(ready)
+  assert.equal(await evaluate(`!!document.querySelector('[aria-label="behavior review"]')`),false)
+  assert.equal(await evaluate(`new URL(document.querySelector('link[rel="canonical"]').href).search`),'')
+  await click('customize world');const before=await evaluate(`${store}.scenes.coastal.ground.length`)
+  await click('add dune grass');assert.equal(await evaluate(`${store}.scenes.coastal.ground.length`),before+1)
+  await click('alpine scene');await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)
+  const saved=await evaluate(store)
+  // Real Dock navigation proves that the runtime is cleaned up and restored.
+  await evaluate(`document.querySelector('#footer button[aria-label="Work"]').click()`)
+  await waitFor(`location.pathname==='/work'&&!document.querySelector('canvas[data-phase]')`)
+  await waitFor('window.__worldReview.frames.size===0&&window.__worldReview.listeners.length===0')
+  await evaluate(`document.querySelector('#footer button[aria-label="Home"]').click()`)
+  await waitFor(`location.pathname==='/'&&${phase}==='autonomous'`)
+  assert.equal(await evaluate(`${data}.scene`),'alpine','explicit saved choices survive Home navigation')
+  assert.deepEqual(await evaluate(`${store}.scenes`),saved.scenes)
+  assert.equal(await evaluate(`document.querySelectorAll('canvas').length`),1)
+  await command('Page.reload');await waitFor(ready)
+  assert.equal(await evaluate(`${data}.scene`),'alpine')
+  results.push({label:'customization on Home, saved scene/layout restoration, Dock navigation and disposal'})
+  await command('Page.navigate',{url:base+'/world-preview'});await waitFor(ready)
+  assert.equal(await evaluate(`${data}.scene`),'alpine')
+  assert.equal(await evaluate(`document.querySelector('meta[name="robots"]').content`),'noindex,follow')
+  assert.equal(await evaluate(`new URL(document.querySelector('link[rel="canonical"]').href).pathname`),'/')
+  await command('Page.navigate',{url:base+'/world-preview?behaviors=1'});await waitFor(ready)
+  await waitFor(`!!document.querySelector('[aria-label="behavior review"]')`)
+  await command('Page.navigate',{url:base+'/archive/ascii'})
+  await waitFor(`location.pathname==='/archive/ascii'&&document.readyState==='complete'&&!!document.querySelector('canvas')`)
+  assert.equal(await evaluate(`!!document.querySelector('canvas[data-phase]')`),false)
+  assert.equal(await evaluate(`document.querySelectorAll('canvas').length`),1)
+  assert.equal(await evaluate(`document.querySelector('meta[name="robots"]').content`),'noindex,follow')
+  assert.equal(await evaluate(`new URL(document.querySelector('link[rel="canonical"]').href).pathname`),'/archive/ascii')
+  await click('playground');await waitFor(`localStorage.getItem('sf:playground')==='0'`)
+  await screenshot('ascii-playground-archive')
+  await command('Page.navigate',{url:base+'/play'});await waitFor(`!!document.querySelector('canvas[aria-label="ASCII arcade game"]')`)
+  await command('Page.navigate',{url:base+'/craft'});await waitFor(`location.pathname==='/craft'&&document.readyState==='complete'`)
+  assert.equal(await evaluate(`!!document.querySelector('canvas[data-phase]')`),false)
+  results.push({label:'preview alias/review tools, unlisted ASCII archive and arcade/Craft preserved'})
+  await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+  for(const [width,height] of [[320,844],[390,844],[667,400]]){
+    await viewport(width,height);await command('Page.navigate',{url:root});await waitFor(ready)
+    await click('customize world');await click('coastal scene');await waitFor(`${data}.scene==='coastal'`)
+    assert.equal(await evaluate(`document.documentElement.scrollWidth`),width)
+    const box=await evaluate(`document.querySelector('canvas[data-phase]').getBoundingClientRect().toJSON()`)
+    assert.equal(box.width,width);assert.equal(box.height,height)
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('main')).padding`),'0px')
+    assert.equal(await evaluate(`!!document.querySelector('[aria-label="pause world"],[aria-label="resume world"]')`),false)
+    const still=await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`);await sleep(150)
+    assert.equal(await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`),still)
+    await evaluate(`localStorage.setItem('theme','dark');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'dark'}))`)
+    await sleep(120);await screenshot('home-coastal-dark-'+width)
+  }
+  results.push({label:'320/390px mobile and short Home, dark theme, full viewport, no pause and reduced motion'})
+  assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
+  writeFileSync(join(output,'home-browser-results.json'),JSON.stringify({results,errors,failures},null,2))
+  console.log(JSON.stringify({checks:results.map(r=>r.label),errors,failures}))
+}finally{socket?.close();chrome.kill('SIGTERM');await sleep(300);try{rmSync(profile,{recursive:true,force:true})}catch{}}
