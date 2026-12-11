@@ -1,5 +1,9 @@
 # Work document-world review
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 Release scope: Work is approved for `main`. Craft remains a local prototype;
 its page changes and dedicated browser harness are excluded from this push.
 The quiet-variant notes below are historical prototype validation, not enabled

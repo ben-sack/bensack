@@ -1,5 +1,9 @@
 # Living Engine v2 — assessment, implementation and review
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 Release status: enabled on the live homepage by default after the coastal/alpine
 review and reading entry/exit fixes. Homepage sessions use normal randomness;
 seeded controls and the inspector remain limited to preview review. The preview

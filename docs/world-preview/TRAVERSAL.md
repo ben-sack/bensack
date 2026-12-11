@@ -1,5 +1,9 @@
 # Rock navigation fix and v0.25 stepping review
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 Branch: `codex/rock-traversal`. No merge, push or deployment is included.
 
 ## Reproduced stall

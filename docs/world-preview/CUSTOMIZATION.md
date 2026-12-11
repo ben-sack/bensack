@@ -1,5 +1,9 @@
 # Graphite — minimal direct world editing
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 Implemented from the direct-editing / minimalist-UI brief on `codex/world-preview`.
 The production homepage, typography, approved artwork, original engine modules
 and separate `codex/my-story` branch remain intact. Nothing is deployed.

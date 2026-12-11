@@ -1,5 +1,9 @@
 # Sprite / story branch separation
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 - `codex/world-preview` is the sprite feature baseline. It includes the approved
   character and Andy, typography entrance, all three environments, weather,
   customization/persistence, responsive rendering, grounded companion behavior,

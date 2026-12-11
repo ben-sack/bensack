@@ -1,9 +1,10 @@
+import {screenshotDirectory} from './browser/chrome.mjs'
 import assert from 'node:assert/strict'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {worldBrowser} from './world-browser-session.mjs'
-const base=process.argv[2]||'http://127.0.0.1:3020',out='.screenshots/world-preview/living-v2'
+const base=process.argv[2]||'http://127.0.0.1:3020',out=screenshotDirectory('living-v2')
 mkdirSync(out,{recursive:true})
-const b=await worldBrowser({port:9392}),results=[]
+const b=await worldBrowser(),results=[]
 try{
  await b.command('Page.addScriptToEvaluateOnNewDocument',{source:`sessionStorage.setItem('sack.world-preview.intro.v1','1');localStorage.clear()`})
  for(const scene of ['coastal','alpine']){

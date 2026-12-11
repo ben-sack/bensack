@@ -1,5 +1,9 @@
 # Coastal world homepage and ASCII archive
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 The approved living world now serves `/`. `components/WorldHome.tsx` is shared by
 `pages/index.tsx` and the retained `/world-preview` development route, so physics,
 artwork, gestures, fetch, bows, editor and entrance are not copied or rebuilt.

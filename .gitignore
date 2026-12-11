@@ -6,11 +6,8 @@ node_modules/
 out/
 
 # Environment
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env*
+!.env.example
 
 # Misc
 .DS_Store
@@ -31,3 +28,10 @@ CAROUSEL_ALTERNATIVES.md
 PERSPECTIVE_GRID.md
 SHADER_THOUGHTS.md
 GRID_ANIMATIONS.md
+
+# Validation/compiler output and local OpenCode runtime files
+*.tsbuildinfo
+.opencode/node_modules/
+.opencode/package.json
+.opencode/bun.lock*
+.opencode/package-lock.json

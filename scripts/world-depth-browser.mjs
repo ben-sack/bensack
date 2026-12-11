@@ -1,10 +1,11 @@
+import {screenshotDirectory} from './browser/chrome.mjs'
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {worldBrowser} from './world-browser-session.mjs'
 
-const base=process.argv[2]||'http://127.0.0.1:3020',out='.screenshots/world-preview/depth-activities'
+const base=process.argv[2]||'http://127.0.0.1:3020',out=screenshotDirectory('depth-activities')
 mkdirSync(out,{recursive:true})
-const b=await worldBrowser({port:9400,dpr:2}),results=[]
+const b=await worldBrowser({dpr:2}),results=[]
 const api=`document.querySelector('canvas[data-phase]').__worldPreview`
 const state=()=>b.evaluate(`({behavior:${api}.inspectBehavior(),planner:${api}.inspectAutonomy(),draws:window.__depthDraw})`)
 const advance=t=>b.evaluate(`${api}.advanceAutonomy(${t})`)

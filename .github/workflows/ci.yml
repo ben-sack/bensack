@@ -6,9 +6,17 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   typecheck-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -21,12 +29,24 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Typecheck
-        run: npx tsc --noEmit
+      - name: Typecheck, unit tests, and artwork/vendor integrity
+        run: npm run check
 
       - name: Build
         env:
           NEXT_PUBLIC_SITE_URL: https://example.com
         run: npm run build
+
+      - name: Production browser checks
+        run: npm run test:browser -- --skip-build
+
+      - name: Browser reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-validation
+          path: .screenshots/world-preview/runs/
+          if-no-files-found: ignore
+          retention-days: 7

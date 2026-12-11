@@ -1,0 +1,47 @@
+# Design constraints
+
+sack.sh should feel deliberate, quiet and personal. Preserve the minimal UI,
+typography, spacing, existing content, subtle transitions and generative art.
+This infrastructure pass authorizes no redesign or new visual direction.
+
+## World and characters
+
+- Approved Ben/Andy identity, proportions, shading, pixel registration and scale
+  are constraints. Render existing frames directly; do not stretch, splice,
+  recolor, regenerate or adjust contact geometry to make an assertion pass.
+- Behaviors should feel organic: remaining still, long reading/rest sessions,
+  occasional gestures, irregular page turns and rare glances. Avoid quotas or
+  mandatory cycles that demonstrate every available clip.
+- Preserve coherent posture: finish sitting before reading; put the book away
+  while seated, stand completely, then walk/descent. Share compatible activities
+  at a seat without unnecessary relocations.
+- Incidental ground walks pass in front of driftwood; suitable rocks may occlude
+  the legs. Deliberate seat visits retain supported ascent/descent. Keep approved
+  hand/foot contact and native source timing/calibration constraints.
+- Andy keeps independent activity. Do not wake or interrupt him to manufacture
+  social moments. Unattended actions must not rewrite user-customized scenery.
+- Preserve responsiveness, saved layouts, reduced motion, visibility suspension,
+  pause/restart semantics, input accessibility and nonblocking document overlays.
+- Current site appearance deliberately uses light mode, including light actor
+  sheets. Dark art remains available for review; changing the site-wide policy
+  needs visual approval. Historical performance reports do not grant that approval.
+
+## Evidence and approval
+
+Approved sprite manifests, source inventories and integrity hashes in
+`docs/world-preview/` are regression evidence, not automatically regenerated test
+fixtures. Relevant tests include `world-assets`, `world-preview`, `world-coastal`,
+`world-behavior`, and `world-supported`. Never refresh a baseline to mask a change.
+
+The three tracked `.screenshots/menu-*.png` files are retained visual references.
+New validation captures belong in ignored `.screenshots/world-preview/`; scout
+outputs belong in ignored `out/attractor-scout/`. Keep approved references unless
+the user authorizes replacing them. Candidate source illustrations under
+`docs/world-preview/coastal-source/` and inactive approved art are not disposable
+generated output.
+
+Inspect desktop/mobile coastal and alpine captures for world changes. Verify
+contact, scale, depth, posture transitions and scene persistence, plus runtime and
+asset errors. Headless checks cannot certify physical-device/audio quality or
+replace human visual approval. Record a durable design decision here only after
+approval, with its rationale and a link to detailed evidence.

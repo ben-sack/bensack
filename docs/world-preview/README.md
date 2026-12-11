@@ -1,5 +1,9 @@
 # Living world homepage — formerly world preview
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 [Living Engine v2](LIVING-ENGINE-V2.md) is enabled on the homepage by default.
 Seeded review remains available at `/world-preview?autonomy=1&seed=7`.
 
@@ -56,7 +60,7 @@ npm run build
 npm run start -- --hostname 127.0.0.1 --port 3000
 ```
 
-The machine's old Homebrew Node 21 binary cannot start because its ICU 73 library is missing. The working runtime is `/Users/ben/.nvm/versions/node/v22.22.2/bin/node`; no runtime packages or framework versions were changed.
+Use `nvm install` and `nvm use` with the repository’s `.nvmrc`; do not depend on a personal Node executable path. Node 22 is standardized for current development, CI and Netlify.
 
 The entrance runs once per tab session, including refreshes and route revisits. To review it again, use a fresh tab session or clear only `sack.world-preview.intro.v1` from sessionStorage and reload. Widths below 640px, heights below 520px, unsafe text perches, and reduced motion skip the entrance. Reduced motion starts a still scene. Home has no playback control; `resume world` remains available on the development preview.
 
