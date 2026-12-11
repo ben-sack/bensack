@@ -110,3 +110,8 @@ isolated copy. Review screenshots/traces are under
 `.screenshots/world-preview/controls/`. Nothing has been deployed.
 
 The previous `/world-preview` URL redirects to `/dev`, preserving query parameters.
+
+The Work page has its own development-only **Work entrance** panel built from the
+same styles: entrance/facing choice, replay, skip, pause/step, speed and
+diagnostics. It exercises the real Work markup and runtime. See
+[WORK-ENTRANCE](WORK-ENTRANCE.md).

@@ -14,6 +14,7 @@ Update this file when shipped behavior or an approved/deferred boundary changes.
 | Shipped | Work document-surface actor with geometry/lifecycle safeguards and lazy optional packs; current Craft masonry/generative gallery |
 | Shipped | Lazy gesture-authorized ambience and current site-wide light presentation; responsive and reduced-motion behavior |
 | Shipped | Canonical agent/context docs, Node 22/npm ci, portable managed CDP validation, full CI checks and provider-neutral OpenCode V1 commands/permissions |
+| Review only | Work divider entrance: Ben pulls up from behind the first safe Experience divider, then sits through native Relaxation. Development gate only (`workEntranceEnabled`); production keeps the instant seat. Branch `codex/work-divider-entrance`, awaiting visual approval. See [WORK-ENTRANCE](world-preview/WORK-ENTRANCE.md) |
 | Review only | Development customization/editor and unified 27-take animation controls at `/dev`, with replay, pause/step, speed, seed and inspection; old `/world-preview` links redirect; production lacks internal review APIs |
 | Deferred | Storytelling homepage on `codex/my-story`; Craft document actor on `codex/deferred-craft-document-world`; intermediate book retrieval/closing artwork, certified leaning contacts and persistent autonomous scenery manipulation |
 | Active parallel work, unshipped | Old ASCII and hero prototypes retained. See the dated branch audit before cleaning any worktree. |

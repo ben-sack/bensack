@@ -34,7 +34,9 @@ try {
         if(index>=0)listeners.splice(index,1);
         return remove.call(this,type,handler,options);
       };
-      window.__worldReview={frames,listeners};
+      // Every presented Work actor state, to prove production never climbs.
+      const states=[];(function watch(){request(()=>{const c=document.querySelector('[data-document-world]');const v=c?.dataset.state;if(v&&states.at(-1)!==v)states.push(v);watch()})})();
+      window.__worldReview={frames,listeners,states};
     })();
   ` })
   async function evaluate(expression) {
@@ -59,6 +61,11 @@ try {
     const c=`document.querySelector('[data-document-world]')`
     await waitFor(`${c}?.dataset.ready==='true'&&${c}.dataset.state==='sit'`)
     assert.equal(await evaluate(`!!${c}.__documentWorld`),false,'production has no motion review API')
+    // The gated divider climb stays off: Ben appears seated, with no review UI.
+    await sleep(3500)
+    const states=await evaluate('window.__worldReview.states.filter(s=>s!=="waiting")')
+    assert.equal(states[0],'sit','production keeps the instant seated entrance');assert.equal(states.includes('entrance'),false)
+    assert.equal(await evaluate(`${c}.dataset.entrance===undefined&&!document.querySelector('[data-work-entrance-controls]')`),true,'no entrance review state or controls')
     assert.equal(await evaluate(`${c}.dataset.running`),'true')
     await screenshot('production-initial')
     await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
@@ -73,9 +80,11 @@ try {
   } else {
   const api=`document.querySelector('[data-document-world]')?.__documentWorld`
   await waitFor(`${api}?.inspect().ready`)
-  await waitFor(`${api}.inspect().placed&&!${api}.inspect().settling`,12000)
+  // Development enables the gated divider climb; existing checks start after its single handoff.
+  await waitFor(`${api}.inspect().placed&&!${api}.inspect().settling&&${api}.inspect().stage!=='entrance'`,20000)
   const initial=await evaluate(`${api}.inspect()`)
   assert.equal(initial.stage,'sit');assert.equal(initial.support.kind,'work')
+  assert.deepEqual([initial.entrance.reason,initial.entrance.handoffs,initial.entrance.starts],['completed',1,1],'gated entrance hands off once')
   const layout=()=>evaluate(`Array.from(document.querySelectorAll('[data-platform],main img')).map(e=>({tag:e.tagName,text:e.textContent,rect:e.getBoundingClientRect().toJSON()}))`)
   const before=await layout(),startScroll=await evaluate('scrollY')
   const css=await evaluate(`(()=>{const c=document.querySelector('[data-document-world]'),a=document.querySelector('a[href^="mailto:"]'),r=a.getBoundingClientRect();return {pointerEvents:getComputedStyle(c).pointerEvents,hidden:c.getAttribute('aria-hidden'),clickable:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a')===a}})()`)
@@ -146,9 +155,10 @@ try {
   assert.equal(await evaluate(`!!document.querySelector('[data-document-world="craft"]')`),false,'Craft integration remains deferred')
   await waitFor('window.__worldReview.frames.size===0')
   await evaluate(`document.querySelector('button[aria-label="Work"]').click()`)
-  await waitFor(`${api}?.inspect().placed&&!${api}.inspect().settling`)
+  await waitFor(`${api}?.inspect().placed&&!${api}.inspect().settling&&${api}.inspect().stage!=='entrance'`,20000)
   await sleep(100)
   assert.equal(await evaluate('window.__worldReview.frames.size'),1,'route return has one loop')
+  assert.equal(await evaluate(`${api}.inspect().entrance.starts`),1,'fresh Work runtime climbs once')
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   const results={states:[...new Set(snapshots.map(s=>s.stage))],samples:snapshots.length,responsive,activeFrames,retina:true,layoutPreserved:true,reducedMotion:true,offscreen:true,cleanup:true,errors,failures}
   writeFileSync(join(output,'results.json'),JSON.stringify(results,null,2))

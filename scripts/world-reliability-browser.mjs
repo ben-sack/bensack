@@ -56,7 +56,8 @@ try {
   await command('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false})
   await command('Page.navigate',{url:base+'/work'})
   const doc=`document.querySelector('[data-document-world]')?.__documentWorld`
-  await waitFor(`${doc}?.inspect().placed&&!${doc}.inspect().settling`)
+  // Development runs the gated Work entrance first; measure the settled seat.
+  await waitFor(`${doc}?.inspect().placed&&!${doc}.inspect().settling&&${doc}.inspect().stage!=='entrance'`,20000)
   const actorBottom=`(()=>{const s=${doc}.inspect(),canvas=document.querySelector('[data-document-world]'),rect=canvas.parentElement.getBoundingClientRect(),x=Math.round(rect.left+s.actor.x),d=canvas.getContext('2d').getImageData(Math.max(0,x-32),0,64,500).data;let bottom=-1;for(let y=0;y<500;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3]>12)bottom=y;return bottom})()`
   const beforeScroll=await evaluate(actorBottom)
   const card=await evaluate(`document.querySelector('[data-platform="project"]').getBoundingClientRect().toJSON()`)

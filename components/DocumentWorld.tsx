@@ -1,5 +1,12 @@
 import { useEffect, useRef } from 'react'
+import dynamic from 'next/dynamic'
 import { useSiteTheme } from '../lib/useSiteTheme'
+import { workEntranceEnabled } from '../lib/world/work-entrance.mjs'
+
+// Development-only review panel. The conditional lets production builds drop it.
+const WorkEntranceControls = process.env.NODE_ENV !== 'production'
+  ? dynamic(() => import('./WorkEntranceControls'), { ssr: false })
+  : null
 
 // Completion signals supplement Framer's existing entrance; they never drive it.
 export function settledSurface(element: HTMLElement | null, settled = true) {
@@ -28,11 +35,15 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
     let cancelled = false
     import('../lib/world/document-world.mjs').then(({ createDocumentWorld }) => {
       if (!cancelled && canvas.current && containerRef.current) {
-        runtime.current = createDocumentWorld({ canvas: canvas.current, container: containerRef.current, dark: dark.current, quiet: variant === 'craft' })
+        runtime.current = createDocumentWorld({ canvas: canvas.current, container: containerRef.current, dark: dark.current, quiet: variant === 'craft',
+          entrance: variant === 'work' && workEntranceEnabled() ? 'climb' : 'instant' })
       }
     })
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null }
   }, [ready, containerRef, variant])
-  return <canvas ref={canvas} aria-hidden="true" data-document-world={variant}
-    style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }} />
+  return <>
+    <canvas ref={canvas} aria-hidden="true" data-document-world={variant}
+      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }} />
+    {WorkEntranceControls && variant === 'work' && <WorkEntranceControls canvas={canvas} />}
+  </>
 }

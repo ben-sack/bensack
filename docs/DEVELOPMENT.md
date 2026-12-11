@@ -73,13 +73,16 @@ Focused scripts still accept the base URL of a server you manage:
 node scripts/world-home-traversal-browser.mjs http://127.0.0.1:3000
 node scripts/work-world-browser.mjs http://127.0.0.1:3000 --production
 # With a development server and inspector routes:
+node scripts/work-entrance-browser.mjs http://127.0.0.1:3000   # gated Work divider entrance
 node scripts/world-depth-browser.mjs http://127.0.0.1:3000
 node scripts/world-reading-exit-browser.mjs http://127.0.0.1:3000
 node scripts/world-stock-driftwood-browser.mjs http://127.0.0.1:3000
 ```
 
 The unified animation workspace is at `/dev` in development, without URL flags;
-`/world-preview` redirects there. Review UI/internal APIs are absent in production. Run the relevant focused scripts
+`/world-preview` redirects there. In development, `/work` also has a collapsed
+**Work entrance · dev** panel to replay, skip, pause, step or compare the gated
+divider climb on the real Work page. Review UI/internal APIs are absent in production. Run the relevant focused scripts
 when a subsystem changes; smoke checks alone do not validate every action, edited
 layout, audible transition or physical device. Preserve the expected checks rather
 than weakening them for new tooling. Integrity inventories and frozen vendor hashes
