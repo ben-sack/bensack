@@ -80,7 +80,7 @@ try {
       theme:document.documentElement.className,
       linkClickable:(()=>{const a=document.querySelector('a[href="https://databricks.com"]');if(!a)return null;const r=a.getClientRects()[0];return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===a})()
     })`)
-    assert.equal(value.scrollWidth, value.clientWidth, label + ': no horizontal overflow')
+    assert.equal(value.scrollWidth, Math.round(value.width), label + ': no horizontal overflow beyond the layout content box')
     if (value.canvas) { assert.equal(value.canvas.width, value.width); assert.equal(value.canvas.height, value.height); assert.equal(value.linkClickable, true) }
     results.push({ label, ...value })
     return value
@@ -180,7 +180,7 @@ try {
     await viewport(width,height);await command('Page.navigate',{url:root});await waitFor(ready)
     await click('scene');await click('beach scene');await waitFor(`${data}.scene==='coastal'`)
     const contentWidth=await evaluate('parseFloat(getComputedStyle(document.documentElement).width)')
-    assert.equal(await evaluate(`document.documentElement.scrollWidth`),await evaluate('document.documentElement.clientWidth'))
+    assert.equal(await evaluate(`document.documentElement.scrollWidth`),Math.round(contentWidth),'no horizontal overflow beyond the reserved gutter')
     const box=await evaluate(`document.querySelector('canvas[data-phase]').getBoundingClientRect().toJSON()`)
     assert.equal(box.width,contentWidth);assert.equal(box.height,height)
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('main')).padding`),'0px')
