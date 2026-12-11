@@ -73,14 +73,14 @@ try {
   }
   async function metrics(label) {
     const value = await evaluate(`({
-      width:document.documentElement.clientWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
+      width:parseFloat(getComputedStyle(document.documentElement).width),clientWidth:document.documentElement.clientWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
       canvas:document.querySelector('canvas[data-phase]')?.getBoundingClientRect().toJSON(),
       phase:${phase},actor:document.querySelector('canvas[data-phase]')?.dataset.actor,
       copy:document.querySelector('p[class*="copy"]')?.getBoundingClientRect().toJSON(),
       theme:document.documentElement.className,
       linkClickable:(()=>{const a=document.querySelector('a[href="https://databricks.com"]');if(!a)return null;const r=a.getClientRects()[0];return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===a})()
     })`)
-    assert.equal(value.scrollWidth, value.width, label + ': no horizontal overflow')
+    assert.equal(value.scrollWidth, value.clientWidth, label + ': no horizontal overflow')
     if (value.canvas) { assert.equal(value.canvas.width, value.width); assert.equal(value.canvas.height, value.height); assert.equal(value.linkClickable, true) }
     results.push({ label, ...value })
     return value
@@ -99,9 +99,11 @@ try {
   assert.equal(await evaluate(`document.querySelector('meta[name="robots"]').content`),'index,follow')
   assert.equal(await evaluate(`new URL(document.querySelector('link[rel="canonical"]').href).pathname`),'/')
   const main=await evaluate(`(()=>{const e=document.querySelector('main'),r=e.getBoundingClientRect(),s=getComputedStyle(e);return{width:r.width,x:r.x,padding:s.padding}})()`)
-  // Classic Linux scrollbars occupy layout width; macOS overlay scrollbars do
-  // not. Full-bleed content fills the usable viewport in either environment.
-  assert.deepEqual(main,{width:await evaluate('document.documentElement.clientWidth'),x:0,padding:'0px'})
+  // The site's stable scrollbar gutter reserves Linux layout space even when
+  // Chrome hides the scrollbar and clientWidth still reports the outer viewport.
+  // Compare full-bleed content to the root's CSS content box, not the gutter.
+  const layoutWidth=await evaluate('parseFloat(getComputedStyle(document.documentElement).width)')
+  assert.deepEqual(main,{width:layoutWidth,x:0,padding:'0px'})
   // The initial landscape sketches in while Ben keeps the existing text perch.
   assert.equal(await evaluate(`${data}.revealing`),'true')
   const ink=()=>evaluate(`(()=>{const c=document.querySelector('canvas[data-phase]'),r=c.width/c.getBoundingClientRect().width,y=Math.round((innerHeight*.88-210)*r),pixels=c.getContext('2d').getImageData(0,y,c.width,Math.round(140*r)).data;let sum=0;for(let i=3;i<pixels.length;i+=4)sum+=pixels[i];return sum})()`)
@@ -177,8 +179,8 @@ try {
   for(const [width,height] of [[320,844],[390,844],[667,400]]){
     await viewport(width,height);await command('Page.navigate',{url:root});await waitFor(ready)
     await click('scene');await click('beach scene');await waitFor(`${data}.scene==='coastal'`)
-    const contentWidth=await evaluate('document.documentElement.clientWidth')
-    assert.equal(await evaluate(`document.documentElement.scrollWidth`),contentWidth)
+    const contentWidth=await evaluate('parseFloat(getComputedStyle(document.documentElement).width)')
+    assert.equal(await evaluate(`document.documentElement.scrollWidth`),await evaluate('document.documentElement.clientWidth'))
     const box=await evaluate(`document.querySelector('canvas[data-phase]').getBoundingClientRect().toJSON()`)
     assert.equal(box.width,contentWidth);assert.equal(box.height,height)
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('main')).padding`),'0px')
