@@ -1,7 +1,7 @@
 # Living world homepage — formerly world preview
 
-[Living Engine v2](LIVING-ENGINE-V2.md) is available behind
-`/world-preview?autonomy=1&seed=7`; the new policy remains preview-only.
+[Living Engine v2](LIVING-ENGINE-V2.md) is enabled on the homepage by default.
+Seeded review remains available at `/world-preview?autonomy=1&seed=7`.
 
 See [the optimization audit](OPTIMIZATION.md) for current asset admission, shared
 runtime boundaries, measurements and regression results. The former content-page

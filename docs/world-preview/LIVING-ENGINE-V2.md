@@ -1,5 +1,10 @@
 # Living Engine v2 — assessment, implementation and review
 
+Release status: enabled on the live homepage by default after the coastal/alpine
+review and reading entry/exit fixes. Homepage sessions use normal randomness;
+seeded controls and the inspector remain limited to preview review. The preview
+gating described below records the earlier review stage.
+
 Status: implemented behind `/world-preview?autonomy=1&seed=7`. The homepage keeps its existing policy. No deployment or default-policy rollout is authorized by this work. Human visual approval remains required before rollout.
 
 ## Assessment and integration boundary

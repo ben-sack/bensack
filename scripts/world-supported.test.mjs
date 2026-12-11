@@ -151,11 +151,11 @@ test('preview ascent playback changes only clip time, preserving the clock, desc
   assert.ok(Math.abs(plan.duration-(kind==='up'?1.5:1.55))<1e-9,'source plan timing unchanged')
  }
 })
-test('main Home traversal remains enabled while Living Engine v2 is preview-only',()=>{
+test('Home enables Living Engine v2 by default while review seeds remain preview-only',()=>{
  for(const search of ['', '?autonomy=1&seed=7&supported=1&traversal=1']){
   const home=worldFeatures(false,search)
   assert.equal(home.homeTraversal,true);assert.equal(home.traversal,true);assert.equal(home.supportedTraversal,true)
-  assert.equal(home.livingV2,false);assert.equal(home.livingSeed,undefined)
+  assert.equal(home.livingV2,true);assert.equal(home.livingSeed,undefined)
  }
  const preview=worldFeatures(true,'?autonomy=1&seed=7')
  assert.equal(preview.livingV2,true);assert.equal(preview.homeTraversal,false)
