@@ -6,6 +6,7 @@ import {createModules,seatableRelaxation} from '../lib/world/modules.mjs'
 import {createTraversal,traversalAssets} from '../lib/world/traversal-world.mjs'
 import {WorldAssets} from '../lib/world/assets.mjs'
 import {Traversal} from '../lib/world/traversal.mjs'
+import {worldFeatures} from '../lib/world/traversal-config.mjs'
 import {supportedPlan,supportedEligible,ROOTS,supportedFixtureHeight,calibratedSupportGeometry,supportedSceneGeometry} from '../lib/world/supported-traversal.mjs'
 import {groundNavigation} from '../lib/world/ground-navigation.mjs'
 import {createSeating} from '../lib/world/seating.mjs'
@@ -13,12 +14,12 @@ import {createSceneEditor} from '../lib/world/scene-config.mjs'
 const json=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url)))
 const art=Object.fromEntries(['up','down'].map(kind=>[kind,{manifest:json('public/sprite-world/mantle-'+kind+'/manifest.json'),images:[{},{}]}]))
 const stepArt={manifest:json('public/sprite-world/traversal/manifest.json'),images:[{},{}]}
-function fixture({height=21,kind='boulder',dir=1,mirror=0,scale=.5,enabled=true,contact=true,ascentRate=1}={}){
+function fixture({height=21,kind='boulder',dir=1,mirror=0,scale=.5,enabled=true,contact=true,ascentRate=1,stock=false}={}){
  const M=createModules(),w=new M.SpritePhysics.World(json('public/sprite-world/manifest.json'));w.scale=scale;w.autoGrab=false
  const SE=createSceneEditor(M.SpriteSceneEditor,json('public/sprite-world/coastal/manifest.json')),h=height*scale/.5
  const calibrated=enabled&&height>=21&&height<=21.5
- const base={...SE.rockGeometry([[kind,450,490,calibrated?supportedFixtureHeight(kind,h):kind==='driftwood'?h/.48:h,.9,mirror]])[0],solid:true}
- const rock=calibrated?calibratedSupportGeometry(base,h):base
+ const base={...SE.rockGeometry([[kind,450,490,stock?39*scale/.5:calibrated?supportedFixtureHeight(kind,h):kind==='driftwood'?h/.48:h,.9,mirror]])[0],solid:true}
+ const rock=stock?supportedSceneGeometry(base,scale,{stockDriftwood:true}):calibrated?calibratedSupportGeometry(base,h):base
  w.platforms=[w.platforms[0],rock];w.obstacles=[rock];w.platform=w.platforms[0];w.x=(dir>0?rock.x:rock.x+rock.w)-dir*40
  let allowed=true
  const traversal=createTraversal(w,{enabled:true,supported:enabled,ascentRate,allowed:()=>allowed,contactFit:()=>contact});traversal.setArt(stepArt);traversal.setSupportedArt(art)
@@ -150,6 +151,19 @@ test('preview ascent playback changes only clip time, preserving the clock, desc
   assert.ok(Math.abs(plan.duration-(kind==='up'?1.5:1.55))<1e-9,'source plan timing unchanged')
  }
 })
+test('main Home traversal remains enabled while Living Engine v2 is preview-only',()=>{
+ for(const search of ['', '?autonomy=1&seed=7&supported=1&traversal=1']){
+  const home=worldFeatures(false,search)
+  assert.equal(home.homeTraversal,true);assert.equal(home.traversal,true);assert.equal(home.supportedTraversal,true)
+  assert.equal(home.livingV2,false);assert.equal(home.livingSeed,undefined)
+ }
+ const preview=worldFeatures(true,'?autonomy=1&seed=7')
+ assert.equal(preview.livingV2,true);assert.equal(preview.homeTraversal,false)
+ assert.equal(preview.traversal,true);assert.equal(preview.supportedTraversal,true);assert.equal(preview.livingSeed,7)
+ assert.equal(worldFeatures(true).livingV2,false);assert.equal(worldFeatures(true).traversal,false)
+ assert.equal(worldFeatures(true,'?traversal=1').supportedTraversal,false)
+ assert.equal(worldFeatures(true,'?supported=1').supportedTraversal,true)
+})
 test('normal Alpine support reuses calibrated contacts without resizing or mutating scenery',()=>{
  const M=createModules(),SE=createSceneEditor(M.SpriteSceneEditor,json('public/sprite-world/coastal/manifest.json'))
  const art=['boulder',769,490,24,.87,0],p=SE.rockGeometry([art])[0],before=structuredClone(p)
@@ -157,5 +171,38 @@ test('normal Alpine support reuses calibrated contacts without resizing or mutat
  assert.equal(support.y,469);assert.equal(support.art,art);assert.deepEqual(p,before);assert.equal(art[3],24)
  for(const a of [['boulder',745,490,20,.87,0],['driftwood',390,490,39,.92,0]]){
   const native=SE.rockGeometry([a])[0];assert.equal(supportedSceneGeometry(native,.5),native,'unvalidated stock coastal geometry stays unchanged')
+ }
+})
+test('stock driftwood profile is opt-in, uses the trunk plane and leaves original artwork and other height bands unchanged',()=>{
+ const M=createModules(),SE=createSceneEditor(M.SpriteSceneEditor,json('public/sprite-world/coastal/manifest.json'))
+ const a=['driftwood',390,490,39,.92,0],p=SE.rockGeometry([a])[0],before=structuredClone(p)
+ assert.equal(supportedSceneGeometry(p,.5),p)
+ const candidate=supportedSceneGeometry(p,.5,{stockDriftwood:true})
+ assert.equal(candidate.supportedProfile,'stock-driftwood');assert.ok(Math.abs(candidate.y-469.72)<1e-9)
+ assert.equal(candidate.art,a);assert.deepEqual(p,before);assert.equal(a[3],39)
+ for(const height of [12,18.72,20,20.24,21.51,30]){
+  const trial={...candidate,y:490-height}
+  assert.equal(supportedEligible(trial,.5,490),false,'unreviewed height '+height)
+ }
+ const ordinary={...candidate,supportedProfile:undefined};assert.equal(supportedEligible(ordinary,.5,490),false)
+ assert.equal(supportedEligible({...candidate,kind:'boulder'},.5,490),false)
+ for(const kind of ['up','down']){
+  const plan=supportedPlan(kind,candidate,1,.5,490,art[kind])
+  assert.equal(plan.origin.y,candidate.y)
+  assert.ok(Math.abs(plan.frames.at(-1).y-plan.end.y)<=.75,'terminal root correction stays subpixel')
+ }
+})
+test('stock driftwood crosses up and down in both directions and mirrors without ballistic fallback or duplicate world ticks',()=>{
+ for(const dir of [-1,1])for(const mirror of [0,1])for(const scale of [.35,.5]){
+  const f=fixture({kind:'driftwood',dir,mirror,scale,stock:true}),{w,rock,traversal,nav}=f
+  nav.setGoal('ground',(dir>0?rock.x+rock.w:rock.x)+dir*55)
+  const modes=new Set()
+  for(let i=0;i<2500&&nav.goal;i++){
+   const time=w.time;f.run();assert.ok(Math.abs(w.time-time-1/120)<1e-9)
+   assert.ok(!['jump','fall'].includes(w.state),'stock log uses supported movement')
+   if(traversal.active)modes.add(traversal.snapshot().mode)
+  }
+  assert.equal(nav.goal,null);assert.equal(w.platform.id,'ground');assert.equal(w.y,490)
+  assert.equal(traversal.snapshot().completed,2);assert.deepEqual([...modes],['supported'])
  }
 })

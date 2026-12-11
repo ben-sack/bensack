@@ -1,5 +1,8 @@
 # Living world homepage — formerly world preview
 
+[Living Engine v2](LIVING-ENGINE-V2.md) is available behind
+`/world-preview?autonomy=1&seed=7`; the new policy remains preview-only.
+
 See [the optimization audit](OPTIMIZATION.md) for current asset admission, shared
 runtime boundaries, measurements and regression results. The former content-page
 ASCII density background is preserved at `/archive/density`; it is no longer
