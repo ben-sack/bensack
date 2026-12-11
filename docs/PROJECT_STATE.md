@@ -10,17 +10,17 @@ Update this file when shipped behavior or an approved/deferred boundary changes.
 |---|---|
 | Shipped | Coastal Graphite Home and shared `/dev`; coastal/alpine picker, saved scene compatibility and approved dock foreground welcome (once per session, native petting and natural Living Engine handoff) |
 | Shipped | Living Engine v2 enabled on Home by default, utility intentions and quiet persistence, independent Andy, approved contextual expression/pet/fetch opportunities |
-| Shipped | Ground passages in front of driftwood/behind suitable rocks; deliberate supported seat traversal; sit-before-read and put-away/stand-before-walk transitions; irregular reading cadence |
+| Shipped | Ground passages in front of driftwood/behind suitable rocks; deliberate supported seat traversal; sit-before-read and put-away/stand-before-walk transitions; irregular reading and sketching cadences ([sketching](world-preview/SKETCH-CADENCE.md)) |
 | Shipped | Work document-surface actor with geometry/lifecycle safeguards and lazy optional packs; current Craft masonry/generative gallery |
 | Shipped | Lazy gesture-authorized ambience and current site-wide light presentation; responsive and reduced-motion behavior |
 | Shipped | Canonical agent/context docs, Node 22/npm ci, portable managed CDP validation, full CI checks and provider-neutral OpenCode V1 commands/permissions |
 | Shipped | Work divider entrance: once per Work runtime, Ben pulls up from behind the first safe Experience divider, then sits through native Relaxation. Unsafe layouts and reduced motion fall back to the instant seat. The review panel is development-only. See [WORK-ENTRANCE](world-preview/WORK-ENTRANCE.md) |
-| Candidate, pending visual approval | Irregular seated sketching cadence (`sketch-cadence.mjs`) on `codex/sketch-cadence`: sustained irregular strokes, quiet pauses and rare outward looks replace the 4.7 s looping clip. Pacing is not yet approved or released. See [SKETCH-CADENCE](world-preview/SKETCH-CADENCE.md) |
 | Review only | Development customization/editor and unified 27-take animation controls at `/dev`, with replay, pause/step, speed, seed and inspection; old `/world-preview` links redirect; production lacks internal review APIs |
 | Deferred | Storytelling homepage on `codex/my-story`; Craft document actor on `codex/deferred-craft-document-world`; intermediate book retrieval/closing artwork, certified leaning contacts and persistent autonomous scenery manipulation |
 | Active parallel work, unshipped | Old ASCII and hero prototypes retained. See the dated branch audit before cleaning any worktree. |
 | Approved release | Dock welcome and development controls visually approved; user authorized main merge/push/deployment on 2026-12-11 |
 | Approved release | Work divider entrance visually approved and authorized for production, main merge, push and deployment on 2026-12-11 |
+| Approved release | Irregular seated sketching cadence visually approved and authorized for main merge, push and deployment on 2026-12-11 |
 
 The new engine is **not** preview-only. Preview flags select reproducible review
 and experimental modes; they do not describe whether the Home engine is live.

@@ -65,3 +65,11 @@ edge, approved Graphite climb frames at Work's normal scale and the native
 There is no greeting, wave or added travel. Unsafe layouts and reduced motion keep
 the instant seat. The review panel stays development-only. See
 [implementation evidence](world-preview/WORK-ENTRANCE.md).
+
+## Approved sketching cadence
+
+On 2026-12-11 the irregular seated sketching cadence was approved. Sketching uses only
+the approved `sketch1/2/4/5` poses: variable passages of small strokes, quiet holds,
+occasional considered head lifts and rare outward looks (at least 40 s apart, typically
+every 1–2 minutes). This replaces the old 4.7 s looping clip. Put-away is unchanged. See
+[implementation evidence](world-preview/SKETCH-CADENCE.md).

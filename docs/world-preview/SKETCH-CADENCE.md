@@ -1,7 +1,7 @@
 # Seated sketching cadence
 
-Status: **candidate, visual pacing pending human approval** (branch `codex/sketch-cadence`,
-base `beac129`). This is not released.
+Status: **approved and shipped**. Pacing was visually approved and release authorized on
+2026-12-11 (branch `codex/sketch-cadence`, base `beac129`).
 
 ## Cause
 
@@ -84,5 +84,5 @@ the document surface, artwork, manifests and saved scenery are unchanged.
   without supported descent. Reading does the same with the same seed, so this predates
   the change and is outside its scope.
 
-Open for human review: real-time feel of stroke tempo, the length of the longest
-still holds (passage rest plus studying can combine to about 20 s), and look frequency.
+Tuning, if revisited: the 40 s minimum gap between looks and the 6% starting look
+probability are the main frequency controls; the longest still moment can reach about 20 s.
