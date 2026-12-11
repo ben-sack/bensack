@@ -252,7 +252,7 @@ try{
   assert.equal(staleSamples.some(s=>s.state==='read'),false);assert.equal((await inspect()).reason,'completed')
   results.cases.staleAsync={held:held.length,...verify(staleSamples,'stale',{start:false})}
 
-  // 10. Dev panel: replay, skip, pause/step and production comparison through the UI.
+  // 10. Dev panel: replay, skip, pause/step and instant-seat rollback through the UI.
   const panel=`document.querySelector('[data-work-entrance-controls]')`
   assert.equal(await evaluate(`!!${panel}&&!${C}.parentElement.contains(${panel})`),true,'panel is outside measured content')
   await evaluate(`${panel}.querySelector('button[aria-controls]').click()`);await waitFor(`!!document.getElementById('work-entrance-panel')`)
@@ -264,7 +264,7 @@ try{
   const skipped=await inspect();assert.equal(skipped.reason,'skipped');assert.equal(skipped.stage,'sit');assert.deepEqual(skipped.root,paused.root)
   await evaluate(`(()=>{const s=document.getElementById('work-entrance-mode');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,'instant');s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
   await evaluate(`${button('Replay entrance')}.click()`);await waitFor(`${W}.inspect().placed&&${E}.inspect().mode==='instant'`)
-  const instant=await inspect();assert.equal(instant.stage,'sit');assert.equal(instant.starts,skipped.starts,'production comparison never climbs')
+  const instant=await inspect();assert.equal(instant.stage,'sit');assert.equal(instant.starts,skipped.starts,'instant-seat rollback never climbs')
   await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));document.getElementById('work-entrance-panel')?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`)
   await samples(true)
 

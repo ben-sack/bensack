@@ -45,8 +45,8 @@ code is a compatibility boundary, not the place to add new policy.
 ## Document surfaces and validation
 
 `components/DocumentWorld.tsx` and `lib/world/document-world.mjs` adapt the same
-core to settled Work content. `work-entrance.mjs` owns the gated Work divider
-climb, including its phases, clipped-envelope admission and review gate. It is a
+core to settled Work content. `work-entrance.mjs` owns the Work divider climb,
+including its phases, clipped-envelope admission and production switch. It is a
 transient presentation over the canonical document actor, stepped by Work's one
 scheduler, and releases once to Work's own `choose()` loop rather than Home's
 planner. `WorkEntranceControls` is its development-only review panel. `document-geometry.mjs` certifies DOM surfaces and

@@ -23,10 +23,10 @@ function harness({dt = 1 / 120} = {}) {
   return {world, activity, entrance, released, phases, frames, run}
 }
 
-test('review gate keeps production on the shipped seated entrance', () => {
-  assert.equal(workEntranceEnabled('production'), false)
-  assert.equal(workEntranceEnabled('development'), true)
-  assert.equal(workEntranceEnabled('test'), true)
+test('production gate is approved and reversible; review UI stays development-only', () => {
+  assert.equal(workEntranceEnabled('production'), true, 'approved production promotion')
+  assert.equal(workEntranceEnabled('production', false), false, 'one-flag rollback to the instant seat')
+  assert.equal(workEntranceEnabled('development', false), true)
   // The runtime defaults to the shipped placement; only the gated Work shell opts in.
   assert.match(source('lib/world/document-world.mjs'), /entrance:entranceOption='instant'/)
   assert.match(source('components/DocumentWorld.tsx'), /variant === 'work' && workEntranceEnabled\(\) \? 'climb' : 'instant'/)

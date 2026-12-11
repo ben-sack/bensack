@@ -55,3 +55,13 @@ contact and release into ordinary Living Engine v2. No mandated follow-up is add
 Development playback controls stay off production. See
 [implementation evidence](world-preview/DOCK-WELCOME.md) and
 [dev controls](world-preview/CONTROLS.md).
+
+## Approved Work divider entrance
+
+On 2026-12-11 the Work pull-up from behind the first safe Experience divider was
+approved for production. It uses a local canvas clip at the real divider's bottom
+edge, approved Graphite climb frames at Work's normal scale and the native
+`ledgeSitDown → ledgeDangle` sit-down, then hands off once to Work's own behavior.
+There is no greeting, wave or added travel. Unsafe layouts and reduced motion keep
+the instant seat. The review panel stays development-only. See
+[implementation evidence](world-preview/WORK-ENTRANCE.md).

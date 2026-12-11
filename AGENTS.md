@@ -72,3 +72,9 @@ durable docs reflect reality, and validation leaves no new tracked generated fil
 For handoff, record the base/branch, changed boundaries, decisions, commands/results,
 remaining work and release authorization. Keep task logs separate from current
 project state; do not commit one merely because a session ended.
+
+After significant development work, finish validation, then leave a development
+server running (`npm run dev`, in the background) from the working tree that
+contains the change. Report its URL and the pages to review so the user can
+inspect the result. Stop any server you started before building in the same
+checkout (see Stack and verification); restart it once the build is done.

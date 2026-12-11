@@ -32,7 +32,7 @@ function Icon({ name }: { name: 'play' | 'pause' | 'close' | 'sliders' | 'step' 
 }
 function feedback(s: Snapshot | null) {
   if (!s) return null
-  if (s.mode === 'instant') return 'Showing the current production entrance: Ben appears seated.'
+  if (s.mode === 'instant') return 'Showing the instant-seat rollback: Ben appears seated.'
   const a = s.admission
   if (a === 'admitted' || a.startsWith('confirming') || a.startsWith('waiting')) return null
   return `Climb declined safely (${a}). Ben uses the current seated placement instead.`
@@ -70,13 +70,13 @@ export default function WorkEntranceControls({ canvas }: { canvas: React.RefObje
         <section className={styles.section} aria-label="Entrance selection">
           <label className={styles.label} htmlFor="work-entrance-mode">Entrance</label>
           <select id="work-entrance-mode" value={mode} onChange={e => setMode(e.target.value)}>
-            <option value="climb">Climb from behind the divider · review</option>
-            <option value="instant">Current production · appear seated</option>
+            <option value="climb">Climb from behind the divider · production</option>
+            <option value="instant">Instant seat · rollback</option>
           </select>
           <div className={styles.description}><span>{mode === 'climb' ? 'About 3 seconds' : 'Immediate'}</span>
-            <p>{mode === 'climb' ? 'Hidden behind the real Experience divider, Ben grips the line, pulls up, recovers, sits down and returns to ordinary Work life.' : 'The shipped behavior: Ben appears on the divider already seated and dangling.'}</p></div>
+            <p>{mode === 'climb' ? 'Hidden behind the real Experience divider, Ben grips the line, pulls up, recovers, sits down and returns to ordinary Work life.' : 'The earlier entrance, kept as the rollback and safe fallback: Ben appears already seated and dangling.'}</p></div>
           {mode === 'climb' && <div className={styles.fields}><label>Facing<select aria-label="Entrance facing" value={facing} onChange={e => setFacing(e.target.value)}>
-            <option value="1">Right · production seat</option><option value="-1">Left · review only</option></select></label></div>}
+            <option value="1">Right · production</option><option value="-1">Left · review only</option></select></label></div>}
           <p className={styles.hint}>Uses the actual Work markup, measured divider and runtime. Replay keeps your scroll position and picks the first safe divider in view.</p>
           {note && <p className={styles.warning}>{note}</p>}
         </section>
@@ -99,7 +99,7 @@ export default function WorkEntranceControls({ canvas }: { canvas: React.RefObje
             <dt>Clip line</dt><dd>{details.clipY === null ? 'none (full silhouette)' : `y ${n(details.clipY)} px`}</dd>
           </dl>}
         </details>
-        <p className={styles.footer}>Development review only. Production keeps the current seated entrance.</p>
+        <p className={styles.footer}>Development review only. Production runs the climb without these controls.</p>
       </div>
       <div className={styles.controls}>
         <div className={styles.playRow}>

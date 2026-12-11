@@ -61,9 +61,9 @@ document world. Reduced motion shows one still seated pose without birds or a
 running animation loop. Resize, font loading, image loading and route disposal
 are handled without mutating document flow or scrolling the page.
 
-## Divider entrance (development gate)
+## Divider entrance
 
-The 2026-12 divider pull-up replaces the instant seat only in development. See
+Since 2026-12-11 the divider pull-up replaces the instant seat in production. See
 [WORK-ENTRANCE](WORK-ENTRANCE.md) for its controller, clipping, admission,
 lifecycle, review panel and validation. Everything below is unchanged.
 

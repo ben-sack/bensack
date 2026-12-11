@@ -61,10 +61,10 @@ try {
     const c=`document.querySelector('[data-document-world]')`
     await waitFor(`${c}?.dataset.ready==='true'&&${c}.dataset.state==='sit'`)
     assert.equal(await evaluate(`!!${c}.__documentWorld`),false,'production has no motion review API')
-    // The gated divider climb stays off: Ben appears seated, with no review UI.
-    await sleep(3500)
+    // The approved divider climb runs once, then hands off to the seat; no review UI.
+    await sleep(1500)
     const states=await evaluate('window.__worldReview.states.filter(s=>s!=="waiting")')
-    assert.equal(states[0],'sit','production keeps the instant seated entrance');assert.equal(states.includes('entrance'),false)
+    assert.deepEqual(states.slice(0,2),['entrance','sit'],'production climbs from behind the divider, then sits');assert.equal(states.filter(s=>s==='entrance').length,1)
     assert.equal(await evaluate(`${c}.dataset.entrance===undefined&&!document.querySelector('[data-work-entrance-controls]')`),true,'no entrance review state or controls')
     assert.equal(await evaluate(`${c}.dataset.running`),'true')
     await screenshot('production-initial')

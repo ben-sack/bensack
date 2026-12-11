@@ -1,8 +1,10 @@
 # Work divider entrance — review implementation
 
-Status: **development review only; not visually approved.** Production keeps
-Work's shipped entrance (Ben appears already seated and dangling). Nothing has been
-merged, pushed or deployed. Branch: `codex/work-divider-entrance`, based on `df7bf26`.
+Status: **approved and enabled in production on 2026-12-11** (visual approval,
+main merge, push and deployment authorized by the user). Implemented on
+`codex/work-divider-entrance` from `df7bf26`. `WORK_ENTRANCE_PRODUCTION` in
+`lib/world/work-entrance.mjs` is the rollback switch: set it to `false` to restore
+the earlier instant seat in production.
 
 Instead of appearing seated, Ben pulls himself up from behind the first safe
 Experience divider. Then he sits down and returns to Work's existing autonomous
@@ -16,12 +18,12 @@ npm run dev
 # open http://localhost:3000/work
 ```
 
-In development the climb runs automatically once per Work runtime. A small
+Production and development run the climb automatically once per Work runtime. A small
 **Work entrance · dev** launcher (top right, collapsed) opens the review panel. It
 reuses the `/dev` panel styles:
 
-1. **Entrance**: *Climb from behind the divider · review* or *Current production
-   · appear seated* (side-by-side comparison with the shipped behavior).
+1. **Entrance**: *Climb from behind the divider · production* or *Instant seat ·
+   rollback* (the earlier entrance, also the safe fallback).
 2. **Facing**: right (the production seat direction) or left (review only).
 3. **Replay entrance** retires the actor and re-runs real admission on the current
    page: settled-divider confirmation, envelope and viewport/navigation checks.
@@ -156,8 +158,8 @@ returns 1 except during development review. Compact (<640 px wide) and short
   - supersession
 - `npm run build` passes.
 - `npm run test:browser -- --skip-build` passes Home, Work `--production` and
-  Home traversal. Production Work now also asserts the first presented state is
-  `sit`. It never presents `entrance` and shows no controls or entrance dataset.
+  Home traversal. Production Work asserts exactly one `entrance` stage followed by
+  `sit`, with no review controls or entrance dataset.
   The built chunks contain no panel, `document-world-entrance` event or review API.
 - `node scripts/work-entrance-browser.mjs <dev-url>` (real Work page and runtime)
   passes all cases with zero browser/HTTP errors. Per presented frame, it samples
@@ -179,7 +181,7 @@ returns 1 except during development review. Compact (<640 px wide) and short
   - reduced-motion on/off
   - support removal
   - stale held reading decode
-  - panel replay/pause/step/skip/production comparison
+  - panel replay/pause/step/skip/instant-seat rollback
   - route departure and return (one loop, same listener count)
   - initial reduced motion
   - 639 × 900 and 1440 × 399 suppression, then growing a short window
@@ -203,9 +205,8 @@ At 1440 × 1000 the admitted plan is `document-0` (divider box 250.6, 96,
 
 ## Limits and open review
 
-- Visual approval is required: emergence speed, the standing beat before the
-  sit-down (climbStand + settle + the native stand ≈ .68 s), and the knuckle
-  grip reading at Work's small scale.
+- Approved tuning on 2026-12-11; revisit emergence speed or the standing beat
+  (≈ .68 s) only with new visual approval.
 - The `climbA` peek is the approved candidate art; its head appears in one frame
   step, as in the Home dock climb.
 - An unrelated card hover pauses Work's scheduler for its existing ~180 ms
@@ -213,5 +214,4 @@ At 1440 × 1000 the admitted plan is `document-0` (divider box 250.6, 96,
 - Only the initial placement climbs. A retired climb never re-runs in the same
   runtime by design.
 - Headless Chromium on macOS only. Physical devices, Safari/Firefox and subjective
-  motion quality still need human review. Production promotion is a one-line
-  change to `workEntranceEnabled` and needs explicit approval.
+  motion quality still need human review.
