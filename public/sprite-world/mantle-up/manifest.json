@@ -1,0 +1,101 @@
+{
+  "version": "0.27",
+  "status": "artwork candidate",
+  "nominalStandingHeight": 112,
+  "referenceObstacleHeight": 42,
+  "anchorType": "surfaceContact",
+  "frames": {
+    "start": {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.18
+    },
+    "reach": {
+      "x": 288,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.23
+    },
+    "plant": {
+      "x": 576,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.22
+    },
+    "hoist": {
+      "x": 864,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.19
+    },
+    "transfer": {
+      "x": 0,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.18
+    },
+    "recover": {
+      "x": 288,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.22
+    },
+    "stand": {
+      "x": 576,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.28
+    }
+  },
+  "animations": {
+    "mantleUp": {
+      "frames": [
+        "start",
+        "reach",
+        "plant",
+        "hoist",
+        "transfer",
+        "recover",
+        "stand"
+      ],
+      "loop": false
+    }
+  },
+  "notes": "Reference contact frame; intermediate anchor calibration approximate. Stand cells use original pixel data; Default intermediates preserve the isolated storyboard anatomy and head. Optional profile variant reuses the original head with localized seam fitting."
+}

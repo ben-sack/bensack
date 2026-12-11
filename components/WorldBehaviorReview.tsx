@@ -10,11 +10,11 @@ type Actions = {
 }
 export type BehaviorStatus = { owner?: string; pending?: string; phase?: string; status?: string; prop?: { state: string }; completed?: number }
 // Local opt-in review tools only: /world-preview?behaviors=1.
-export default function WorldBehaviorReview({ runtime, status, paused, selected }: { runtime: React.MutableRefObject<(Actions & object) | null>; status?: BehaviorStatus; paused?: boolean; selected?: string }) {
+export default function WorldBehaviorReview({ runtime, status, paused, selected, children }: { runtime: React.MutableRefObject<(Actions & object) | null>; status?: BehaviorStatus; paused?: boolean; selected?: string; children?:React.ReactNode }) {
   const [weight, setWeight] = useState('medium')
   const [bowFacing,setBowFacing]=useState('')
   const action = (name: string, options = {}) => runtime.current?.requestAction(name, options)
-  return <aside className={styles.review} aria-label="behavior review">
+  return <aside className={styles.review} aria-label="behavior review" style={children?{maxHeight:'calc(100dvh - 24px)',overflowY:'auto'}:undefined}>
     <details>
       <summary>behavior review</summary>
       <p>Resume the world, then stand on clear ground. Actions stay manual.</p>
@@ -31,5 +31,6 @@ export default function WorldBehaviorReview({ runtime, status, paused, selected 
       <div><button onClick={() => runtime.current?.cancelAction()}>cancel action</button><button onClick={() => runtime.current?.clearProp()}>clear prop</button></div>
       <output aria-live="polite">{status?.status || 'ready'} · {status?.phase || 'idle'}{status?.prop ? ' · '+status.prop.state : ''}{status?.completed ? ' · fetches '+status.completed : ''}</output>
     </details>
+    {children}
   </aside>
 }

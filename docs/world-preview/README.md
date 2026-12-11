@@ -11,6 +11,10 @@ preview remains available for testing, and both routes use one shared component.
 See [homepage promotion and archive notes](HOMEPAGE.md). Earlier integration and
 validation notes below are retained for provenance.
 
+The [approved supported traversal](SUPPORTED-DESCENT.md) is enabled on Home with
+calibrated geometry and the existing small-step and collision fallbacks. Craft
+remains on hold.
+
 Andy’s [bow/stretch/invitation pack](ANDY-BOW.md) is integrated with configurable
 timings and opt-in autonomous triggers.
 

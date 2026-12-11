@@ -82,7 +82,7 @@ try {
     throw Error(`Timed out: ${expression}`)
   }
   const phase = `document.querySelector('canvas[data-phase]')?.dataset.phase`
-  const ready = `!!document.querySelector('canvas[data-phase]')`
+  const ready = `!!document.querySelector('canvas[data-phase]')?.__worldPreview&&${phase}&&${phase}!=='waitingForAssets'`
   const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>${JSON.stringify(text)}==='close' ? b.getAttribute('aria-controls')==='world-settings' : b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)})?.click()`)
   async function viewport(width, height) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
@@ -105,7 +105,7 @@ try {
     results.push({ label, ...value })
     return value
   }
-  await command('Page.addScriptToEvaluateOnNewDocument',{source:`sessionStorage.setItem('sack.world-preview.intro.v1','1')`})
+  await command('Page.addScriptToEvaluateOnNewDocument',{source:`window.__behaviorReviewDocument=crypto.randomUUID();sessionStorage.setItem('sack.world-preview.intro.v1','1')`})
   await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
   await viewport(1440,900)
   await command('Page.navigate',{url:base+'/world-preview'});await waitFor(ready)
@@ -119,9 +119,16 @@ try {
   async function fixture(rocks=[],theme='light'){
     const d=structuredClone(clean);d.scenes.coastal.rocks=rocks
     await evaluate(`localStorage.setItem('sack.world-preview.scene.v1',${JSON.stringify(JSON.stringify(d))});localStorage.setItem('theme',${JSON.stringify(theme)})`)
-    await command('Page.reload');await waitFor(ready)
+    const previousDocument=await evaluate('window.__behaviorReviewDocument')
+    await command('Page.reload');await waitFor(`window.__behaviorReviewDocument!==${JSON.stringify(previousDocument)}&&${ready}`)
     await waitFor(`!!document.querySelector('[aria-label="behavior review"] summary')`)
     await evaluate(`document.querySelector('[aria-label="behavior review"] details').open=true`)
+    // A fresh document can still be recovering from its entrance/resize.
+    await evaluate(`${api}.setPaused(false)`)
+    const ground=await evaluate(`({x:${inspect}.world.x+innerWidth/2-450,y:innerHeight*.88+12})`)
+    await tap(ground.x,ground.y)
+    await waitFor(`${inspect}.world.platform==='ground'&&${inspect}.world.state==='idle'`)
+    await evaluate(`${api}.setPaused(true)`)
   }
   async function action(name,options={}){
     // Take ordinary ground intent before a new manual sequence. Without this,
@@ -174,7 +181,8 @@ try {
     await fixture([],theme)
     if(theme==='dark'){
       await evaluate(`${api}.setPaused(false)`)
-      await tap(350+1440/2-450,900*.88-10)
+      // Below the paws: the old target hit Andy and requested petting, even on baseline.
+      await tap(350+1440/2-450,900*.88+12)
       await waitFor(`${inspect}.world.x<365`)
       await evaluate(`${api}.setPaused(true)`)
     }

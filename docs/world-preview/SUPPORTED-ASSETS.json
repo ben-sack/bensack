@@ -1,0 +1,430 @@
+{
+  "release": {
+    "version": "0.28.1",
+    "status": "artwork approved by user; runtime integration pending",
+    "clips": {
+      "mantleUp": {
+        "release": "0.27.1",
+        "artwork": "natural anatomy",
+        "manifest": "assets/mantle-up/manifest.json",
+        "light": "assets/mantle-up/atlas.png",
+        "dark": "assets/mantle-up/atlas-dark.png"
+      },
+      "mantleDown": {
+        "release": "0.28.1",
+        "artwork": "revised",
+        "manifest": "assets/mantle-down/manifest.json",
+        "light": "assets/mantle-down/atlas.png",
+        "dark": "assets/mantle-down/atlas-dark.png"
+      }
+    },
+    "baseline": "reference only; do not overwrite repo assets",
+    "anchorConvention": "surfaceContact, not feet; each clip has separate registration; durations in seconds"
+  },
+  "qa": {
+    "source": "descent-review(1).html",
+    "sourceSha256": "b1f9199d4cc5fb813524f51bfbc67c613059581c71e83da850cf13da8614da97",
+    "baseline": "v0.27.1 mantle lab; Ben/Andy manifests and image data exactly match recovered v0.22.3 bow lab",
+    "clips": {
+      "mantle-up": {
+        "durationSeconds": 1.5,
+        "themes": {
+          "light": {
+            "atlasSha256": "d32640c1c94fa2dd14a630201257293b4a2e0da1c2db4c263d9a82a7da06d289",
+            "frames": {
+              "start": {
+                "alphaBoundsXYXYExclusive": [
+                  79,
+                  87,
+                  119,
+                  204
+                ],
+                "rgbaSha256": "67c80b6fa5dfe97d29a1b3a1a456a88bd2843485246de933d7c08f5c058bd7d1",
+                "baselineStandingTrimmedRGBAEqual": true
+              },
+              "reach": {
+                "alphaBoundsXYXYExclusive": [
+                  71,
+                  95,
+                  153,
+                  208
+                ],
+                "rgbaSha256": "59c1c60b548a3c87d862c8915fc68764deea345d59c2477f2a7dd741adf6c657"
+              },
+              "plant": {
+                "alphaBoundsXYXYExclusive": [
+                  79,
+                  92,
+                  153,
+                  208
+                ],
+                "rgbaSha256": "41976d8111c4a578a61d4ca862d85164065a62e829266893afc59ff521744902"
+              },
+              "hoist": {
+                "alphaBoundsXYXYExclusive": [
+                  81,
+                  89,
+                  159,
+                  208
+                ],
+                "rgbaSha256": "449ac1d29b441711c1759348b29979c507f5fe0ce605a6a7606e008cd96138c4"
+              },
+              "transfer": {
+                "alphaBoundsXYXYExclusive": [
+                  87,
+                  92,
+                  164,
+                  181
+                ],
+                "rgbaSha256": "5cc5089036693a475513309063925a049b1efd5e4af85f7618e846555653ddbd"
+              },
+              "recover": {
+                "alphaBoundsXYXYExclusive": [
+                  103,
+                  83,
+                  162,
+                  166
+                ],
+                "rgbaSha256": "76b8861cbe45f4cf95f6b7322e7538ae2fd04f59c5b20816170df34c7d886603"
+              },
+              "stand": {
+                "alphaBoundsXYXYExclusive": [
+                  117,
+                  45,
+                  157,
+                  162
+                ],
+                "rgbaSha256": "d9a4b0a45551ec54db1b60394471ceceda0cc732dc7de71b534b95fa1f85018c",
+                "baselineStandingTrimmedRGBAEqual": true
+              }
+            }
+          },
+          "dark": {
+            "atlasSha256": "2ba1b43af3714389f0add57175d60fdf0b05025c537ff8fdc528a3b44696097a",
+            "frames": {
+              "start": {
+                "alphaBoundsXYXYExclusive": [
+                  79,
+                  87,
+                  119,
+                  204
+                ],
+                "rgbaSha256": "caf40d2950f7dae47ee6951a3f67b996a120d5ecbafe68d8aaac94629c607fd8",
+                "baselineStandingTrimmedRGBAEqual": true
+              },
+              "reach": {
+                "alphaBoundsXYXYExclusive": [
+                  71,
+                  95,
+                  153,
+                  208
+                ],
+                "rgbaSha256": "dc7db24287fa8583edf3227693cc9eae1a65bdcfade341c2604d078ba6f70421"
+              },
+              "plant": {
+                "alphaBoundsXYXYExclusive": [
+                  79,
+                  92,
+                  153,
+                  208
+                ],
+                "rgbaSha256": "358c3b49bb3abfeebb4293353daf380053ac0b0d1c36ec281c3aec75671924f3"
+              },
+              "hoist": {
+                "alphaBoundsXYXYExclusive": [
+                  81,
+                  89,
+                  159,
+                  208
+                ],
+                "rgbaSha256": "5bbf25b6ba16e6ceca7858370ffad560f371d7ffb9136b0f4934e65d5e3427db"
+              },
+              "transfer": {
+                "alphaBoundsXYXYExclusive": [
+                  87,
+                  92,
+                  164,
+                  181
+                ],
+                "rgbaSha256": "0018a3ee1a841e3e5f41ce62456546495b44e8d062fc2609b08bd7c26a5e8805"
+              },
+              "recover": {
+                "alphaBoundsXYXYExclusive": [
+                  103,
+                  83,
+                  162,
+                  166
+                ],
+                "rgbaSha256": "f7f1246334072b3c4a28605c906c3e328aeef43fd6a4f9e8e54ebf4d15b42aef"
+              },
+              "stand": {
+                "alphaBoundsXYXYExclusive": [
+                  117,
+                  45,
+                  157,
+                  162
+                ],
+                "rgbaSha256": "b2e9a7e49ecdb01f6de152f2eec77c0b6b03562ed893596f5c56f96aa29d64bb",
+                "baselineStandingTrimmedRGBAEqual": true
+              }
+            }
+          }
+        }
+      },
+      "mantle-down": {
+        "durationSeconds": 1.55,
+        "themes": {
+          "light": {
+            "atlasSha256": "5bd4ebaea56ceafc3d907a7af53b1b81d8bb9221e9a080100b1b0a85ea86427e",
+            "frames": {
+              "start": {
+                "alphaBoundsXYXYExclusive": [
+                  143,
+                  45,
+                  183,
+                  162
+                ],
+                "rgbaSha256": "974cd7d56e8c84c0b257da09252efe57cd550bb1fa950f797a736135c2d3e7d7",
+                "baselineStandingTrimmedRGBAEqual": true
+              },
+              "crouch": {
+                "alphaBoundsXYXYExclusive": [
+                  139,
+                  67,
+                  195,
+                  165
+                ],
+                "rgbaSha256": "72829afad0ce9045d8fde1ad5f57e333742d149591e8c4932acb2800240f3656"
+              },
+              "brace": {
+                "alphaBoundsXYXYExclusive": [
+                  132,
+                  82,
+                  211,
+                  192
+                ],
+                "rgbaSha256": "97e6d1a2a215279e1a9612ffdb5ee5df483942aee78ae0158081b7633d37458f"
+              },
+              "plant": {
+                "alphaBoundsXYXYExclusive": [
+                  133,
+                  84,
+                  206,
+                  205
+                ],
+                "rgbaSha256": "38903a3e5e205890801b532d5d3f73199de897db2ef098830889415a31ffbcee"
+              },
+              "transfer": {
+                "alphaBoundsXYXYExclusive": [
+                  133,
+                  84,
+                  203,
+                  205
+                ],
+                "rgbaSha256": "4575ec40360ec2f7b2701b8596dd2b33402e4babe9d075cc634a75118dcee903"
+              },
+              "recover": {
+                "alphaBoundsXYXYExclusive": [
+                  161,
+                  80,
+                  211,
+                  205
+                ],
+                "rgbaSha256": "f7e5a9cd589b3f7bb241116d91eaddec0c15e8f3bc3eb2d5cad965646349b19d"
+              },
+              "stand": {
+                "alphaBoundsXYXYExclusive": [
+                  175,
+                  87,
+                  215,
+                  204
+                ],
+                "rgbaSha256": "67e4b2eb2a39cb1c040ffa6d5328d46c0655bce45a0300a5500ab5a3809e0abb",
+                "baselineStandingTrimmedRGBAEqual": true
+              }
+            }
+          },
+          "dark": {
+            "atlasSha256": "fd46d990cdf5df1985ac9a51ea1a438121b899cb44200279db9b89e99127e31d",
+            "frames": {
+              "start": {
+                "alphaBoundsXYXYExclusive": [
+                  143,
+                  45,
+                  183,
+                  162
+                ],
+                "rgbaSha256": "04d0279f4d0f0f0630c00c46bd89c63856bf1ceaff02e99ce7289cbfb0170fbe",
+                "baselineStandingTrimmedRGBAEqual": true
+              },
+              "crouch": {
+                "alphaBoundsXYXYExclusive": [
+                  139,
+                  67,
+                  195,
+                  165
+                ],
+                "rgbaSha256": "0c6298e9414019b58e4ebb8b3823496071da233dc6d9b19bb4b2f24d865d6b2d"
+              },
+              "brace": {
+                "alphaBoundsXYXYExclusive": [
+                  132,
+                  82,
+                  211,
+                  192
+                ],
+                "rgbaSha256": "a698ef4c223b0e55e8acd904177ceda30c4c2f8d2db74469ffa1282391e0cec9"
+              },
+              "plant": {
+                "alphaBoundsXYXYExclusive": [
+                  133,
+                  84,
+                  206,
+                  205
+                ],
+                "rgbaSha256": "bae0841c3fd1a6b75adb104e8c37a5ff922658a89b7af67b634b1d0a93eaf8d6"
+              },
+              "transfer": {
+                "alphaBoundsXYXYExclusive": [
+                  133,
+                  84,
+                  203,
+                  205
+                ],
+                "rgbaSha256": "be85972f781afdebd8c30317906eb1054a6c64d77ce25b470960a7e39f5ac5d5"
+              },
+              "recover": {
+                "alphaBoundsXYXYExclusive": [
+                  161,
+                  80,
+                  211,
+                  205
+                ],
+                "rgbaSha256": "353025bacf3c09354ae2e02923eb5753f0ce064fa8b70fe2337ac1b043c7d964"
+              },
+              "stand": {
+                "alphaBoundsXYXYExclusive": [
+                  175,
+                  87,
+                  215,
+                  204
+                ],
+                "rgbaSha256": "11a6aa4f94bc719ae8e3a4206c4c2de73d71926b9e70cc01fbea88bf28c4a4d8",
+                "baselineStandingTrimmedRGBAEqual": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "limitations": [
+      "Artwork-only descent. No production integration or collision calibration performed. Direct file navigation blocked in test environment; in-memory HTML browser smoke passed.",
+      "Prior ascent lab is reference only. Its original runtime may adapt the lower section to varying height; do not copy that scaling to descent."
+    ],
+    "descentEndpointsUnchangedFromV028Comparison": true,
+    "browserSmoke": {
+      "browser": "Chromium headless, Playwright set_content",
+      "result": "pass",
+      "clips": [
+        "mantleDown",
+        "mantleUp"
+      ],
+      "checks": [
+        "load",
+        "dark",
+        "mirror",
+        "guides",
+        "112px scale",
+        "play to final held frame",
+        "reset",
+        "manual frame select",
+        "no page errors"
+      ],
+      "directFileNavigation": "blocked by environment; in-memory test used"
+    }
+  },
+  "files": [
+    {
+      "path": "public/sprite-world/mantle-up/atlas.png",
+      "sha256": "d32640c1c94fa2dd14a630201257293b4a2e0da1c2db4c263d9a82a7da06d289",
+      "bytes": 80192
+    },
+    {
+      "path": "public/sprite-world/mantle-up/atlas-dark.png",
+      "sha256": "2ba1b43af3714389f0add57175d60fdf0b05025c537ff8fdc528a3b44696097a",
+      "bytes": 80380
+    },
+    {
+      "path": "public/sprite-world/mantle-up/manifest.json",
+      "sha256": "10c4db512b2a30284aa5787674b5ec248d81da2c9c073e4a5e22062284f67ae9",
+      "bytes": 1854
+    },
+    {
+      "path": "public/sprite-world/mantle-down/atlas.png",
+      "sha256": "5bd4ebaea56ceafc3d907a7af53b1b81d8bb9221e9a080100b1b0a85ea86427e",
+      "bytes": 75390
+    },
+    {
+      "path": "public/sprite-world/mantle-down/atlas-dark.png",
+      "sha256": "fd46d990cdf5df1985ac9a51ea1a438121b899cb44200279db9b89e99127e31d",
+      "bytes": 76801
+    },
+    {
+      "path": "public/sprite-world/mantle-down/manifest.json",
+      "sha256": "46e16772f3d1565e959a0a8be91bb770fb593bded08bcffdc1ecb17e4340275f",
+      "bytes": 1706
+    },
+    {
+      "path": "public/sprite-world/graphite/atlas-dark.webp",
+      "sha256": "b18f05e9ea3d038d1bd79ec4990b3d95152d6bcb061b1b44e235a87e5e2e72b2",
+      "bytes": 445166
+    },
+    {
+      "path": "public/sprite-world/graphite/atlas.webp",
+      "sha256": "9d917457b8281f03a1203b8f5cf3a5d8282ceb56113b0296cf3d3669185e4f79",
+      "bytes": 445538
+    },
+    {
+      "path": "public/sprite-world/graphite/manifest.json",
+      "sha256": "4ef17241ede86d79713cf1fd8731f5ad520342fbd93e29ef8602b583a7656275",
+      "bytes": 33719
+    },
+    {
+      "path": "public/sprite-world/dog/atlas-dark.webp",
+      "sha256": "3974a08af6dea1d204a91e9b37cb01772cab7679fc2f0b778c5744b8671ea74f",
+      "bytes": 947756
+    },
+    {
+      "path": "public/sprite-world/dog/atlas.webp",
+      "sha256": "dd8380562ca20ae0c85674c143a054b8a422c6bdb247970e7cb70eb0f3cf7547",
+      "bytes": 950906
+    },
+    {
+      "path": "public/sprite-world/dog/manifest.json",
+      "sha256": "fe14fa08cc423efd4e2056d5e06b4e7a1fa0f38b0153497a737d4032f1547785",
+      "bytes": 26229
+    },
+    {
+      "path": "public/sprite-world/traversal/atlas-dark.png",
+      "sha256": "8ed759171afadab19ab817bfc3334f566155f58952a2709ae4a21961b5b72911",
+      "bytes": 241536
+    },
+    {
+      "path": "public/sprite-world/traversal/manifest.json",
+      "sha256": "ddddc7fb87e5468d18507ccfe080fde3452be6937c66064856b1bec9d48df1e6",
+      "bytes": 11180
+    },
+    {
+      "path": "public/sprite-world/traversal/atlas.png",
+      "sha256": "fe99c41841c09a4fda517c3fc19a99014f3cd882d00c1bc17d9a67021f9a1c44",
+      "bytes": 241487
+    }
+  ],
+  "integration": {
+    "status": "homepage approved and enabled",
+    "ascentPlaybackRate": 1.265,
+    "descentPlaybackRate": 1,
+    "craft": "on hold",
+    "originalReleaseAndQa": "preserved below as source provenance"
+  }
+}

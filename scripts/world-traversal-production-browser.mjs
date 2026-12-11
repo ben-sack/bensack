@@ -122,7 +122,7 @@ try {
   const settings=`localStorage.getItem('sack.world-preview.scene.v1')`
   await viewport(1440,900);await command('Page.navigate',{url:base+'/'});await waitFor(`${phase}==='perched'`)
   assert.equal(await evaluate(`'__worldPreview' in document.querySelector('canvas[data-phase]')`),false)
-  assert.equal(await evaluate(`performance.getEntriesByType('resource').some(e=>e.name.includes('/sprite-world/traversal/'))`),false)
+  assert.equal(await evaluate(`performance.getEntriesByType('resource').some(e=>e.name.includes('/sprite-world/mantle-'))`),false)
   await waitFor(`${phase}==='autonomous'`)
   async function groundClick(x){
     const point=await evaluate(`({x:${x}+innerWidth/2-450,y:innerHeight*.88-10})`)
@@ -131,7 +131,7 @@ try {
   }
   await groundClick(857);await waitFor('window.__human?.x>1120',18000)
   await groundClick(280);await waitFor('window.__human?.x<590',20000)
-  results.push({label:'optimized homepage: original entrance, no review assets/inspector, return crosses both colliders'})
+  results.push({label:'optimized homepage: original entrance, no supported sheets on stock coastal or inspector, return crosses both colliders'})
   await click('scene');await click('alpine scene');await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)
   await click('beach scene');await waitFor(`${data}.scene==='coastal'&&!${data}.destination`)
   await command('Page.navigate',{url:base+'/world-preview?traversal=1'});await waitFor(ready)
@@ -156,7 +156,7 @@ try {
     await viewport(width,844);await command('Page.navigate',{url:base+'/'});await waitFor(ready)
     assert.equal(await evaluate('document.documentElement.scrollWidth'),width)
     assert.equal(await evaluate(`${data}.revealing`),'false')
-    assert.equal(await evaluate(`performance.getEntriesByType('resource').some(e=>e.name.includes('/sprite-world/traversal/'))`),false)
+    assert.equal(await evaluate(`performance.getEntriesByType('resource').some(e=>e.name.includes('/sprite-world/mantle-'))`),false)
     await screenshot('traversal-production-home-'+width)
   }
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])

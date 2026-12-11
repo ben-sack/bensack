@@ -1,0 +1,101 @@
+{
+  "version": "0.28.1",
+  "status": "artwork candidate",
+  "nominalStandingHeight": 112,
+  "referenceObstacleHeight": 42,
+  "anchorType": "surfaceContact",
+  "frames": {
+    "start": {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.2
+    },
+    "crouch": {
+      "x": 288,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.22
+    },
+    "brace": {
+      "x": 576,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.24
+    },
+    "plant": {
+      "x": 864,
+      "y": 0,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.24
+    },
+    "transfer": {
+      "x": 0,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.22
+    },
+    "recover": {
+      "x": 288,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.21
+    },
+    "stand": {
+      "x": 576,
+      "y": 288,
+      "w": 288,
+      "h": 288,
+      "anchor": {
+        "x": 144,
+        "y": 160
+      },
+      "duration": 0.22
+    }
+  },
+  "animations": {
+    "mantleDown": {
+      "frames": [
+        "start",
+        "crouch",
+        "brace",
+        "plant",
+        "transfer",
+        "recover",
+        "stand"
+      ],
+      "loop": false
+    }
+  },
+  "notes": "Fixed reference surface at x144 y160. Hand and foot registration approximate; not a collision simulation."
+}

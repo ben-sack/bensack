@@ -22,7 +22,7 @@ type Runtime = {
   cancelAction: () => void
   clearProp: () => void
   addReviewRock: () => void
-  reviewTraversal?: (options:{kind:string;height:number;dir:number;mirror:boolean;seat:boolean}) => Promise<boolean>
+  reviewTraversal?: (options:{kind:string;height:number;dir:number;mirror:boolean;seat:boolean;mode?:string;dark?:boolean;guides?:boolean}) => Promise<boolean>
   clearTraversalReview?: () => void
   setEditing: (enabled: boolean) => void
   reflowEditor: () => void
@@ -69,16 +69,19 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   const [traversalReview,setTraversalReview]=useState(false)
   const [reviewRock, setReviewRock] = useState<string>()
   useEffect(()=>{setReview(new URLSearchParams(window.location.search).get('behaviors')==='1'&&preview)},[preview])
-  useEffect(()=>{setTraversalReview(new URLSearchParams(window.location.search).get('traversal')==='1'&&preview)},[preview])
+  useEffect(()=>{const q=new URLSearchParams(window.location.search);setTraversalReview((q.get('traversal')==='1'||q.get('supported')==='1')&&preview)},[preview])
   const selected = status.selected
   const additions = SCENE_ADDITIONS[status.destination || status.scene || 'coastal']
 
   useEffect(() => {
     let cancelled = false
+    const homeTraversal=!preview
     import('../lib/world/runtime.mjs').then(({ createWorld }) => {
       if (cancelled || !canvas.current || !perch.current) return
       runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, perchElement: perch.current, dark: dark.current,
-        traversal:preview&&new URLSearchParams(window.location.search).get('traversal')==='1',
+        traversal:homeTraversal||preview&&['traversal','supported'].some(key=>new URLSearchParams(window.location.search).get(key)==='1'),
+        supportedTraversal:homeTraversal||preview&&new URLSearchParams(window.location.search).get('supported')==='1',
+        homeTraversal,
         getEditorAvoidRects: () => [intro.current?.querySelector('header')?.getBoundingClientRect(), intro.current?.querySelector('p')?.getBoundingClientRect(), customize.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect()].filter(Boolean),
         onStatus: (next: WorldStatus) => {
           if (canvas.current?.dataset.editing === 'true' && !next.selected && selection.current?.contains(document.activeElement)) canvas.current?.focus({ preventScroll: true })
@@ -107,8 +110,10 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
 
   return <>
     <SEO description="Engineer. Maker. Venice." canonicalPath="/" noIndex={preview} />
-    {review && <WorldBehaviorReview runtime={runtime} status={status.behavior} paused={status.paused} selected={status.selected?.id || reviewRock} />}
-    {traversalReview && <WorldTraversalReview runtime={runtime} ready={status.ready&&!controls} paused={status.paused} />}
+    {review && <WorldBehaviorReview runtime={runtime} status={status.behavior} paused={status.paused} selected={status.selected?.id || reviewRock}>
+      {traversalReview&&<WorldTraversalReview embedded runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('supported')==='1'} />}
+    </WorldBehaviorReview>}
+    {traversalReview&&!review && <WorldTraversalReview runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('supported')==='1'} />}
     <div className={styles.world}>
       <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
       <p id="world-edit-help" className="vh" hidden={!controls}>Press Enter to select the next scene object, or Shift and Enter for the previous one. Arrow keys move the selection. Delete removes it. Escape deselects.</p>
