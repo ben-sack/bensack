@@ -7,9 +7,16 @@ import {launchChrome,screenshotDirectory} from './browser/chrome.mjs'
 // dependencies or persistent test controls are added to the application.
 export async function worldBrowser({width=1440,height=900,dpr=1,mobile=false,consoleErrors=false,args=[]}={}) {
  const launched=await launchChrome({args}),errors=[],failures=[],requests=[]
- let socket,sessionId,seq=0
+ let socket,sessionId,seq=0,requestClose,closed=false
  const pending=new Map(),handlers=new Set()
- const close=async()=>{for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('Browser session closed'))}pending.clear();socket?.close();await launched.close()}
+ const close=async()=>{
+  if(closed)return;closed=true
+  // Let Chromium flush its profile before terminating the launcher. Linux
+  // subprocesses can still write after the launcher's exit event.
+  if(socket?.readyState===WebSocket.OPEN&&requestClose)await Promise.race([requestClose().catch(()=>{}),sleep(1000)])
+  for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('Browser session closed'))}
+  pending.clear();socket?.close();await launched.close()
+ }
  try{
   const {connection}=launched
   socket=new WebSocket(connection.webSocketDebuggerUrl);await new Promise((r,j)=>{socket.onopen=r;socket.onerror=j})
@@ -21,6 +28,7 @@ export async function worldBrowser({width=1440,height=900,dpr=1,mobile=false,con
    if(m.method)for(const handler of handlers)handler(m)
   }
   const command=(method,params={},attach=true)=>new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error('CDP timeout: '+method))},30000);pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params,...(attach&&sessionId?{sessionId}:{})}))})
+  requestClose=()=>command('Browser.close',{},false)
   const {targetId}=await command('Target.createTarget',{url:'about:blank'},false);({sessionId}=await command('Target.attachToTarget',{targetId,flatten:true},false))
   await command('Page.enable');await command('Runtime.enable');await command('Network.enable');await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:dpr,mobile})
   const evaluate=async expression=>{const r=await command('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value}

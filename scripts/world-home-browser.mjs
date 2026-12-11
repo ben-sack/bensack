@@ -193,4 +193,8 @@ try {
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   writeFileSync(join(output,'home-browser-results.json'),JSON.stringify({results,errors,failures},null,2))
   console.log(JSON.stringify({checks:results.map(r=>r.label),errors,failures}))
+}catch(error){
+  console.error(error)
+  await browser.screenshot(join(output,'home-failure.png')).catch(()=>{})
+  throw error
 }finally {await browser.close()}

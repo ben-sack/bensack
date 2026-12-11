@@ -33,9 +33,10 @@ export async function launchChrome({args=[],env=process.env,timeoutMs=15000}={})
     if(closed)return;closed=true
     for(const [signal,handler] of signals)process.removeListener(signal,handler)
     process.removeListener('exit',onExit)
+    await Promise.race([exited,sleep(500)])
     if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGTERM');await Promise.race([exited,sleep(2000)])}
     if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGKILL');await Promise.race([exited,sleep(1000)])}
-    rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:100})
+    rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100})
   }
   const onExit=()=>{chrome.kill('SIGTERM');try{rmSync(profile,{recursive:true,force:true})}catch{}}
   const signals=[['SIGINT',()=>{void close().finally(()=>process.exit(130))}],['SIGTERM',()=>{void close().finally(()=>process.exit(143))}]]
