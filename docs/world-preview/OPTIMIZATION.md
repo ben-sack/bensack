@@ -1,5 +1,9 @@
 # Graphite runtime optimization audit
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 Branch: `codex/graphite-optimization`. Local only; no deployment. December 10,
 2026. The baseline includes the earlier Work/Craft integration already in the
 working tree. This pass preserves those page designs and Home's composition,

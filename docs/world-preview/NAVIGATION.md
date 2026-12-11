@@ -1,5 +1,9 @@
 # Multiple-object rock stall
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 The original navigator picked the first collider matching a route in saved drawing
 order. Returning from the right of the coastal boulder toward the left of the log
 could therefore approach the farther log and walk into the nearer rock until the

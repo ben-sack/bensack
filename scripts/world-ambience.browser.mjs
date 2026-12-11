@@ -1,34 +1,19 @@
-import { spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import {worldBrowser} from './world-browser-session.mjs'
 import assert from 'node:assert/strict'
 import { setTimeout as sleep } from 'node:timers/promises'
 const mobile = process.env.GRAPHITE_MOBILE === '1'
 const development = process.env.GRAPHITE_DEVELOPMENT === '1'
 const baseURL = process.env.GRAPHITE_BASE_URL || 'http://127.0.0.1:3037'
-const profile = mkdtempSync(join(tmpdir(), 'graphite-chrome-'))
-const chrome = spawn(process.env.GRAPHITE_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new','--remote-debugging-port=9437',`--user-data-dir=${profile}`,'--no-first-run','--no-default-browser-check','--mute-audio','--autoplay-policy=document-user-activation-required','about:blank'], { stdio: 'ignore' })
-let ws
+const browser=await worldBrowser({width:mobile?390:1440,height:mobile?844:900,dpr:mobile?3:1,mobile,args:['--mute-audio','--autoplay-policy=document-user-activation-required']})
 try {
-  let endpoint
-  for(let i=0;i<50;i++) { try {endpoint=(await (await fetch('http://127.0.0.1:9437/json/version')).json()).webSocketDebuggerUrl;break} catch {await sleep(100)} }
-  ws=new WebSocket(endpoint); await new Promise(r=>ws.onopen=r)
-  let seq=0, session; const pending=new Map(), requests=[], errors=[]
+  const requests=[],errors=browser.errors
   let intercept
-  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(JSON.stringify(m.error)));else p?.resolve(m.result)}
-    else if(m.method==='Network.requestWillBeSent' && m.params.request.url.includes('/sounds/ambience/')) requests.push(m.params.request.url)
-    else if(m.method==='Fetch.requestPaused') intercept?.(m.params)
-    else if(m.method==='Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)
-  }
-  const send=(method,params={},root=false)=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params,...(!root&&session?{sessionId:session}:{})}))})
-  const {targetId}=await send('Target.createTarget',{url:'about:blank'},true)
-  session=(await send('Target.attachToTarget',{targetId,flatten:true},true)).sessionId
-  for(const method of ['Page.enable','Runtime.enable','Network.enable'])await send(method)
-  if (mobile) {
-    await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true})
-    await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1})
-  }
+  browser.onEvent(m=>{
+    if(m.method==='Network.requestWillBeSent'&&m.params.request.url.includes('/sounds/ambience/'))requests.push(m.params.request.url)
+    if(m.method==='Fetch.requestPaused')intercept?.(m.params)
+  })
+  const send=(method,params={},root=false)=>browser.command(method,params,!root)
+  if(mobile)await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1})
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`
     window.__ambient=[];
     const connect=AudioNode.prototype.connect;
@@ -135,4 +120,4 @@ try {
   console.log('PASS: missing asset stays silent without retries or world failure; next intentional interaction can recover')
   assert.deepEqual(errors,[]);console.log('PASS: no browser runtime exceptions; '+(mobile?'Chrome touch emulation':'desktop Chrome'))
   }
-} finally {ws?.close();chrome.kill();await sleep(500);rmSync(profile,{recursive:true,force:true})}
+} finally {await browser.close()}

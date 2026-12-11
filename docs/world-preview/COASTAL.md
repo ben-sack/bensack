@@ -1,5 +1,9 @@
 # Coastal integration — v0.14 supplement
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 Coastal is the current preview default. The optional personal story lives on
 `codex/my-story`; see [BRANCHES.md](BRANCHES.md) for the shared transition and
 branch boundary.

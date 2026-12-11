@@ -1,5 +1,9 @@
 # Andy bow, stretch and invitation — v0.22.3
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 Integrated into the existing companion/action runtime on `codex/world-preview`.
 Original dog, human, gait, scale, typography, saved worlds and scene transitions
 remain intact. No seated petting, story integration or deployment is included.

@@ -1,10 +1,11 @@
+import {screenshotDirectory} from './browser/chrome.mjs'
 import {worldBrowser} from './world-browser-session.mjs'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
-const base=process.argv[2]||'http://127.0.0.1:3022',out='.screenshots/world-preview/home-traversal'
+const base=process.argv[2]||'http://127.0.0.1:3022',out=screenshotDirectory('home-traversal')
 mkdirSync(out,{recursive:true})
-const b=await worldBrowser({port:9386,dpr:2}),{command,evaluate,waitFor}=b
+const b=await worldBrowser({dpr:2}),{command,evaluate,waitFor}=b
 const canvas=`document.querySelector('canvas[data-phase]')`,data=`${canvas}.dataset`
 try{
  await command('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{

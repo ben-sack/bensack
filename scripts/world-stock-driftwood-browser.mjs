@@ -1,10 +1,11 @@
+import {screenshotDirectory} from './browser/chrome.mjs'
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {worldBrowser} from './world-browser-session.mjs'
 
-const base=process.argv[2]||'http://127.0.0.1:3020',out='.screenshots/world-preview/stock-driftwood'
+const base=process.argv[2]||'http://127.0.0.1:3020',out=screenshotDirectory('stock-driftwood')
 mkdirSync(out,{recursive:true})
-const b=await worldBrowser({port:9397,dpr:2}),results=[]
+const b=await worldBrowser({dpr:2}),results=[]
 const api=`document.querySelector('canvas[data-phase]').__worldPreview`
 const state=()=>b.evaluate(`({behavior:${api}.inspectBehavior(),planner:${api}.inspectAutonomy()})`)
 const advance=seconds=>b.evaluate(`${api}.advanceAutonomy(${seconds})`)

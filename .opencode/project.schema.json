@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sack.sh minimal OpenCode V1 project configuration (validated with 1.19.6)",
+  "description": "Project-owned subset, not the complete upstream schema. Keep personal models/providers in user configuration; validate changes with the actual CLI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["permission"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "permission": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          { "$ref": "#/$defs/action" },
+          { "type": "object", "additionalProperties": { "$ref": "#/$defs/action" } }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "action": { "type": "string", "enum": ["allow", "ask", "deny"] }
+  }
+}

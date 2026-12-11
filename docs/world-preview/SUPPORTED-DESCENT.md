@@ -1,5 +1,9 @@
 # Supported traversal — v0.28.1 homepage integration
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 Supported ascent and descent are enabled on Home after user approval of the
 normal Alpine scenery. Release branch: `codex/homepage-traversal-release`, based
 on current `origin/main`, including its coastal-bird correction. Craft, the pending
