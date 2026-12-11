@@ -8,9 +8,11 @@ import WorldEditorToolbar, { WorldIcon } from './WorldEditorToolbar'
 import { ACTIVE_SCENES, DEFAULT_SCENE } from '../lib/world/scene-config.mjs'
 import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
 import { useWorldAmbience } from '../lib/useWorldAmbience'
+import { worldFeatures } from '../lib/world/traversal-config.mjs'
 
 const WorldBehaviorReview=dynamic(()=>import('./WorldBehaviorReview'),{ssr:false})
 const WorldTraversalReview=dynamic(()=>import('./WorldTraversalReview'),{ssr:false})
+const WorldAutonomyReview=dynamic(()=>import('./WorldAutonomyReview'),{ssr:false})
 
 // Working copy: kept separate from the entrance and easy to revise.
 const COPY = { name: 'ben sack.', role: 'engineer at', ending: 'usually making', perch: 'something.' }
@@ -67,21 +69,21 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   const [scenesOpen, setScenesOpen] = useState(false)
   const [review, setReview] = useState(false)
   const [traversalReview,setTraversalReview]=useState(false)
+  const [autonomyReview,setAutonomyReview]=useState(false)
   const [reviewRock, setReviewRock] = useState<string>()
   useEffect(()=>{setReview(new URLSearchParams(window.location.search).get('behaviors')==='1'&&preview)},[preview])
+  useEffect(()=>{setAutonomyReview(process.env.NODE_ENV!=='production'&&preview&&new URLSearchParams(window.location.search).get('autonomy')==='1')},[preview])
   useEffect(()=>{const q=new URLSearchParams(window.location.search);setTraversalReview((q.get('traversal')==='1'||q.get('supported')==='1')&&preview)},[preview])
   const selected = status.selected
   const additions = SCENE_ADDITIONS[status.destination || status.scene || 'coastal']
 
   useEffect(() => {
     let cancelled = false
-    const homeTraversal=!preview
+    const features=worldFeatures(preview,window.location.search)
     import('../lib/world/runtime.mjs').then(({ createWorld }) => {
       if (cancelled || !canvas.current || !perch.current) return
       runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, perchElement: perch.current, dark: dark.current,
-        traversal:homeTraversal||preview&&['traversal','supported'].some(key=>new URLSearchParams(window.location.search).get(key)==='1'),
-        supportedTraversal:homeTraversal||preview&&new URLSearchParams(window.location.search).get('supported')==='1',
-        homeTraversal,
+        ...features,
         getEditorAvoidRects: () => [intro.current?.querySelector('header')?.getBoundingClientRect(), intro.current?.querySelector('p')?.getBoundingClientRect(), customize.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect()].filter(Boolean),
         onStatus: (next: WorldStatus) => {
           if (canvas.current?.dataset.editing === 'true' && !next.selected && selection.current?.contains(document.activeElement)) canvas.current?.focus({ preventScroll: true })
@@ -110,6 +112,7 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
 
   return <>
     <SEO description="Engineer. Maker. Venice." canonicalPath="/" noIndex={preview} />
+    {autonomyReview&&<WorldAutonomyReview runtime={runtime} />}
     {review && <WorldBehaviorReview runtime={runtime} status={status.behavior} paused={status.paused} selected={status.selected?.id || reviewRock}>
       {traversalReview&&<WorldTraversalReview embedded runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('supported')==='1'} />}
     </WorldBehaviorReview>}

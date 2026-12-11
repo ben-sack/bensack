@@ -1,0 +1,1269 @@
+{
+  "notes": "Manifest inventory only. Artwork and frozen sources remain governed by the existing integrity inventories. Clip presence alone does not certify autonomous geometry or transitions.",
+  "files": [
+    {
+      "pack": "graphite",
+      "manifest": "public/sprite-world/graphite/manifest.json",
+      "frames": 105,
+      "animations": {
+        "idle": {
+          "frames": [
+            "idle0",
+            "idle1",
+            "idle2",
+            "idle3",
+            "idle4",
+            "idle5",
+            "idle6",
+            "idle7"
+          ],
+          "fps": 4,
+          "loop": true
+        },
+        "walk": {
+          "frames": [
+            "walk0",
+            "walk1",
+            "walk2",
+            "walk4",
+            "walk3",
+            "walk5"
+          ],
+          "fps": 8,
+          "loop": true,
+          "stride": 67.84
+        },
+        "groundSit": {
+          "frames": [
+            "stand",
+            "squat1",
+            "squat2",
+            "sit"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "groundSitHold": {
+          "frames": [
+            "sit"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "groundStandUp": {
+          "frames": [
+            "sit",
+            "squat2",
+            "squat1",
+            "stand"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "lieDown": {
+          "frames": [
+            "sit",
+            "recline1",
+            "recline2",
+            "knees1",
+            "knees2",
+            "lieAwake"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "lieIdle": {
+          "frames": [
+            "lieAwake"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "sleep": {
+          "frames": [
+            "sleep"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "wakeUp": {
+          "frames": [
+            "lieAwake",
+            "knees2",
+            "knees1",
+            "recline2",
+            "recline1",
+            "sit",
+            "squat2",
+            "squat1",
+            "stand"
+          ],
+          "fps": 7,
+          "loop": false
+        },
+        "run": {
+          "frames": [
+            "motion00",
+            "motion01",
+            "motion02",
+            "motion03",
+            "motion04",
+            "motion05"
+          ],
+          "fps": 12,
+          "loop": true,
+          "stride": 112,
+          "visualOffsetsY": [
+            0,
+            0,
+            -6,
+            0,
+            0,
+            -6
+          ],
+          "notes": "Uniform run scale correction around the foot anchor; original stride, order, cadence and flight lift retained."
+        },
+        "jump": {
+          "frames": [
+            "motion11",
+            "motion12",
+            "motion13",
+            "motion13",
+            "motion14"
+          ],
+          "fps": 12,
+          "loop": false,
+          "notes": "Velocity-driven ascent; no grab pose for an ordinary jump."
+        },
+        "fall": {
+          "frames": [
+            "motion14",
+            "motion32",
+            "motion33"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "land": {
+          "frames": [
+            "motion33",
+            "motion34",
+            "motion11",
+            "stand"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "walkJump": {
+          "frames": [
+            "motion21",
+            "motion22"
+          ],
+          "fps": 10,
+          "loop": false,
+          "notes": "Leading knee to one extended apex pose; no retraction before descent."
+        },
+        "runJump": {
+          "frames": [
+            "motion20",
+            "motion21",
+            "motion22"
+          ],
+          "fps": 14,
+          "loop": false
+        },
+        "walkJumpFall": {
+          "frames": [
+            "motion22",
+            "motion23",
+            "motion24"
+          ],
+          "fps": 10,
+          "loop": false,
+          "notes": "Hold the extended apex at the phase boundary, then retract and prepare to land; no second kick."
+        },
+        "runJumpFall": {
+          "frames": [
+            "motion22",
+            "motion23",
+            "motion25"
+          ],
+          "fps": 14,
+          "loop": false
+        },
+        "fallRelease": {
+          "frames": [
+            "motion31",
+            "motion32",
+            "motion33"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "fallEdge": {
+          "frames": [
+            "motion14",
+            "motion33"
+          ],
+          "fps": 12,
+          "loop": false
+        },
+        "turn": {
+          "frames": [
+            "stand",
+            "turn1",
+            "turn2",
+            "turn3"
+          ],
+          "fps": 10,
+          "loop": false,
+          "notes": "Inspector-only: engine currently flips direction directly."
+        },
+        "sit": {
+          "frames": [
+            "stand",
+            "squat1",
+            "squat2",
+            "sit"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "standUp": {
+          "frames": [
+            "sit",
+            "squat2",
+            "squat1",
+            "stand"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "petDog": {
+          "frames": [
+            "stand",
+            "squat1",
+            "petCrouch",
+            "petReach",
+            "petReach",
+            "petCrouch",
+            "squat1",
+            "stand"
+          ],
+          "fps": 7,
+          "loop": false,
+          "notes": "Approximate hand contact; no baked-in dog."
+        },
+        "interact": {
+          "frames": [
+            "stand",
+            "squat1",
+            "petReach",
+            "petCrouch",
+            "stand"
+          ],
+          "fps": 8,
+          "loop": false,
+          "notes": "Inspector candidate gesture; not a dedicated standing reach."
+        },
+        "hang": {
+          "frames": [
+            "grip0",
+            "grip1",
+            "grip2",
+            "grip1",
+            "grip0",
+            "grip3"
+          ],
+          "fps": 5,
+          "loop": true,
+          "notes": "Candidate anchored grip; bar removed, visual release offset needs review."
+        },
+        "ledgeSitDown": {
+          "frames": [
+            "stand",
+            "squat1",
+            "ledgePose"
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "ledgeSit": {
+          "frames": [
+            "ledgePose"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "ledgeDangle": {
+          "frames": [
+            "dangle0",
+            "dangle1",
+            "dangle2",
+            "dangle3",
+            "dangle4",
+            "dangle5",
+            "dangle6",
+            "dangle7"
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "ledgeStandUp": {
+          "frames": [
+            "ledgePose",
+            "squat1",
+            "stand"
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "ledgeDrop": {
+          "frames": [
+            "ledgePose",
+            "motion14"
+          ],
+          "fps": 8,
+          "loop": false,
+          "notes": "Inspector only, not connected to physics."
+        },
+        "climbUp": {
+          "frames": [
+            "grip0",
+            "climbA",
+            "climbB",
+            "climbC",
+            "climbD",
+            "climbStand"
+          ],
+          "fps": 10,
+          "loop": false,
+          "notes": "Candidate; manually isolated from illustrated reference. Grip transition needs visual approval."
+        },
+        "climbDown": {
+          "frames": [
+            "climbStand",
+            "climbD",
+            "climbC",
+            "climbB",
+            "climbA",
+            "grip0"
+          ],
+          "fps": 10,
+          "loop": false,
+          "notes": "Reverse of candidate climbUp."
+        },
+        "hangTraverse": {
+          "frames": [
+            "swing00",
+            "swing01",
+            "swing02",
+            "swing03",
+            "swing04",
+            "swing05",
+            "swing06",
+            "swing07",
+            "swing08",
+            "swing09",
+            "swing10",
+            "swing11",
+            "swing12",
+            "swing13",
+            "swing14",
+            "swing15",
+            "swing16",
+            "swing17",
+            "swing18",
+            "swing19",
+            "swing20",
+            "swing21",
+            "swing22",
+            "swing23",
+            "swing24",
+            "swing25",
+            "swing26",
+            "swing27",
+            "swing28",
+            "swing29",
+            "swing30",
+            "swing31"
+          ],
+          "fps": 24,
+          "loop": true,
+          "stride": 72,
+          "notes": "Alternating crossover grips, each traveling 72 atlas px in world space per reach, with fixed support hand and pendulum body swing. 72 atlas px per full cycle."
+        }
+      }
+    },
+    {
+      "pack": "relaxation",
+      "manifest": "public/sprite-world/relaxation/manifest.json",
+      "frames": 27,
+      "animations": {
+        "ledgeSitDown": {
+          "frames": [
+            "stand",
+            "crouch",
+            "ledge"
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "ledgeSit": {
+          "frames": [
+            "ledge"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "ledgeDangle": {
+          "frames": [
+            "dangle0",
+            "dangle1",
+            "dangle2",
+            "dangle3",
+            "dangle4",
+            "dangle5",
+            "dangle6",
+            "dangle7",
+            "dangle8",
+            "dangle9",
+            "dangle10",
+            "dangle11"
+          ],
+          "fps": 12,
+          "loop": true
+        },
+        "ledgeStandUp": {
+          "frames": [
+            "ledge",
+            "crouch",
+            "stand"
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "ledgeDrop": {
+          "frames": [
+            "ledge",
+            "ledgeExt"
+          ],
+          "fps": 8,
+          "loop": false
+        },
+        "lieDown": {
+          "frames": [
+            "sit",
+            "recline",
+            "knees",
+            "lie"
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "lieIdle": {
+          "frames": [
+            "lieAwake"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "sleep": {
+          "frames": [
+            "lie"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "wakeUp": {
+          "frames": [
+            "lie",
+            "wake",
+            "sit",
+            "squat",
+            "stand"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "petDog": {
+          "frames": [
+            "stand",
+            "squat",
+            "petLow",
+            "petReach",
+            "petLow",
+            "petReach",
+            "petEnd",
+            "squat",
+            "stand"
+          ],
+          "fps": 7,
+          "loop": false
+        },
+        "groundSit": {
+          "frames": [
+            "stand",
+            "squat",
+            "sit"
+          ],
+          "fps": 5,
+          "loop": false
+        },
+        "groundSitHold": {
+          "frames": [
+            "sit"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "groundStandUp": {
+          "frames": [
+            "sit",
+            "squat",
+            "stand"
+          ],
+          "fps": 5,
+          "loop": false
+        }
+      }
+    },
+    {
+      "pack": "expression",
+      "manifest": "public/sprite-world/expression/manifest.json",
+      "frames": 29,
+      "animations": {
+        "wave": [
+          {
+            "frame": "stand",
+            "duration": 0.12
+          },
+          {
+            "frame": "wave1",
+            "duration": 0.14
+          },
+          {
+            "frame": "wave2",
+            "duration": 0.15
+          },
+          {
+            "frame": "wave3",
+            "duration": 0.23
+          },
+          {
+            "frame": "wave4",
+            "duration": 0.23
+          },
+          {
+            "frame": "wave3",
+            "duration": 0.23
+          },
+          {
+            "frame": "wave4",
+            "duration": 0.23
+          },
+          {
+            "frame": "wave2",
+            "duration": 0.15
+          },
+          {
+            "frame": "wave1",
+            "duration": 0.14
+          },
+          {
+            "frame": "stand",
+            "duration": 0.12
+          }
+        ],
+        "think": [
+          {
+            "frame": "stand",
+            "duration": 0.12
+          },
+          {
+            "frame": "think2",
+            "duration": 0.22
+          },
+          {
+            "frame": "think3",
+            "duration": 1.35
+          },
+          {
+            "frame": "think4",
+            "duration": 0.85
+          },
+          {
+            "frame": "think3",
+            "duration": 0.8
+          },
+          {
+            "frame": "think2",
+            "duration": 0.22
+          },
+          {
+            "frame": "stand",
+            "duration": 0.12
+          }
+        ],
+        "stretch": [
+          {
+            "frame": "stand",
+            "duration": 0.12
+          },
+          {
+            "frame": "stretch1",
+            "duration": 0.22
+          },
+          {
+            "frame": "stretch2",
+            "duration": 0.28
+          },
+          {
+            "frame": "stretch3",
+            "duration": 0.85
+          },
+          {
+            "frame": "stretch2",
+            "duration": 0.22
+          },
+          {
+            "frame": "stretch4",
+            "duration": 0.25
+          },
+          {
+            "frame": "stretch1",
+            "duration": 0.18
+          },
+          {
+            "frame": "stand",
+            "duration": 0.12
+          }
+        ],
+        "turnTowardViewer": [
+          {
+            "frame": "stand",
+            "duration": 0.1
+          },
+          {
+            "frame": "front1",
+            "duration": 0.11
+          },
+          {
+            "frame": "front2",
+            "duration": 0.13
+          },
+          {
+            "frame": "front3",
+            "duration": 0.13
+          },
+          {
+            "frame": "front4",
+            "duration": 0.15
+          }
+        ],
+        "frontIdle": [
+          {
+            "frame": "front4",
+            "duration": 1
+          }
+        ],
+        "frontWaveStart": [
+          {
+            "frame": "front5",
+            "duration": 0.18
+          },
+          {
+            "frame": "front6",
+            "duration": 0.18
+          }
+        ],
+        "frontWaveLoop": [
+          {
+            "frame": "front7",
+            "duration": 0.22
+          },
+          {
+            "frame": "front8",
+            "duration": 0.22
+          }
+        ],
+        "frontWaveEnd": [
+          {
+            "frame": "front9",
+            "duration": 0.18
+          },
+          {
+            "frame": "front10",
+            "duration": 0.18
+          }
+        ],
+        "turnAwayFromViewer": [
+          {
+            "frame": "front4",
+            "duration": 0.12
+          },
+          {
+            "frame": "front3",
+            "duration": 0.13
+          },
+          {
+            "frame": "front2",
+            "duration": 0.13
+          },
+          {
+            "frame": "front1",
+            "duration": 0.11
+          },
+          {
+            "frame": "stand",
+            "duration": 0.1
+          }
+        ],
+        "greet": [
+          {
+            "frame": "stand",
+            "duration": 0.1
+          },
+          {
+            "frame": "front1",
+            "duration": 0.11
+          },
+          {
+            "frame": "front2",
+            "duration": 0.13
+          },
+          {
+            "frame": "front3",
+            "duration": 0.13
+          },
+          {
+            "frame": "front4",
+            "duration": 0.15
+          },
+          {
+            "frame": "front4",
+            "duration": 1
+          },
+          {
+            "frame": "front5",
+            "duration": 0.18
+          },
+          {
+            "frame": "front6",
+            "duration": 0.18
+          },
+          {
+            "frame": "front7",
+            "duration": 0.22
+          },
+          {
+            "frame": "front8",
+            "duration": 0.22
+          },
+          {
+            "frame": "front7",
+            "duration": 0.22
+          },
+          {
+            "frame": "front8",
+            "duration": 0.22
+          },
+          {
+            "frame": "front9",
+            "duration": 0.18
+          },
+          {
+            "frame": "front10",
+            "duration": 0.18
+          },
+          {
+            "frame": "front4",
+            "duration": 0.55
+          },
+          {
+            "frame": "front4",
+            "duration": 0.12
+          },
+          {
+            "frame": "front3",
+            "duration": 0.13
+          },
+          {
+            "frame": "front2",
+            "duration": 0.13
+          },
+          {
+            "frame": "front1",
+            "duration": 0.11
+          },
+          {
+            "frame": "stand",
+            "duration": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "pack": "traversal",
+      "manifest": "public/sprite-world/traversal/manifest.json",
+      "frames": 36,
+      "animations": {
+        "stepUp": [
+          "stepStart",
+          "stepUp1",
+          "stepUp2",
+          "stepEnd"
+        ],
+        "stepDown": [
+          "stepStart",
+          "stepDown1",
+          "stepDown2",
+          "stepDown3",
+          "stepDown4",
+          "stepEnd"
+        ],
+        "look": [
+          "look0",
+          "look1",
+          "look2",
+          "look3",
+          "look4",
+          "look3",
+          "look2",
+          "look1",
+          "look0"
+        ],
+        "lean": [
+          "lean0",
+          "lean1",
+          "lean1",
+          "lean0"
+        ],
+        "bookRetrieve": [
+          "pocket0",
+          "pocket1",
+          "pocket2",
+          "pocket3",
+          "pocket4",
+          "pocket5"
+        ],
+        "bookPutAway": [
+          "pocket5",
+          "pocket4",
+          "pocket3",
+          "pocket2",
+          "pocket1",
+          "pocket0"
+        ],
+        "read": [
+          "read1",
+          "read2",
+          "read3",
+          "read2",
+          "read5",
+          "read4",
+          "read5",
+          "read2"
+        ],
+        "sketch": [
+          "sketch1",
+          "sketch2",
+          "sketch3",
+          "sketch5",
+          "sketch4",
+          "sketch5",
+          "sketch3"
+        ]
+      },
+      "notes": "Read/sketch only: reconstructed upper body, tilted original head, steady hold. Retrieval transition remains pending."
+    },
+    {
+      "pack": "dog",
+      "manifest": "public/sprite-world/dog/manifest.json",
+      "frames": 112,
+      "animations": {
+        "idle": {
+          "frames": [
+            "idle_tail_00",
+            "idle_tail_01",
+            "idle_tail_02",
+            "idle_tail_03",
+            "idle_tail_04",
+            "idle_tail_05",
+            "idle_tail_06",
+            "idle_tail_07",
+            "idle_tail_08",
+            "idle_tail_09",
+            "idle_tail_10",
+            "idle_tail_11",
+            "idle_tail_12",
+            "idle_tail_13",
+            "idle_tail_14",
+            "idle_tail_15",
+            "idle_tail_16",
+            "idle_tail_17",
+            "idle_tail_18",
+            "idle_tail_19",
+            "idle_tail_20",
+            "idle_tail_21",
+            "idle_tail_22",
+            "idle_tail_23"
+          ],
+          "fps": 20,
+          "loop": true,
+          "notes": "Fixed standing source pose; only tail deforms. Grounded paws and body are pixel-identical."
+        },
+        "wag": {
+          "frames": [
+            "wag_tail_00",
+            "wag_tail_01",
+            "wag_tail_02",
+            "wag_tail_03",
+            "wag_tail_04",
+            "wag_tail_05",
+            "wag_tail_06",
+            "wag_tail_07",
+            "wag_tail_08",
+            "wag_tail_09",
+            "wag_tail_10",
+            "wag_tail_11",
+            "wag_tail_12",
+            "wag_tail_13",
+            "wag_tail_14",
+            "wag_tail_15",
+            "wag_tail_16",
+            "wag_tail_17",
+            "wag_tail_18",
+            "wag_tail_19",
+            "wag_tail_20",
+            "wag_tail_21",
+            "wag_tail_22",
+            "wag_tail_23"
+          ],
+          "fps": 32,
+          "loop": true,
+          "notes": "Fixed standing source pose; only tail deforms. Grounded paws and body are pixel-identical."
+        },
+        "walk": {
+          "frames": [
+            "walk_smooth_00",
+            "walk_smooth_01",
+            "walk_smooth_02",
+            "walk_smooth_03",
+            "walk_smooth_04",
+            "walk_smooth_05",
+            "walk_smooth_06",
+            "walk_smooth_07",
+            "walk_smooth_08",
+            "walk_smooth_09",
+            "walk_smooth_10",
+            "walk_smooth_11",
+            "walk_smooth_12",
+            "walk_smooth_13",
+            "walk_smooth_14",
+            "walk_smooth_15",
+            "walk_smooth_16",
+            "walk_smooth_17",
+            "walk_smooth_18",
+            "walk_smooth_19"
+          ],
+          "fps": 40,
+          "loop": true,
+          "stride": 80,
+          "keyframes": [
+            "dog_1_0",
+            "dog_1_1",
+            "dog_1_2",
+            "dog_1_3",
+            "dog_1_4"
+          ],
+          "notes": "v0.9.1 aligned/interpolated poses, unchanged pixels. Shorter stride and modestly quicker cadence reduce apparent glide. Approximate paw-contact calibration, not full anatomical paw locking."
+        },
+        "trot": {
+          "frames": [
+            "trot_smooth_00",
+            "trot_smooth_01",
+            "trot_smooth_02",
+            "trot_smooth_03",
+            "trot_smooth_04",
+            "trot_smooth_05",
+            "trot_smooth_06",
+            "trot_smooth_07",
+            "trot_smooth_08",
+            "trot_smooth_09",
+            "trot_smooth_10",
+            "trot_smooth_11",
+            "trot_smooth_12",
+            "trot_smooth_13",
+            "trot_smooth_14",
+            "trot_smooth_15",
+            "trot_smooth_16",
+            "trot_smooth_17",
+            "trot_smooth_18",
+            "trot_smooth_19"
+          ],
+          "fps": 48,
+          "loop": true,
+          "stride": 175,
+          "keyframes": [
+            "dog_2_0",
+            "dog_2_1",
+            "dog_2_2",
+            "dog_2_3",
+            "dog_2_4"
+          ],
+          "notes": "Head registered horizontally; near-duplicate closing pose omitted; cyclic optical-flow inbetweens, including seam. Original movement speed preserved."
+        },
+        "sitDown": {
+          "frames": [
+            "dog_3_0",
+            "dog_3_1",
+            "dog_3_2"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "sit": {
+          "frames": [
+            "dog_3_2"
+          ],
+          "fps": 1,
+          "loop": true,
+          "notes": "Hold the final sitDown pose; no alternating seated posture."
+        },
+        "lieDown": {
+          "frames": [
+            "dog_3_3",
+            "dog_3_4",
+            "dog_3_5"
+          ],
+          "fps": 3,
+          "loop": false
+        },
+        "sleep": {
+          "frames": [
+            "dog_3_5"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "standUp": {
+          "frames": [
+            "dog_3_2",
+            "dog_3_1",
+            "dog_3_0"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "wake": {
+          "frames": [
+            "dog_3_5",
+            "dog_3_4",
+            "dog_3_3",
+            "dog_3_2",
+            "dog_3_1",
+            "dog_3_0"
+          ],
+          "fps": 6,
+          "loop": false
+        },
+        "leap": {
+          "frames": [
+            "dog_2_0",
+            "dog_2_3",
+            "dog_2_4",
+            "dog_2_5"
+          ],
+          "fps": 10,
+          "loop": false
+        }
+      },
+      "notes": "v0.9.2: fixed-tail loops, stationary seated hold, shorter walking stride. Trot and sleep artwork/metadata frozen."
+    },
+    {
+      "pack": "bow",
+      "manifest": "public/sprite-world/bow/manifest.json",
+      "frames": 30,
+      "animations": {
+        "bowDown": {
+          "frames": [
+            "bow0",
+            "bow1",
+            "bow2",
+            "bow3",
+            "bow4",
+            "bow5"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "bowWag": {
+          "frames": [
+            "bowWag00",
+            "bowWag01",
+            "bowWag02",
+            "bowWag03",
+            "bowWag04",
+            "bowWag05",
+            "bowWag06",
+            "bowWag07",
+            "bowWag08",
+            "bowWag09",
+            "bowWag10",
+            "bowWag11",
+            "bowWag12",
+            "bowWag13",
+            "bowWag14",
+            "bowWag15",
+            "bowWag16",
+            "bowWag17",
+            "bowWag18",
+            "bowWag19",
+            "bowWag20",
+            "bowWag21",
+            "bowWag22",
+            "bowWag23"
+          ],
+          "fps": 32,
+          "loop": true
+        },
+        "bowUp": {
+          "frames": [
+            "bow5",
+            "bow4",
+            "bow3",
+            "bow2",
+            "bow1",
+            "bow0"
+          ],
+          "fps": 10,
+          "loop": false
+        }
+      }
+    },
+    {
+      "pack": "fetch",
+      "manifest": "public/sprite-world/fetch/manifest.json",
+      "frames": 7,
+      "animations": {
+        "lowerHead": {
+          "frames": [
+            "retrieve_00",
+            "retrieve_01",
+            "retrieve_02",
+            "retrieve_03",
+            "retrieve_04",
+            "retrieve_05",
+            "retrieve_06"
+          ],
+          "fps": 10,
+          "loop": false
+        },
+        "holdLow": {
+          "frames": [
+            "retrieve_06"
+          ],
+          "fps": 1,
+          "loop": true
+        },
+        "raiseHead": {
+          "frames": [
+            "retrieve_06",
+            "retrieve_05",
+            "retrieve_04",
+            "retrieve_03",
+            "retrieve_02",
+            "retrieve_01",
+            "retrieve_00"
+          ],
+          "fps": 10,
+          "loop": false
+        }
+      },
+      "notes": "Artwork only; no controller changes. Mirroring uses existing facing convention. Do not normalize lowered head to full standing height."
+    },
+    {
+      "pack": "handling",
+      "manifest": "public/sprite-world/handling/manifest.json",
+      "frames": 19,
+      "animations": {
+        "pickup": [
+          "pickup0",
+          "pickup1",
+          "pickup2",
+          "pickup3",
+          "pickup4",
+          "pickup5"
+        ],
+        "carryIdle": [
+          "carryIdle"
+        ],
+        "carryWalk": [
+          "carryWalk0",
+          "carryWalk1",
+          "carryWalk2",
+          "carryWalk3",
+          "carryWalk4",
+          "carryWalk5"
+        ],
+        "place": [
+          "pickup5",
+          "pickup4",
+          "pickup3",
+          "pickup2",
+          "pickup1",
+          "pickup0"
+        ],
+        "throw": [
+          "throw0",
+          "throw1",
+          "throw2",
+          "throw3",
+          "throw4",
+          "throw5"
+        ]
+      },
+      "notes": "Clip order is provisional. Object attachment, release events, contact anchors, frame timing and physics not calibrated."
+    },
+    {
+      "pack": "manipulation",
+      "manifest": "public/sprite-world/manipulation/manifest.json",
+      "frames": 12,
+      "animations": {
+        "pushReach": [
+          "push0",
+          "push1",
+          "push2"
+        ],
+        "pushWalk": [
+          "push3",
+          "push4",
+          "push5",
+          "push4"
+        ],
+        "pushRelease": [
+          "push2",
+          "push1",
+          "push0"
+        ],
+        "pullReach": [
+          "pull0",
+          "pull1",
+          "pull2"
+        ],
+        "pullWalk": [
+          "pull3",
+          "pull4",
+          "pull5",
+          "pull4"
+        ],
+        "pullRelease": [
+          "pull2",
+          "pull1",
+          "pull0"
+        ]
+      }
+    }
+  ]
+}
