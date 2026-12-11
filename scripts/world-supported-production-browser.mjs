@@ -1,13 +1,14 @@
+import {screenshotDirectory} from './browser/chrome.mjs'
 import {worldBrowser} from './world-browser-session.mjs'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
-const base=process.argv[2]||'http://127.0.0.1:3022',out='.screenshots/world-preview/supported-production'
+const base=process.argv[2]||'http://127.0.0.1:3022',out=screenshotDirectory('supported-production')
 mkdirSync(out,{recursive:true})
 const graphite=JSON.parse(readFileSync('public/sprite-world/graphite/manifest.json'))
 const cells=names=>[...new Set(names.flatMap(n=>graphite.animations[n].frames).map(id=>graphite.frames[id].x+':'+graphite.frames[id].y))]
 const sitCells=cells(['ledgeDangle']),jumpCells=cells(Object.keys(graphite.animations).filter(n=>/jump|^fall/i.test(n)))
-const b=await worldBrowser({port:9385,dpr:2}),{command,evaluate,waitFor}=b
+const b=await worldBrowser({dpr:2}),{command,evaluate,waitFor}=b
 const canvas=`document.querySelector('canvas[data-phase]')`,data=`${canvas}.dataset`
 try{
  await command('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{

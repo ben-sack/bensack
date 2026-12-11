@@ -1,50 +1,19 @@
+import {screenshotDirectory} from './browser/chrome.mjs'
+import {worldBrowser} from './world-browser-session.mjs'
 // Dependency-free Chromium/CDP review harness. Runs against an existing dev server.
 // Usage: node scripts/world-graphite-browser.mjs [http://127.0.0.1:3000]
-import { spawn } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
 const base = process.argv[2] || 'http://127.0.0.1:3000'
-const output = join(process.cwd(), '.screenshots/world-preview')
+const output = screenshotDirectory()
 mkdirSync(output, { recursive: true })
-const profile = mkdtempSync(join(tmpdir(), 'sack-world-browser-'))
-const port = 9348
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
-  '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars',
-  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank',
-], { stdio: 'ignore' })
-let socket
+const browser = await worldBrowser({consoleErrors:true})
+const {command,errors,failures} = browser
+const results = []
 try {
-  let connection
-  for (let i = 0; i < 80; i++) {
-    try { connection = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); break } catch { await sleep(100) }
-  }
-  assert.ok(connection?.webSocketDebuggerUrl, 'Chromium debugging endpoint')
-  socket = new WebSocket(connection.webSocketDebuggerUrl)
-  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject })
-  let sequence = 0, sessionId
-  const pending = new Map(), errors = [], failures = [], results = []
-  socket.onmessage = event => {
-    const message = JSON.parse(event.data)
-    if (message.id) {
-      const p = pending.get(message.id)
-      if (p) { pending.delete(message.id); message.error ? p.reject(Error(JSON.stringify(message.error))) : p.resolve(message.result) }
-    } else if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails)
-    else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') errors.push(message.params.args.map(a => a.value || a.description).join(' '))
-    else if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) failures.push({ url: message.params.response.url, status: message.params.response.status })
-  }
-  function command(method, params = {}, attached = true) {
-    return new Promise((resolve, reject) => {
-      const id = ++sequence; pending.set(id, { resolve, reject })
-      socket.send(JSON.stringify({ id, method, params, ...(attached && sessionId ? { sessionId } : {}) }))
-    })
-  }
-  const { targetId } = await command('Target.createTarget', { url: 'about:blank' }, false)
-  ;({ sessionId } = await command('Target.attachToTarget', { targetId, flatten: true }, false))
-  await command('Page.enable'); await command('Runtime.enable'); await command('Network.enable')
   await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `
     (()=>{
@@ -172,8 +141,4 @@ try {
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   writeFileSync(join(output,'graphite-compositor-results.json'),JSON.stringify({mask,errors,failures},null,2))
   console.log(JSON.stringify({checkpointFrames:20,maskChecks:mask.length,exactNativeEndpoints:true,monotonic:true,dprInvariant:true,pickerScenes:2,pauseAndResize:true,reducedMotion:true,noStoryControls:true,errors,failures}))
-} finally {
-  socket?.close(); chrome.kill('SIGTERM')
-  await sleep(300)
-  try { rmSync(profile, { recursive: true, force: true }) } catch {}
-}
+} finally {await browser.close()}

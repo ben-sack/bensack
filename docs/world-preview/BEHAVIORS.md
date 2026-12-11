@@ -1,5 +1,9 @@
 # Approved behavioral expansion through v0.18
 
+> Historical implementation/review record. Current release status is in
+> [PROJECT_STATE](../PROJECT_STATE.md); portable commands are in
+> [DEVELOPMENT](../DEVELOPMENT.md). Earlier branch/deployment claims describe their checkpoint.
+
 Integrated on the existing sprite preview branch. Production `/`, ASCII, Work,
 Craft, copy, typography and the separate story work are unchanged. Nothing is
 published. Alpine/coastal remain the active scenes; meadow remains archived only

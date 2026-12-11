@@ -87,7 +87,7 @@ test('pending decode, readiness timeout, claim rejection and unsafe weather cann
  const wet=fixture();await wet.start();wet.unsafe();wet.tick();assert.equal(wet.entrance.phase,'autonomous')
 })
 test('preview feature cannot replace the default entrance, and entrance preview uses Living Engine v2',()=>{
- assert.equal(worldFeatures(false,'?entrance=1').dockWelcome,false)
+ assert.equal(worldFeatures(false,'?entrance=1').dockWelcome,true)
  const p=worldFeatures(true,'?entrance=1');assert.equal(p.dockWelcome,true);assert.equal(p.livingV2,true)
  const before=process.env.NODE_ENV;try{process.env.NODE_ENV='production';assert.equal(worldFeatures(true,'?entrance=1').dockWelcome,false)}finally{process.env.NODE_ENV=before}
  assert.equal(DOCK_WELCOME.speed,48)

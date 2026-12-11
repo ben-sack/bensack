@@ -1,9 +1,10 @@
+import {screenshotDirectory} from './browser/chrome.mjs'
 import {worldBrowser} from './world-browser-session.mjs'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {setTimeout as sleep} from 'node:timers/promises'
 import assert from 'node:assert/strict'
-const base=process.argv[2]||'http://127.0.0.1:3021',out='.screenshots/world-preview/supported'
+const base=process.argv[2]||'http://127.0.0.1:3021',out=screenshotDirectory('supported')
 mkdirSync(out,{recursive:true})
 const b=await worldBrowser({dpr:2}),{command,evaluate,waitFor}=b
 const api=`document.querySelector('canvas[data-phase]')?.__worldPreview`,state=`${api}.inspectBehavior()`

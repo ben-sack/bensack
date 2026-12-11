@@ -4,6 +4,13 @@ Personal portfolio site built with Next.js. The coastal Graphite world is the ho
 
 The homepage and `/dev` share one implementation. Coastal is the default, saved world choices remain valid, and optional behavior review tools stay on `/dev?behaviors=1`. The homepage has no pause button. See [homepage integration and archive notes](docs/world-preview/HOMEPAGE.md).
 
+For all coding agents, start with [AGENTS.md](AGENTS.md). Current reference docs:
+[architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md),
+[project state](docs/PROJECT_STATE.md), and [development/OpenCode](docs/DEVELOPMENT.md).
+
+Living Engine v2 runs on Home by default. Seeded review uses
+`/world-preview?autonomy=1&seed=7`; internal inspectors remain development-only.
+
 ## Stack
 
 - Next.js 13
@@ -16,14 +23,15 @@ The homepage and `/dev` share one implementation. Coastal is the default, saved 
 
 Requirements:
 
-- Node.js 20
+- Node.js 22
 - npm
 
 Setup:
 
 ```bash
+nvm install
 nvm use
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
@@ -45,6 +53,8 @@ Defined in [.env.example](.env.example):
 npm run dev
 npm run build
 npm run start
+npm run check
+npm run test:browser # builds and manages server/Chrome automatically
 npm run gen:attractor-scout -- --count 600 --shortlist 72
 ```
 
@@ -87,13 +97,13 @@ Recommended environment variables in Netlify:
 
 Netlify should auto-detect the project, but the committed defaults are:
 
-- build command: `npm run build`
+- build command: `npm ci && npm run build`
 - publish directory: `.next`
-- Node.js version: `20`
+- Node.js version: `22`
 
 ## CI
 
-A simple GitHub Actions workflow is included at [.github/workflows/ci.yml](.github/workflows/ci.yml). It installs dependencies, runs `tsc`, and verifies production buildability on pushes and pull requests.
+A simple GitHub Actions workflow is included at [.github/workflows/ci.yml](.github/workflows/ci.yml). It uses Node 22 and `npm ci`, runs `npm run check` (including artwork/vendor integrity), builds production, runs portable browser smoke tests, and uploads browser artifacts with read-only repository permissions. See [development instructions](docs/DEVELOPMENT.md) for `CHROME_PATH`, focused checks, reusable agent commands and provider switching.
 
 ## Notes
 

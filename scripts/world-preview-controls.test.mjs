@@ -17,7 +17,7 @@ test('slow playback changes the accumulator while preserving native fixed steps 
   frame(100010);assert.ok(elapsed-paused<=1/120+1e-9);s.dispose()
  }
 })
-test('the flag-free development preview has all review capabilities without changing Home or production gating',()=>{
+test('the flag-free development preview has all review capabilities with approved Home welcome and production review gating',()=>{
  const old=process.env.NODE_ENV
  try{
   process.env.NODE_ENV='development'
@@ -30,7 +30,7 @@ test('the flag-free development preview has all review capabilities without chan
   for(const env of ['development','production']){
    process.env.NODE_ENV=env
    const home=worldFeatures(false,'?entrance=1&autonomy=1&seed=7')
-   assert.equal(home.previewStudio,false);assert.equal(home.dockWelcome,false);assert.equal(home.livingSeed,undefined);assert.ok(home.livingV2)
+   assert.equal(home.previewStudio,false);assert.equal(home.dockWelcome,true);assert.equal(home.welcomeAutoplay,true);assert.equal(home.livingSeed,undefined);assert.ok(home.livingV2)
   }
   const prod=worldFeatures(true,'?entrance=1')
   assert.equal(prod.previewStudio,false);assert.equal(prod.dockWelcome,false)

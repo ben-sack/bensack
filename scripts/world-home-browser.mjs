@@ -1,50 +1,19 @@
+import {screenshotDirectory} from './browser/chrome.mjs'
+import {worldBrowser} from './world-browser-session.mjs'
 // Dependency-free Chromium/CDP smoke test for an existing optimized local server.
 // Usage: node scripts/world-home-browser.mjs [http://127.0.0.1:3001]
-import { spawn } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 
 const base = process.argv[2] || 'http://127.0.0.1:3001'
-const output = join(process.cwd(), '.screenshots/world-preview')
+const output = screenshotDirectory()
 mkdirSync(output, { recursive: true })
-const profile = mkdtempSync(join(tmpdir(), 'sack-world-browser-'))
-const port = 9360
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
-  '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--hide-scrollbars',
-  `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank',
-], { stdio: 'ignore' })
-let socket
+const browser = await worldBrowser({consoleErrors:true})
+const {command,errors,failures} = browser
+const results = []
 try {
-  let connection
-  for (let i = 0; i < 80; i++) {
-    try { connection = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); break } catch { await sleep(100) }
-  }
-  assert.ok(connection?.webSocketDebuggerUrl, 'Chromium debugging endpoint')
-  socket = new WebSocket(connection.webSocketDebuggerUrl)
-  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject })
-  let sequence = 0, sessionId
-  const pending = new Map(), errors = [], failures = [], results = []
-  socket.onmessage = event => {
-    const message = JSON.parse(event.data)
-    if (message.id) {
-      const p = pending.get(message.id)
-      if (p) { pending.delete(message.id); message.error ? p.reject(Error(JSON.stringify(message.error))) : p.resolve(message.result) }
-    } else if (message.method === 'Runtime.exceptionThrown') errors.push(message.params.exceptionDetails)
-    else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') errors.push(message.params.args.map(a => a.value || a.description).join(' '))
-    else if (message.method === 'Network.responseReceived' && message.params.response.status >= 400) failures.push({ url: message.params.response.url, status: message.params.response.status })
-  }
-  function command(method, params = {}, attached = true) {
-    return new Promise((resolve, reject) => {
-      const id = ++sequence; pending.set(id, { resolve, reject })
-      socket.send(JSON.stringify({ id, method, params, ...(attached && sessionId ? { sessionId } : {}) }))
-    })
-  }
-  const { targetId } = await command('Target.createTarget', { url: 'about:blank' }, false)
-  ;({ sessionId } = await command('Target.attachToTarget', { targetId, flatten: true }, false))
-  await command('Page.enable'); await command('Runtime.enable'); await command('Network.enable')
   await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `
     (()=>{
@@ -104,14 +73,14 @@ try {
   }
   async function metrics(label) {
     const value = await evaluate(`({
-      width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
+      width:parseFloat(getComputedStyle(document.documentElement).width),clientWidth:document.documentElement.clientWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
       canvas:document.querySelector('canvas[data-phase]')?.getBoundingClientRect().toJSON(),
       phase:${phase},actor:document.querySelector('canvas[data-phase]')?.dataset.actor,
       copy:document.querySelector('p[class*="copy"]')?.getBoundingClientRect().toJSON(),
       theme:document.documentElement.className,
       linkClickable:(()=>{const a=document.querySelector('a[href="https://databricks.com"]');if(!a)return null;const r=a.getClientRects()[0];return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===a})()
     })`)
-    assert.equal(value.scrollWidth, value.width, label + ': no horizontal overflow')
+    assert.equal(value.scrollWidth, Math.round(value.width), label + ': no horizontal overflow beyond the layout content box')
     if (value.canvas) { assert.equal(value.canvas.width, value.width); assert.equal(value.canvas.height, value.height); assert.equal(value.linkClickable, true) }
     results.push({ label, ...value })
     return value
@@ -120,7 +89,7 @@ try {
   const data=`document.querySelector('canvas[data-phase]').dataset`
   const store=`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1'))`
   const root=base+'/'
-  await viewport(1440,900);await command('Page.navigate',{url:root});await waitFor(`${phase}==='perched'`)
+  await viewport(1440,900);await command('Page.navigate',{url:root});await waitFor(`${phase}==='gripReveal'||${phase}==='grip'||${phase}==='peek'`)
   await lightOnly('Home with saved dark preference and dark OS')
   assert.equal(await evaluate(`localStorage.getItem('theme')`),'dark','forcing light preserves the saved preference')
   assert.equal(await evaluate(`${data}.scene`),'coastal','fresh homepage defaults coastal despite old ASCII preferences')
@@ -130,25 +99,32 @@ try {
   assert.equal(await evaluate(`document.querySelector('meta[name="robots"]').content`),'index,follow')
   assert.equal(await evaluate(`new URL(document.querySelector('link[rel="canonical"]').href).pathname`),'/')
   const main=await evaluate(`(()=>{const e=document.querySelector('main'),r=e.getBoundingClientRect(),s=getComputedStyle(e);return{width:r.width,x:r.x,padding:s.padding}})()`)
-  assert.deepEqual(main,{width:1440,x:0,padding:'0px'})
-  // The initial landscape sketches in while Ben keeps the existing text perch.
+  // The site's stable scrollbar gutter reserves Linux layout space even when
+  // Chrome hides the scrollbar and clientWidth still reports the outer viewport.
+  // Compare full-bleed content to the root's CSS content box, not the gutter.
+  const layoutWidth=await evaluate('parseFloat(getComputedStyle(document.documentElement).width)')
+  assert.deepEqual(main,{width:layoutWidth,x:0,padding:'0px'})
+  // The initial landscape sketches in during the approved dock welcome.
   assert.equal(await evaluate(`${data}.revealing`),'true')
-  const ink=()=>evaluate(`(()=>{const c=document.querySelector('canvas[data-phase]'),r=c.width/innerWidth,y=Math.round((innerHeight*.88-210)*r),pixels=c.getContext('2d').getImageData(0,y,c.width,Math.round(140*r)).data;let sum=0;for(let i=3;i<pixels.length;i+=4)sum+=pixels[i];return sum})()`)
+  const ink=()=>evaluate(`(()=>{const c=document.querySelector('canvas[data-phase]'),r=c.width/c.getBoundingClientRect().width,y=Math.round((innerHeight*.88-210)*r),pixels=c.getContext('2d').getImageData(0,y,c.width,Math.round(140*r)).data;let sum=0;for(let i=3;i<pixels.length;i+=4)sum+=pixels[i];return sum})()`)
   const blank=await ink();await screenshot('home-sketch-start')
   await sleep(800);const partial=await ink();await screenshot('home-sketch-drawing')
   await waitFor(`${data}.revealing==='false'`,4000)
   const complete=await ink()
   assert.ok(partial>blank&&complete>partial,'landscape gains graphite coverage rather than appearing fully on the first frame')
-  assert.equal(await evaluate(phase),'perched','drawing completes during the typography perch')
+  assert.notEqual(await evaluate(phase),'perched','Home uses the dock foreground entrance')
   await screenshot('home-coastal-perched')
-  await waitFor(`${phase}==='autonomous'`,18000)
+  const welcomePhases=new Set();const welcomeStart=Date.now()
+  while(Date.now()-welcomeStart<30000){const p=await evaluate(phase);welcomePhases.add(p);if(p==='autonomous')break;await sleep(50)}
+  assert.ok(welcomePhases.has('greet')&&welcomePhases.has('depthWalk'),'live welcome greets and walks into the world')
+  assert.equal(await evaluate(phase),'autonomous')
   await screenshot('home-coastal-landed')
   const loadable=JSON.parse(readFileSync(join(process.env.WORLD_BUILD_DIR||join(process.cwd(),'.next'),'react-loadable-manifest.json')))
   const asciiFiles=Object.entries(loadable).filter(([key])=>key.includes('SignalField')).flatMap(([,value])=>value.files)
   const resources=await evaluate(`performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname)`)
   assert.ok(asciiFiles.length>0)
   assert.equal(asciiFiles.some(f=>resources.includes('/_next/'+f)),false,'ASCII code loads only on routes that use it')
-  results.push({label:'real homepage: coastal default, typography entrance, single canvas, no pause or ASCII load, canonical metadata'})
+  results.push({label:'real homepage: coastal default, dock welcome, single canvas, no pause or ASCII load, canonical metadata'})
   // The homepage intentionally excludes the optional development controls.
   await command('Page.navigate',{url:root+'?behaviors=1'});await waitFor(ready)
   assert.equal(await evaluate(`!!document.querySelector('[aria-label="behavior review"]')`),false)
@@ -206,9 +182,10 @@ try {
   for(const [width,height] of [[320,844],[390,844],[667,400]]){
     await viewport(width,height);await command('Page.navigate',{url:root});await waitFor(ready)
     await click('scene');await click('beach scene');await waitFor(`${data}.scene==='coastal'`)
-    assert.equal(await evaluate(`document.documentElement.scrollWidth`),width)
+    const contentWidth=await evaluate('parseFloat(getComputedStyle(document.documentElement).width)')
+    assert.equal(await evaluate(`document.documentElement.scrollWidth`),Math.round(contentWidth),'no horizontal overflow beyond the reserved gutter')
     const box=await evaluate(`document.querySelector('canvas[data-phase]').getBoundingClientRect().toJSON()`)
-    assert.equal(box.width,width);assert.equal(box.height,height)
+    assert.equal(box.width,contentWidth);assert.equal(box.height,height)
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('main')).padding`),'0px')
     assert.equal(await evaluate(`!!document.querySelector('[aria-label="pause world"],[aria-label="resume world"]')`),false)
     assert.equal(await evaluate(`${data}.revealing`),'false','reduced motion shows native scenery immediately')
@@ -221,4 +198,8 @@ try {
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   writeFileSync(join(output,'home-browser-results.json'),JSON.stringify({results,errors,failures},null,2))
   console.log(JSON.stringify({checks:results.map(r=>r.label),errors,failures}))
-}finally{socket?.close();chrome.kill('SIGTERM');await sleep(300);try{rmSync(profile,{recursive:true,force:true})}catch{}}
+}catch(error){
+  console.error(error)
+  await browser.screenshot(join(output,'home-failure.png')).catch(()=>{})
+  throw error
+}finally {await browser.close()}
