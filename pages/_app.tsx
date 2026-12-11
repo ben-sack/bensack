@@ -45,7 +45,9 @@ export default function App({ Component, pageProps }: AppProps) {
         <link rel="preload" href="/X-Medium.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </Head>
 
-        <ThemeProvider disableTransitionOnChange attribute="class" value={{ dark: darkTheme.className }} forcedTheme={route === '/' || route === '/world-preview' ? 'light' : undefined}>
+      {/* Temporary light-only presentation pending a coordinated day/night design pass.
+          Keep dark tokens, artwork and saved preferences available for its return. */}
+      <ThemeProvider disableTransitionOnChange attribute="class" value={{ dark: darkTheme.className }} forcedTheme="light">
         {/* The ASCII field remains available at /archive/density and /archive/ascii. Content routes
             no longer mount its independent background animation loop. */}
         <Dock />

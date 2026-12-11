@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { useTheme } from 'next-themes'
+import { useSiteTheme } from '../../lib/useSiteTheme'
 import SEO from '../../components/SEO'
 import type { BotEffect, BotScene } from '../../components/SignalField'
 import { shuffleLetters } from '../../lib/utils'
@@ -157,7 +157,7 @@ function TimeLocation() {
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
 export default function AsciiArchive() {
-  const { resolvedTheme } = useTheme()
+  const siteTheme = useSiteTheme()
   const [effects, setEffects] = useState<BotEffect[]>([])
   const [scene,  setScene]  = useState<BotScene>('nature')
   const [mobile, setMobile]  = useState(false)
@@ -202,7 +202,7 @@ export default function AsciiArchive() {
   useEffect(() => {
     if (effectTouched) return
     setEffects(['clouds'])
-  }, [resolvedTheme, effectTouched])
+  }, [siteTheme, effectTouched])
 
   // Keyboard shortcuts (only while the playground is open):
   //   1–5  → jump straight to a zone

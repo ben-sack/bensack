@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import type { GetStaticProps } from 'next'
-import { useTheme } from 'next-themes'
+import { useSiteTheme } from '../lib/useSiteTheme'
 import SEO from '../components/SEO'
 import DocumentWorld, { settledSurface } from '../components/DocumentWorld'
 import Box from '../components/Box'
@@ -175,9 +175,9 @@ interface ProjectCardProps {
 
 function ProjectCard({ title, description, stack, href, ogImage, index = 0 }: ProjectCardProps) {
   const surfaceRef = useRef<HTMLAnchorElement & HTMLDivElement>(null)
-  const { resolvedTheme } = useTheme()
+  const siteTheme = useSiteTheme()
   const isFig = title === 'Fig'
-  const darkMode = resolvedTheme === 'dark'
+  const darkMode = siteTheme === 'dark'
   const motionProps = {
     initial:    { opacity: 0, y: 12 } as const,
     whileInView: { opacity: 1, y: 0 } as const,

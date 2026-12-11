@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useTheme } from 'next-themes'
+import { useSiteTheme } from '../lib/useSiteTheme'
 import { useColorState } from '../lib/useColor'
 import { useSoundEnabled } from '../lib/useSound'
 import { setChromeHidden } from '../lib/uiChrome'
@@ -188,7 +188,7 @@ function hash(a: number, b: number): number {
 }
 
 export default function AsciiGame() {
-  const { resolvedTheme } = useTheme()
+  const siteTheme = useSiteTheme()
   const [soundEnabled] = useSoundEnabled()
 
   const [phase, setPhaseState] = useState<Phase>('launcher')
@@ -218,7 +218,7 @@ export default function AsciiGame() {
   const colorOnRef = useRef(colorState.on)
   const colorOriginRef = useRef(colorState.origin)
 
-  useEffect(() => { darkRef.current = resolvedTheme !== 'light' }, [resolvedTheme])
+  useEffect(() => { darkRef.current = siteTheme !== 'light' }, [siteTheme])
   useEffect(() => { soundRef.current = soundEnabled }, [soundEnabled])
   useEffect(() => { speciesRef.current = speciesIndex }, [speciesIndex])
   useEffect(() => {

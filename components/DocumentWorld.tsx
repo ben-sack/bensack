@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useTheme } from 'next-themes'
+import { useSiteTheme } from '../lib/useSiteTheme'
 
 // Completion signals supplement Framer's existing entrance; they never drive it.
 export function settledSurface(element: HTMLElement | null, settled = true) {
@@ -17,12 +17,12 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const runtime = useRef<Runtime | null>(null)
-  const { resolvedTheme } = useTheme()
-  const dark = useRef(resolvedTheme === 'dark')
+  const siteTheme = useSiteTheme()
+  const dark = useRef(siteTheme === 'dark')
   useEffect(() => {
-    dark.current = resolvedTheme === 'dark'
+    dark.current = siteTheme === 'dark'
     runtime.current?.setTheme(dark.current)
-  }, [resolvedTheme])
+  }, [siteTheme])
   useEffect(() => {
     if (!ready) return
     let cancelled = false

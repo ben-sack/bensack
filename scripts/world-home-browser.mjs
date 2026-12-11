@@ -45,7 +45,7 @@ try {
   const { targetId } = await command('Target.createTarget', { url: 'about:blank' }, false)
   ;({ sessionId } = await command('Target.attachToTarget', { targetId, flatten: true }, false))
   await command('Page.enable'); await command('Runtime.enable'); await command('Network.enable')
-  await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
+  await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] })
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `
     (()=>{
       const frames=new Set(),listeners=[];
@@ -66,7 +66,12 @@ try {
         if(index>=0)listeners.splice(index,1);
         return remove.call(this,type,handler,options);
       };
-      window.__worldReview={frames,listeners};
+      window.__worldReview={frames,listeners,darkApplications:0};
+      const themeObserver=new MutationObserver(()=>{
+        const root=document.documentElement;if(!root)return;
+        if(root.classList.contains('dark')||root.style.colorScheme==='dark')window.__worldReview.darkApplications++;
+        themeObserver.disconnect();themeObserver.observe(root,{attributes:true,attributeFilter:['class','style']});
+      });themeObserver.observe(document,{subtree:true,childList:true});
     })();
   ` })
   async function evaluate(expression) {
@@ -83,6 +88,12 @@ try {
   }
   const phase = `document.querySelector('canvas[data-phase]')?.dataset.phase`
   const ready = `!!document.querySelector('canvas[data-phase]')`
+  async function lightOnly(label) {
+    assert.equal(await evaluate(`document.documentElement.style.colorScheme`),'light',label+': native controls stay light')
+    assert.equal(await evaluate(`document.documentElement.classList.contains('dark')`),false,label+': light palette')
+    assert.equal(await evaluate('window.__worldReview.darkApplications'),0,label+': no transient dark application')
+    assert.equal(await evaluate(`!!document.querySelector('[aria-label="Toggle theme"]')`),false,label+': no inactive theme control')
+  }
   const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>${JSON.stringify(text)}==='close' ? b.getAttribute('aria-controls')==='world-settings' : b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)})?.click()`)
   async function viewport(width, height) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
@@ -105,11 +116,13 @@ try {
     results.push({ label, ...value })
     return value
   }
-  await command('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('sf:playground','1');localStorage.setItem('sf:scene','city')`})
+  await command('Page.addScriptToEvaluateOnNewDocument',{source:`if(!sessionStorage.getItem('site-theme-review-seeded')){localStorage.setItem('theme','dark');sessionStorage.setItem('site-theme-review-seeded','1')}localStorage.setItem('sf:playground','1');localStorage.setItem('sf:scene','city')`})
   const data=`document.querySelector('canvas[data-phase]').dataset`
   const store=`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1'))`
   const root=base+'/'
   await viewport(1440,900);await command('Page.navigate',{url:root});await waitFor(`${phase}==='perched'`)
+  await lightOnly('Home with saved dark preference and dark OS')
+  assert.equal(await evaluate(`localStorage.getItem('theme')`),'dark','forcing light preserves the saved preference')
   assert.equal(await evaluate(`${data}.scene`),'coastal','fresh homepage defaults coastal despite old ASCII preferences')
   assert.equal(await evaluate(`document.querySelectorAll('canvas').length`),1,'no ASCII canvas under the homepage')
   assert.equal(await evaluate(`!!document.querySelector('[aria-label="pause world"],[aria-label="resume world"]')`),false,'no public pause control')
@@ -148,6 +161,9 @@ try {
   await evaluate(`document.querySelector('#footer button[aria-label="Work"]').click()`)
   await waitFor(`location.pathname==='/work'&&!document.querySelector('canvas[data-phase]')`)
   await waitFor('window.__worldReview.frames.size===0&&window.__worldReview.listeners.length===0')
+  await waitFor(`document.querySelector('[data-document-world="work"]')?.dataset.ready==='true'`)
+  await lightOnly('Work after client navigation')
+  assert.equal(await evaluate(`performance.getEntriesByType('resource').some(e=>e.name.includes('/sprite-world/graphite/atlas-dark.webp'))`),false,'Work sprites follow the forced light theme')
   await evaluate(`document.querySelector('#footer button[aria-label="Home"]').click()`)
   await waitFor(`location.pathname==='/'&&${phase}==='autonomous'`)
   assert.equal(await evaluate(`${data}.scene`),'alpine','explicit saved choices survive Home navigation')
@@ -179,6 +195,12 @@ try {
   await command('Page.navigate',{url:base+'/craft'});await waitFor(`location.pathname==='/craft'&&document.readyState==='complete'`)
   assert.equal(await evaluate(`!!document.querySelector('canvas[data-phase]')`),false)
   assert.equal(await evaluate(`!!document.querySelector('[data-document-world]')`),false,'Craft integration remains deferred')
+  await lightOnly('Craft')
+  await evaluate(`localStorage.removeItem('theme')`)
+  await command('Page.reload');await waitFor(`document.readyState==='complete'&&document.documentElement.style.colorScheme==='light'`)
+  await lightOnly('Craft with dark OS and no saved preference')
+  assert.equal(await evaluate(`localStorage.getItem('theme')`),null,'light override does not create a saved preference')
+  results.push({label:'site-wide light override: saved dark/system preferences, navigation, refresh, native controls and Work sprites; preferences retained'})
   results.push({label:'preview alias/review tools, unlisted ASCII archive and arcade/Craft preserved'})
   await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
   for(const [width,height] of [[320,844],[390,844],[667,400]]){
@@ -193,9 +215,9 @@ try {
     const still=await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`);await sleep(150)
     assert.equal(await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`),still)
     await evaluate(`localStorage.setItem('theme','dark');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'dark'}))`)
-    await sleep(120);await screenshot('home-coastal-dark-'+width)
+    await sleep(120);await lightOnly('Mobile Home with dark preference');await screenshot('home-coastal-saved-dark-'+width)
   }
-  results.push({label:'320/390px mobile and short Home, dark theme, full viewport, no pause and reduced motion'})
+  results.push({label:'320/390px mobile and short Home, forced light despite dark preference, full viewport, no pause and reduced motion'})
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   writeFileSync(join(output,'home-browser-results.json'),JSON.stringify({results,errors,failures},null,2))
   console.log(JSON.stringify({checks:results.map(r=>r.label),errors,failures}))

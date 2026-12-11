@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
-import { useTheme } from 'next-themes'
+import { useSiteTheme } from '../lib/useSiteTheme'
 import { useColorState } from '../lib/useColor'
 
 // ─── Modes ─────────────────────────────────────────────────────────────────────
@@ -805,7 +805,7 @@ export default function SignalField({
   const colorState = useColorState()
   const colorOnRef = useRef(colorState.on)
   const colorOriginRef = useRef(colorState.origin)
-  const { resolvedTheme } = useTheme()
+  const siteTheme = useSiteTheme()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => { routerRef.current = router }, [router])
@@ -814,7 +814,7 @@ export default function SignalField({
     colorOriginRef.current = colorState.origin
   }, [colorState])
   useEffect(() => setMounted(true), [])
-  useEffect(() => { isDarkRef.current = resolvedTheme === 'dark' }, [resolvedTheme])
+  useEffect(() => { isDarkRef.current = siteTheme === 'dark' }, [siteTheme])
   useEffect(() => { modeRef.current = mode }, [mode])
   useEffect(() => { effectRef.current = effect ?? [] }, [effect])
   useEffect(() => { sceneRef.current = scene ?? 'nature' }, [scene])
@@ -2810,7 +2810,7 @@ export default function SignalField({
       }
       document.body.style.cursor = ''
     }
-  }, [mounted, resolvedTheme, animate, maxFps, fullControls])
+  }, [mounted, siteTheme, animate, maxFps, fullControls])
 
   if (!mounted) return null
 

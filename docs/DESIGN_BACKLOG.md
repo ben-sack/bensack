@@ -2,6 +2,11 @@
 
 Ideas captured from design brainstorm sessions. Roughly prioritized.
 
+## Site theme
+
+- **Temporary light-only presentation** — all routes use the provider's light override, including canvas artwork and native controls. Dark tokens/assets and saved visitor preferences remain intact. The theme toggle stays hidden.
+- **Coordinated day/night design pass** — explore daytime scenery in light mode and nighttime scenery in dark mode, with approved night-sky artwork/sprites and page palettes designed together before restoring theme switching. No night artwork is implemented yet.
+
 ---
 
 ## Interactions
