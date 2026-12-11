@@ -1,7 +1,11 @@
 # Living world homepage — formerly world preview
 
+The development [preview control panel](CONTROLS.md) is now available directly at
+`/dev`: choose, play, replay, freeze, step and inspect animations without
+editing URL flags. Home and production remain unchanged.
+
 [Living Engine v2](LIVING-ENGINE-V2.md) is enabled on the homepage by default.
-Seeded review remains available at `/world-preview?autonomy=1&seed=7`.
+Seeded review remains available at `/dev?autonomy=1&seed=7`.
 
 See [the optimization audit](OPTIMIZATION.md) for current asset admission, shared
 runtime boundaries, measurements and regression results. The former content-page
@@ -23,7 +27,7 @@ timings and opt-in autonomous triggers.
 
 The [approved behavior expansion](BEHAVIORS.md) adds manual gestures, push/pull,
 object handling and fetch. Optional review controls are at
-`/world-preview?behaviors=1`; the ordinary preview stays uncluttered.
+`/dev?behaviors=1`; the ordinary preview stays uncluttered.
 
 The [inline customization controls](CUSTOMIZATION.md) now sit beneath the home
 copy, matching the minimal playground structure. Select art directly for the contextual scale/flip/delete controls. The primary UI
@@ -115,3 +119,7 @@ The core simulation retains its original 900-unit horizontal domain on wide scre
 The complete Scene Studio asset catalog, JSON import/export, advanced wind/activity UI and Work traversal remain deferred. The preview now supports direct cloud/driftwood/grass placement and removal with saved layouts; live cloud drift and actor positions are not persisted. The original editor and traversal labs remain untouched in the handoff.
 
 Physical iPhone/Android testing, touch cancellation on hardware, Safari/Firefox, and long-duration performance/heap profiling remain outstanding. The browser suite uses Chromium with emulated dimensions, not a physical mobile device. Copy remains the supplied working placeholder. Recommended next pass: approve the composition and entrance, tune mobile density/anchor alignment if needed, then extend responsive weather bounds and editor parity before considering any homepage replacement.
+
+## Dock welcome review
+
+The optional development-only entrance is documented in [DOCK-WELCOME.md](DOCK-WELCOME.md), with test results, actual asset/controller paths, production contact calibration and explicit viewport fallbacks. Home keeps its approved existing entrance until integrated visual review.

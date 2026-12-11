@@ -35,7 +35,10 @@ try{
    await advance(25)
    const stockReading=await inspect()
    assert.equal(stockReading.planner.activity,'read')
-   assert.ok(stockReading.behavior.traversal.completed>naturalEnd.behavior.traversal.completed,'stock alpine seating uses supported ascent')
+   if(naturalEnd.behavior.world.platform===stockReading.behavior.world.platform&&naturalEnd.behavior.seating){
+    assert.equal(stockReading.behavior.world.x,naturalEnd.behavior.world.x,'study on the current seat stays in place')
+    assert.equal(stockReading.behavior.traversal.completed,naturalEnd.behavior.traversal.completed,'an occupied support needs no second ascent')
+   }else assert.ok(stockReading.behavior.traversal.completed>naturalEnd.behavior.traversal.completed,'approaching stock alpine seating uses supported ascent')
    await b.screenshot(`${out}/alpine-stock-read.png`)
    results.push({scene,case:'stock supported study',state:stockReading})
   }

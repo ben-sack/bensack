@@ -25,7 +25,7 @@ export default function App({ Component, pageProps }: AppProps) {
     py: '120px',
     margin: '0 auto',
     '@mobile': { pt: '40px' },
-    ...(['/', '/world-preview', '/archive/ascii'].includes(route) ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden', '@mobile': { padding: 0 } } : {}),
+    ...(['/', '/dev', '/archive/ascii'].includes(route) ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden', '@mobile': { padding: 0 } } : {}),
     ...(route === '/play' ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden' } : {}),
     ...(route === '/work'   ? { maxWidth: 720 } : {}),
     ...(route === '/genart' ? { maxWidth: 900, py: '40px' } : {}),

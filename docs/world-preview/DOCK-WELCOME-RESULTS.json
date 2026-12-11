@@ -1,0 +1,185 @@
+{
+  "status": "review only; not deployed; default unchanged",
+  "integrity": "OK: 5 files verified",
+  "deterministicTests": {
+    "baseline": 153,
+    "final": 162,
+    "failed": 0
+  },
+  "typeScript": "passed",
+  "productionBuild": "passed; 29 pages",
+  "browser": {
+    "entranceCases": 31,
+    "faultCases": 8,
+    "errors": [],
+    "assetFailures": []
+  },
+  "tuning": {
+    "speedCssPxPerSecond": 48,
+    "foregroundMultiplier": 1.15,
+    "contactCssPx": 28,
+    "climbAndSettleSeconds": 2.57,
+    "greetingSeconds": 4.36,
+    "groundSettleSeconds": 0.22,
+    "groundApproachSpeedCssPxPerSecond": 48
+  },
+  "completions": [
+    {
+      "scene": "coastal",
+      "direction": -1,
+      "length": 91.67878707749138,
+      "duration": 1.9099747307810704,
+      "velocityRange": [
+        47.99999999999719,
+        48.000000000000405
+      ],
+      "handoffs": 1,
+      "normalScale": 0.5,
+      "remainingWag": 1.4416666666666704
+    },
+    {
+      "scene": "coastal",
+      "direction": 1,
+      "length": 91.67878707749138,
+      "duration": 1.9099747307810704,
+      "velocityRange": [
+        47.99999999999719,
+        48.000000000000405
+      ],
+      "handoffs": 1,
+      "normalScale": 0.5,
+      "remainingWag": 1.4750000000000036
+    },
+    {
+      "scene": "alpine",
+      "direction": -1,
+      "length": 72.45892985305758,
+      "duration": 1.5095610386053664,
+      "velocityRange": [
+        47.999999999996675,
+        48.00000000000174
+      ],
+      "handoffs": 1,
+      "normalScale": 0.5,
+      "remainingWag": 1.4666666666666703
+    },
+    {
+      "scene": "alpine",
+      "direction": 1,
+      "length": 91.67878707749138,
+      "duration": 1.9099747307810704,
+      "velocityRange": [
+        47.99999999999719,
+        48.000000000000405
+      ],
+      "handoffs": 1,
+      "normalScale": 0.5,
+      "remainingWag": 1.4666666666666703
+    }
+  ],
+  "viewports": [
+    {
+      "sizeAndDpr": [
+        981,
+        1098,
+        1.8
+      ],
+      "reason": "completed",
+      "pet": true
+    },
+    {
+      "sizeAndDpr": [
+        1250,
+        630,
+        1
+      ],
+      "reason": "completed",
+      "pet": true
+    },
+    {
+      "sizeAndDpr": [
+        390,
+        700,
+        2
+      ],
+      "reason": "completed without pet: Andy not on the certified corridor",
+      "pet": false
+    },
+    {
+      "sizeAndDpr": [
+        1400,
+        520,
+        1
+      ],
+      "reason": "foreground gap outside safe range (6\u201390 CSS px)",
+      "pet": false
+    },
+    {
+      "sizeAndDpr": [
+        800,
+        360,
+        1
+      ],
+      "reason": "foreground gap outside safe range (6\u201390 CSS px)",
+      "pet": false
+    },
+    {
+      "sizeAndDpr": [
+        320,
+        700,
+        1
+      ],
+      "reason": "completed",
+      "pet": true
+    },
+    {
+      "sizeAndDpr": [
+        374,
+        700,
+        1
+      ],
+      "reason": "completed",
+      "pet": true
+    },
+    {
+      "sizeAndDpr": [
+        667,
+        700,
+        1
+      ],
+      "reason": "completed",
+      "pet": true
+    }
+  ],
+  "evidence": ".screenshots/world-preview/dock-welcome/",
+  "regressionCorrection": "Baseline-proven living traversal test now admits an in-place study on an already occupied support, without requiring a second ascent.",
+  "reportedFailureRepair": {
+    "actualViewport": [
+      981,
+      1098,
+      1.8
+    ],
+    "previouslyVisitedSession": "plays without changing the Home claim",
+    "distantLiveCompanion": "native ground navigation and native companion turn; no review fixture reset",
+    "velocity": [
+      48,
+      48
+    ],
+    "errors": [],
+    "failures": [],
+    "previewUi": "Unified World preview controls at /world-preview without flags; readable inspector replaces the temporary Replay button and raw debug box."
+  },
+  "previewControls": {
+    "playableTakes": 27,
+    "tests": 164,
+    "fixedStepSeconds": 0.008333333333333333,
+    "rates": [
+      1,
+      0.5,
+      0.25
+    ],
+    "defaultUrl": "/world-preview",
+    "productionEnabled": false,
+    "savedSceneryPreserved": true
+  }
+}

@@ -2,7 +2,7 @@
 
 Personal portfolio site built with Next.js. The coastal Graphite world is the homepage, alongside resume/work content and generative art under `craft/`. The original ASCII playground is preserved at `/archive/ascii`.
 
-The homepage and `/world-preview` share one implementation. Coastal is the default, saved world choices remain valid, and optional behavior review tools stay on `/world-preview?behaviors=1`. The homepage has no pause button. See [homepage integration and archive notes](docs/world-preview/HOMEPAGE.md).
+The homepage and `/dev` share one implementation. Coastal is the default, saved world choices remain valid, and optional behavior review tools stay on `/dev?behaviors=1`. The homepage has no pause button. See [homepage integration and archive notes](docs/world-preview/HOMEPAGE.md).
 
 ## Stack
 

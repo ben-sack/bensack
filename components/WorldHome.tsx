@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
 import dynamic from 'next/dynamic'
 import type { BehaviorStatus } from './WorldBehaviorReview'
+import type { PreviewOverview } from './WorldPreviewControls'
 import SEO from './SEO'
 import styles from './WorldPreview.module.css'
 import WorldEditorToolbar, { WorldIcon } from './WorldEditorToolbar'
@@ -12,12 +13,12 @@ import { worldFeatures } from '../lib/world/traversal-config.mjs'
 
 const WorldBehaviorReview=dynamic(()=>import('./WorldBehaviorReview'),{ssr:false})
 const WorldTraversalReview=dynamic(()=>import('./WorldTraversalReview'),{ssr:false})
-const WorldAutonomyReview=dynamic(()=>import('./WorldAutonomyReview'),{ssr:false})
+const WorldPreviewControls=dynamic(()=>import('./WorldPreviewControls'),{ssr:false})
 
 // Working copy: kept separate from the entrance and easy to revise.
 const COPY = { name: 'ben sack.', role: 'engineer at', ending: 'usually making', perch: 'something.' }
 type WorldObject = { id: string; kind: string; size: number; mirror: boolean }
-type WorldStatus = { ready?: boolean; paused?: boolean; scene?: string; destination?: string; selected?: WorldObject; notice?: string; error?: string; behavior?: BehaviorStatus }
+type WorldStatus = { ready?: boolean; paused?: boolean; scene?: string; destination?: string; selected?: WorldObject; notice?: string; error?: string; behavior?: BehaviorStatus; phase?: string; preview?: PreviewOverview }
 type Runtime = {
   requestAction: (name: string, options?: Record<string, unknown>) => Promise<boolean>
   spawnProp: (kind: string) => Promise<boolean>
@@ -67,13 +68,12 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   useWorldAmbience(status)
   const [controls, setControls] = useState(false)
   const [scenesOpen, setScenesOpen] = useState(false)
-  const [review, setReview] = useState(false)
-  const [traversalReview,setTraversalReview]=useState(false)
-  const [autonomyReview,setAutonomyReview]=useState(false)
-  const [reviewRock, setReviewRock] = useState<string>()
-  useEffect(()=>{setReview(new URLSearchParams(window.location.search).get('behaviors')==='1'&&preview)},[preview])
-  useEffect(()=>{setAutonomyReview(process.env.NODE_ENV!=='production'&&preview&&new URLSearchParams(window.location.search).get('autonomy')==='1')},[preview])
-  useEffect(()=>{const q=new URLSearchParams(window.location.search);setTraversalReview((q.get('traversal')==='1'||q.get('supported')==='1')&&preview)},[preview])
+  const [studio,setStudio]=useState(false)
+  const [legacyReview,setLegacyReview]=useState({behavior:false,traversal:false,supported:false})
+  const [legacyRock,setLegacyRock]=useState<string>()
+  useEffect(()=>{if(process.env.NODE_ENV==='production'&&preview){const q=new URLSearchParams(window.location.search);setLegacyReview({behavior:q.get('behaviors')==='1',traversal:q.get('traversal')==='1'||q.get('supported')==='1',supported:q.get('supported')==='1'})}},[preview])
+  const [reviewRestart,setReviewRestart]=useState<{seed?:number;revision:number}>({revision:0})
+  useEffect(()=>{setStudio(process.env.NODE_ENV!=='production'&&preview)},[preview])
   const selected = status.selected
   const additions = SCENE_ADDITIONS[status.destination || status.scene || 'coastal']
 
@@ -84,10 +84,11 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
       if (cancelled || !canvas.current || !perch.current) return
       runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, perchElement: perch.current, dark: dark.current,
         ...features,
+        ...(features.previewStudio&&reviewRestart.seed!==undefined?{livingSeed:reviewRestart.seed,welcomeAutoplay:false}:{}),
         getEditorAvoidRects: () => [intro.current?.querySelector('header')?.getBoundingClientRect(), intro.current?.querySelector('p')?.getBoundingClientRect(), customize.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect()].filter(Boolean),
         onStatus: (next: WorldStatus) => {
           if (canvas.current?.dataset.editing === 'true' && !next.selected && selection.current?.contains(document.activeElement)) canvas.current?.focus({ preventScroll: true })
-          if(next.selected?.kind==='boulder')setReviewRock(next.selected.id)
+          if(next.selected?.kind==='boulder')setLegacyRock(next.selected.id)
           setStatus(next)
         } })
     }).catch(error => {
@@ -97,7 +98,7 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
       }
     })
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null }
-  }, [])
+  }, [reviewRestart.revision])
 
   useEffect(() => {
     dark.current = worldTheme === 'dark'
@@ -111,12 +112,12 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   useEffect(() => { runtime.current?.reflowEditor() }, [controls, status.ready])
 
   return <>
-    <SEO description="Engineer. Maker. Venice." canonicalPath="/" noIndex={preview} />
-    {autonomyReview&&<WorldAutonomyReview runtime={runtime} />}
-    {review && <WorldBehaviorReview runtime={runtime} status={status.behavior} paused={status.paused} selected={status.selected?.id || reviewRock}>
-      {traversalReview&&<WorldTraversalReview embedded runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('supported')==='1'} />}
+    <SEO title={preview?'Dev':undefined} description="Engineer. Maker. Venice." canonicalPath="/" noIndex={preview} />
+    {studio&&<WorldPreviewControls runtime={runtime} status={status} onRestart={seed=>{setControls(false);setStatus({ready:false,scene:status.scene});setReviewRestart(prior=>({seed,revision:prior.revision+1}))}} />}
+    {legacyReview.behavior&&<WorldBehaviorReview runtime={runtime} status={status.behavior} paused={status.paused} selected={selected?.id||legacyRock}>
+      {legacyReview.traversal&&<WorldTraversalReview embedded runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={legacyReview.supported}/>}
     </WorldBehaviorReview>}
-    {traversalReview&&!review && <WorldTraversalReview runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('supported')==='1'} />}
+    {legacyReview.traversal&&!legacyReview.behavior&&<WorldTraversalReview runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={legacyReview.supported}/>}
     <div className={styles.world}>
       <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
       <p id="world-edit-help" className="vh" hidden={!controls}>Press Enter to select the next scene object, or Shift and Enter for the previous one. Arrow keys move the selection. Delete removes it. Escape deselects.</p>
@@ -146,7 +147,7 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
           <div className={styles.toggleRow}>
             <span className={styles.rowLabel} aria-hidden="true">↳</span>
             <button ref={trigger} className={styles.toggle} type="button" aria-expanded={controls} aria-controls="world-settings" onClick={() => setControls(value => !value)}>customize world</button>
-            {preview && <button className={styles.pause} type="button" aria-label={status.paused ? 'resume world' : 'pause world'} title={status.paused ? 'resume world' : 'pause world'} onClick={() => runtime.current?.setPaused(!status.paused)}><WorldIcon name={status.paused ? 'play' : 'pause'} /></button>}
+            {preview && !studio && <button className={styles.pause} type="button" aria-label={status.paused ? 'resume world' : 'pause world'} title={status.paused ? 'resume world' : 'pause world'} onClick={() => runtime.current?.setPaused(!status.paused)}><WorldIcon name={status.paused ? 'play' : 'pause'} /></button>}
           </div>
           {controls && <div id="world-settings" className={styles.editorRows}>
             <div className={styles.controlRow} role="group" aria-label="landscape">

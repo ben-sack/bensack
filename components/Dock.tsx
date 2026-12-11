@@ -498,6 +498,7 @@ export default function Dock() {
   return (
     <Box
       id="footer"
+      data-world-dock
       as="footer"
       css={{
         display: 'flex',

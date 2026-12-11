@@ -160,8 +160,10 @@ test('Home enables Living Engine v2 by default while review seeds remain preview
  const preview=worldFeatures(true,'?autonomy=1&seed=7')
  assert.equal(preview.livingV2,true);assert.equal(preview.homeTraversal,false)
  assert.equal(preview.traversal,true);assert.equal(preview.supportedTraversal,true);assert.equal(preview.livingSeed,7)
- assert.equal(worldFeatures(true).livingV2,false);assert.equal(worldFeatures(true).traversal,false)
- assert.equal(worldFeatures(true,'?traversal=1').supportedTraversal,false)
+ const studio=worldFeatures(true)
+ assert.equal(studio.previewStudio,true);assert.equal(studio.livingV2,true);assert.equal(studio.traversal,true);assert.equal(studio.supportedTraversal,true)
+ assert.equal(studio.welcomeAutoplay,false);assert.equal(studio.previewAutonomy,false)
+ assert.equal(worldFeatures(true,'?traversal=1').supportedTraversal,true)
  assert.equal(worldFeatures(true,'?supported=1').supportedTraversal,true)
 })
 test('normal Alpine support reuses calibrated contacts without resizing or mutating scenery',()=>{
