@@ -11,7 +11,7 @@ try{
  await command('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
   window.__homeClips={};const draw=CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage=function(im,...args){const src=im?.src||'',kind=src.includes('/mantle-up/')?'up':src.includes('/mantle-down/')?'down':null;
-   if(src.includes('/graphite/')){const t=this.getTransform();window.__homeHuman={x:t.e/2-innerWidth/2+450,y:t.f/2-(innerHeight*.88-490)}}
+   if(src.includes('/graphite/')){const t=this.getTransform(),r=this.canvas.getBoundingClientRect();window.__homeHuman={x:t.e/2-r.width/2+450,y:t.f/2-(r.height*.88-490)}}
    if(kind){const dir=this.getTransform().a<0?-1:1,key=kind+'-'+dir;(__homeClips[key]??=new Set()).add(args[0]+':'+args[1])}
    return draw.call(this,im,...args)};
  })()`})
@@ -28,7 +28,7 @@ try{
  assert.ok(b.requests.some(url=>url.includes('/sprite-world/mantle-up/atlas.png')))
  assert.ok(b.requests.some(url=>url.includes('/sprite-world/mantle-down/atlas.png')))
  for(const x of [860,500]){
-  const point=await evaluate(`({x:innerWidth/2-450+${x},y:innerHeight*.88+12})`)
+  const point=await evaluate(`(()=>{const r=${canvas}.getBoundingClientRect();return {x:r.x+r.width/2-450+${x},y:r.y+r.height*.88+12}})()`)
   for(const type of ['mousePressed','mouseReleased'])await command('Input.dispatchMouseEvent',{type,button:'left',clickCount:1,...point})
   const dir=x===860?1:-1
   await waitFor(`window.__homeHuman&&__homeHuman.x${dir>0?'>840':'<510'}&&Math.abs(__homeHuman.y-490)<.1&&${data}.traversing!=='true'`,20000)
