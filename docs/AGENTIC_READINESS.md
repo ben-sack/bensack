@@ -62,7 +62,7 @@ no longer responded after the suite finished, confirming shutdown.
 | Script syntax + current documentation links | Pass |
 | Application/runtime/artwork diff | None; all original artwork/vendor integrity tests pass |
 | Validation-generated tracked files | None; fresh verification Git status clean |
-| Real Linux/Actions execution | Not run on this macOS host; configured for the eventual reviewed PR |
+| Real Linux/Actions execution | Passed on Ubuntu/Node 22.23.5 in PR #3 after the approved release follow-up; see below |
 | Physical-device/audio quality and authenticated provider switching | Not certified; manual/account-specific follow-up |
 
 - Portable production smoke: Home, Work, live Home ground passages passed with
@@ -77,8 +77,8 @@ no longer responded after the suite finished, confirming shutdown.
 
 ## Remaining limits and release boundary
 
-This local host is macOS. Linux executable discovery is unit-tested, and Ubuntu CI
-is configured, but a real Linux browser/Actions run has not been executed here.
+This local host is macOS. Linux executable discovery is unit-tested, and the real
+Ubuntu workflow subsequently passed during the approved merge follow-up.
 OpenAI/Anthropic login and paid model requests were not made. The documented switch
 procedure uses the installed CLI's provider catalog; account availability and context
 limits vary. Windows is not a validated platform. Forced OS kills/power loss cannot
@@ -93,3 +93,16 @@ was bundled into this pass.
 
 No remote push, merge, deployment, feature promotion or visual design approval is
 authorized by this request. Review the local branch and approve publishing separately.
+
+## Approved merge follow-up
+
+The user subsequently authorized merging this pass. [PR #3](https://github.com/ben-sack/bensack/pull/3)
+merged as `15e6d1d` after [Linux CI run 39](https://github.com/ben-sack/bensack/actions/runs/48743862286)
+passed all 156 tests, the optimized build and all three production browser suites.
+Initial Linux runs exposed classic/stable scrollbar-gutter assumptions in the old
+macOS layout checks and a Chromium profile shutdown race. The harness now measures
+the root CSS content box, keeps strict layout/overflow checks, requests graceful
+browser shutdown before profile removal, and captures the original assertion on
+failure. No application, artwork, vendor hash or approved fixture changed.
+The same fixes also pass the macOS production browser suite. The branch cleanup
+and preserved parallel work are recorded in [BRANCH_AUDIT.md](BRANCH_AUDIT.md).

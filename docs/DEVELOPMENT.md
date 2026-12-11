@@ -56,8 +56,9 @@ CHROME_NO_SANDBOX=1 npm run test:browser
 ```
 
 No sandbox-disable flag is added by default. CI discovers the Chrome installation
-on GitHub's Ubuntu runner through `PATH`. A Linux runtime is not available
-in this local macOS session; CI execution after approval remains the Linux proof.
+on GitHub's Ubuntu runner through `PATH`. Linux CI passed during PR #3, including
+the complete unit/integrity suite, build and production browser checks. Browser
+layout assertions account for the site's reserved stable scrollbar gutter.
 
 Logs, JSON status/timings and captures are ignored outputs beneath
 `.screenshots/world-preview/runs/<timestamp>/`. `WORLD_ARTIFACT_DIR` overrides the
