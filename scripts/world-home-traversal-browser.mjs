@@ -30,7 +30,7 @@ try{
   const point=await evaluate(`({x:innerWidth/2-450+${x},y:innerHeight*.88+12})`)
   for(const type of ['mousePressed','mouseReleased'])await command('Input.dispatchMouseEvent',{type,button:'left',clickCount:1,...point})
   const dir=x===860?1:-1
-  await waitFor(`window.__homeHuman&&__homeHuman.x${dir>0?'>840':'<510'}&&Math.abs(__homeHuman.y-490)<.1&&${data}.traversing==='false'`,20000)
+  await waitFor(`window.__homeHuman&&__homeHuman.x${dir>0?'>840':'<510'}&&Math.abs(__homeHuman.y-490)<.1&&${data}.traversing!=='true'`,20000)
   await b.screenshot(join(out,'normal-alpine-'+dir+'.png'))
  }
  assert.deepEqual(await evaluate(`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1')).scenes`),original,'normal scenery sizes/positions and saved scenes unchanged')
