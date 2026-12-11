@@ -77,6 +77,7 @@ node scripts/work-entrance-browser.mjs http://127.0.0.1:3000   # Work divider en
 node scripts/world-depth-browser.mjs http://127.0.0.1:3000
 node scripts/world-reading-exit-browser.mjs http://127.0.0.1:3000
 node scripts/world-stock-driftwood-browser.mjs http://127.0.0.1:3000
+node scripts/world-sketch-cadence-browser.mjs http://127.0.0.1:3000 --realtime=30
 ```
 
 The unified animation workspace is at `/dev` in development, without URL flags;

@@ -22,7 +22,7 @@ existing sound preference/user gesture boundary to `lib/world/ambience.mjs`.
 | `lib/world/living-planner.mjs` | Utility intentions, motivations, bounded history/cooldowns | Ordinary autonomous decisions, persistence and contextual eligibility |
 | `lib/world/ground-navigation.mjs`, `depth-route.mjs` | Destination routing and incidental ground passages | Route feasibility; driftwood stays behind the actor's paint layer |
 | `lib/world/physics-adapter.mjs`, `traversal-world.mjs`, `supported-traversal.mjs` | Original physics boundary, traversal ownership and calibrated contacts | Movement/admission; never move roots in a policy or renderer |
-| `lib/world/seating.mjs`, `quiet-activities.mjs`, `reading-cadence.mjs` | Seat lifecycle and approved quiet activities | Coherent entry/exit and variable seated reading, using the same clock |
+| `lib/world/seating.mjs`, `quiet-activities.mjs`, `reading-cadence.mjs`, `sketch-cadence.mjs` | Seat lifecycle and approved quiet activities | Coherent entry/exit and variable seated reading/sketching, using the same clock |
 | `lib/world/behavior-world.mjs`, `behavior/` | Exclusive action ownership, expression, handling, manipulation, fetch, dog bow policy | Short/special actions and their existing cancellation rules |
 | `lib/world/scheduler.mjs`, `assets.mjs` | One scheduler boundary, per-instance resources and lazy decode | Lifecycle/performance work without extra loops or global caches |
 | `scene-config.mjs`, `scene-objects.mjs`, `projection.mjs`, `coastal.mjs` | Persistent scene compatibility, presets, geometry and coastal rendering | Environment edits preserving art/contact registration |
@@ -33,6 +33,15 @@ human movement owner. Seating/traversal may adapt physics, but canonical collide
 are restored before other subsystems inspect them. The depth route does not write
 actor positions or saved layouts. Rendering reads simulation state; it does not
 advance decisions, consume cadence randomness or schedule animation.
+
+`createQuietActivities` holds at most one seated cadence (read or sketch). It is
+created when admission succeeds and is kept for an in-place change to the same study.
+Put-away, cancellation or another activity discards it. Only the world step's `tick`
+advances it, and only while its own activity owns playback. The quiet renderer's own
+`selection` override paints its frame. `snapshot()` remains reading-only for
+existing consumers. `sketchSnapshot()`/`inspect()` feed development inspection
+(`inspectAutonomy().sketching`). `document-world.mjs` uses `readingRenderer` directly
+and keeps its looping clips.
 
 Ben uses persistent, irregular quiet intentions. Andy retains independent behavior;
 shared pet/fetch opportunities must respect both characters' protected activity.
