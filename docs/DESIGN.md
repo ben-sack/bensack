@@ -85,3 +85,17 @@ front of the final letters. No platforms, underlines or layout changes were adde
 Vertical traversal between titles is deliberately absent. The user will design
 that interaction before it is implemented. See
 [implementation evidence](world-preview/WORK-TYPOGRAPHY.md).
+
+## Approved first-visit welcome and retained Home
+
+On 2026-12-12 the first-visit Home sequence was approved for production as is.
+The landscape reveal completes with both characters hidden, then holds for 0.6 s.
+Andy runs in from beyond the left edge on her native trot/walk, and settles where
+Ben's certified dock corridor lands him on the side she faces. After a 0.8 s
+pause, the unchanged approved dock welcome plays, Ben pets Andy, and ordinary
+life resumes once. It plays once per tab session. Reduced motion shows a still
+scene. Andy's run is long on wide desktops (about 8 s at her approved
+≈86 px/s trot), and this was accepted. No new art or speed scaling.
+Returning to Home shows the existing, retained scene without replaying the
+reveal or the welcome. Roll back with `HOME_WELCOME_PRODUCTION=false`. See
+[implementation evidence](world-preview/HOME-WELCOME.md).

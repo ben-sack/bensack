@@ -89,7 +89,7 @@ try {
   const data=`document.querySelector('canvas[data-phase]').dataset`
   const store=`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1'))`
   const root=base+'/'
-  await viewport(1440,900);await command('Page.navigate',{url:root});await waitFor(`${phase}==='gripReveal'||${phase}==='grip'||${phase}==='peek'`)
+  await viewport(1440,900);await command('Page.navigate',{url:root});await waitFor(`${phase}==='revealingScene'`)
   await lightOnly('Home with saved dark preference and dark OS')
   assert.equal(await evaluate(`localStorage.getItem('theme')`),'dark','forcing light preserves the saved preference')
   assert.equal(await evaluate(`${data}.scene`),'coastal','fresh homepage defaults coastal despite old ASCII preferences')
@@ -104,7 +104,7 @@ try {
   // Compare full-bleed content to the root's CSS content box, not the gutter.
   const layoutWidth=await evaluate('parseFloat(getComputedStyle(document.documentElement).width)')
   assert.deepEqual(main,{width:layoutWidth,x:0,padding:'0px'})
-  // The initial landscape sketches in during the approved dock welcome.
+  // The landscape sketches in first; the approved first-visit welcome then follows.
   assert.equal(await evaluate(`${data}.revealing`),'true')
   const ink=()=>evaluate(`(()=>{const c=document.querySelector('canvas[data-phase]'),r=c.width/c.getBoundingClientRect().width,y=Math.round((innerHeight*.88-210)*r),pixels=c.getContext('2d').getImageData(0,y,c.width,Math.round(140*r)).data;let sum=0;for(let i=3;i<pixels.length;i+=4)sum+=pixels[i];return sum})()`)
   const blank=await ink();await screenshot('home-sketch-start')
@@ -112,11 +112,11 @@ try {
   await waitFor(`${data}.revealing==='false'`,4000)
   const complete=await ink()
   assert.ok(partial>blank&&complete>partial,'landscape gains graphite coverage rather than appearing fully on the first frame')
-  assert.notEqual(await evaluate(phase),'perched','Home uses the dock foreground entrance')
+  assert.notEqual(await evaluate(phase),'perched','Home uses the first-visit welcome')
   await screenshot('home-coastal-perched')
   const welcomePhases=new Set();const welcomeStart=Date.now()
-  while(Date.now()-welcomeStart<30000){const p=await evaluate(phase);welcomePhases.add(p);if(p==='autonomous')break;await sleep(50)}
-  assert.ok(welcomePhases.has('greet')&&welcomePhases.has('depthWalk'),'live welcome greets and walks into the world')
+  while(Date.now()-welcomeStart<60000){const p=await evaluate(phase);welcomePhases.add(p);if(p==='autonomous')break;await sleep(50)}
+  assert.ok(['environmentHold','andyEntering','preBenHold','greet','depthWalk'].every(p=>welcomePhases.has(p)),'live welcome: hold, Andy arrives, then Ben greets and walks into the world: '+[...welcomePhases].join(' → '))
   assert.equal(await evaluate(phase),'autonomous')
   await screenshot('home-coastal-landed')
   const loadable=JSON.parse(readFileSync(join(process.env.WORLD_BUILD_DIR||join(process.cwd(),'.next'),'react-loadable-manifest.json')))
@@ -124,7 +124,7 @@ try {
   const resources=await evaluate(`performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname)`)
   assert.ok(asciiFiles.length>0)
   assert.equal(asciiFiles.some(f=>resources.includes('/_next/'+f)),false,'ASCII code loads only on routes that use it')
-  results.push({label:'real homepage: coastal default, dock welcome, single canvas, no pause or ASCII load, canonical metadata'})
+  results.push({label:'real homepage: coastal default, first-visit welcome, single canvas, no pause or ASCII load, canonical metadata'})
   // The homepage intentionally excludes the optional development controls.
   await command('Page.navigate',{url:root+'?behaviors=1'});await waitFor(ready)
   assert.equal(await evaluate(`!!document.querySelector('[aria-label="behavior review"]')`),false)

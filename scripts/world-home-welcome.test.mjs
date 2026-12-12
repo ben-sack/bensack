@@ -139,11 +139,11 @@ test('review modes: Andy-only keeps Ben visible; reveal-only hides both and rele
  assert.ok(at('andyEntering')-at('environmentHold')>=1.2-1e-9);assert.ok(at('gripReveal')-at('preBenHold')>=1.6-1e-9)
 })
 
-test('the sequence is one scheduler-stepped controller and the review gate keeps production on the approved dock welcome',()=>{
+test('the sequence is one scheduler-stepped controller with an approved, reversible production switch',()=>{
  const code=source('lib/world/home-welcome.mjs')
  assert.doesNotMatch(code,/setTimeout|setInterval|requestAnimationFrame|performance\.now|Date\.now/,'no independent timers or loops')
- assert.equal(HOME_WELCOME_PRODUCTION,false,'not promoted without visual approval')
- assert.equal(homeWelcomeEnabled('production'),false);assert.equal(homeWelcomeEnabled('development'),true);assert.equal(homeWelcomeEnabled('production',true),true)
+ assert.equal(HOME_WELCOME_PRODUCTION,true,'approved for production on 2026-12-12')
+ assert.equal(homeWelcomeEnabled('production'),true);assert.equal(homeWelcomeEnabled('development'),true);assert.equal(homeWelcomeEnabled('production',false),false,'one-flag rollback')
  assert.equal(worldFeatures(true,'').homeWelcome,false,'/dev boots without autoplay; replay is explicit')
  const runtime=source('lib/world/runtime.mjs')
  assert.equal((runtime.match(/scheduler\(\{/g)||[]).length,1,'one Home scheduler')

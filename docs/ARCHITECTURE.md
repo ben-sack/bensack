@@ -84,7 +84,7 @@ Detailed rationale: [optimization](world-preview/OPTIMIZATION.md),
 [audio](world-ambience.md). Historical reports are not current release manifests.
 
 `dock-entrance.mjs` owns the transient foreground presentation on Home, with the
-existing session claim and safe geometry fallback. `home-welcome.mjs` (review-gated)
+existing session claim and safe geometry fallback. `home-welcome.mjs` (production switch `HOME_WELCOME_PRODUCTION`)
 sequences the first visit around it: actual reveal completion, a hold, Andy's
 native arrival from beyond the left edge, then the unchanged dock entrance via its
 `canBegin` gate. It owns the session claim and releases exactly once.

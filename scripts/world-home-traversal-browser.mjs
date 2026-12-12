@@ -16,7 +16,8 @@ try{
    return draw.call(this,im,...args)};
  })()`})
  await command('Page.navigate',{url:base+'/'})
- await waitFor(`${canvas}&&${data}.phase==='autonomous'`)
+ // Allow for the complete first-visit welcome before ordinary life begins.
+ await waitFor(`${canvas}&&${data}.phase==='autonomous'`,60000)
  assert.equal(await evaluate(`${data}.scene`),'coastal','normal default scenery retained')
  assert.equal(await evaluate(`!!document.querySelector('[aria-label="traversal review"],[aria-label="behavior review"]')`),false)
  assert.equal(await evaluate(`'__worldPreview' in ${canvas}`),false)

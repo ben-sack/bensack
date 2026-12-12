@@ -87,15 +87,15 @@ try{
  writeFileSync(join(out,label+'.json'),JSON.stringify(result,null,2))
  console.log(JSON.stringify(result,null,2))
  if(strict){
-  // Leaving before the approved production dock welcome claims the session keeps
-  // it for the return; leaving after it began does not replay it.
+  // The first-visit welcome claims the session when it begins; leaving during
+  // it ends ownership and the return shows an established, autonomous scene.
+  const phaseNow=`document.querySelector('canvas[data-world-audio-interaction]')?.dataset.phase`
   await page(`sessionStorage.clear()`);await b.reload()
-  await b.waitFor(`document.querySelector('canvas[data-world-audio-interaction]')?.dataset.phase==='waitingForDock'`,30000)
-  await go('Work');await sleep(500);await go('Home')
-  await b.waitFor(`['gripReveal','grip','peek'].includes(document.querySelector('canvas[data-world-audio-interaction]').dataset.phase)`,20000)
-  await go('Work');await sleep(300);await go('Home');await sleep(1500)
-  assert.equal(await page(`document.querySelector('canvas[data-world-audio-interaction]').dataset.phase`),'autonomous','a begun welcome is not replayed')
-  result.unclaimedWelcomeKept=true
+  await b.waitFor(`${phaseNow}==='andyEntering'`,30000)
+  await go('Work');await sleep(500);await go('Home');await sleep(1500)
+  assert.equal(await page(phaseNow),'autonomous','a begun welcome is not replayed')
+  assert.equal(await page(`document.querySelector('canvas[data-world-audio-interaction]').dataset.revealing`),'false','no reveal replay on return')
+  result.begunWelcomeConsumed=true
   assert.deepEqual(b.errors,[]);assert.deepEqual(b.failures,[])
   for(const r of [result.work,result.craft,...result.cycles]){
    assert.equal(r.homeDrawsWhileAway,0,'Home must not draw while another route is active')

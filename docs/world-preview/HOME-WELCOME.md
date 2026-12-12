@@ -1,11 +1,11 @@
 # Retained Home and first-visit welcome
 
 Branch `codex/home-persistence-welcome`, based on `bae0cf3` (origin/main,
-2026-12-11). **Review only.** Home retention is implemented for every build; the
-expanded first-visit welcome runs on development Home and `/dev` only, behind
-`HOME_WELCOME_PRODUCTION = false` in `lib/world/traversal-config.mjs`. Production
-Home keeps the approved dock welcome until the choreography is visually approved.
-Nothing is merged, pushed or deployed.
+2026-12-11). **Approved and released on 2026-12-12.** The user approved the
+sequence as is and authorized main merge, push and deployment.
+`HOME_WELCOME_PRODUCTION = true` in `lib/world/traversal-config.mjs`; set it to
+`false` to roll production Home back to the dock welcome alone. Retention has
+no flag. The review below records the pre-release state.
 
 ## Part A: baseline audit
 
