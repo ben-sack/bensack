@@ -58,7 +58,7 @@ try{
   }
   if(!ready)throw Error('Production server did not become ready within 30 seconds')
   report.base=base
-  for(const [file,extra] of [['world-home-browser.mjs',[]],['work-world-browser.mjs',['--production']],['world-home-traversal-browser.mjs',[]]]){
+  for(const [file,extra] of [['world-home-browser.mjs',[]],['work-world-browser.mjs',['--production']],['world-home-traversal-browser.mjs',[]],['world-home-retention-browser.mjs',['retained','--assert']]]){
     if(interrupted)break
     await check(join(root,'scripts',file),[base,...extra],file.replace('.mjs',''))
   }

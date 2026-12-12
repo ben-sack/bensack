@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
 import dynamic from 'next/dynamic'
 import type { BehaviorStatus } from './WorldBehaviorReview'
@@ -37,7 +37,20 @@ type Runtime = {
   addObject: (kind: string) => void
   removeObject: (id: string) => void
   dispose: () => void
+  suspend?: () => boolean
+  resume?: () => boolean
+  memento?: () => HomeMemento | null
 }
+type HomeMemento = { scene: string; ben: { x: number; facing: number }; andy: { x: number; facing: number } }
+// Per-document Home memory for a runtime rebuilt after bounded eviction: an
+// established scene does not replay its reveal; actors keep their last places.
+const homeMemory: { established: boolean; memento: HomeMemento | null } = { established: false, memento: null }
+// Browser-safe layout effect (the page is statically rendered).
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+// Audio follows the visible Home only. Unmounting releases the world-audio
+// registration exactly as leaving the route did before Home was retained.
+function HomeAmbience({ status }: { status: WorldStatus }) { useWorldAmbience(status); return null }
 
 function TimeLocation() {
   const [time, setTime] = useState('')
@@ -52,7 +65,7 @@ function TimeLocation() {
   return <header className={styles.meta}><time>{time}</time><span aria-hidden="true">·</span><span>venice, california</span></header>
 }
 
-export default function WorldHome({ preview = false }: { preview?: boolean }) {
+export default function WorldHome({ preview = false, active = true }: { preview?: boolean; active?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const nameTag = useRef<HTMLSpanElement>(null)
   const selection = useRef<HTMLDivElement>(null)
@@ -65,7 +78,9 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   const worldTheme = forcedTheme || resolvedTheme
   const dark = useRef(worldTheme === 'dark')
   const [status, setStatus] = useState<WorldStatus>({ ready: false, paused: false, scene: DEFAULT_SCENE })
-  useWorldAmbience(status)
+  const activeRef = useRef(active), readyRef = useRef(false), pendingCreate = useRef<(() => void) | null>(null)
+  activeRef.current = active
+  readyRef.current = !!status.ready
   const [controls, setControls] = useState(false)
   const [scenesOpen, setScenesOpen] = useState(false)
   const [studio,setStudio]=useState(false)
@@ -81,24 +96,51 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
     let cancelled = false
     const features=worldFeatures(preview,window.location.search)
     import('../lib/world/runtime.mjs').then(({ createWorld }) => {
-      if (cancelled || !canvas.current || !perch.current) return
-      runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, perchElement: perch.current, dark: dark.current,
-        ...features,
-        ...(features.previewStudio&&reviewRestart.seed!==undefined?{livingSeed:reviewRestart.seed,welcomeAutoplay:false}:{}),
-        getEditorAvoidRects: () => [intro.current?.querySelector('header')?.getBoundingClientRect(), intro.current?.querySelector('p')?.getBoundingClientRect(), customize.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect()].filter(Boolean),
-        onStatus: (next: WorldStatus) => {
-          if (canvas.current?.dataset.editing === 'true' && !next.selected && selection.current?.contains(document.activeElement)) canvas.current?.focus({ preventScroll: true })
-          if(next.selected?.kind==='boulder')setLegacyRock(next.selected.id)
-          setStatus(next)
-        } })
+      const create = () => {
+        pendingCreate.current = null
+        if (cancelled || !canvas.current || !perch.current) return
+        runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, perchElement: perch.current, dark: dark.current,
+          ...features,
+          ...(!preview ? { established: homeMemory.established, memento: homeMemory.memento } : {}),
+          ...(features.previewStudio&&reviewRestart.seed!==undefined?{livingSeed:reviewRestart.seed,welcomeAutoplay:false}:{}),
+          getEditorAvoidRects: () => [intro.current?.querySelector('header')?.getBoundingClientRect(), intro.current?.querySelector('p')?.getBoundingClientRect(), customize.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect()].filter(Boolean),
+          onStatus: (next: WorldStatus) => {
+            if (canvas.current?.dataset.editing === 'true' && !next.selected && selection.current?.contains(document.activeElement)) canvas.current?.focus({ preventScroll: true })
+            if(next.selected?.kind==='boulder')setLegacyRock(next.selected.id)
+            setStatus(next)
+          } })
+      }
+      // A world needs real layout: if Home was left before the runtime module
+      // arrived, construct it when Home is next shown.
+      if (activeRef.current) create(); else pendingCreate.current = create
     }).catch(error => {
       if (!cancelled) {
         console.error('World preview initialization:', error)
         setStatus({ error: 'The illustration could not load. The rest of the site is available.' })
       }
     })
-    return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null }
+    return () => {
+      cancelled = true; pendingCreate.current = null
+      if (!preview && runtime.current) {
+        homeMemory.memento = runtime.current.memento?.() ?? homeMemory.memento
+        if (readyRef.current) homeMemory.established = true
+      }
+      runtime.current?.dispose(); runtime.current = null
+    }
   }, [reviewRestart.revision])
+
+  // Retained Home: suspend before the hidden route paints; resume and repaint
+  // synchronously before the returning frame is presented.
+  useClientLayoutEffect(() => {
+    if (active) {
+      if (pendingCreate.current) pendingCreate.current()
+      else runtime.current?.resume?.()
+    } else {
+      if (readyRef.current && !preview) homeMemory.established = true
+      setControls(false); setScenesOpen(false)
+      runtime.current?.suspend?.()
+    }
+  }, [active])
 
   useEffect(() => {
     dark.current = worldTheme === 'dark'
@@ -112,7 +154,8 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
   useEffect(() => { runtime.current?.reflowEditor() }, [controls, status.ready])
 
   return <>
-    <SEO title={preview?'Dev':undefined} description="Engineer. Maker. Venice." canonicalPath="/" noIndex={preview} />
+    {active && <SEO title={preview?'Dev':undefined} description="Engineer. Maker. Venice." canonicalPath="/" noIndex={preview} />}
+    {active && <HomeAmbience status={status} />}
     {studio&&<WorldPreviewControls runtime={runtime} status={status} onRestart={seed=>{setControls(false);setStatus({ready:false,scene:status.scene});setReviewRestart(prior=>({seed,revision:prior.revision+1}))}} />}
     {legacyReview.behavior&&<WorldBehaviorReview runtime={runtime} status={status.behavior} paused={status.paused} selected={selected?.id||legacyRock}>
       {legacyReview.traversal&&<WorldTraversalReview embedded runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={legacyReview.supported}/>}
@@ -127,7 +170,7 @@ export default function WorldHome({ preview = false }: { preview?: boolean }) {
         onFlip={() => selected && runtime.current?.updateObject(selected.id, { mirror: !selected.mirror })}
         onRemove={() => selected && runtime.current?.removeObject(selected.id)} />
       <div ref={intro} className={styles.intro}>
-        <TimeLocation />
+        {active && <TimeLocation />}
         <p className={styles.copy}>
           <span className={styles.name}>{COPY.name}</span>{' '}{COPY.role}{' '}
           <a href="https://databricks.com" target="_blank" rel="noopener noreferrer">databricks</a>.{' '}

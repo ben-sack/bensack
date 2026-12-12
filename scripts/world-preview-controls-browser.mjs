@@ -25,7 +25,7 @@ try{
  assert.equal(await b.evaluate(`document.querySelectorAll('[aria-label="Dev controls"]').length`),1)
  assert.equal(await b.evaluate(`${state}.autonomy`),false)
  assert.equal(await b.evaluate(`${api}.inspectEntrance().phase`),'autonomous','plain preview waits for Play')
- assert.equal(await b.evaluate(`document.querySelectorAll('#preview-animation option:not([disabled])').length`),27)
+ assert.equal(await b.evaluate(`document.querySelectorAll('#preview-animation option:not([disabled])').length`),30)
  await b.screenshot(out+'/desktop-library.png')
  // Real React controls: welcome, freeze, one native frame, slow rate and resume.
  await start('welcome');await b.waitFor(`${api}.inspectEntrance().phase==='peek'`)
@@ -56,7 +56,7 @@ try{
    assert.equal(await b.evaluate(`${api}.inspectBehavior().world.platform`),'traversal-review')
   }else if(recipe.kind==='traversal'){
    await b.waitFor(`!${api}.inspectBehavior().traversal.active&&${state}.phase==='ready'`,20000)
-  }else await b.waitFor(`${state}.complete===true`,recipe.kind==='fetch'?45000:18000)
+  }else await b.waitFor(`${state}.complete===true`,recipe.kind==='fetch'||recipe.kind==='homeWelcome'?60000:18000)
   const end=await b.evaluate(state)
   if(['greet','pet','read','sketch','climb','playBow','fetch'].includes(recipe.id))await b.screenshot(`${out}/${recipe.id}.png`)
   results.push({take:recipe.id,first,end})

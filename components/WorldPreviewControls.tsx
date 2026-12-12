@@ -2,9 +2,10 @@ import {useRef,useState} from 'react'
 import {PREVIEW_ANIMATIONS,previewAnimation,previewPhaseLabel} from '../lib/world/preview-config.mjs'
 import styles from './WorldPreviewControls.module.css'
 
+type HomeInspection={welcome:{phase:string;mode:string;age:number;total:number;reason:string;handoffs:number;phases:string[];arrival:{x:number;start:number;ben:number|null;compatible:boolean;progress:number;reason?:string}|null;visible:{ben:boolean;andy:boolean}}|null;owner:string;ben:{x:number;facing:number;state:string;visible:boolean}|null;andy:{x:number;facing:number;state:string;visible:boolean}|null;reveal:{active:boolean;progress:number};assets:{manifestHits:number;manifestMisses:number;imageHits:number;imageMisses:number;decoded:number;images:number};lifecycle:{suspends:number;resumes:number;suspended:boolean;scheduler:boolean};claim:{claimed:boolean;homeWelcome:boolean};tuning:{environmentHold:number;preBenHold:number}|null}
 export type PreviewOverview={phase?:string;complete?:boolean;take?:string|null;busy?:boolean;message?:string;autonomy?:boolean;rate?:number;reducedMotion?:boolean;editing?:boolean;compact?:boolean;frame?:string;owner?:string;reason?:string;petEligibility?:string;actor?:{x:number;y:number;scale:number;state:string;time:number}}
 type Status={ready?:boolean;paused?:boolean;scene?:string;destination?:string;error?:string;preview?:PreviewOverview}
-type PreviewAPI={runPreview?:(id:string,options:Record<string,unknown>)=>Promise<boolean>;stopPreview?:()=>void;pausePreview?:(value:boolean)=>boolean;stepPreview?:()=>boolean;setPreviewRate?:(rate:number)=>void;setPreviewAutonomy?:(value:boolean)=>void;inspectPreview?:()=>PreviewOverview;setScene?:(scene:string)=>Promise<void>;advanceAutonomy?:(seconds:number)=>Promise<{seconds:number;planner:{intention:string}}|null>}
+type PreviewAPI={inspectHome?:()=>HomeInspection;skipEntrance?:()=>void;resetWelcomeClaim?:()=>boolean;runPreview?:(id:string,options:Record<string,unknown>)=>Promise<boolean>;stopPreview?:()=>void;pausePreview?:(value:boolean)=>boolean;stepPreview?:()=>boolean;setPreviewRate?:(rate:number)=>void;setPreviewAutonomy?:(value:boolean)=>void;inspectPreview?:()=>PreviewOverview;setScene?:(scene:string)=>Promise<void>;advanceAutonomy?:(seconds:number)=>Promise<{seconds:number;planner:{intention:string}}|null>}
 function Icon({name}:{name:'play'|'pause'|'close'|'sliders'|'step'|'stop'}){
  return <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{name==='play'?<path d="m7 4 9 6-9 6Z" fill="currentColor" stroke="none"/>:name==='pause'?<><path d="M7 5v10M13 5v10" strokeWidth="3"/></>:name==='close'?<path d="m5 5 10 10M15 5 5 15"/>:name==='step'?<><path d="m5 5 7 5-7 5Z"/><path d="M15 5v10"/></>:name==='stop'?<rect x="5" y="5" width="10" height="10" rx="1"/>:<><path d="M4 5h12M4 10h12M4 15h12"/><path d="M7 3v4M13 8v4M8 13v4" strokeWidth="3"/></>}</svg>
 }
@@ -18,8 +19,9 @@ function welcomeReason(reason?:string){
 }
 export default function WorldPreviewControls({runtime,status,onRestart}:{runtime:{current:unknown};status:Status;onRestart:(seed:number)=>void}){
  const [open,setOpen]=useState(()=>typeof window!=='undefined'&&window.innerWidth>=720&&window.innerHeight>=600)
- const [selected,setSelected]=useState('welcome'),[direction,setDirection]=useState('0'),[played,setPlayed]=useState(false),[busy,setBusy]=useState(false)
+ const [selected,setSelected]=useState('homeWelcome'),[direction,setDirection]=useState('0'),[played,setPlayed]=useState(false),[busy,setBusy]=useState(false)
  const [object,setObject]=useState('driftwood'),[height,setHeight]=useState('21'),[mirror,setMirror]=useState(false),[dark,setDark]=useState(false),[guides,setGuides]=useState(false)
+ const [environmentHold,setEnvironmentHold]=useState('0.6'),[preBenHold,setPreBenHold]=useState('0.8'),[home,setHome]=useState<HomeInspection|null>(null),[claimNote,setClaimNote]=useState('')
  const [staged,setStaged]=useState(false),[posture,setPosture]=useState('idle'),[snapshot,setSnapshot]=useState<PreviewOverview|null>(null)
  const [seed,setSeed]=useState(()=>typeof window!=='undefined'?new URLSearchParams(window.location.search).get('seed')||'1':'1'),[simulation,setSimulation]=useState('')
  const launch=useRef<HTMLButtonElement>(null),request=useRef(0)
@@ -30,7 +32,7 @@ export default function WorldPreviewControls({runtime,status,onRestart}:{runtime
  const feedback=s?.take==='welcome'&&s.complete?welcomeReason(s.reason):null
  const close=()=>{setOpen(false);launch.current?.focus()}
  async function play(){const ticket=++request.current;setBusy(true);setSnapshot(null)
-  try{const ok=await api()?.runPreview?.(selected,{direction:Number(direction),staged,posture,object,height:Number(height),mirror,dark,guides});if(ticket===request.current&&ok)setPlayed(true)}
+  try{const ok=await api()?.runPreview?.(selected,{direction:Number(direction),staged,posture,object,height:Number(height),mirror,dark,guides,environmentHold:Number(environmentHold),preBenHold:Number(preBenHold)});if(ticket===request.current&&ok)setPlayed(true)}
   finally{if(ticket===request.current)setBusy(false)}
  }
  async function advance(seconds:number){const ticket=++request.current;setBusy(true);try{const result=await api()?.advanceAutonomy?.(seconds);if(result&&ticket===request.current)setSimulation('Advanced '+Math.round(result.seconds)+' seconds. Current intention: '+result.planner.intention+'.')}finally{if(ticket===request.current)setBusy(false)}}
@@ -57,6 +59,10 @@ export default function WorldPreviewControls({runtime,status,onRestart}:{runtime
       <label>Scene<select aria-label="Preview scene" disabled={!status.ready||loading} value={status.destination||status.scene||'coastal'} onChange={e=>{stop();api()?.setScene?.(e.target.value)}}><option value="coastal">Beach</option><option value="alpine">Alpine</option></select></label>
      </div>
      {selected==='welcome'&&direction!=='0'&&<div className={styles.setup}><label className={styles.check}><input type="checkbox" checked={staged} onChange={e=>setStaged(e.target.checked)}/>Stage Andy for this direction</label>{staged&&<label>Andy starts<select aria-label="Andy starting posture" value={posture} onChange={e=>setPosture(e.target.value)}><option value="idle">Standing</option><option value="sit">Sitting</option><option value="sleep">Sleeping</option></select></label>}</div>}
+     {recipe.kind==='homeWelcome'&&<div className={styles.setup}><div className={styles.fields}>
+      <label>Environment hold<select aria-label="Environment hold" value={environmentHold} onChange={e=>setEnvironmentHold(e.target.value)}>{['0','0.4','0.6','0.8','1.2'].map(v=><option key={v} value={v}>{v} s{v==='0.6'?' · default':''}</option>)}</select></label>
+      {selected==='homeWelcome'&&<label>Pause before Ben<select aria-label="Pause before Ben" value={preBenHold} onChange={e=>setPreBenHold(e.target.value)}>{['0.5','0.8','1.2','1.6'].map(v=><option key={v} value={v}>{v} s{v==='0.8'?' · default':''}</option>)}</select></label>}
+     </div></div>}
      {contact&&<div className={styles.setup}>
       <div className={styles.fields}><label>Object<select aria-label="Preview object" value={object} onChange={e=>setObject(e.target.value)}><option value="driftwood">Driftwood</option><option value="boulder">Rock</option></select></label><label>Height<select aria-label="Preview surface height" value={height} onChange={e=>setHeight(e.target.value)}>{[10,12,20,20.5,21,21.5,30].map(h=><option key={h} value={h}>{h}px · {h<=12?'step':h>=21&&h<=21.5?'supported':'fallback'}</option>)}</select></label></div>
       <label className={styles.check}><input type="checkbox" checked={mirror} onChange={e=>setMirror(e.target.checked)}/>Mirror the object</label>
@@ -65,7 +71,7 @@ export default function WorldPreviewControls({runtime,status,onRestart}:{runtime
      </div>}
      {needsRoom&&<p className={styles.warning}>This take needs a window at least 640 × 520. Widen the preview and retry.</p>}
 
-     <p className={styles.hint}>{selected==='welcome'?'Uses the real dock and Andy’s current position.':'Stages a clear, temporary take. Your saved scenery is kept.'}</p>
+     <p className={styles.hint}>{recipe.kind==='homeWelcome'?'Review replay: never reads or consumes Home’s once-per-session claim.':selected==='welcome'?'Uses the real dock and Andy’s current position.':'Stages a clear, temporary take. Your saved scenery is kept.'}</p>
      {feedback?<p className={styles.warning}>{feedback}</p>:s?.message&&<p className={styles.message}>{s.complete?(previewAnimation(s.take)?.label??'Take')+' complete.':s.message}</p>}
     </section>
     <section className={styles.section} aria-label="Playback controls"><h3>Playback</h3>
@@ -75,6 +81,20 @@ export default function WorldPreviewControls({runtime,status,onRestart}:{runtime
      <p className={styles.hint}>Pause holds the current pose. Step advances the existing simulation by one frame. Hide this panel to watch the full scene.</p>
     </section>
     <details className={styles.inspector}><summary>Inspect current take</summary><p>Refresh for the exact frame, position and scale. Values stay still while you inspect them.</p><button onClick={()=>setSnapshot(api()?.inspectPreview?.()??null)} disabled={!status.ready}>Refresh details</button>{snapshot&&<dl><dt>Stage</dt><dd>{previewPhaseLabel(snapshot.phase)}</dd><dt>Controller</dt><dd>{snapshot.owner}</dd><dt>Frame</dt><dd><code>{snapshot.frame||'—'}</code></dd><dt>Screen position</dt><dd>{number(snapshot.actor?.x)}, {number(snapshot.actor?.y)} px</dd><dt>Render scale</dt><dd>{number(snapshot.actor?.scale,3)}×</dd><dt>Simulation time</dt><dd>{number(snapshot.actor?.time,3)} s</dd>{snapshot.take==='welcome'&&<><dt>Pet eligibility</dt><dd>{snapshot.petEligibility}</dd></>}</dl>}</details>
+    <details className={styles.inspector}><summary>Welcome &amp; lifecycle</summary><p>Ownership, visibility, Andy’s route, asset cache and Home suspension counters. Values refresh on request.</p>
+     <div className={styles.transport}><button onClick={()=>setHome(api()?.inspectHome?.()??null)} disabled={!status.ready}>Refresh</button><button onClick={()=>{api()?.skipEntrance?.();setHome(api()?.inspectHome?.()??null)}} disabled={!status.ready}>Skip to autonomous</button></div>
+     <div className={styles.transport} style={{marginTop:7}}><button onClick={()=>{const claimed=api()?.resetWelcomeClaim?.();setClaimNote(claimed===false?'Home welcome claim reset for this tab. Visit Home to see the first-visit welcome.':'Claim could not be reset.');setHome(api()?.inspectHome?.()??null)}} disabled={!status.ready}>Reset Home welcome claim</button></div>
+     {claimNote&&<p role="status">{claimNote}</p>}
+     {home&&<dl><dt>Welcome</dt><dd>{home.welcome?previewPhaseLabel(home.welcome.phase)+' · '+number(home.welcome.age,2)+' s':'—'}{home.welcome?.reason?' · '+home.welcome.reason:''}</dd><dt>Owner</dt><dd>{home.owner}</dd>
+      <dt>Visible</dt><dd>Ben {home.ben?.visible?'yes':'no'} · Andy {home.andy?.visible?'yes':'no'}</dd>
+      <dt>Andy route</dt><dd>{home.welcome?.arrival?`${number(home.welcome.arrival.start)} → ${number(home.welcome.arrival.x)} · ${Math.round(home.welcome.arrival.progress*100)}%${home.welcome.arrival.compatible?' · dock-compatible':' · no Ben corridor'}`:'—'}</dd>
+      <dt>Positions</dt><dd>Ben {number(home.ben?.x)} ({home.ben?.state}) · Andy {number(home.andy?.x)} ({home.andy?.state})</dd>
+      <dt>Reveal</dt><dd>{home.reveal.active?Math.round(home.reveal.progress*100)+'%':'complete'}</dd>
+      <dt>Asset cache</dt><dd>images {home.assets.imageHits} hits / {home.assets.imageMisses} misses · {home.assets.decoded} decoded · manifests {home.assets.manifestHits}/{home.assets.manifestMisses}</dd>
+      <dt>Lifecycle</dt><dd>{home.lifecycle.suspends} suspends · {home.lifecycle.resumes} resumes · scheduler {home.lifecycle.scheduler?'running':'stopped'}</dd>
+      <dt>Session claim</dt><dd>{home.claim.claimed?'consumed':'available'}</dd>
+      {home.welcome?.phases&&<><dt>Phases</dt><dd><code>{home.welcome.phases.join(' → ')}</code></dd></>}</dl>}
+    </details>
     <details className={styles.simulation}><summary>Reproducible simulation</summary><p>Restart with the same seed to repeat the living engine’s choices. Your saved scenery is preserved.</p><div className={styles.seed}><label htmlFor="preview-seed">Random seed</label><input id="preview-seed" type="number" min="1" max="4294967295" value={seed} onChange={e=>setSeed(e.target.value)}/><button onClick={restart} disabled={loading}>Restart world</button></div><div className={styles.transport}><button disabled={unavailable||loading||!s?.autonomy} onClick={()=>advance(60)}>+1 minute of life</button><button disabled={unavailable||loading||!s?.autonomy} onClick={()=>advance(600)}>+10 minutes</button></div>{!s?.autonomy&&<p>Enable autonomous life above to fast-forward its choices.</p>}{simulation&&<p role="status">{simulation}</p>}</details>
     <p className={styles.footer}>Development preview only. Site navigation and saved layouts remain available.</p>
    </div>

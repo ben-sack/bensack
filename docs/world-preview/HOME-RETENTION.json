@@ -1,0 +1,196 @@
+{
+ "measured": "2026-12-12",
+ "tool": "scripts/world-home-retention-browser.mjs",
+ "build": "next build (production), Chromium via CDP",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "note": "Single-machine samples; not performance budgets.",
+ "baseline": {
+  "source": "origin/main bae0cf3",
+  "cold": {
+   "coherentFrameMs": 2602.2,
+   "spriteRequests": 41,
+   "spriteBytes": 2269870,
+   "decodes": 30,
+   "manifests": 11
+  },
+  "returns": [
+   {
+    "through": "Work",
+    "newRuntimes": 1,
+    "spriteDecodes": 30,
+    "manifestFetches": 11,
+    "spriteRequests": 40,
+    "spriteBytes": 9721,
+    "firstDrawMs": 81.6,
+    "coherentFrameMs": 2308.4,
+    "homeDrawsWhileAway": 0
+   },
+   {
+    "through": "Craft",
+    "newRuntimes": 1,
+    "spriteDecodes": 30,
+    "manifestFetches": 11,
+    "spriteRequests": 41,
+    "spriteBytes": 9965,
+    "firstDrawMs": 165.1,
+    "coherentFrameMs": 2387.6,
+    "homeDrawsWhileAway": 0
+   },
+   {
+    "through": "Work",
+    "newRuntimes": 1,
+    "spriteDecodes": 30,
+    "manifestFetches": 11,
+    "spriteRequests": 40,
+    "spriteBytes": 9721,
+    "firstDrawMs": 85.8,
+    "coherentFrameMs": 2312,
+    "homeDrawsWhileAway": 0,
+    "heapMB": 6.19
+   },
+   {
+    "through": "Craft",
+    "newRuntimes": 1,
+    "spriteDecodes": 30,
+    "manifestFetches": 11,
+    "spriteRequests": 41,
+    "spriteBytes": 9965,
+    "firstDrawMs": 164.8,
+    "coherentFrameMs": 2396.5,
+    "homeDrawsWhileAway": 0,
+    "heapMB": 6.39
+   },
+   {
+    "through": "Work",
+    "newRuntimes": 1,
+    "spriteDecodes": 30,
+    "manifestFetches": 11,
+    "spriteRequests": 40,
+    "spriteBytes": 9721,
+    "firstDrawMs": 85.2,
+    "coherentFrameMs": 2311.1,
+    "homeDrawsWhileAway": 0,
+    "heapMB": 6.49
+   },
+   {
+    "through": "Craft",
+    "newRuntimes": 1,
+    "spriteDecodes": 30,
+    "manifestFetches": 11,
+    "spriteRequests": 41,
+    "spriteBytes": 9965,
+    "firstDrawMs": 161.9,
+    "coherentFrameMs": 2390.3,
+    "homeDrawsWhileAway": 0,
+    "heapMB": 6.5
+   }
+  ],
+  "final": {
+   "decodes": 216,
+   "decodedMB": 755,
+   "manifestFetches": 89,
+   "heap": {
+    "jsHeapMB": 6.53,
+    "nodes": 207,
+    "documents": 1,
+    "listeners": 345
+   }
+  }
+ },
+ "retained": {
+  "source": "codex/home-persistence-welcome",
+  "cold": {
+   "coherentFrameMs": 2586.2,
+   "spriteRequests": 41,
+   "spriteBytes": 2269870,
+   "decodes": 30,
+   "manifests": 11
+  },
+  "returns": [
+   {
+    "through": "Work",
+    "newRuntimes": 0,
+    "spriteDecodes": 0,
+    "manifestFetches": 0,
+    "spriteRequests": 0,
+    "spriteBytes": 0,
+    "firstDrawMs": 8.3,
+    "coherentFrameMs": 8.3,
+    "homeDrawsWhileAway": 0
+   },
+   {
+    "through": "Craft",
+    "newRuntimes": 0,
+    "spriteDecodes": 0,
+    "manifestFetches": 0,
+    "spriteRequests": 0,
+    "spriteBytes": 0,
+    "firstDrawMs": 74.4,
+    "coherentFrameMs": 74.4,
+    "homeDrawsWhileAway": 0
+   },
+   {
+    "through": "Work",
+    "newRuntimes": 0,
+    "spriteDecodes": 0,
+    "manifestFetches": 0,
+    "spriteRequests": 0,
+    "spriteBytes": 0,
+    "firstDrawMs": 6.7,
+    "coherentFrameMs": 6.7,
+    "homeDrawsWhileAway": 0,
+    "heapMB": 6.04
+   },
+   {
+    "through": "Craft",
+    "newRuntimes": 0,
+    "spriteDecodes": 0,
+    "manifestFetches": 0,
+    "spriteRequests": 0,
+    "spriteBytes": 0,
+    "firstDrawMs": 72.9,
+    "coherentFrameMs": 72.9,
+    "homeDrawsWhileAway": 0,
+    "heapMB": 6.2
+   },
+   {
+    "through": "Work",
+    "newRuntimes": 0,
+    "spriteDecodes": 0,
+    "manifestFetches": 0,
+    "spriteRequests": 0,
+    "spriteBytes": 0,
+    "firstDrawMs": 6.3,
+    "coherentFrameMs": 6.3,
+    "homeDrawsWhileAway": 0,
+    "heapMB": 6.29
+   },
+   {
+    "through": "Craft",
+    "newRuntimes": 0,
+    "spriteDecodes": 0,
+    "manifestFetches": 0,
+    "spriteRequests": 0,
+    "spriteBytes": 0,
+    "firstDrawMs": 73,
+    "coherentFrameMs": 73,
+    "homeDrawsWhileAway": 0,
+    "heapMB": 6.33
+   }
+  ],
+  "final": {
+   "decodes": 36,
+   "decodedMB": 202.6,
+   "manifestFetches": 23,
+   "heap": {
+    "jsHeapMB": 6.33,
+    "nodes": 211,
+    "documents": 1,
+    "listeners": 345
+   }
+  }
+ }
+}

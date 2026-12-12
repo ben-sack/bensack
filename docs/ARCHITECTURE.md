@@ -8,7 +8,10 @@ status and [DESIGN.md](DESIGN.md) before changing visible behavior.
 Next.js Pages Router in `pages/` owns routes; `components/` owns the React shells,
 navigation, portfolio UI and generative canvases. `lib/data.ts` supplies content.
 Stitches defines shared tokens/styles; Framer Motion handles React entrances.
-`pages/index.tsx` and `pages/dev.tsx` mount the same `WorldHome` component.
+`pages/_app.tsx` renders `components/RetainedHome.tsx` for `/` and keeps it mounted
+(hidden, inert, its runtime suspended) while other routes are active, with bounded
+eviction; `pages/index.tsx` renders nothing. `pages/dev.tsx` mounts the same
+`WorldHome` directly and is not retained.
 Do not fork the world for Home and preview. `lib/useWorldAmbience.ts` connects the
 existing sound preference/user gesture boundary to `lib/world/ambience.mjs`.
 
@@ -16,7 +19,7 @@ existing sound preference/user gesture boundary to `lib/world/ambience.mjs`.
 
 | Boundary | Owns | Extend here for |
 |---|---|---|
-| `components/WorldHome.tsx` | DOM shell, status, scene/settings controls | UI and mount options; no frame-by-frame React state |
+| `components/WorldHome.tsx`, `RetainedHome.tsx` | DOM shell, status, scene/settings controls; active/suspended boundary | UI and mount options; no frame-by-frame React state |
 | `lib/world/traversal-config.mjs` | Home defaults and preview feature/seed routing | Feature admission, preserving production/debug separation |
 | `lib/world/runtime.mjs` | Assets, scene composition, input/lifecycle, update arbitration, painting | Integration and priority ordering; no competing policy loop |
 | `lib/world/living-planner.mjs` | Utility intentions, motivations, bounded history/cooldowns | Ordinary autonomous decisions, persistence and contextual eligibility |
@@ -81,6 +84,11 @@ Detailed rationale: [optimization](world-preview/OPTIMIZATION.md),
 [audio](world-ambience.md). Historical reports are not current release manifests.
 
 `dock-entrance.mjs` owns the transient foreground presentation on Home, with the
-existing session claim and safe geometry fallback. `WorldPreviewControls` and
+existing session claim and safe geometry fallback. `home-welcome.mjs` (review-gated)
+sequences the first visit around it: actual reveal completion, a hold, Andy's
+native arrival from beyond the left edge, then the unchanged dock entrance via its
+`canBegin` gate. It owns the session claim and releases exactly once.
+`runtime.suspend()/resume()` own the retained-Home lifecycle: every listener and
+observer is registered in `attachLifecycle()` and removed by `detachLifecycle()`. `WorldPreviewControls` and
 `preview-config.mjs` supply development-only playback recipes at `/dev`, delegating
 to the existing controllers and scheduler. They never save staged actor positions.

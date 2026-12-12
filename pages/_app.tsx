@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from 'react'
 import type { AppProps } from 'next/app'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
@@ -9,12 +10,22 @@ import Box from '../components/Box'
 import Dock from '../components/Dock'
 
 const ColorWash   = dynamic(() => import('../components/ColorWash'),   { ssr: false })
+// Server-rendered on `/`; other routes load Home's code only when it is first visited.
+const RetainedHome = dynamic(() => import('../components/RetainedHome'))
 
 globalStyles()
+
+const HOME_ROUTE = '/'
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter()
   const route = router.pathname
+  // Home is created lazily on its first visit, then retained (suspended) while
+  // other routes are active, until bounded eviction releases it.
+  const showHome = route === HOME_ROUTE
+  const [homeRetained, setHomeRetained] = useState(showHome)
+  useEffect(() => { if (showHome) setHomeRetained(true) }, [showHome])
+  const evictHome = useCallback(() => setHomeRetained(false), [])
 
   const mainCss: CSS<typeof config> = {
     display: 'flex',
@@ -52,7 +63,8 @@ export default function App({ Component, pageProps }: AppProps) {
             no longer mount its independent background animation loop. */}
         <Dock />
         <Box as="main" css={mainCss}>
-          <Component {...pageProps} key={router.route} />
+          {(homeRetained || showHome) && <RetainedHome active={showHome} onEvict={evictHome} />}
+          {!showHome && <Component {...pageProps} key={router.route} />}
         </Box>
         {/* Global grayscale→color wash. Sits above everything and blends its hue
             onto the whole site; pointer-events:none so it never blocks input. */}

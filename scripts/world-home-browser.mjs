@@ -133,9 +133,11 @@ try {
   await click('scene')
   await click('alpine scene');await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)
   const saved=await evaluate(store)
-  // Real Dock navigation proves that the runtime is cleaned up and restored.
+  // Real Dock navigation proves that the retained runtime is suspended and restored:
+  // hidden and inert, no frames, listeners or canvas backing store while Work is active.
   await evaluate(`document.querySelector('#footer button[aria-label="Work"]').click()`)
-  await waitFor(`location.pathname==='/work'&&!document.querySelector('canvas[data-phase]')`)
+  await waitFor(`location.pathname==='/work'&&document.querySelector('[data-retained-home]')?.hidden===true&&document.querySelector('canvas[data-phase]')?.dataset.suspended==='true'`)
+  assert.deepEqual(await evaluate(`(()=>{const r=document.querySelector('[data-retained-home]'),c=r.querySelector('canvas');return [r.hasAttribute('inert'),getComputedStyle(r).display,c.width,c.height,r.querySelectorAll('header').length,document.querySelectorAll('link[rel="canonical"]').length]})()`),[true,'none',0,0,0,1],'suspended Home is inert, hidden, releases its backing store and metadata')
   await waitFor('window.__worldReview.frames.size===0&&window.__worldReview.listeners.length===0')
   await waitFor(`document.querySelector('[data-document-world="work"]')?.dataset.ready==='true'`)
   await lightOnly('Work after client navigation')

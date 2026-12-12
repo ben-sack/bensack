@@ -34,8 +34,8 @@ npm run test:browser -- --skip-build
 ```
 
 The browser runner uses Next's production CLI on a loopback-only OS-assigned port,
-waits for a successful HTTP response, runs Home/Work and live Home ground-passage
-checks serially, and stops its server/process group even on failure or interruption.
+waits for a successful HTTP response, runs Home/Work, live Home ground-passage and
+retained-Home lifecycle checks serially, and stops its server/process group even on failure or interruption.
 Each check has a three-minute deadline; build/server startup have bounded deadlines.
 It requires a compatible `.next` build when `--skip-build` is passed. It does not
 attach to a user's existing server. Do not start another build against that same
@@ -77,6 +77,9 @@ node scripts/work-entrance-browser.mjs http://127.0.0.1:3000   # Work divider en
 node scripts/work-typography-browser.mjs http://127.0.0.1:3000 # compact Work typography (dev gate)
 node scripts/world-depth-browser.mjs http://127.0.0.1:3000
 node scripts/world-reading-exit-browser.mjs http://127.0.0.1:3000
+node scripts/world-home-welcome-browser.mjs http://127.0.0.1:3000 # first-visit welcome + retained Home
+# Against a production server (also part of npm run test:browser):
+node scripts/world-home-retention-browser.mjs http://127.0.0.1:3000 retained --assert
 node scripts/world-stock-driftwood-browser.mjs http://127.0.0.1:3000
 node scripts/world-sketch-cadence-browser.mjs http://127.0.0.1:3000 --realtime=30
 ```

@@ -6,9 +6,13 @@ behavior and do not expose the panel or its review methods.
 
 ## Review a take
 
-1. Choose a named animation from **Animation library**. There are 27 playable takes
+1. Choose a named animation from **Animation library**. There are 30 playable takes
    grouped into Welcome, Ben's movement/gestures/activities, Andy, Together and
    Traversal. Leaning is listed but disabled because there is no certified surface.
+   Welcome contains the full **First-visit welcome**, **Environment reveal**,
+   **Andy's arrival** and **Ben's dock entrance** (the approved dock take). The
+   first three expose **Environment hold** and **Pause before Ben** (0–2.5 s) and
+   never read or consume Home's session claim. See [HOME-WELCOME](HOME-WELCOME.md).
 2. Choose **Direction** and **Scene**. Contact fixtures additionally expose object,
    height, mirror, contact markers and local dark artwork controls. The welcome
    can use Andy's live location or explicitly stage her for a directional take.
@@ -19,6 +23,11 @@ behavior and do not expose the panel or its review methods.
    and stays paused. **Resume** continues the held take. **Stop** cancels safely.
 5. Use normal, half or quarter speed for motion review. **Inspect current take**
    provides a readable frame/position/scale/time snapshot on explicit refresh.
+6. **Welcome & lifecycle** shows, on refresh, the welcome phase and phase time,
+   active owner, Ben/Andy visibility and positions, Andy's destination/route
+   progress, reveal completion, asset cache hits/misses and decodes, Home
+   suspend/resume counts, scheduler state and the session claim. It also offers
+   **Skip to autonomous** and a development-only **Reset Home welcome claim**.
 
 The panel can be hidden with its close button or Escape; keyboard focus returns to
 its launcher. It opens initially on sufficiently large screens and starts collapsed
