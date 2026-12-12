@@ -84,14 +84,17 @@ try {
   assert.equal(await evaluate(`!!document.querySelector('[aria-label="behavior review"]')`),false,'ordinary homepage has no review panel')
   assert.equal(await evaluate("performance.getEntriesByType('resource').some(e=>['expression','manipulation','handling','fetch'].some(name=>e.name.includes('/sprite-world/'+name+'/')))"),false,'no eager expansion artwork')
   const clean=await evaluate(`(()=>{const d=${store};d.settings.scene='coastal';d.scenes.coastal.rocks=[];for(const c of d.scenes.coastal.clouds)c.weather={type:'none',intensity:.55};return d})()`)
+  // Startup verifies reduced-motion/lazy admission; motion scenarios must then
+  // explicitly use a motion-enabled UA rather than animate under that preference.
+  await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
   await command('Page.navigate',{url:base+'/world-preview?behaviors=1'});await waitFor(ready)
   async function fixture(rocks=[],theme='light'){
     const d=structuredClone(clean);d.scenes.coastal.rocks=rocks
     await evaluate(`localStorage.setItem('sack.world-preview.scene.v1',${JSON.stringify(JSON.stringify(d))});localStorage.setItem('theme',${JSON.stringify(theme)})`)
     const previousDocument=await evaluate('window.__behaviorReviewDocument')
-    await command('Page.reload');await waitFor(`window.__behaviorReviewDocument!==${JSON.stringify(previousDocument)}&&${ready}`)
-    await waitFor(`!!document.querySelector('[aria-label="behavior review"] summary')`)
-    await evaluate(`document.querySelector('[aria-label="behavior review"] details').open=true`)
+    await command('Page.reload');await waitFor(`window.__behaviorReviewDocument&&window.__behaviorReviewDocument!==${JSON.stringify(previousDocument)}&&${ready}`)
+    await waitFor(`!!document.querySelector('[data-world-preview-controls]')`)
+    await evaluate(`document.querySelector('button[aria-label="Hide preview controls"]')?.click()`)
     // A fresh document can still be recovering from its entrance/resize.
     await evaluate(`${api}.setPaused(false)`)
     const ground=await evaluate(`({x:${inspect}.world.x+innerWidth/2-450,y:innerHeight*.88+12})`)

@@ -51,7 +51,7 @@ try {
     throw Error(`Timed out: ${expression}`)
   }
   const phase = `document.querySelector('canvas[data-phase]')?.dataset.phase`
-  const ready = `!!document.querySelector('canvas[data-phase]')`
+  const ready = `!!document.querySelector('canvas[data-phase]')?.__worldPreview&&document.querySelector('canvas[data-phase]').dataset.phase!=='waitingForAssets'`
   const click = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>${JSON.stringify(text)}==='close' ? b.getAttribute('aria-controls')==='world-settings' : b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)})?.click()`)
   async function viewport(width, height) {
     await command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
@@ -80,9 +80,20 @@ try {
   const tools=`document.querySelector('[aria-label="selected scenery"]')`
   const btn=label=>`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')===${JSON.stringify(label)}||b.textContent.trim()===${JSON.stringify(label)})`
   async function pointerClick(label){
-    const p=await evaluate(`(()=>{const b=${btn(label)};if(!b)throw Error('Missing '+${JSON.stringify(label)});const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!b.contains(document.elementFromPoint(x,y)))throw Error('Blocked '+${JSON.stringify(label)});return{x,y}})()`)
+    // Collapse review chrome through its real control, not CSS hiding. Query the
+    // editor's own palette when its alpine/coastal buttons share public labels.
+    if(['pause world','resume world'].includes(label)){
+      await evaluate(`(()=>{if(!document.querySelector('button[aria-label="${label}"]'))document.querySelector('[data-world-preview-controls] > button').click()})()`)
+      await waitFor(`!!document.querySelector('button[aria-label="${label}"]')`)
+    }else await evaluate(`document.querySelector('button[aria-label="Hide preview controls"]')?.click()`)
+    const p=await evaluate(`(()=>{const b=[...document.querySelectorAll('#world-settings button')].find(b=>b.getAttribute('aria-label')===${JSON.stringify(label)})||${btn(label)};if(!b)throw Error('Missing '+${JSON.stringify(label)});const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);if(!b.contains(hit))throw Error('Blocked '+${JSON.stringify(label)}+' '+JSON.stringify({target:r.toJSON(),hit:hit?.outerHTML.slice(0,500)}));return{x,y}})()`)
     await command('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1})
     await command('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})
+    await evaluate(`document.querySelector('button[aria-label="Hide preview controls"]')?.click()`)
+    if(['alpine scene','coastal scene'].includes(label)){
+      const scene=label.split(' ')[0]
+      await waitFor(`${data}.scene==='${scene}'&&!${data}.destination`)
+    }
   }
   const mouse=(type,p,held=false)=>command('Input.dispatchMouseEvent',{type,...p,button:'left',buttons:held?1:0,clickCount:1})
   async function pressKey(key){await command('Input.dispatchKeyEvent',{type:'keyDown',key,code:key});await command('Input.dispatchKeyEvent',{type:'keyUp',key,code:key})}
@@ -100,7 +111,7 @@ try {
   for(const scene of ['alpine','coastal']){
     await pointerClick(scene+' scene');await pressKey('Escape')
     assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#world-settings button[aria-label^="add "]')).map(b=>b.getAttribute('aria-label').slice(4))`),palettes[scene])
-    assert.equal(await evaluate(`!!document.querySelector('details,select,input[type="checkbox"]')`),false,'no centralized item form')
+    assert.equal(await evaluate(`!!document.querySelector('#world-settings details,#world-settings select,#world-settings input[type="checkbox"]')`),false,'no centralized item form in scenery editor')
     const chrome=await evaluate(`(()=>{const s=getComputedStyle(document.querySelector('#world-settings'));return{background:s.backgroundColor,border:s.borderTopWidth,shadow:s.boxShadow}})()`)
     assert.deepEqual(chrome,{background:'rgba(0, 0, 0, 0)',border:'0px',shadow:'none'})
     await screenshot('minimal-editor-enabled-'+scene+'-light')
@@ -227,4 +238,7 @@ try {
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   writeFileSync(join(output,'customization-browser-results.json'),JSON.stringify({base,results,errors,failures,existingRoutes:true},null,2))
   console.log(JSON.stringify({checks:results.map(r=>r.label),errors,failures,existingRoutes:true}))
+} catch(error) {
+  await browser.screenshot(join(output,'customization-failure.png')).catch(()=>{})
+  throw error
 } finally {await browser.close()}
