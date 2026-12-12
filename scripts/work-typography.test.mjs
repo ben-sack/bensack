@@ -12,11 +12,11 @@ const source = path => readFileSync(new URL('../' + path, import.meta.url), 'utf
 const physics = JSON.parse(readFileSync(new URL('../public/sprite-world/manifest.json', import.meta.url)))
 const bounds = {x:0, y:0, w:354, h:2000}
 
-test('compact typography is review-gated; production keeps the shipped policy', () => {
-  assert.equal(WORK_TYPOGRAPHY_PRODUCTION, false, 'not promoted without visual approval')
-  assert.equal(workTypographyEnabled('production'), false)
+test('compact typography is approved for production with a one-flag rollback', () => {
+  assert.equal(WORK_TYPOGRAPHY_PRODUCTION, true, 'approved promotion')
+  assert.equal(workTypographyEnabled('production'), true)
   assert.equal(workTypographyEnabled('development'), true)
-  assert.equal(workTypographyEnabled('production', true), true, 'one-flag promotion')
+  assert.equal(workTypographyEnabled('production', false), false, 'rollback restores compact suppression')
   const shell = source('components/DocumentWorld.tsx'), runtime = source('lib/world/document-world.mjs')
   assert.match(shell, /typography: variant === 'work' && workTypographyEnabled\(\)/)
   // Shipped policy is untouched when the gate is off; Craft never opts in.

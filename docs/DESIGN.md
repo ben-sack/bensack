@@ -73,3 +73,15 @@ the approved `sketch1/2/4/5` poses: variable passages of small strokes, quiet ho
 occasional considered head lifts and rare outward looks (at least 40 s apart, typically
 every 1–2 minutes). This replaces the old 4.7 s looping clip. Put-away is unchanged. See
 [implementation evidence](world-preview/SKETCH-CADENCE.md).
+
+## Approved compact Work typography
+
+On 2026-12-12 the compact Work presentation was approved for production as is.
+Where Experience dividers are too short, Ben climbs onto the end of "Architect"
+with the approved divider climb, sits through the native sit-down and lives on
+that title at 0.375 scale. He rests, reads, sketches, stretches and takes short
+walks. The contact line is the measured x-height top, and his legs may dangle in
+front of the final letters. No platforms, underlines or layout changes were added.
+Vertical traversal between titles is deliberately absent. The user will design
+that interaction before it is implemented. See
+[implementation evidence](world-preview/WORK-TYPOGRAPHY.md).

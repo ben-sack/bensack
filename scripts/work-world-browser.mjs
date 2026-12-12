@@ -73,7 +73,9 @@ try {
     const still=await evaluate(`${c}.toDataURL()`);await sleep(300)
     assert.equal(await evaluate(`${c}.toDataURL()`),still)
     await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false})
-    await sleep(300);assert.equal(await evaluate(`${c}.dataset.actor`),'')
+    // Approved compact typography: a still seat on the Architect title (reduced motion is on).
+    await waitFor(`${c}.dataset.state==='sit'&&${c}.dataset.actor!==''`)
+    assert.equal(await evaluate(`${c}.dataset.running`),'false');await screenshot('production-compact')
     assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
     const results={production:true,reviewApiAbsent:true,reducedMotion:true,mobile:true,errors,failures}
     writeFileSync(join(output,'production-results.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results))

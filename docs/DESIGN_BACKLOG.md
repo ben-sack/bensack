@@ -11,6 +11,7 @@ Ideas captured from design brainstorm sessions. Roughly prioritized.
 
 ## Interactions
 
+- **Mobile Work traversal (fast follow-up)** — design how Ben moves between job titles on compact Work before implementing. Constraints: rows are 43 px apart; the approved hang frames are too long to climb up; stepping off a title end passes over its last glyph. See `docs/world-preview/WORK-TYPOGRAPHY.md`.
 - **Click-to-scatter** — clicking anywhere on the canvas bursts nearby constellation stars outward (repel force at click point)
 - **Keyboard shortcuts** — press `1`–`4` to switch animation modes without using the picker buttons
 - **Swipe gesture (mobile)** — swipe left/right to cycle through animation modes

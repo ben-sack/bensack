@@ -1,11 +1,16 @@
 # Compact Work typography terrain — review implementation
 
-Status: **review only, not promoted.** `WORK_TYPOGRAPHY_PRODUCTION = false` in
-`lib/world/typography-terrain.mjs` keeps production on the shipped policy. That
-policy is the divider world from 640 px up, with compact widths suppressed.
-Development (`npm run dev`) runs the responsive policy described here.
-Branch `codex/mobile-work-typography` from `7259cfa` (origin/main, sketch cadence).
-Promotion needs visual approval. Then set the flag to `true`.
+Status: **approved and enabled in production on 2026-12-12, as is.** The user
+approved the Architect perch at 0.375 with no vertical title traversal, and
+authorized main merge, push and deployment. `WORK_TYPOGRAPHY_PRODUCTION = true` in
+`lib/world/typography-terrain.mjs`. Setting it to `false` restores the earlier
+policy: the divider world from 640 px up, with compact widths suppressed.
+Branch `codex/mobile-work-typography` from `7259cfa`.
+
+**Follow-up:** mobile traversal between titles. The user will design how Ben moves
+around Work on mobile before anything is implemented. Do not promote the relaxed
+step-off or add new traversal without that design. The findings below are the
+starting constraints.
 
 On compact layouts, Ben pulls himself up onto the end of **Architect** in
 "Specialist Solutions Architect". He sits through the native sit-down, then lives on
@@ -236,7 +241,8 @@ change is a visual design decision and needs approval.
   `__documentWorld` reference is the existing `delete` in dispose.
 - **`npm run test:browser -- --skip-build`:** passed Home, Work `--production` and Home
   traversal on the second run.
-  - Production Work still suppresses 390 px and climbs only on the divider.
+  - Review checkpoint: production Work suppressed 390 px (flag off). After promotion
+    the production smoke test expects the still seated title pose at 390 px instead.
   - The first run failed the timing-sensitive Home landscape sketch-coverage assertion
     (`world-home-browser.mjs:114`). Home is unchanged. The immediate rerun with no code
     change passed.
@@ -295,12 +301,9 @@ Evidence is in ignored `.screenshots/world-preview/work-typography/`:
 browser-chrome collapse on real hardware, and subjective motion approval. The
 headless captures use Chromium device emulation only.
 
-## Open decisions for review
+## Open decisions
 
-1. Approve the Architect perch, its registration and 0.375 scale, then promote
-   (`WORK_TYPOGRAPHY_PRODUCTION = true`). Alternatively choose 0.42, or change the
-   perch inset or contact offset.
-2. Decide whether the relaxed step-off (≥ 430 px only, one-way) may become
-   autonomous. Recommendation: keep it review-only.
-3. Decide whether to fix the pre-existing < 394 px Experience overflow (wrapping the
-   title).
+1. Mobile traversal between titles: to be designed by the user (follow-up). The
+   relaxed step-off stays review-only until then.
+2. Whether to fix the pre-existing < 394 px Experience overflow by wrapping the
+   title.
