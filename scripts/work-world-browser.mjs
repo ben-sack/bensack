@@ -155,15 +155,19 @@ try {
   await screenshot('retina')
   assert.deepEqual(await evaluate(`(()=>{const c=document.querySelector('[data-document-world]');return [c.width,c.height]})()`),[2880,2000])
   await evaluate(`window.__retiredWorkCanvas=document.querySelector('[data-document-world="work"]');document.querySelector('button[aria-label="Craft"]').click()`)
-  await waitFor(`!document.querySelector('[data-document-world="work"]')`);await sleep(150)
-  assert.equal(await evaluate('!!window.__retiredWorkCanvas.__documentWorld'),false,'retired Work runtime is disposed')
+  // Retained (bounded) Work: the same runtime suspends, hidden, inert, no backing store.
+  await waitFor(`location.pathname==='/craft'&&window.__retiredWorkCanvas.dataset.suspended==='true'`);await sleep(150)
+  assert.deepEqual(await evaluate(`(()=>{const c=window.__retiredWorkCanvas,b=c.closest('[data-retained-environment="work"]');return [c.isConnected,!!b?.hidden,!!b?.hasAttribute('inert'),c.width,c.height,c.dataset.running]})()`),
+    [true,true,true,0,0,'false'],'retired Work runtime is suspended')
   assert.equal(await evaluate(`!!document.querySelector('[data-document-world="craft"]')`),false,'Craft integration remains deferred')
   await waitFor('window.__worldReview.frames.size===0')
   await evaluate(`document.querySelector('button[aria-label="Work"]').click()`)
   await waitFor(`${api}?.inspect().placed&&!${api}.inspect().settling&&${api}.inspect().stage!=='entrance'`,20000)
   await sleep(100)
   assert.equal(await evaluate('window.__worldReview.frames.size'),1,'route return has one loop')
-  assert.equal(await evaluate(`${api}.inspect().entrance.starts`),1,'fresh Work runtime climbs once')
+  assert.equal(await evaluate(`document.querySelector('[data-document-world="work"]')===window.__retiredWorkCanvas`),true,'same retained runtime')
+  assert.equal(await evaluate(`${api}.inspect().entrance.starts`),1,'Work climbs once per document session, not again on return')
+  assert.deepEqual(await evaluate(`(()=>{const c=document.querySelector('[data-document-world]');return [c.width,c.height]})()`),[2880,2000],'backing store restored at current DPR')
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   const results={states:[...new Set(snapshots.map(s=>s.stage))],samples:snapshots.length,responsive,activeFrames,retina:true,layoutPreserved:true,reducedMotion:true,offscreen:true,cleanup:true,errors,failures}
   writeFileSync(join(output,'results.json'),JSON.stringify(results,null,2))

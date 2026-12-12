@@ -229,11 +229,15 @@ try{
   await evaluate('scrollTo(0,900)');await sleep(500);assert.equal(await evaluate(`${C}.dataset.running`),'false','offscreen actor stops the loop')
   await evaluate('scrollTo(0,0)');await sleep(500);assert.equal(await evaluate(`${C}.dataset.running`),'true')
   const listeners=await evaluate('window.__typo.listeners.length')
+  const startsBefore=(await inspect()).starts
   await evaluate(`window.__old=${C};document.querySelector('button[aria-label="Craft"]').click()`)
-  await waitFor(`!document.querySelector('[data-document-world="work"]')`);await sleep(200)
-  assert.equal(await evaluate('!!window.__old.__documentWorld'),false,'disposed');await waitFor('window.__typo.frames.size===0')
+  // Retained (bounded) Work: same runtime suspended, hidden, inert, no backing store.
+  await waitFor(`location.pathname==='/craft'&&window.__old.dataset.suspended==='true'`);await sleep(200)
+  assert.deepEqual(await evaluate(`(()=>{const c=window.__old,b=c.closest('[data-retained-environment="work"]');return [c.isConnected,!!b?.hidden,!!b?.hasAttribute('inert'),c.width,c.height,c.dataset.running]})()`),
+    [true,true,true,0,0,'false'],'suspended');await waitFor('window.__typo.frames.size===0')
   await evaluate(`document.querySelector('button[aria-label="Work"]').click()`);await autonomous()
-  assert.equal(await evaluate('window.__typo.frames.size'),1,'one loop after return');assert.equal((await inspect()).starts,1)
+  assert.equal(await evaluate(`${C}===window.__old`),true,'same retained runtime')
+  assert.equal(await evaluate('window.__typo.frames.size'),1,'one loop after return');assert.equal((await inspect()).starts,startsBefore,'consumed climb is not replayed')
   assert.equal(await evaluate('window.__typo.listeners.length'),listeners,'no leaked listeners')
 
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import type { GetStaticProps } from 'next'
 import { useSiteTheme } from '../lib/useSiteTheme'
@@ -9,6 +9,32 @@ import Text from '../components/Text'
 import { styled } from '../stitches.config'
 import { resume } from '../lib/data'
 import { shuffleLetters } from '../lib/utils'
+import { WorkActive, WorkEstablished, workSession } from '../lib/work-lifecycle'
+
+// Work owns cancellation of its transient text work. On leave, complete the
+// document once (including sections not scrolled into view), never in storage.
+function useWorkShuffle(ref: React.RefObject<HTMLElement>, enabled: boolean, delay: number, iterations: number) {
+  const established = useContext(WorkEstablished)
+  useEffect(() => {
+    if (established || !enabled) return
+    let cancel: (() => void) | undefined
+    const element = ref.current
+    const original = element?.textContent
+    const timer = setTimeout(() => {
+      if (element) cancel = shuffleLetters(element, { iterations })
+    }, delay)
+    return () => {
+      clearTimeout(timer); cancel?.()
+      if (element && original !== undefined) element.textContent = original
+    }
+  }, [established, enabled, delay, iterations, ref])
+}
+
+function useWorkInView(ref: React.RefObject<HTMLElement>) {
+  const established = useContext(WorkEstablished)
+  const inactive = useRef<HTMLElement>(null)
+  return useInView(established ? inactive : ref, { once: true })
+}
 
 // ─── Styles ────────────────────────────────────────────────────────────────
 const SectionLabel = styled('p', {
@@ -33,23 +59,16 @@ const Divider = styled('hr', {
 // For linked items shuffleLetters targets the <a> directly so the DOM node
 // is never flattened (applying it to a parent with child elements destroys them).
 function RevealLine({ label, href, delay = 0 }: { label: string; href?: string; delay?: number }) {
+  const established = useContext(WorkEstablished)
   const ref    = useRef<HTMLElement>(null)
-  const isInView = useInView(ref as React.RefObject<HTMLElement>, { once: true })
-  const fired  = useRef(false)
-
-  useEffect(() => {
-    if (!isInView || fired.current) return
-    fired.current = true
-    const t = setTimeout(() => {
-      if (ref.current) shuffleLetters(ref.current, { iterations: 5 })
-    }, delay * 1000 + 40)
-    return () => clearTimeout(t)
-  }, [isInView, delay])
+  const isInView = useWorkInView(ref)
+  useWorkShuffle(ref, isInView, delay * 1000 + 40, 5)
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 4 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={established ? false : { opacity: 0, y: 4 }}
+      animate={established ? { opacity: 1, y: 0 } : undefined}
+      whileInView={established ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.2, delay, ease: 'easeOut' }}
     >
@@ -77,24 +96,17 @@ function AnimatedLabel({ children, delay = 0, 'data-platform': dataPlatform }: {
   delay?: number
   'data-platform'?: string
 }) {
+  const established = useContext(WorkEstablished)
   const ref      = useRef<HTMLParagraphElement>(null)
-  const isInView = useInView(ref, { once: true })
-  const fired    = useRef(false)
-
-  useEffect(() => {
-    if (!isInView || fired.current) return
-    fired.current = true
-    const t = setTimeout(() => {
-      if (ref.current) shuffleLetters(ref.current, { iterations: 10 })
-    }, delay * 1000)
-    return () => clearTimeout(t)
-  }, [isInView, delay])
+  const isInView = useWorkInView(ref)
+  useWorkShuffle(ref, isInView, delay * 1000, 10)
 
   return (
     <motion.div
       data-platform={dataPlatform}
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
+      initial={established ? false : { opacity: 0 }}
+      animate={established ? { opacity: 1 } : undefined}
+      whileInView={established ? undefined : { opacity: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.15, delay }}
     >
@@ -116,27 +128,20 @@ interface WorkEntryProps {
 const surfaceId = (company: string, start: string) => `${company.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${start}`
 
 function WorkEntry({ company, title, start, end, delay = 0 }: WorkEntryProps) {
+  const established = useContext(WorkEstablished)
   const dividerRef = useRef<HTMLSpanElement>(null)
   const companyRef = useRef<HTMLSpanElement>(null)
   const titleRef   = useRef<HTMLSpanElement>(null)
   const dateRef    = useRef<HTMLSpanElement>(null)
 
   // Fire shuffle timed with the staggered reveal so text scrambles as it appears
-  useEffect(() => {
-    const opts = { iterations: 6 }
-    const t1 = setTimeout(() => {
-      if (companyRef.current) shuffleLetters(companyRef.current, opts)
-      if (titleRef.current)   shuffleLetters(titleRef.current,   opts)
-    }, delay * 1000 + 40)
-    const t2 = setTimeout(() => {
-      if (dateRef.current) shuffleLetters(dateRef.current, opts)
-    }, delay * 1000 + 500)
-    return () => { clearTimeout(t1); clearTimeout(t2) }
-  }, [delay])
+  useWorkShuffle(companyRef, true, delay * 1000 + 40, 6)
+  useWorkShuffle(titleRef, true, delay * 1000 + 40, 6)
+  useWorkShuffle(dateRef, true, delay * 1000 + 500, 6)
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 6 }}
+      initial={established ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, delay, ease: 'easeOut' }}
     >
@@ -149,15 +154,16 @@ function WorkEntry({ company, title, start, end, delay = 0 }: WorkEntryProps) {
         <motion.span
           ref={dividerRef}
           data-platform="work"
-          data-world-settled="false"
+          data-world-support-id={surfaceId(company, start)}
+          data-world-settled={established ? 'true' : 'false'}
           onAnimationComplete={() => settledSurface(dividerRef.current)}
-          initial={{ scaleX: 0 }}
+          initial={established ? false : { scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ duration: 0.6, ease: 'easeOut', delay: delay + 0.35 }}
           style={{ flex: 1, display: 'block', borderBottom: '1px solid var(--colors-gray5)', marginBottom: 3, transformOrigin: 'left' }}
         />
         <motion.span
-          initial={{ opacity: 0 }}
+          initial={established ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.15, delay: delay + 0.5 }}
           style={{ flexShrink: 0 }}
@@ -180,20 +186,22 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({ title, description, stack, href, ogImage, index = 0 }: ProjectCardProps) {
+  const established = useContext(WorkEstablished)
   const surfaceRef = useRef<HTMLAnchorElement & HTMLDivElement>(null)
   const siteTheme = useSiteTheme()
   const isFig = title === 'Fig'
   const darkMode = siteTheme === 'dark'
   const motionProps = {
-    initial:    { opacity: 0, y: 12 } as const,
-    whileInView: { opacity: 1, y: 0 } as const,
+    initial: established ? false as const : { opacity: 0, y: 12 },
+    animate: established ? { opacity: 1, y: 0 } : undefined,
+    whileInView: established ? undefined : { opacity: 1, y: 0 },
     viewport:   { once: true },
     transition: { duration: 0.25, delay: index * 0.07 },
   }
   const platAttr = {
     ref: surfaceRef,
     'data-platform': 'project',
-    'data-world-settled': 'false',
+    'data-world-settled': established ? 'true' : 'false',
     onAnimationStart: () => settledSurface(surfaceRef.current, false),
     onAnimationComplete: () => settledSurface(surfaceRef.current),
   }
@@ -297,10 +305,12 @@ const SKILL_GROUPS = [
 ]
 
 function SkillGroup({ label, skills, index = 0 }: { label: string; skills: string[]; index?: number }) {
+  const established = useContext(WorkEstablished)
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
+      initial={established ? false : { opacity: 0 }}
+      animate={established ? { opacity: 1 } : undefined}
+      whileInView={established ? undefined : { opacity: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4, delay: index * 0.08 }}
       style={{ display: 'flex', gap: 12, alignItems: 'baseline', marginBottom: 10 }}
@@ -334,31 +344,43 @@ interface Props {
 }
 
 export default function Resume({ ogImages = {} }: Props) {
+  const active = useContext(WorkActive)
+  const [established, setEstablished] = useState(workSession.established)
+  if (!active && !established) {
+    workSession.established = true
+    setEstablished(true)
+  }
   const contentRef      = useRef<HTMLDivElement>(null)
-  const [worldReady, setWorldReady] = useState(false)
+  const [worldReady, setWorldReady] = useState(workSession.established)
   // Gate the projects section until the work-entry text animations above finish.
   // Work entries stagger up to ~0.33s delay + 0.25s duration + ~0.2s shuffle = ~0.8s.
   // Waiting 900ms lets everything settle before projects appears.
-  const [currentlyAnimDone,  setCurrentlyAnimDone]  = useState(false)
-  const [textAnimDone,       setTextAnimDone]       = useState(false)
-  const [skillsAnimDone,     setSkillsAnimDone]     = useState(false)
-  const [educationAnimDone,  setEducationAnimDone]  = useState(false)
+  const [currentlyAnimDone,  setCurrentlyAnimDone]  = useState(established)
+  const [textAnimDone,       setTextAnimDone]       = useState(established)
+  const [skillsAnimDone,     setSkillsAnimDone]     = useState(established)
+  const [educationAnimDone,  setEducationAnimDone]  = useState(established)
   useEffect(() => {
+    if (established) {
+      setCurrentlyAnimDone(true); setTextAnimDone(true); setSkillsAnimDone(true); setEducationAnimDone(true)
+      setWorldReady(true)
+      return
+    }
     const t1 = setTimeout(() => setCurrentlyAnimDone(true),  650)
     const t2 = setTimeout(() => setTextAnimDone(true),       900)
     const t3 = setTimeout(() => setSkillsAnimDone(true),    1300)
     const t4 = setTimeout(() => setEducationAnimDone(true), 1700)
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4) }
-  }, [])
+  }, [established])
 
   return (
-    <>
-      <SEO title="Work" description="Ben Sack — Engineer at Databricks. Building reliable systems and making complex things easier to run." />
+    <WorkEstablished.Provider value={established}>
+      {active && <SEO title="Work" description="Ben Sack — Engineer at Databricks. Building reliable systems and making complex things easier to run." />}
       <div ref={contentRef} style={{ position: 'relative', zIndex: 2 }}>
+      <div key={String(established)}>
 
       {/* Links */}
       <motion.div
-        initial={{ opacity: 0, y: 6 }}
+        initial={established ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, delay: 0.04, ease: 'easeOut' }}
       >
@@ -402,7 +424,7 @@ export default function Resume({ ogImages = {} }: Props) {
         {currentlyAnimDone && (
           <motion.div
             key="currently"
-            initial={{ opacity: 0, y: 10 }}
+            initial={established ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
           >
@@ -435,7 +457,7 @@ export default function Resume({ ogImages = {} }: Props) {
           {textAnimDone && (
             <motion.div
               key="projects"
-              initial={{ opacity: 0, y: 10 }}
+              initial={established ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: 'easeOut' }}
             >
@@ -469,7 +491,7 @@ export default function Resume({ ogImages = {} }: Props) {
         {skillsAnimDone && (
           <motion.div
             key="skills"
-            initial={{ opacity: 0, y: 10 }}
+            initial={established ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
           >
@@ -489,7 +511,7 @@ export default function Resume({ ogImages = {} }: Props) {
           <motion.div
             key="education"
             onAnimationComplete={() => setWorldReady(true)}
-            initial={{ opacity: 0, y: 10 }}
+            initial={established ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
           >
@@ -497,7 +519,7 @@ export default function Resume({ ogImages = {} }: Props) {
             {resume.education.map((e, i) => (
               <motion.div
                 key={e.school}
-                initial={{ opacity: 0, y: 5 }}
+                initial={established ? false : { opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22, delay: i * 0.08, ease: 'easeOut' }}
               >
@@ -514,9 +536,10 @@ export default function Resume({ ogImages = {} }: Props) {
       </AnimatePresence>
 
       <Box css={{ height: '$4' }} />
+      </div>
       <DocumentWorld containerRef={contentRef} ready={worldReady} />
       </div>
-    </>
+    </WorkEstablished.Provider>
   )
 }
 

@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { useSiteTheme } from '../lib/useSiteTheme'
 import { workEntranceEnabled } from '../lib/world/work-entrance.mjs'
 import { workTypographyEnabled } from '../lib/world/typography-terrain.mjs'
+import { WorkActive, workSession } from '../lib/work-lifecycle'
 
 // Development-only review panel. The conditional lets production builds drop it.
 const WorkEntranceControls = process.env.NODE_ENV !== 'production'
@@ -16,7 +17,8 @@ export function settledSurface(element: HTMLElement | null, settled = true) {
   element.dispatchEvent(new Event('document-world-layout', { bubbles: true }))
 }
 
-type Runtime = { setTheme: (dark: boolean) => void; dispose: () => void }
+type Runtime = { setTheme: (dark: boolean) => void; suspend: () => void; resume: () => void; dispose: () => void }
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export default function DocumentWorld({ containerRef, ready, variant = 'work' }: {
   containerRef: React.RefObject<HTMLDivElement>
@@ -27,6 +29,16 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
   const runtime = useRef<Runtime | null>(null)
   const siteTheme = useSiteTheme()
   const dark = useRef(siteTheme === 'dark')
+  const active = useContext(WorkActive)
+  const activeRef = useRef(active)
+  activeRef.current = active
+  useClientLayoutEffect(() => {
+    if (active) runtime.current?.resume()
+    else {
+      runtime.current?.suspend()
+      if (!runtime.current && canvas.current) { canvas.current.width = 0; canvas.current.height = 0 }
+    }
+  }, [active])
   useEffect(() => {
     dark.current = siteTheme === 'dark'
     runtime.current?.setTheme(dark.current)
@@ -37,6 +49,9 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
     import('../lib/world/document-world.mjs').then(({ createDocumentWorld }) => {
       if (!cancelled && canvas.current && containerRef.current) {
         runtime.current = createDocumentWorld({ canvas: canvas.current, container: containerRef.current, dark: dark.current, quiet: variant === 'craft',
+          active: activeRef.current,
+          entranceConsumed: variant === 'work' && workSession.entranceConsumed,
+          onEntranceConsumed: () => { if (variant === 'work') workSession.entranceConsumed = true },
           entrance: variant === 'work' && workEntranceEnabled() ? 'climb' : 'instant',
           // Responsive typography terrain is review-gated; production keeps the shipped policy.
           typography: variant === 'work' && workTypographyEnabled() })
@@ -47,6 +62,6 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
   return <>
     <canvas ref={canvas} aria-hidden="true" data-document-world={variant}
       style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }} />
-    {WorkEntranceControls && variant === 'work' && <WorkEntranceControls canvas={canvas} />}
+    {active && WorkEntranceControls && variant === 'work' && <WorkEntranceControls canvas={canvas} />}
   </>
 }

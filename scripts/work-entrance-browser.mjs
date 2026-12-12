@@ -268,17 +268,24 @@ try{
   await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));document.getElementById('work-entrance-panel')?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`)
   await samples(true)
 
-  // 11. Route departure mid-climb and return: disposal, then one fresh entrance and loop.
+  // 11. Route departure mid-climb and return. Work is retained (bounded): the
+  // same runtime is suspended (hidden, inert, no loop, no backing store), and the
+  // interrupted climb is consumed into a certified seat rather than replayed.
   await replay();await waitPhase('peek')
-  await evaluate(`window.__retired=${C};document.querySelector('button[aria-label="Craft"]').click()`)
-  await waitFor(`!document.querySelector('[data-document-world="work"]')`);await sleep(200)
-  assert.equal(await evaluate('!!window.__retired.__documentWorld'),false,'disposed runtime')
+  const startsBefore=(await inspect()).starts
+  await evaluate(`window.__retained=${C};document.querySelector('button[aria-label="Craft"]').click()`)
+  await waitFor(`location.pathname==='/craft'&&window.__retained.dataset.suspended==='true'`);await sleep(200)
+  assert.deepEqual(await evaluate(`(()=>{const c=window.__retained,b=c.closest('[data-retained-environment="work"]');return [c.isConnected,!!b?.hidden,!!b?.hasAttribute('inert'),c.width,c.height,c.dataset.running]})()`),
+    [true,true,true,0,0,'false'],'suspended retained runtime')
   await waitFor('window.__entrance.frames.size===0')
   await evaluate('window.__entrance.samples.length=0')
   await evaluate(`document.querySelector('button[aria-label="Work"]').click()`)
-  await waitFor(`${E}?.inspect().consumed&&${E}.inspect().stage!=='entrance'`,30000);await sleep(400)
-  const ret=await inspect();assert.equal(ret.starts,1);assert.equal(ret.handoffs,1);assert.equal(ret.reason,'completed')
-  results.cases.routeReturn=verify(await samples(true),'route-return')
+  await waitFor(`${E}?.inspect().consumed&&${W}.inspect().placed&&${E}.inspect().stage!=='entrance'`,30000);await sleep(400)
+  assert.equal(await evaluate(`${C}===window.__retained`),true,'same retained runtime')
+  const ret=await inspect();assert.equal(ret.starts,startsBefore,'consumed climb is not replayed');assert.equal(ret.stage,'sit')
+  const returned=await samples(true)
+  assert.equal(returned.some(s=>s.stage==='entrance'),false,'no climb frames on return')
+  results.cases.routeReturn=verify(returned,'route-return',{complete:false,start:false})
   assert.equal(await evaluate('window.__entrance.frames.size'),1,'route return has one loop')
   assert.equal(await evaluate('window.__entrance.listeners.length'),baselineListeners,'no duplicate listeners')
 
