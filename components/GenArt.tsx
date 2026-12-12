@@ -1,7 +1,28 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react'
 import type { GenArtType } from '../lib/data'
+import { useSiteTheme } from '../lib/useSiteTheme'
+import { genArtScheduler } from '../lib/genart/scheduler.mjs'
+import { craftRetentionPool } from '../lib/genart/retention.mjs'
+import { acquireScratch, releaseScratch } from '../lib/genart/scratch.mjs'
+import { observeResize } from '../lib/genart/resize.mjs'
 
 export type { GenArtType }
+
+// ── Runner contract ──────────────────────────────────────────────────────────
+// A runner initializes its simulation and draws its starting state when
+// created. `frame` advances one step and paints; it is called only by the
+// shared scheduler while the artwork is active. Runners never schedule frames
+// themselves, so a suspended artwork costs no callbacks and keeps its state.
+export interface ArtRun {
+  frame?:  (now: number) => void
+  resume?: () => void
+  dispose: () => void
+  /** Estimated simulation bytes held, excluding the visible canvas and shared scratch. */
+  bytes:   number
+}
+
+const STATIC_RUN: ArtRun = { dispose: () => {}, bytes: 0 }
+const PARTICLE_BYTES = 56 // approximate V8 size of a small particle object
 
 // ── Seeded PRNG (mulberry32) ─────────────────────────────────────────────────
 function mkRng(seed: number) {
@@ -52,10 +73,9 @@ function runFlowField(
   canvas: HTMLCanvasElement,
   seed: number,
   dark: boolean,
-  isPaused: () => boolean,
-): () => void {
+): ArtRun {
   const ctx = canvas.getContext('2d')
-  if (!ctx) return () => {}
+  if (!ctx) return STATIC_RUN
 
   const W = canvas.width, H = canvas.height
 
@@ -82,20 +102,13 @@ function runFlowField(
     life: maxAge - 20 + Math.floor(rng() * 40),
   }))
 
-  let rafId: number
-  const onVis = () => {}  // handled via isPaused()
-  document.addEventListener('visibilitychange', onVis)
-
   const getAngle = (x: number, y: number) => {
     let n = noise(x * scale, y * scale)
     if (useOct2) n = n * 0.65 + noise(x * scale * 2.1, y * scale * 2.1) * 0.35
     return (n + bias) * Math.PI * 4
   }
 
-  const tick = () => {
-    rafId = requestAnimationFrame(tick)
-    if (document.hidden || isPaused()) return
-
+  const frame = () => {
     ctx.globalAlpha = 0.045
     ctx.fillStyle = bg
     ctx.fillRect(0, 0, W, H)
@@ -128,11 +141,7 @@ function runFlowField(
     }
   }
 
-  rafId = requestAnimationFrame(tick)
-  return () => {
-    cancelAnimationFrame(rafId)
-    document.removeEventListener('visibilitychange', onVis)
-  }
+  return { frame, dispose: () => {}, bytes: particles.length * PARTICLE_BYTES }
 }
 
 // ── Reaction diffusion (Gray-Scott) ─────────────────────────────────────────
@@ -140,10 +149,9 @@ function runReactionDiffusion(
   canvas: HTMLCanvasElement,
   seed: number,
   dark: boolean,
-  isPaused: () => boolean,
-): () => void {
+): ArtRun {
   const ctx = canvas.getContext('2d')
-  if (!ctx) return () => {}
+  if (!ctx) return STATIC_RUN
 
   const W = canvas.width, H = canvas.height
   const rng = mkRng(seed)
@@ -216,11 +224,11 @@ function runReactionDiffusion(
   }
 
   // Offscreen canvas — simulation runs at gW×gH, then scales up to canvas
-  const off    = document.createElement('canvas')
-  off.width    = gW
-  off.height   = gH
-  const offCtx = off.getContext('2d')!
-  const img    = offCtx.createImageData(gW, gH)
+  // Shared per grid size (see lib/genart/scratch.mjs); every render rewrites all pixels.
+  const scratch = acquireScratch(gW, gH)
+  const off    = scratch.canvas
+  const offCtx = scratch.ctx
+  const img    = scratch.img
   const px     = img.data
 
   const render = () => {
@@ -245,17 +253,13 @@ function runReactionDiffusion(
 
   // More steps/frame on larger canvases (faster pattern emergence)
   const sPerFrame = Math.max(2, Math.min(6, Math.round(gW / 50)))
-  let rafId: number
 
-  const tick = () => {
-    rafId = requestAnimationFrame(tick)
-    if (document.hidden || isPaused()) return
+  const frame = () => {
     for (let s = 0; s < sPerFrame; s++) step()
     render()
   }
 
-  rafId = requestAnimationFrame(tick)
-  return () => cancelAnimationFrame(rafId)
+  return { frame, dispose: () => releaseScratch(scratch), bytes: size * 4 * 4 }
 }
 
 // ── Truchet tiles ────────────────────────────────────────────────────────────
@@ -265,10 +269,9 @@ function runTruchet(
   canvas: HTMLCanvasElement,
   seed: number,
   dark: boolean,
-  isPaused: () => boolean,
-): () => void {
+): ArtRun {
   const ctx = canvas.getContext('2d')
-  if (!ctx) return () => {}
+  if (!ctx) return STATIC_RUN
 
   const W = canvas.width, H = canvas.height
   const rng = mkRng(seed)
@@ -287,12 +290,9 @@ function runTruchet(
   const cols = Math.ceil(W / s) + 1
   const rows = Math.ceil(H / s) + 1
 
-  let t = 0, lastNow = 0, rafId: number
+  let t = 0, lastNow = 0
 
-  const tick = (now: number) => {
-    rafId = requestAnimationFrame(tick)
-    if (document.hidden || isPaused()) return
-
+  const frame = (now: number) => {
     t += (now - (lastNow || now)) * speed
     lastNow = now
 
@@ -325,8 +325,8 @@ function runTruchet(
     }
   }
 
-  rafId = requestAnimationFrame(tick)
-  return () => cancelAnimationFrame(rafId)
+  // Resuming restarts the delta clock: no catch-up for suspended time.
+  return { frame, resume: () => { lastNow = 0 }, dispose: () => {}, bytes: 0 }
 }
 
 // ── Charge field ─────────────────────────────────────────────────────────────
@@ -338,10 +338,9 @@ function runChargeField(
   canvas: HTMLCanvasElement,
   seed: number,
   dark: boolean,
-  isPaused: () => boolean,
-): () => void {
+): ArtRun {
   const ctx = canvas.getContext('2d')
-  if (!ctx) return () => {}
+  if (!ctx) return STATIC_RUN
 
   const W = canvas.width, H = canvas.height
   const rng = mkRng(seed)
@@ -416,12 +415,7 @@ function runChargeField(
   // Sink radius — reset particles that reach a negative charge centre
   const SINK_R2 = (Math.min(W, H) * 0.016) ** 2
 
-  let rafId: number
-
-  const tick = () => {
-    rafId = requestAnimationFrame(tick)
-    if (document.hidden || isPaused()) return
-
+  const frame = () => {
     // Fade trail
     ctx.globalAlpha = 0.042
     ctx.fillStyle = bg
@@ -459,8 +453,7 @@ function runChargeField(
 
   }
 
-  rafId = requestAnimationFrame(tick)
-  return () => cancelAnimationFrame(rafId)
+  return { frame, dispose: () => {}, bytes: particles.length * PARTICLE_BYTES }
 }
 
 // ── Curl flow ────────────────────────────────────────────────────────────────
@@ -472,10 +465,9 @@ function runCurlFlow(
   canvas: HTMLCanvasElement,
   seed: number,
   dark: boolean,
-  isPaused: () => boolean,
-): () => void {
+): ArtRun {
   const ctx = canvas.getContext('2d')
-  if (!ctx) return () => {}
+  if (!ctx) return STATIC_RUN
 
   const W = canvas.width, H = canvas.height
   const rng = mkRng(seed)
@@ -552,12 +544,9 @@ function runCurlFlow(
     : (style === 'hair' ? 0.25 : style === 'streams' ? 0.38 : 0.30)
   const lw = style === 'hair' ? 0.6 : 0.85
 
-  let t = 0, lastNow = 0, rafId: number
+  let t = 0, lastNow = 0
 
-  const tick = (now: number) => {
-    rafId = requestAnimationFrame(tick)
-    if (document.hidden || isPaused()) return
-
+  const frame = (now: number) => {
     t += (now - (lastNow || now)) / 1000
     lastNow = now
 
@@ -593,8 +582,8 @@ function runCurlFlow(
     }
   }
 
-  rafId = requestAnimationFrame(tick)
-  return () => cancelAnimationFrame(rafId)
+  // Resuming restarts the delta clock: no catch-up for suspended time.
+  return { frame, resume: () => { lastNow = 0 }, dispose: () => {}, bytes: particles.length * PARTICLE_BYTES }
 }
 
 // ── Strange attractor ─────────────────────────────────────────────────────────
@@ -605,10 +594,9 @@ function runStrangeAttractor(
   canvas: HTMLCanvasElement,
   seed: number,
   dark: boolean,
-  isPaused: () => boolean,
-): () => void {
+): ArtRun {
   const ctx = canvas.getContext('2d')
-  if (!ctx) return () => {}
+  if (!ctx) return STATIC_RUN
 
   const W = canvas.width, H = canvas.height
   const rng = mkRng(seed)
@@ -651,7 +639,7 @@ function runStrangeAttractor(
   if (!isFinite(minX) || (maxX - minX) < 0.01 || (maxY - minY) < 0.01) {
     ctx.fillStyle = dark ? '#0e0e0e' : '#f3f3f3'
     ctx.fillRect(0, 0, W, H)
-    return () => {}
+    return STATIC_RUN
   }
 
   const padX = (maxX - minX) * 0.12, padY = (maxY - minY) * 0.12
@@ -670,10 +658,11 @@ function runStrangeAttractor(
   const toGY = (ay: number) => Math.round(((ay - minY) / (maxY - minY)) * (gH - 1))
 
   // ── Offscreen canvas ───────────────────────────────────────────────────────
-  const off = document.createElement('canvas')
-  off.width = gW; off.height = gH
-  const offCtx = off.getContext('2d')!
-  const imgData = offCtx.createImageData(gW, gH)
+  // Shared per grid size (see lib/genart/scratch.mjs); every render rewrites all pixels.
+  const scratch = acquireScratch(gW, gH)
+  const off = scratch.canvas
+  const offCtx = scratch.ctx
+  const imgData = scratch.img
   const pxArr = imgData.data
 
   const render = () => {
@@ -703,12 +692,8 @@ function runStrangeAttractor(
   ctx.fillRect(0, 0, W, H)
 
   const ITERS_PER_FRAME = 80000
-  let rafId: number
 
-  const tick = () => {
-    rafId = requestAnimationFrame(tick)
-    if (document.hidden || isPaused()) return
-
+  const frame = () => {
     for (let i = 0; i < ITERS_PER_FRAME; i++) {
       [x, y] = iterate(x, y)
       if (!isFinite(x) || !isFinite(y)) { x = 0.1; y = 0.1; continue }
@@ -723,17 +708,11 @@ function runStrangeAttractor(
     render()
   }
 
-  rafId = requestAnimationFrame(tick)
-  return () => cancelAnimationFrame(rafId)
+  return { frame, dispose: () => releaseScratch(scratch), bytes: hist.byteLength }
 }
 
 // ── Algorithm registry ───────────────────────────────────────────────────────
-type Runner = (
-  canvas: HTMLCanvasElement,
-  seed: number,
-  dark: boolean,
-  isPaused: () => boolean,
-) => () => void
+type Runner = (canvas: HTMLCanvasElement, seed: number, dark: boolean) => ArtRun
 
 const RUNNERS: Record<GenArtType, Runner> = {
   'flow-field':          runFlowField,
@@ -744,11 +723,255 @@ const RUNNERS: Record<GenArtType, Runner> = {
   'strange-attractor':   runStrangeAttractor,
 }
 
+// Bump when an algorithm's output changes so retained artworks are not reused.
+export const GENART_VERSION = 1
+const RESIZE_SETTLE_MS = 150
+
+// ── Lifecycle ────────────────────────────────────────────────────────────────
+// States (exposed as data-genart on the wrapper):
+//   idle      — not initialized (no canvas, no simulation)
+//   ready     — initialized and suspended (prepared near the viewport)
+//   active    — animating through the shared scheduler
+//   suspended — initialized, not animating, evictable by the retention pool
+// A disposed artwork returns to idle. One artwork has at most one runner and
+// at most one scheduler job, so loops cannot be duplicated.
+type LifecycleState = 'idle' | 'ready' | 'active' | 'suspended'
+
+interface ControllerProps {
+  type: GenArtType
+  seed: number
+  canonicalSeed: number | undefined
+  dark: boolean
+  resolutionScale: number
+  paused: boolean
+  prepare: boolean
+  lazy: boolean
+  active: boolean
+  retainKey: string | undefined
+}
+
+interface Handle {
+  key: string
+  seed: number
+  canonical: boolean
+  canvas: HTMLCanvasElement
+  run: ArtRun
+  job: { frame: (now: number) => void; resume?: () => void } | null
+  bytes: number
+  disposed: boolean
+  onEvicted: ((h: Handle) => void) | null
+  dispose: () => void
+}
+
+function configKey(p: ControllerProps, w: number, h: number) {
+  return `${p.retainKey ?? ''}|v${GENART_VERSION}|${p.type}|${p.seed}|${w}x${h}|${p.dark ? 1 : 0}`
+}
+
+function createHandle(p: ControllerProps, key: string, w: number, h: number): Handle {
+  const canvas = document.createElement('canvas')
+  canvas.style.display = 'block'
+  canvas.style.width = '100%'
+  canvas.style.height = '100%'
+  canvas.dataset.genartCanvas = ''
+  canvas.width = w
+  canvas.height = h
+  const run = RUNNERS[p.type](canvas, p.seed, p.dark)
+  const scheduler = genArtScheduler()
+  const handle: Handle = {
+    key,
+    seed: p.seed,
+    canonical: p.canonicalSeed !== undefined && p.seed === p.canonicalSeed,
+    canvas,
+    run,
+    job: run.frame ? { frame: run.frame, resume: run.resume } : null,
+    bytes: w * h * 4 + run.bytes,
+    disposed: false,
+    onEvicted: null,
+    dispose() {
+      if (handle.disposed) return
+      handle.disposed = true
+      if (handle.job) scheduler.stop(handle.job)
+      run.dispose()
+      canvas.remove()
+      canvas.width = 0 // release the backing store promptly
+      canvas.height = 0
+      const notify = handle.onEvicted
+      handle.onEvicted = null
+      notify?.(handle)
+    },
+  }
+  return handle
+}
+
+function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, initial: ControllerProps) {
+  let props = initial
+  let handle: Handle | null = null
+  let width = 0, height = 0
+  let destroyed = false
+  let settleTimer: ReturnType<typeof setTimeout> | undefined
+  const scheduler = genArtScheduler()
+  const pool = () => craftRetentionPool()
+
+  const setState = (state: LifecycleState) => { wrap.dataset.genart = state }
+
+  // Zero-size (hidden or not yet laid out) wrappers keep the last real size:
+  // they neither allocate 1×1 simulations nor restart retained artwork.
+  const measure = () => {
+    const ow = wrap.offsetWidth, oh = wrap.offsetHeight
+    if (!(ow > 0 && oh > 0)) return
+    const scale = Math.max(0.25, Math.min(1, props.resolutionScale))
+    const w = Math.max(1, Math.round(ow * scale))
+    const h = Math.max(1, Math.round(oh * scale))
+    if (Number.isFinite(w) && Number.isFinite(h)) { width = w; height = h }
+  }
+
+  const wanted = (): LifecycleState => {
+    if (!props.active) return 'suspended'
+    if (!props.paused) return 'active'
+    if (props.prepare || !props.lazy) return 'ready'
+    return 'suspended'
+  }
+  // Eviction priority when released (higher is kept longer): visible (2 + the
+  // visible fraction) > near (1) > distant (0), plus 0.5 for artwork in the
+  // gallery's landing viewport, which an ordinary revisit opens on.
+  const priority = () => {
+    const r = wrap.getBoundingClientRect(), vh = window.innerHeight
+    const landing = r.height > 0 && r.top + window.scrollY < vh ? 0.5 : 0
+    if (!props.paused) {
+      const shown = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0))
+      return 2 + (r.height > 0 ? shown / r.height : 0) + landing
+    }
+    return (props.prepare ? 1 : 0) + landing
+  }
+
+  const onEvicted = (h: Handle) => {
+    if (handle !== h) return
+    handle = null
+    setState('idle')
+  }
+  const own = (h: Handle) => {
+    if (props.retainKey) pool().claim(h.key)
+    h.onEvicted = onEvicted
+    if (h.canvas.parentNode !== host) host.appendChild(h.canvas)
+    handle = h
+  }
+  const take = (key: string) => {
+    const retained = props.retainKey ? (pool().claim(key) as Handle | null) : null
+    return retained && !retained.disposed ? retained : null
+  }
+  // Suspended but kept: the canvas stays in place with its pixels; retained
+  // artworks become evictable within the bounded pool.
+  const park = (h: Handle) => {
+    if (h.job) scheduler.stop(h.job)
+    // While the surface is inactive, keep the priority captured when it was
+    // deactivated (tiers report every card as distant afterwards).
+    if (props.retainKey && !(props.active === false && pool().has(h.key))) pool().release(h.key, h, h.bytes, priority())
+  }
+  // Leave this card: keep canonical retained artwork for a later revisit,
+  // dispose everything else (reseeded, resized, other theme or type).
+  const letGo = (h: Handle, retain: boolean, prio: number) => {
+    if (h.job) scheduler.stop(h.job)
+    if (props.retainKey) pool().claim(h.key)
+    h.onEvicted = null
+    if (retain && props.retainKey) {
+      h.canvas.remove()
+      pool().release(h.key, h, h.bytes, prio)
+    } else h.dispose()
+  }
+
+  const sync = () => {
+    if (destroyed) return
+    // An inactive surface does not react to layout or theme; it revalidates
+    // when it becomes active again.
+    if (props.active || !handle) measure()
+    const want = wanted()
+    const key = width > 0 ? configKey(props, width, height) : null
+
+    if (handle && key && handle.key !== key && props.active) {
+      const h = handle
+      handle = null
+      // Only a seed change away from the canonical artwork keeps it retained.
+      const reseeded = h.canonical && h.seed !== props.seed && h.key === configKey({ ...props, seed: h.seed }, width, height)
+      letGo(h, reseeded, 0)
+    }
+    if (!handle && key) {
+      if (want === 'active' || want === 'ready') own(take(key) ?? createHandle(props, key, width, height))
+      // Retained artwork with exactly this configuration is shown immediately
+      // (e.g. on a revisit, before viewport tiers arrive or after the masonry
+      // re-flows); it is parked again below if it is not needed yet.
+      else { const retained = take(key); if (retained) own(retained) }
+    }
+    if (!handle) return setState('idle')
+
+    if (want === 'active') {
+      if (props.retainKey) pool().claim(handle.key)
+      if (handle.job) scheduler.start(handle.job)
+      setState('active')
+    } else if (want === 'ready') {
+      if (props.retainKey) pool().claim(handle.key)
+      if (handle.job) scheduler.stop(handle.job)
+      setState('ready')
+    } else {
+      park(handle)
+      setState(handle ? 'suspended' : 'idle') // the pool may evict immediately
+    }
+  }
+
+  const onResize = () => {
+    if (destroyed || !props.active) return
+    if (!handle) return sync()
+    // Restart only after the layout settles and only if the effective canvas
+    // size changed; the previous frame stays visible, scaled, meanwhile.
+    clearTimeout(settleTimer)
+    settleTimer = setTimeout(() => sync(), RESIZE_SETTLE_MS)
+  }
+  let unobserve: (() => void) | null = null
+  const observe = (on: boolean) => {
+    if (on === !!unobserve) return
+    if (on) unobserve = observeResize(wrap, onResize)
+    else { unobserve!(); unobserve = null; clearTimeout(settleTimer) }
+  }
+
+  observe(props.active)
+  sync()
+
+  return {
+    // Called after every render. Unchanged props are a no-op unless there is
+    // no runner yet: then the layout may have re-flowed (masonry re-columns
+    // without remounting) and a retained artwork may now match exactly.
+    update(next: ControllerProps) {
+      const changed = (Object.keys(next) as (keyof ControllerProps)[]).some(k => next[k] !== props[k])
+      props = next
+      observe(next.active)
+      if (changed || !handle) sync()
+    },
+    destroy() {
+      destroyed = true
+      observe(false)
+      const h = handle
+      handle = null
+      if (h) letGo(h, h.canonical && h.seed === props.canonicalSeed, priority())
+      delete wrap.dataset.genart
+    },
+  }
+}
+
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
 // ── Component ────────────────────────────────────────────────────────────────
 export interface GenArtProps {
   type?:      GenArtType
   seed?:      number
+  /** Suspend animation (state is kept). */
   paused?:    boolean
+  /** With `lazy`: initialize while paused, e.g. near the viewport. */
+  prepare?:   boolean
+  /** Do not initialize while paused unless `prepare` is set. */
+  lazy?:      boolean
+  /** Host surface (route) is active. Inactive: no frames, observers or resize/theme reactions. */
+  active?:    boolean
+  /** Opt in to bounded cross-mount retention of the canonical artwork (Craft gallery). */
+  retainKey?: string
   resolutionScale?: number
   style?:     React.CSSProperties
   className?: string
@@ -758,55 +981,40 @@ export default function GenArt({
   type = 'flow-field',
   seed: seedProp,
   paused,
+  prepare,
+  lazy = false,
+  active = true,
+  retainKey,
   resolutionScale = 1,
   style,
   className,
 }: GenArtProps) {
-  const canvasRef  = useRef<HTMLCanvasElement>(null)
   const wrapRef    = useRef<HTMLDivElement>(null)
-  const stopRef    = useRef<(() => void) | null>(null)
-  const pausedRef  = useRef(paused ?? false)
+  const hostRef    = useRef<HTMLDivElement>(null)
+  const ctrlRef    = useRef<ReturnType<typeof createArtworkController> | null>(null)
   const [seed,    setSeed]    = useState(() => seedProp ?? Math.floor(Math.random() * 0xFFFFFF))
   const [hovered, setHovered] = useState(false)
-  const [dark,    setDark]    = useState(false)
-
-  // Keep pausedRef in sync without restarting the canvas
-  useEffect(() => { pausedRef.current = paused ?? false }, [paused])
+  // Shared theme signal (next-themes) instead of one MutationObserver per artwork.
+  const dark = useSiteTheme() === 'dark'
 
   useEffect(() => { if (seedProp !== undefined) setSeed(seedProp) }, [seedProp])
 
-  // Track dark mode
-  useEffect(() => {
-    const update = () => setDark(document.documentElement.classList.contains('dark'))
-    update()
-    const mo = new MutationObserver(update)
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => mo.disconnect()
+  const props: ControllerProps = {
+    type, seed, canonicalSeed: seedProp, dark, resolutionScale,
+    paused: !!paused, prepare: !!prepare, lazy, active, retainKey,
+  }
+  const propsRef = useRef(props)
+  propsRef.current = props
+
+  // Layout effects: a retained canvas is in place before the first paint.
+  useClientLayoutEffect(() => {
+    const ctrl = createArtworkController(wrapRef.current!, hostRef.current!, propsRef.current)
+    ctrlRef.current = ctrl
+    return () => { ctrl.destroy(); ctrlRef.current = null }
   }, [])
-
-  // Start / restart on seed or theme change
-  useEffect(() => {
-    const canvas = canvasRef.current
-    const wrap   = wrapRef.current
-    if (!canvas || !wrap) return
-
-    const start = () => {
-      const scale = Math.max(0.25, Math.min(1, resolutionScale))
-      const nextWidth  = Math.max(1, Math.round(wrap.offsetWidth * scale))
-      const nextHeight = Math.max(1, Math.round(wrap.offsetHeight * scale))
-      if (!Number.isFinite(nextWidth) || !Number.isFinite(nextHeight)) return
-
-      canvas.width  = nextWidth
-      canvas.height = nextHeight
-      stopRef.current?.()
-      stopRef.current = RUNNERS[type](canvas, seed, dark, () => pausedRef.current)
-    }
-
-    start()
-    const ro = new ResizeObserver(start)
-    ro.observe(wrap)
-    return () => { stopRef.current?.(); ro.disconnect() }
-  }, [type, seed, dark, resolutionScale])
+  useClientLayoutEffect(() => {
+    ctrlRef.current?.update(propsRef.current)
+  })
 
   const reseed = useCallback(() => setSeed(Math.floor(Math.random() * 0xFFFFFF)), [])
 
@@ -819,7 +1027,8 @@ export default function GenArt({
       style={{ position: 'relative', cursor: 'pointer', overflow: 'hidden', ...style }}
       className={className}
     >
-      <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: '100%' }} />
+      {/* The canvas is owned by the lifecycle controller (it may be retained across mounts). */}
+      <div ref={hostRef} style={{ width: '100%', height: '100%' }} />
       <div style={{
         position:      'absolute',
         bottom:         10,

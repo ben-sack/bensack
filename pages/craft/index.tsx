@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useRef, useEffect, useLayoutEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Masonry from 'react-masonry-css'
 import SEO from '../../components/SEO'
@@ -8,6 +8,7 @@ import { css } from '../../stitches.config'
 import { craftItems } from '../../lib/data'
 import type { GenArtType } from '../../lib/data'
 import { slugify } from '../../lib/utils'
+import { createViewportTracker } from '../../lib/genart/viewport.mjs'
 
 const GenArt = dynamic(() => import('../../components/GenArt'), { ssr: false })
 
@@ -39,6 +40,12 @@ const overlayGradient = css({
   transition: 'opacity 200ms ease',
   zIndex: 1,
 })
+
+// One shared pair of IntersectionObservers for every card (visible / near tiers)
+// and the route's activity. See lib/genart/viewport.mjs.
+type Tracker = ReturnType<typeof createViewportTracker>
+const GalleryContext = createContext<{ getTracker: (() => Tracker) | null; active: boolean }>({ getTracker: null, active: true })
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 interface CardProps {
   title: string
@@ -121,18 +128,21 @@ function scatterItems<T extends { genArt?: { type: GenArtType; seed?: number } }
 function CraftCard({ title, src, genArt, id, href }: CardProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const itemRef  = useRef<HTMLAnchorElement>(null)
-  const [inView, setInView] = useState(false)
+  const { getTracker, active } = useContext(GalleryContext)
+  const [tier, setTier] = useState({ visible: false, near: false })
+  const inView = tier.visible
 
-  useEffect(() => {
+  // Layout effect: the initial tier is known before the first paint.
+  useClientLayoutEffect(() => {
     const el = itemRef.current
-    if (!el) return
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: '80px' }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+    if (!el || !getTracker) return
+    return getTracker().observe(el, setTier)
+  }, [getTracker])
+
+  // An inactive gallery stops any playing video.
+  useEffect(() => {
+    if (!active) videoRef.current?.pause()
+  }, [active])
 
   const isGenArt  = !!genArt
   const isExternal = href?.startsWith('https')
@@ -155,18 +165,23 @@ function CraftCard({ title, src, genArt, id, href }: CardProps) {
       }}
     >
       {isGenArt ? (
-        // Gen art canvas — pauses when scrolled out of view
+        // Gen art canvas — animates only in view, prepares near the viewport,
+        // and retains bounded suspended state across scrolling and revisits.
         <div style={{ aspectRatio: '1 / 1', width: '100%' }} onClick={e => e.preventDefault()}>
           <GenArt
             type={genArt!.type}
             seed={genArt!.seed}
             paused={!inView}
+            prepare={tier.near}
+            lazy
+            active={active}
+            retainKey={`craft:${id}`}
             resolutionScale={0.62}
             style={{ width: '100%', height: '100%' }}
           />
         </div>
       ) : (
-        <video ref={videoRef} playsInline loop muted src={inView && src ? src : undefined} style={{ filter: 'none' }} />
+        <video ref={videoRef} playsInline loop muted src={active && inView && src ? src : undefined} style={{ filter: 'none' }} />
       )}
       <div className={overlayGradient()} data-overlay="" />
       <Box
@@ -201,11 +216,26 @@ function CraftCard({ title, src, genArt, id, href }: CardProps) {
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
-export default function Craft() {
-  const items = scatterItems(craftItems)
+// Route-activity contract: `active` defaults to true, so the ordinary remounted
+// page is unchanged. A retained route boundary may keep this page mounted and
+// pass `active={false}` while another route is shown: every artwork stops
+// (zero frames), observers disconnect, resize/theme reactions are deferred and
+// suspended artwork is handed to the bounded retention pool. Re-activating
+// revalidates dimensions, keeps existing frames and resumes visible artwork.
+// Remounting (the current _app behaviour) restores retained artwork by key.
+const items = scatterItems(craftItems)
+
+export interface CraftPageProps { active?: boolean }
+
+export default function Craft({ active = true }: CraftPageProps) {
+  const trackerRef = useRef<Tracker | null>(null)
+  const getTracker = useCallback(() => (trackerRef.current ??= createViewportTracker()), [])
+
+  useClientLayoutEffect(() => { getTracker().setEnabled(active) }, [getTracker, active])
+  useEffect(() => () => { trackerRef.current?.disconnect(); trackerRef.current = null }, [])
 
   return (
-    <>
+    <GalleryContext.Provider value={{ getTracker, active }}>
       <SEO title="Craft" description="Interactive components, shaders, and generative art." />
       <Masonry
         breakpointCols={{ default: 3, 960: 2, 480: 1 }}
@@ -226,6 +256,6 @@ export default function Craft() {
           )
         })}
       </Masonry>
-    </>
+    </GalleryContext.Provider>
   )
 }

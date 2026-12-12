@@ -82,7 +82,8 @@ export default function CraftDetail({ title, canonicalSeed, type }: Props) {
   }, [])
 
   const downloadPng = useCallback(() => {
-    const canvas = document.querySelector<HTMLCanvasElement>('canvas')
+    // Scoped to the artwork: other canvases (e.g. a retained Home) may precede it.
+    const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-genart-canvas]')
     if (!canvas) return
     const a = document.createElement('a')
     a.href = canvas.toDataURL('image/png')
