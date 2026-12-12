@@ -750,17 +750,42 @@ interface ControllerProps {
   retainKey: string | undefined
 }
 
-interface Handle {
-  key: string
-  seed: number
-  canonical: boolean
-  canvas: HTMLCanvasElement
-  run: ArtRun
-  job: { frame: (now: number) => void; resume?: () => void } | null
-  bytes: number
-  disposed: boolean
-  onEvicted: ((h: Handle) => void) | null
-  dispose: () => void
+// Page-wide singletons, created at module scope on purpose: long-lived objects
+// (the scheduler's loop, the pool's expiry timer) must never be created inside
+// component scope, where a minifier-inlined closure could capture and retain a
+// card's detached DOM after it unmounts.
+const scheduler = typeof window === 'undefined' ? null! : genArtScheduler()
+const pool = typeof window === 'undefined' ? null! : craftRetentionPool()
+
+// A runner with its canvas. A class rather than a closure-built object, so a
+// retained artwork references only its own canvas and simulation state.
+class Handle {
+  disposed = false
+  onEvicted: ((h: Handle) => void) | null = null
+  readonly job: { frame: (now: number) => void; resume?: () => void } | null
+  readonly bytes: number
+  constructor(
+    readonly key: string,
+    readonly seed: number,
+    readonly canonical: boolean,
+    readonly canvas: HTMLCanvasElement,
+    readonly run: ArtRun,
+  ) {
+    this.job = run.frame ? { frame: run.frame, resume: run.resume } : null
+    this.bytes = canvas.width * canvas.height * 4 + run.bytes
+  }
+  dispose() {
+    if (this.disposed) return
+    this.disposed = true
+    if (this.job) scheduler.stop(this.job)
+    this.run.dispose()
+    this.canvas.remove()
+    this.canvas.width = 0 // release the backing store promptly
+    this.canvas.height = 0
+    const notify = this.onEvicted
+    this.onEvicted = null
+    notify?.(this)
+  }
 }
 
 function configKey(p: ControllerProps, w: number, h: number) {
@@ -776,31 +801,7 @@ function createHandle(p: ControllerProps, key: string, w: number, h: number): Ha
   canvas.width = w
   canvas.height = h
   const run = RUNNERS[p.type](canvas, p.seed, p.dark)
-  const scheduler = genArtScheduler()
-  const handle: Handle = {
-    key,
-    seed: p.seed,
-    canonical: p.canonicalSeed !== undefined && p.seed === p.canonicalSeed,
-    canvas,
-    run,
-    job: run.frame ? { frame: run.frame, resume: run.resume } : null,
-    bytes: w * h * 4 + run.bytes,
-    disposed: false,
-    onEvicted: null,
-    dispose() {
-      if (handle.disposed) return
-      handle.disposed = true
-      if (handle.job) scheduler.stop(handle.job)
-      run.dispose()
-      canvas.remove()
-      canvas.width = 0 // release the backing store promptly
-      canvas.height = 0
-      const notify = handle.onEvicted
-      handle.onEvicted = null
-      notify?.(handle)
-    },
-  }
-  return handle
+  return new Handle(key, p.seed, p.canonicalSeed !== undefined && p.seed === p.canonicalSeed, canvas, run)
 }
 
 function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, initial: ControllerProps) {
@@ -809,8 +810,6 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
   let width = 0, height = 0
   let destroyed = false
   let settleTimer: ReturnType<typeof setTimeout> | undefined
-  const scheduler = genArtScheduler()
-  const pool = () => craftRetentionPool()
 
   const setState = (state: LifecycleState) => { wrap.dataset.genart = state }
 
@@ -858,13 +857,13 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     setState('idle')
   }
   const own = (h: Handle) => {
-    if (props.retainKey) pool().claim(h.key)
+    if (props.retainKey) pool.claim(h.key)
     h.onEvicted = onEvicted
     if (h.canvas.parentNode !== host) host.appendChild(h.canvas)
     handle = h
   }
   const take = (key: string) => {
-    const retained = props.retainKey ? (pool().claim(key) as Handle | null) : null
+    const retained = props.retainKey ? (pool.claim(key) as Handle | null) : null
     return retained && !retained.disposed ? retained : null
   }
   // Suspended but kept: the canvas stays in place with its pixels; retained
@@ -873,17 +872,17 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     if (h.job) scheduler.stop(h.job)
     // While the surface is inactive, keep the priority captured when it was
     // deactivated (tiers report every card as distant afterwards).
-    if (props.retainKey && !(props.active === false && pool().has(h.key))) pool().release(h.key, h, h.bytes, priority())
+    if (props.retainKey && !(props.active === false && pool.has(h.key))) pool.release(h.key, h, h.bytes, priority())
   }
   // Leave this card: keep canonical retained artwork for a later revisit,
   // dispose everything else (reseeded, resized, other theme or type).
   const letGo = (h: Handle, retain: boolean, prio: number) => {
     if (h.job) scheduler.stop(h.job)
-    if (props.retainKey) pool().claim(h.key)
+    if (props.retainKey) pool.claim(h.key)
     h.onEvicted = null
     if (retain && props.retainKey) {
       h.canvas.remove()
-      pool().release(h.key, h, h.bytes, prio)
+      pool.release(h.key, h, h.bytes, prio)
     } else h.dispose()
   }
 
@@ -913,11 +912,11 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     if (!handle) return setState('idle')
 
     if (want === 'active') {
-      if (props.retainKey) pool().claim(handle.key)
+      if (props.retainKey) pool.claim(handle.key)
       if (handle.job) scheduler.start(handle.job)
       setState('active')
     } else if (want === 'ready') {
-      if (props.retainKey) pool().claim(handle.key)
+      if (props.retainKey) pool.claim(handle.key)
       if (handle.job) scheduler.stop(handle.job)
       setState('ready')
     } else {

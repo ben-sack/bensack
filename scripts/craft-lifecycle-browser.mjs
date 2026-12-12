@@ -144,6 +144,16 @@ for(const w of mobile?[430,390]:[900,1440,1300,1440]){await b.command('Emulation
 await sleep(800);const rz1=await state()
 result.resize={widthSets:rz1.widthSets-rz0.widthSets,contextsCreated:rz1.contexts-rz0.contexts,visibleUnpainted:rz1.visibleUnpainted,liveContexts:rz1.liveContexts,backingMB:rz1.backingMB}
 result.final={state:await state(),metrics:await metrics(true)}
+// 10. Leaving Craft must not retain its DOM. After GC, every live gallery card
+// anchor is enumerated from the heap (CDP queryObjects); none may be detached.
+// Retained artwork canvases (and the shared scratch canvas) are detached by design.
+await go('Work');await sleep(1500);await metrics(true);await metrics(true)
+const proto=await b.command('Runtime.evaluate',{expression:'HTMLAnchorElement.prototype'})
+const found=await b.command('Runtime.queryObjects',{prototypeObjectId:proto.result.objectId})
+const count=await b.command('Runtime.callFunctionOn',{objectId:found.objects.objectId,returnByValue:true,
+ functionDeclaration:'function(){return {detachedCards:this.filter(a=>!a.isConnected&&(a.getAttribute("href")||"").startsWith("/craft/")).length,all:this.length}}'})
+const retainedCanvases=await page(`window.__craft.canvases.map(r=>r.deref()).filter(c=>c&&!c.isConnected&&c.width>1).length`)
+result.leaveCraft={...count.result.value,retainedDetachedCanvases:retainedCanvases}
 result.errors=b.errors.slice(0,5);result.failures=b.failures.slice(0,5)
 writeFileSync(join(out,`${tag}.json`),JSON.stringify(result,null,1))
 const s=result
@@ -152,7 +162,7 @@ console.log(JSON.stringify({tag,coldFirstPaint:s.cold.firstGalleryPaintMs,cold:{
  hidden:{raf:s.hidden.rafPerSec,art:s.hidden.artFramesPerSec,cpu:s.hidden.cpuPercent},scroll:s.scroll,
  steadyBottom:{raf:s.steadyBottom.rafPerSec,art:s.steadyBottom.artFramesPerSec,cpu:s.steadyBottom.cpuPercent},
  revisits:s.revisits,home:{raf:s.home.rafPerSec,art:s.home.artFramesPerSec,cpu:s.home.cpuPercent},homeToCraftInk:s.homeToCraftInk,
- cycles:s.cycles,reseed:s.reseed,resize:s.resize,errors:s.errors.length,failures:s.failures},null,1))
+ cycles:s.cycles,reseed:s.reseed,leaveCraft:s.leaveCraft,resize:s.resize,errors:s.errors.length,failures:s.failures},null,1))
 await b.close()
 
 if(strict){
@@ -178,6 +188,7 @@ if(strict){
  assert.ok(s.reseed.liveContexts[1]<=s.reseed.liveContexts[0]+1,'reseeding retains canvases')
  assert.ok(s.reseed.rafPerSec<=s.reseed.framesPerSec*2+1,'reseeding duplicates loops')
  assert.equal(s.resize.visibleUnpainted,0,'visible blank card after resize')
+ assert.equal(s.leaveCraft.detachedCards,0,'detached Craft cards retained after leaving Craft')
  // Warm revisits show retained artwork immediately for every fully visible card.
  for(const r of [...s.revisits.map(r=>r.presentImmediate),s.homeToCraftPresent])assert.equal(r.present,r.visible,`revisit shows ${r.present}/${r.visible} visible artworks immediately`)
  console.log('craft lifecycle assertions passed')
