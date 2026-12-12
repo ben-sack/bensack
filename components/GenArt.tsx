@@ -834,9 +834,17 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
   // Eviction priority when released (higher is kept longer): visible (2 + the
   // visible fraction) > near (1) > distant (0), plus 0.5 for artwork in the
   // gallery's landing viewport, which an ordinary revisit opens on.
+  // A surface hidden in the same commit that deactivates it has no layout, so
+  // the last real geometry (refreshed on every sync/render while laid out) is used.
+  let lastRect = { top: 0, bottom: 0, height: 0, scrollY: 0 }
+  const rect = () => {
+    const r = wrap.getBoundingClientRect()
+    if (r.height > 0) lastRect = { top: r.top, bottom: r.bottom, height: r.height, scrollY: window.scrollY }
+    return lastRect
+  }
   const priority = () => {
-    const r = wrap.getBoundingClientRect(), vh = window.innerHeight
-    const landing = r.height > 0 && r.top + window.scrollY < vh ? 0.5 : 0
+    const r = rect(), vh = window.innerHeight
+    const landing = r.height > 0 && r.top + r.scrollY < vh ? 0.5 : 0
     if (!props.paused) {
       const shown = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0))
       return 2 + (r.height > 0 ? shown / r.height : 0) + landing
@@ -884,6 +892,7 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     // An inactive surface does not react to layout or theme; it revalidates
     // when it becomes active again.
     if (props.active || !handle) measure()
+    if (props.retainKey && props.active) rect()
     const want = wanted()
     const key = width > 0 ? configKey(props, width, height) : null
 
@@ -934,6 +943,11 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
 
   observe(props.active)
   sync()
+  // A parent may re-flow synchronously right after this mount (react-masonry-css
+  // re-columns in componentDidMount without re-rendering kept cards). One
+  // microtask retry sees the final layout before paint, so a retained artwork
+  // whose size only matches after the re-flow is still shown immediately.
+  if (!handle && props.retainKey) queueMicrotask(() => { if (!handle && !destroyed) sync() })
 
   return {
     // Called after every render. Unchanged props are a no-op unless there is
@@ -944,6 +958,7 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
       props = next
       observe(next.active)
       if (changed || !handle) sync()
+      else if (next.retainKey && next.active) rect()
     },
     destroy() {
       destroyed = true

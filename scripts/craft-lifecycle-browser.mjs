@@ -77,6 +77,8 @@ async function go(name){const path=name==='Home'?'/':'/'+name.toLowerCase();cons
 const INK=`(()=>{const vh=innerHeight;return [...document.querySelectorAll('.grid a')].filter(a=>{const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=vh}).map(a=>{const c=a.querySelector('canvas');if(!c||c.width<=1)return 0
  const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let ink=0;for(let i=0;i<x.length;i+=16)if(x[i]<200)ink++;return +(ink/(x.length/16)).toFixed(4)})})()`
 
+// Fully visible cards that already show a sized canvas (retained artwork in place).
+const PRESENT=`(()=>{const vh=innerHeight,v=[...document.querySelectorAll('.grid a')].filter(a=>{const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=vh});return {visible:v.length,present:v.filter(a=>{const c=a.querySelector('canvas');return c&&c.width>1}).length}})()`
 const result={label,viewport:{width,height,mobile},base}
 // 1. Cold load
 await b.command('Page.navigate',{url:base+'/craft'})
@@ -114,16 +116,16 @@ for(let i=0;i<3;i++){
  await go('Work');await sleep(800);const away=await sample(2000,'work')
  const s=await state(),t=await go('Craft')
  await b.waitFor(`document.querySelectorAll('.grid a').length===18`,20000)
- const inkNow=await page(INK);await sleep(200);const ink200=await page(INK)
+ const presentNow=await page(PRESENT),inkNow=await page(INK);await sleep(200);const ink200=await page(INK)
  await b.waitFor(`window.__craft.firstGalleryPaint>${t}`,20000).catch(()=>{})
  const first=await page('window.__craft.firstGalleryPaint');await sleep(1500);const e=await state()
  revisits.push({awayArtFramesPerSec:away.artFramesPerSec,awayRafPerSec:away.rafPerSec,awayCpuPercent:away.cpuPercent,firstPaintAfterClickMs:Math.round(first-t),
-  inkImmediate:inkNow,ink200ms:ink200,contextsCreated:e.contexts-s.contexts,canvasesCreated:e.createdCanvases-s.createdCanvases,widthSets:e.widthSets-s.widthSets})
+  presentImmediate:presentNow,inkImmediate:inkNow,ink200ms:ink200,contextsCreated:e.contexts-s.contexts,canvasesCreated:e.createdCanvases-s.createdCanvases,widthSets:e.widthSets-s.widthSets})
 }
 await b.screenshot(join(out,`${tag}-revisit.png`))
 result.revisits=revisits
 await go('Home');await sleep(1500);result.home=await sample(2500,'home-while-craft-left');result.home.metrics=await metrics(true)
-const tc=await go('Craft');await b.waitFor(`document.querySelectorAll('.grid a').length===18`,20000);result.homeToCraftInk=await page(INK)
+const tc=await go('Craft');await b.waitFor(`document.querySelectorAll('.grid a').length===18`,20000);result.homeToCraftPresent=await page(PRESENT);result.homeToCraftInk=await page(INK)
 await sleep(1500);await go('Home');await sleep(1000);await go('Craft');await sleep(1500)
 // 7. Repeated navigation growth
 const cyc0=await metrics(true),st0=await state()
@@ -176,5 +178,7 @@ if(strict){
  assert.ok(s.reseed.liveContexts[1]<=s.reseed.liveContexts[0]+1,'reseeding retains canvases')
  assert.ok(s.reseed.rafPerSec<=s.reseed.framesPerSec*2+1,'reseeding duplicates loops')
  assert.equal(s.resize.visibleUnpainted,0,'visible blank card after resize')
+ // Warm revisits show retained artwork immediately for every fully visible card.
+ for(const r of [...s.revisits.map(r=>r.presentImmediate),s.homeToCraftPresent])assert.equal(r.present,r.visible,`revisit shows ${r.present}/${r.visible} visible artworks immediately`)
  console.log('craft lifecycle assertions passed')
 }
