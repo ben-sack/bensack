@@ -57,7 +57,8 @@ route; invalid paths disappear safely and wait for settled geometry.
 Two small birds occasionally cross upper whitespace. They do not follow scrolling
 content. Ben's clock pauses while he is offscreen or behind navigation; hidden
 tabs stop the scheduler. Widths below 640px and heights below 400px suppress the
-document world. Reduced motion shows one still seated pose without birds or a
+document world in production. Development review uses the responsive terrain in
+[WORK-TYPOGRAPHY](WORK-TYPOGRAPHY.md): no dead zone, and title typography on compact rows. Reduced motion shows one still seated pose without birds or a
 running animation loop. Resize, font loading, image loading and route disposal
 are handled without mutating document flow or scrolling the page.
 

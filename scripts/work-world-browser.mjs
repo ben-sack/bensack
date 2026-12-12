@@ -138,9 +138,12 @@ try {
   for(const width of [900,640,620,390,320]) {
     await command('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:false})
     await sleep(350)
-    const metrics=await evaluate(`(()=>{const c=document.querySelector('[data-document-world]'),before=document.documentElement.scrollWidth;c.style.display='none';const after=document.documentElement.scrollWidth;c.style.display='';return {width:innerWidth,scrollWidth:before,withoutWorld:after,placed:${api}.inspect().placed,running:c.dataset.running}})()`)
+    const metrics=await evaluate(`(()=>{const c=document.querySelector('[data-document-world]'),before=document.documentElement.scrollWidth;c.style.display='none';const after=document.documentElement.scrollWidth;c.style.display='';return {width:innerWidth,scrollWidth:before,withoutWorld:after,placed:${api}.inspect().placed,running:c.dataset.running,terrain:${api}.inspect().entrance.terrain}})()`)
     assert.equal(metrics.scrollWidth,metrics.withoutWorld,'world adds no overflow')
-    if(width<640){assert.equal(metrics.placed,false);assert.equal(metrics.running,'false')}
+    // Development applies the review-gated responsive terrain (no compact dead zone):
+    // wide dividers below 640px keep the divider world; compact rows use title typography.
+    // Production keeps the shipped compact suppression (asserted in --production above).
+    assert.equal(metrics.placed,true);assert.equal(metrics.terrain,width<550?'typography':'divider');assert.equal(metrics.running,'false','reduced motion')
     responsive.push(metrics);await screenshot('width-'+width)
   }
   // Return to animated desktop, navigate away and revisit through the real Dock.

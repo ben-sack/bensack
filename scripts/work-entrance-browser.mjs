@@ -282,14 +282,15 @@ try{
   assert.equal(await evaluate('window.__entrance.frames.size'),1,'route return has one loop')
   assert.equal(await evaluate('window.__entrance.listeners.length'),baselineListeners,'no duplicate listeners')
 
-  // 12. Initial reduced motion, compact width and short height.
+  // 12. Initial reduced motion and short height. (Compact widths use the review-gated
+  // typography terrain in development; see work-typography-browser.mjs.)
   await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'light'},{name:'prefers-reduced-motion',value:'reduce'}]})
   await command('Page.navigate',{url:base+'/work'});await waitFor(`${W}?.inspect().placed&&!${W}.inspect().settling`,30000);await sleep(500)
   const rm=await inspect();assert.equal(rm.admission,'reduced motion keeps the still seated pose');assert.equal(rm.starts,0);assert.equal(rm.stage,'sit')
   assert.equal((await samples(true)).some(s=>s.stage==='entrance'),false)
   await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'light'},{name:'prefers-reduced-motion',value:'no-preference'}]})
   const suppressed=[]
-  for(const [width,height] of [[639,900],[1440,399]]){
+  for(const [width,height] of [[1440,399]]){
     await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false})
     await command('Page.navigate',{url:base+'/work'});await waitFor(`!!${C}`,30000);await sleep(3500)
     const s=await evaluate(`({placed:${W}?.inspect().placed??false,running:${C}.dataset.running,entrance:${C}.dataset.entrance??null})`)
@@ -300,12 +301,13 @@ try{
   await waitFor(`${E}?.inspect().consumed&&${E}.inspect().stage!=='entrance'`,30000)
   const grown=await inspect();assert.equal(grown.starts,1);assert.equal(grown.reason,'completed')
   results.cases.suppression=suppressed
-  // Boundary widths: 640 is enabled; narrower layouts and suppressed sizes stay empty.
+  // Boundary widths: 639 now keeps the divider climb (its divider is wide), with no dead zone.
   const widths=[]
-  for(const width of [1024,900,640]){
+  for(const width of [1024,900,640,639]){
     await command('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false})
     await command('Page.navigate',{url:base+'/work'});await waitFor(`${E}?.inspect().consumed&&${E}.inspect().stage!=='entrance'`,30000);await sleep(300)
     const s=await inspect(),list=await samples(true)
+    assert.equal(s.terrain,'divider');assert.equal(s.admission,'admitted',`divider climb at ${width}`)
     widths.push({width,admission:s.admission,reason:s.reason,support:s.support?.id,...(s.admission==='admitted'?verify(list,'width-'+width):{})})
     const shot=await command('Page.captureScreenshot',{format:'png'});writeFileSync(join(output,`width-${width}.png`),Buffer.from(shot.data,'base64'))
   }

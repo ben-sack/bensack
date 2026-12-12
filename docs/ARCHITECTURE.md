@@ -58,7 +58,12 @@ core to settled Work content. `work-entrance.mjs` owns the Work divider climb,
 including its phases, clipped-envelope admission and production switch. It is a
 transient presentation over the canonical document actor, stepped by Work's one
 scheduler, and releases once to Work's own `choose()` loop rather than Home's
-planner. `WorkEntranceControls` is its development-only review panel. `document-geometry.mjs` certifies DOM surfaces and
+planner. `WorkEntranceControls` is its development-only review panel. `typography-terrain.mjs` owns
+the review-gated compact Work policy: geometry-driven terrain choice (dividers vs
+settled title lines), title/ink measurement, exact sprite-alpha profiles, support contact and
+title-step certification. `document-world.mjs` applies it through the same runtime, entrance
+controller, scheduler and Relaxation/Graphite rendering. Scale changes only while unplaced.
+`document-geometry.mjs` certifies DOM surfaces and
 routes; document actors must not overlap text or block interaction. Craft support
 in the adapter is dormant; the shipped Craft page does not mount this actor.
 

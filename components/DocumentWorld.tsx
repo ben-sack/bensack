@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { useSiteTheme } from '../lib/useSiteTheme'
 import { workEntranceEnabled } from '../lib/world/work-entrance.mjs'
+import { workTypographyEnabled } from '../lib/world/typography-terrain.mjs'
 
 // Development-only review panel. The conditional lets production builds drop it.
 const WorkEntranceControls = process.env.NODE_ENV !== 'production'
@@ -36,7 +37,9 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
     import('../lib/world/document-world.mjs').then(({ createDocumentWorld }) => {
       if (!cancelled && canvas.current && containerRef.current) {
         runtime.current = createDocumentWorld({ canvas: canvas.current, container: containerRef.current, dark: dark.current, quiet: variant === 'craft',
-          entrance: variant === 'work' && workEntranceEnabled() ? 'climb' : 'instant' })
+          entrance: variant === 'work' && workEntranceEnabled() ? 'climb' : 'instant',
+          // Responsive typography terrain is review-gated; production keeps the shipped policy.
+          typography: variant === 'work' && workTypographyEnabled() })
       }
     })
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null }

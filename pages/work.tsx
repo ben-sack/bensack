@@ -112,6 +112,9 @@ interface WorkEntryProps {
   delay?: number
 }
 
+// Stable semantic surface identity derived from the Experience entry.
+const surfaceId = (company: string, start: string) => `${company.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${start}`
+
 function WorkEntry({ company, title, start, end, delay = 0 }: WorkEntryProps) {
   const dividerRef = useRef<HTMLSpanElement>(null)
   const companyRef = useRef<HTMLSpanElement>(null)
@@ -139,7 +142,10 @@ function WorkEntry({ company, title, start, end, delay = 0 }: WorkEntryProps) {
     >
       <Box css={{ display: 'flex', ai: 'baseline', gap: 8 }}>
         <span ref={companyRef} style={{ fontSize: 14, fontWeight: 500, color: 'var(--colors-gray12)', fontFamily: 'var(--fonts-body)', flexShrink: 0 }}>{company}</span>
-        <span ref={titleRef} style={{ fontSize: 13, color: 'var(--colors-gray11)', fontFamily: 'var(--fonts-body)', flexShrink: 0 }}>{title}</span>
+        {/* Compact Work terrain: the settled title text is a support surface.
+            Attributes only; shuffleLetters keeps rewriting this span's text node. */}
+        <span ref={titleRef} data-world-surface="title" data-world-surface-id={surfaceId(company, start)} data-world-text={title}
+          data-world-perch={end === 'Current' ? 'primary' : undefined} style={{ fontSize: 13, color: 'var(--colors-gray11)', fontFamily: 'var(--fonts-body)', flexShrink: 0 }}>{title}</span>
         <motion.span
           ref={dividerRef}
           data-platform="work"
