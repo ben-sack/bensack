@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { AppProps } from 'next/app'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
@@ -29,6 +29,11 @@ export default function App({ Component, pageProps }: AppProps) {
   const showHome = route === HOME_ROUTE
   // Review/archive worlds must not coexist with hidden production environments.
   const retainInactive = route !== '/dev' && !route.startsWith('/archive/')
+  // The same isolation releases suspended Craft artwork (Craft itself is never a
+  // hidden retained page; only its bounded artwork pool outlives the gallery).
+  useEffect(() => {
+    if (!retainInactive) void import('../lib/genart/retention.mjs').then(m => m.releaseCraftRetention())
+  }, [retainInactive])
   const home = useRouteRetention(showHome, HOME_RETENTION_MS, retainInactive)
   const homeRetained = home.resident
   const showWork = route === '/work'

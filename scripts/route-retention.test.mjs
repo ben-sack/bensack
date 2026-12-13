@@ -66,3 +66,17 @@ test('alpha caches retain numeric results without retaining scratch canvas backi
     owner.dispose();assert.equal(owner.cache.size,0)
   }
 })
+
+test('cross-route eviction order: Craft artwork, then Work, then Home', async () => {
+  const { HOME_RETENTION_MS, WORK_RETENTION_MS, CRAFT_ARTWORK_RETENTION_MS } = await import('../lib/route-retention.mjs')
+  const { CRAFT_RETENTION } = await import('../lib/genart/retention.mjs')
+  assert.equal(CRAFT_RETENTION.expiryMs, CRAFT_ARTWORK_RETENTION_MS, 'Craft pool consumes the shared policy')
+  assert.ok(CRAFT_ARTWORK_RETENTION_MS > 0 && CRAFT_ARTWORK_RETENTION_MS <= WORK_RETENTION_MS)
+  assert.ok(WORK_RETENTION_MS < HOME_RETENTION_MS)
+})
+
+test('review/archive isolation also releases retained Craft artwork; Craft is never a hidden page', () => {
+  const app = readFileSync(new URL('../pages/_app.tsx', import.meta.url), 'utf8')
+  assert.match(app, /if \(!retainInactive\) void import\('\.\.\/lib\/genart\/retention\.mjs'\)\.then\(m => m\.releaseCraftRetention\(\)\)/)
+  assert.doesNotMatch(app, /RetainedEnvironment[^>]*name="craft"/)
+})
