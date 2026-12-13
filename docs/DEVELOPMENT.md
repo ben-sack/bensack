@@ -34,12 +34,37 @@ npm run test:browser -- --skip-build
 ```
 
 The browser runner uses Next's production CLI on a loopback-only OS-assigned port,
-waits for a successful HTTP response, runs Home/Work, live Home ground-passage and
-retained-Home lifecycle checks serially, and stops its server/process group even on failure or interruption.
-Each check has a three-minute deadline; build/server startup have bounded deadlines.
+waits for a successful HTTP response, runs the selected suite serially, and stops
+its server/process group even on failure or interruption. Each check runs once
+(no automatic retries); a failure does not hide later checks, and `report.json`
+is checkpointed after every check. The default deadline is three minutes; long
+checks declare their own bounded deadline in `scripts/browser/suites.mjs`.
+A per-checkout lock rejects overlapping managed runs (never stolen automatically).
 It requires a compatible `.next` build when `--skip-build` is passed. It does not
 attach to a user's existing server. Do not start another build against that same
 `.next` directory during validation; use another worktree for concurrent work.
+Development and production runs cannot share one `.next`: run production first
+or rebuild afterwards.
+
+| Suite (`--suite=`) | Server | Contents / when |
+|---|---|---|
+| `smoke` (default, CI) | production | Home, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop). Every PR |
+| `production` | production | Dock/preview production, Craft lifecycle (mobile), retention matrix (widths/DPR/resize/reduced motion/history), combined route lifecycle (30 cycles). Any lifecycle, route or Craft change; every release candidate |
+| `development` | `next dev` | Reliability, hover, dock replay, customization, responsive, behavior, coastal birds, dev isolation, late-pack suspension, Work entrance/typography. Affected subsystems; every release candidate |
+| `extended` | production | 50-cycle Home/Work retention, real 10-minute expiry, combined soak with real 125 s idle expiry. Release candidates touching lifecycle/memory (~30–40 min) |
+
+`--only=<name>[,<name>]` selects checks within the chosen suite (strict names).
+
+Lifecycle hard budgets (asserted, not timing-based): zero draws from inactive
+routes; one steady animation loop per active route (≤75 requests/s at 60 Hz, after
+the pre-existing ~1 s Dock press transient); zero Craft callbacks while hidden,
+inactive or offscreen; one Home and one Work runtime per residency generation; no
+completed welcome or Work climb replay on ordinary return; hidden retained subtrees
+inert; one canonical link; non-zero canvas backing stores only for the active
+route plus the bounded Craft pool; Work and Craft artwork released after expiry;
+no detached Craft gallery after leaving. Latency/memory figures are reported as
+measured ranges, never asserted as machine-specific milliseconds. Compare against
+an untouched baseline build in a separate worktree with the same browser/viewport.
 
 Chrome discovery supports macOS and Linux: `CHROME_PATH` overrides discovery;
 otherwise macOS application locations and common Chrome/Chromium names on `PATH`
@@ -82,6 +107,11 @@ node scripts/world-home-welcome-browser.mjs http://127.0.0.1:3000 # first-visit 
 node scripts/world-home-retention-browser.mjs http://127.0.0.1:3000 retained --assert
 node scripts/world-stock-driftwood-browser.mjs http://127.0.0.1:3000
 node scripts/world-sketch-cadence-browser.mjs http://127.0.0.1:3000 --realtime=30
+# Lifecycle/performance (production server; page-level probes, also run on a baseline build):
+node scripts/craft-lifecycle-browser.mjs http://127.0.0.1:3000 label --assert [--mobile]
+node scripts/craft-equivalence-browser.mjs http://127.0.0.1:3000 label [--mobile]   # deterministic artwork hashes
+node scripts/performance-lifecycle-browser.mjs http://127.0.0.1:3000 label [--baseline] [--mobile] [--idle]
+node scripts/runtime-cold-browser.mjs <baseline-url> <candidate-url>               # alternating cold Home controls
 ```
 
 The unified animation workspace is at `/dev` in development, without URL flags;
@@ -155,6 +185,32 @@ Official versioned references: [V1 configuration](https://opencode.ai/v1/docs/co
 [permissions](https://opencode.ai/v1/docs/permissions/),
 [commands](https://opencode.ai/v1/docs/commands/),
 [model selection](https://opencode.ai/v1/docs/models/).
+
+## Release gates
+
+Add a temporary `*_PRODUCTION` gate only when an unapproved candidate must coexist
+with shipped behavior; technical changes with no alternate product behavior need
+none, and a flag never substitutes for resolving an unclear requirement.
+
+1. Name the candidate, owner, shipped fallback, default and retirement condition;
+   add it to `scripts/feature-governance.mjs` (the test checks exported
+   `*_PRODUCTION` declarations against it).
+2. Review through existing `/dev` or Work development tools, not new public URLs.
+3. Pass deterministic, production, targeted lifecycle and accessibility checks.
+4. Obtain human visual approval where applicable; record it in PROJECT_STATE.
+5. Enable production only with scoped release authorization; verify the deployment.
+6. Stabilize for roughly 7–14 days, adjusted for risk and actual usage; calendar
+   time alone is not evidence.
+7. Graduate only with production verification (including route return and reduced
+   motion), relevant checks green, no unresolved material defect, no continuing
+   need for the alternate behavior, and a known rollback deployment/commit.
+8. Remove the gate, obsolete branch, governance row and obsolete release tests
+   together. Keep safety fallbacks (e.g. Work's instant safe seat), development
+   replay and saved-preference compatibility.
+
+Gates are build-time: rollback means flipping the constant and redeploying, or
+redeploying the previous commit. Rejected candidates are removed or archived with
+rationale; deferred is not rejected.
 
 ## Handoff and release
 

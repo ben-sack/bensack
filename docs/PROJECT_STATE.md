@@ -20,7 +20,8 @@ Update this file when shipped behavior or an approved/deferred boundary changes.
 | Shipped | Retained Home: one runtime kept across client-side routes, suspended while away (no scheduler, listeners, observers or backing store; hidden and inert), resumed with a synchronous coherent frame, evicted after 10 inactive minutes. No reveal/welcome replay on return. See [HOME-WELCOME](world-preview/HOME-WELCOME.md) |
 | Shipped | First-visit Home welcome: reveal → hold → Andy runs in from the left and settles → approved dock welcome → pet → one handoff, once per tab session. `HOME_WELCOME_PRODUCTION=true` is the one-flag rollback |
 | Approved release | First-visit welcome and retained Home approved by the user and authorized for main merge, push and deployment on 2026-12-12 |
-| Review only | Development customization/editor and unified 27-take animation controls at `/dev`, with replay, pause/step, speed, seed and inspection; old `/world-preview` links redirect; production lacks internal review APIs |
+| Release candidate, unshipped | Performance & lifecycle integration (`codex/performance-lifecycle-release-falcon`, base `aec280b`): hardened retained Home; bounded retained Work (2 min; no reveal/climb replay on return, certified re-seat); Craft shared scheduler, lazy tiers and bounded artwork pool (2 min); one cross-route budget; tiered regression runner. Awaiting human review of the Work return and Craft revisit continuation, Linux CI and release authorization. See [handoff](handoffs/performance-lifecycle-release.md) |
+| Review only | Development customization/editor and unified animation controls at `/dev` (30 playable takes plus the explicitly unavailable leaning take), with replay, pause/step, speed, seed and inspection; old `/world-preview` links redirect; production lacks internal review APIs |
 | Deferred | Storytelling homepage on `codex/my-story`; Craft document actor on `codex/deferred-craft-document-world`; intermediate book retrieval/closing artwork, certified leaning contacts and persistent autonomous scenery manipulation |
 | Active parallel work, unshipped | Old ASCII and hero prototypes retained. See the dated branch audit before cleaning any worktree. |
 | Approved release | Dock welcome and development controls visually approved; user authorized main merge/push/deployment on 2026-12-11 |
@@ -37,7 +38,27 @@ reading/quiet time varies by seed, without frequency guarantees; contact clips
 have narrow approved geometry bands; dormant lean/retrieval candidates are not
 finished actions. Headless CPU measurements are historical environment-specific
 observations, not production performance budgets. Physical-device/audio and long
-background lifecycle checks remain human review work.
+background lifecycle checks remain human review work. Lifecycle/memory evidence is
+Chromium (headless, GPU disabled, emulated mobile): RSS is process-level and not
+attributable, RGBA/backing bytes are dimension estimates, and no WebKit/Safari or
+physical iOS measurement exists. Craft artwork has never honoured reduced motion
+(unchanged; a static fallback would be a design decision). Blink's
+`JSEventListeners` counter rises ~2–4 per route cycle on baseline and candidate
+alike while JS-level add/remove registrations balance; attribution is open.
+
+## Feature configuration
+
+Four categories; keep them separate and do not centralize them into one config:
+
+| Category | Current members | Owner / rule |
+|---|---|---|
+| Temporary release gates (build-time rollback, **not** remote kill switches; require rebuild + deploy) | `HOME_WELCOME_PRODUCTION` (`traversal-config.mjs`, enabled 2026-12-12), `WORK_ENTRANCE_PRODUCTION` (`work-entrance.mjs`, 2026-12-11), `WORK_TYPOGRAPHY_PRODUCTION` (`typography-terrain.mjs`, 2026-12-12); all `true` | Inventoried by `scripts/feature-governance.mjs` (tests only, never imported by the app). All three are still stabilizing and are retained |
+| Development review capabilities | `/dev` studio, `canvas.__worldPreview`, `__documentWorld`, Work entrance panel, replay/inspect/advance APIs, `seed`, `entrance=1`, `autonomy=1` | Permanent; compile-time `NODE_ENV` guarded; preserved after any gate graduates |
+| Runtime admission policies | `worldFeatures`, geometry/terrain selection, reduced motion, visibility, route activity, retention budgets, lazy asset admission | Stay with their capability owners; not flags |
+| User preferences | Scene/layout storage and migrations, sound, colour wash, theme (currently forced light), welcome session claim | Preserve schema/compatibility; never "cleaned up" as flags |
+
+Gate lifecycle and retirement criteria live in
+[DEVELOPMENT.md](DEVELOPMENT.md#release-gates). No current gate meets them yet.
 
 ## Documentation authority
 

@@ -15,6 +15,53 @@ eviction; `pages/index.tsx` renders nothing. `pages/dev.tsx` mounts the same
 Do not fork the world for Home and preview. `lib/useWorldAmbience.ts` connects the
 existing sound preference/user gesture boundary to `lib/world/ambience.mjs`.
 
+## Route lifecycle and resource ownership
+
+Only the active route advances ordinary simulation. The shared contract is small
+and deliberately not a framework:
+
+- `lib/useRouteRetention.ts` + `lib/route-retention.mjs` own one residency slot per
+  explicitly admitted environment: `{resident, generation}` from wall-clock
+  deadlines (a late or throttled timer can never resume an expired runtime; route
+  render checks the deadline first). Focus/visibility sweeps evict idempotently.
+  No runtime objects live in the hook. `generation` keys the subtree, so an expired
+  return reconstructs rather than resumes.
+- `components/RetainedEnvironment.tsx` owns DOM isolation only (`hidden` + `inert`,
+  `display: contents` while active). Each environment owns its own
+  `suspend()/resume()/dispose()` in a client layout effect / mount cleanup, and
+  fences late module arrival and asset completion against current activation.
+- `lib/route-retention.mjs` is the single cross-route budget. Eviction order is
+  Craft artwork, then Work, then Home.
+
+| Route | Retained form | Inactive state | Lifetime | Return |
+|---|---|---|---|---|
+| Home (`RetainedHome`) | Runtime, actors, scene, planner, decoded assets | No scheduler/listeners/observers, 0×0 canvas, alpha scratch released | 10 min (`HOME_RETENTION_MS`) | Synchronous coherent frame; no reveal/welcome replay |
+| Work (`RetainedEnvironment name="work"`, `WorkActive`) | Latest Work page props, completed document, one document runtime and decoded assets | Intent cancelled, subscriptions disconnected, scheduler stopped, 0×0 canvas, scratch released | 2 min (`WORK_RETENTION_MS`) | Revalidates DOM/viewport/motion/terrain, then a certified safe seat (never cached raw y); completed entrance not replayed |
+| Craft (remounted page) | Bounded pool of suspended artwork runners + their canvases (`lib/genart/retention.mjs`) | Gallery unmounted; no scheduler job, observer or listener remains | 2 min (`CRAFT_ARTWORK_RETENTION_MS`); ≤12 entries; ≤16 MB wide / ≤8 MB ≤480 px | Retained artwork continues; evicted artwork regrows from its seed |
+
+Craft is not a hidden retained page: that would keep 18 cards, videos and a second
+`<SEO>` head mounted, while the pool already supplies continuity at bounded cost.
+`pages/craft/index.tsx` still accepts `active` if a future retained Craft is
+measured and justified. `/dev` and `/archive/*` pass `retainInactive=false`, which
+disposes both slots immediately and releases the Craft pool; review worlds never
+coexist with hidden production environments.
+
+Resource ownership: asset owners are per instance (`WorldAssets.resources()`
+reports referenced images and *estimated* RGBA bytes separately from cumulative
+decode counters). There is no global decoded-image cache, no shared mutable
+manifest and no shared image pool; identical URLs may or may not share a native
+decoded surface, so do not add pooling without native-memory evidence.
+Alpha-hit/extent owners expose `releaseBackingStore()` (drop scratch canvases,
+keep numeric masks). Craft artwork shares one frame scheduler (`lib/genart/scheduler.mjs`;
+jobs exist only while animating, none while hidden), two IntersectionObservers
+(`viewport.mjs`: visible/near tiers; distant artwork is never initialized), one
+ResizeObserver (`resize.mjs`) and a reference-counted render scratch per grid
+size (`scratch.mjs`). Runners never request frames themselves. Retention keys
+include `GENART_VERSION`, type, seed, size and theme, so a changed algorithm or
+deployment never adopts incompatible artwork. Long-lived module singletons must
+not capture component scope (a minifier-inlined closure once retained a whole
+detached gallery; the Craft lifecycle check asserts zero detached cards).
+
 ## Illustrated world
 
 | Boundary | Owns | Extend here for |
@@ -89,6 +136,9 @@ sequences the first visit around it: actual reveal completion, a hold, Andy's
 native arrival from beyond the left edge, then the unchanged dock entrance via its
 `canBegin` gate. It owns the session claim and releases exactly once.
 `runtime.suspend()/resume()` own the retained-Home lifecycle: every listener and
-observer is registered in `attachLifecycle()` and removed by `detachLifecycle()`. `WorldPreviewControls` and
+observer is registered in `attachLifecycle()` and removed by `detachLifecycle()`.
+Scene/customization completions and quiet-activity admission that finish while
+suspended are deferred or fenced by a suspension revision; disposal is idempotent.
+`document-world.mjs` follows the same suspend/resume/dispose pattern for Work. `WorldPreviewControls` and
 `preview-config.mjs` supply development-only playback recipes at `/dev`, delegating
 to the existing controllers and scheduler. They never save staged actor positions.

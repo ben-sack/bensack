@@ -52,6 +52,14 @@ fixtures or assertions simply to hide a failure.
 - Keep saved-scene formats/keys and backward compatibility, reduced motion,
   responsiveness, visibility/pause semantics and existing visual performance.
 - Autonomous behavior must not persistently manipulate customized scenery.
+- Only the active route advances simulation. Retained routes use the shared
+  residency slot and the single budget in `lib/route-retention.mjs`; each
+  environment owns its own suspend/resume/dispose and fences late async work.
+  Never retain a route or cache without a measured, bounded lifetime
+  (see `docs/ARCHITECTURE.md`, route lifecycle).
+- Add a release gate only when a candidate must coexist with shipped behavior;
+  follow the gate lifecycle in `docs/DEVELOPMENT.md` and keep gates, dev review
+  tools, runtime policies and user preferences separate.
 
 ## Git, release and definition of done
 

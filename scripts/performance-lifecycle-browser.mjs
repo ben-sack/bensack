@@ -104,7 +104,9 @@ async function sample(at){
 }
 
 try{
-  await b.command('Performance.enable');await b.command('DOMDebugger.enable').catch(()=>{})
+  await b.command('Performance.enable');await b.command('DOMDebugger.enable').catch(()=>{});await b.command('Inspector.enable').catch(()=>{})
+  // A long session must distinguish an application failure from a lost browser.
+  b.onEvent(m=>{if(['Inspector.targetCrashed','Inspector.detached','Target.targetCrashed'].includes(m.method))(result.browserEvents??=[]).push({method:m.method,params:m.params,activation:result.activations.length,at:new Date().toISOString()})})
   await b.command('Page.addScriptToEvaluateOnNewDocument',{source:probe})
   // Direct navigation to Craft must not initialize Home or Work.
   await b.command('Page.navigate',{url:base+'/craft'});await b.waitFor(craftReady,30000)
