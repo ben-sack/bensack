@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {chmodSync,existsSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs'
+import {chmodSync,existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {chromeExecutable,launchChrome} from './browser/chrome.mjs'
@@ -47,4 +47,29 @@ test('Chrome startup failures and timeouts report stderr and release temporary p
       })
     }finally{f.close()}
   }
+})
+
+test('close releases stderr even when a surviving descendant inherited the pipe',async()=>{
+ const f=fixture(`
+const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
+const profile=process.argv.find(a=>a.startsWith('--user-data-dir=')).split('=').slice(1).join('=');
+const child=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:['ignore','ignore',2]});
+fs.writeFileSync(path.join(__dirname,'descendant.pid'),String(child.pid));
+fs.writeFileSync(path.join(profile,'DevToolsActivePort'),'12345\\n/devtools/browser/test\\n');
+setInterval(()=>{},1000);
+`)
+ let browser,pid
+ try{
+  browser=await launchChrome({env:{...process.env,CHROME_PATH:f.file}})
+  pid=Number(readFileSync(join(f.dir,'descendant.pid'),'utf8'))
+  await browser.close()
+  assert.equal(browser.chrome.stderr.destroyed,true,'owned pipe cannot hold Node alive')
+  assert.doesNotThrow(()=>process.kill(pid,0),'fixture descendant still holds its end of the pipe')
+  await browser.close()
+ }finally{
+  await browser?.close()
+  if(!pid&&existsSync(join(f.dir,'descendant.pid')))pid=Number(readFileSync(join(f.dir,'descendant.pid'),'utf8'))
+  if(pid)try{process.kill(pid,'SIGTERM')}catch{}
+  f.close()
+ }
 })

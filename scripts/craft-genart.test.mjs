@@ -52,6 +52,7 @@ test('time-based runners restart their delta clock on resume (source contract)',
 })
 
 function fakeTimers(){let t=0,timers=[];return {now:()=>t,setTimer:(fn,ms)=>{const x={fn,at:t+ms};timers.push(x);return x},clearTimer:x=>{timers=timers.filter(y=>y!==x)},
+ delay(ms){t+=ms},
  advance(ms){t+=ms;for(const x of timers.filter(x=>x.at<=t)){timers=timers.filter(y=>y!==x);x.fn()}},get pending(){return timers.length}}}
 const item=(log,name)=>({dispose:()=>log.push(name)})
 
@@ -118,3 +119,51 @@ test('craft page exposes the route activity contract and opts into retention',()
  assert.match(src,/breakpointCols=\{\{ default: 3, 960: 2, 480: 1 \}\}/,'masonry breakpoints unchanged')
 })
 
+
+for (const operation of ['claim','has','stats','enforce','release','drop']) {
+ test(`retention ${operation} sweeps wall-clock expiry before delayed timers`,()=>{
+  const T=fakeTimers(),log=[],p=createRetentionPool({maxEntries:2,maxBytes:100,expiryMs:1000,...T})
+  p.release('expired',item(log,'expired'),80,9)
+  T.delay(1000)
+  if(operation==='claim')assert.equal(p.claim('expired'),null)
+  else if(operation==='has')assert.equal(p.has('expired'),false)
+  else if(operation==='release')p.release('fresh',item(log,'fresh'),30,0)
+  else if(operation==='drop')p.drop('missing')
+  else p[operation]()
+  assert.deepEqual(log,['expired'])
+  assert.equal(p.stats().bytes,operation==='release'?30:0)
+  if(operation==='release')assert.ok(p.claim('fresh'))
+  T.advance(1000);p.clear();assert.deepEqual(log,['expired']);assert.equal(T.pending,0)
+ })
+}
+test('an expired value cannot renew itself after disposal',()=>{
+ const T=fakeTimers(),log=[],p=createRetentionPool({maxEntries:2,maxBytes:100,expiryMs:10,...T}),a=item(log,'a')
+ p.release('a',a,1);T.delay(10);p.release('a',a,1)
+ assert.equal(p.claim('a'),null);assert.deepEqual(log,['a']);assert.equal(T.pending,0)
+})
+for(const throwingReporter of [false,true])test(`final failing frame releases scheduler ownership (throwing reporter: ${throwingReporter})`,()=>{
+ const h=fakeHost(),error=Error('frame failed'),s=createFrameScheduler({...h,onError:e=>{assert.equal(e,error);if(throwingReporter)throw e}})
+ const job={frame:()=>{throw error}};s.start(job)
+ if(throwingReporter)assert.throws(()=>h.flush(1),error);else h.flush(1)
+ assert.deepEqual(s.stats(),{jobs:0,scheduled:false,listening:false});assert.equal(h.listeners.size,0);assert.equal(h.queue.size,0)
+ s.stop(job);h.setHidden(true);h.setHidden(false);assert.equal(h.queue.size,0)
+ const next={frame:()=>{}};s.start(next);assert.equal(h.listeners.size,1);s.stop(next);assert.equal(h.listeners.size,0)
+})
+
+test('expiry disposes each resource once even if another disposer fails',t=>{
+ t.mock.method(console,'error',()=>{})
+ const T=fakeTimers(),log=[],p=createRetentionPool({maxEntries:3,maxBytes:100,expiryMs:10,...T})
+ p.release('bad',{dispose(){log.push('bad');throw Error('dispose failed')}},10)
+ p.release('good',item(log,'good'),20)
+ T.delay(10);assert.equal(p.claim('good'),null)
+ assert.deepEqual(p.stats(),{entries:0,bytes:0,evictions:2})
+ T.advance(100);p.clear();assert.deepEqual(log,['bad','good']);assert.equal(T.pending,0)
+})
+
+test('throwing error reporter leaves remaining scheduler jobs scheduled',()=>{
+ const h=fakeHost(),s=createFrameScheduler({...h,onError:()=>{throw Error('reporter')}})
+ const bad={frame:()=>{throw Error('frame')}},good={frame:()=>{}}
+ s.start(bad);s.start(good);assert.throws(()=>h.flush(1),/reporter/)
+ assert.deepEqual(s.stats(),{jobs:1,scheduled:true,listening:true})
+ assert.equal(s.has(bad),false);s.stop(good);assert.equal(h.listeners.size,0);assert.equal(h.queue.size,0)
+})

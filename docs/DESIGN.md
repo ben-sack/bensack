@@ -99,3 +99,10 @@ scene. Andy's run is long on wide desktops (about 8 s at her approved
 Returning to Home shows the existing, retained scene without replaying the
 reveal or the welcome. Roll back with `HOME_WELCOME_PRODUCTION=false`. See
 [implementation evidence](world-preview/HOME-WELCOME.md).
+
+## Craft reduced-motion follow-up
+
+Craft currently animates under reduced motion. The separate
+[static presentation proposal](proposals/craft-reduced-motion.md) is review-only;
+no still compositions, posters, reseed changes or motion preference transitions
+have been approved or implemented. The lifecycle hardening preserves rendering.

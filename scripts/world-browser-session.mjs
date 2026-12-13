@@ -11,12 +11,18 @@ import {launchChrome,screenshotDirectory} from './browser/chrome.mjs'
 // session closes, an unref'd timer reports the live handles and exits with the
 // exit code the script already determined. It never fires when the process exits
 // normally, and any new session cancels it. Assertions are unaffected.
+const teardownPath=join(process.env.WORLD_ARTIFACT_DIR||screenshotDirectory(),'teardown.json')
+const teardown={watchdogActivated:false,sessions:[]}
+const handles=()=>process._getActiveHandles?.().map(h=>({type:h?.constructor?.name,fd:h?.fd??h?._handle?.fd,
+ localAddress:h?.localAddress,localPort:h?.localPort,remoteAddress:h?.remoteAddress,remotePort:h?.remotePort,
+ destroyed:h?.destroyed,readable:h?.readable,writable:h?.writable}))
+function saveTeardown(){mkdirSync(join(teardownPath,'..'),{recursive:true});writeFileSync(teardownPath,JSON.stringify(teardown,null,2)+'\n')}
 let teardownWatchdog=null
 function armTeardownWatchdog(){
  clearTimeout(teardownWatchdog)
  teardownWatchdog=setTimeout(()=>{
-  const handles=process._getActiveHandles?.().map(h=>h?.constructor?.name+(h?.fd!==undefined?`:fd${h.fd}`:''))
-  console.error('world-browser-session: process still alive 10s after the last browser closed; exiting with its existing code. Live handles:',JSON.stringify(handles))
+  teardown.watchdogActivated=true;teardown.liveHandles=handles();saveTeardown()
+  console.error('world-browser-session: process still alive 10s after the last browser closed; exiting with its existing code. Live handles:',JSON.stringify(teardown.liveHandles))
   process.exit(process.exitCode??0)
  },10000)
  teardownWatchdog.unref()
@@ -34,6 +40,7 @@ export async function worldBrowser({width=1440,height=900,dpr=1,mobile=false,con
   if(socket?.readyState===WebSocket.OPEN&&requestClose)await Promise.race([requestClose().catch(()=>{}),sleep(1000)])
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('Browser session closed'))}
   pending.clear();socket?.close();await launched.close()
+  teardown.sessions.push({closedAt:new Date().toISOString(),cdpPort:launched.port,socketState:socket?.readyState,chromeStderrFd:launched.chrome.stderr?._handle?.fd,handles:handles()});saveTeardown()
   armTeardownWatchdog()
  }
  try{

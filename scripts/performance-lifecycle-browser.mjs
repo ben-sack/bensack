@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { listenerProbe, listenerInventory, allListenerInventory } from './browser/listener-probe.mjs'
 import { worldBrowser } from './world-browser-session.mjs'
 
 // Combined Home/Work/Craft long-session lifecycle and resource soak (production).
@@ -10,18 +11,24 @@ import { worldBrowser } from './world-browser-session.mjs'
 // sequence measures the untouched baseline (`--baseline`, records without
 // retention assertions) and the integrated release candidate.
 //   node scripts/performance-lifecycle-browser.mjs <base> [label] [--baseline] [--mobile] [--idle]
+// --diagnostics inventories weak registrations and all native EventTargets.
+// --synthetic-input reproduces the historical audio-unlock listener artifact.
 // Env: LIFECYCLE_CYCLES (default 30), WORLD_WIDTH/HEIGHT/DPR.
 // --idle adds a real wall-clock idle (>2 min) proving Work/Craft-artwork expiry.
 const base=process.argv[2]||'http://127.0.0.1:3000'
 const label=process.argv[3]&&!process.argv[3].startsWith('--')?process.argv[3]:'current'
 const baseline=process.argv.includes('--baseline'),mobile=process.argv.includes('--mobile'),idle=process.argv.includes('--idle')
+const diagnostics=process.argv.includes('--diagnostics')||process.env.LIFECYCLE_DIAGNOSTICS==='1'
+// Synthetic clicks repeatedly attempt Howler unlock without user activation.
+// Keep that mode explicit for reproducing the historical counter artifact.
+const trustedInput=!process.argv.includes('--synthetic-input')
 const cycles=Number(process.env.LIFECYCLE_CYCLES||30)
 const width=mobile?390:Number(process.env.WORLD_WIDTH||1440),height=mobile?844:Number(process.env.WORLD_HEIGHT||900)
 const dpr=Number(process.env.WORLD_DPR||(mobile?3:1))
 const out=join(process.env.WORLD_ARTIFACT_DIR||'.screenshots/world-preview','performance-lifecycle');mkdirSync(out,{recursive:true})
 const tag=`${label}-${mobile?'mobile':'desktop'}`
 const b=await worldBrowser({width,height,dpr,mobile})
-const result={label,baseline,mobile,viewport:{width,height,dpr},cycles,activations:[],dwell:[],samples:[],errors:[],
+const result={label,baseline,mobile,trustedInput,diagnostics,viewport:{width,height,dpr},cycles,activations:[],dwell:[],samples:[],errors:[],
   limitations:['Backing/RGBA bytes are dimension estimates, not resident memory','RSS sums CDP-reported Chromium processes; shared pages/process aging, not attributable','Chromium emulation, not physical mobile Safari/WebKit','Headless, GPU disabled by launcher defaults']}
 
 const probe=`(()=>{if(window.__life)return;const m=window.__life={raf:0,draws:{home:0,work:0,craft:0},creates:{home:0,work:0},decodes:0}
@@ -53,7 +60,11 @@ async function go(name,via='dock'){
   const t0=await b.evaluate('performance.now()')
   if(via==='back')await b.evaluate('history.back()')
   else if(via==='forward')await b.evaluate('history.forward()')
-  else await b.evaluate(`document.querySelector('#footer button[aria-label="${name}"]').click()`)
+  else if(trustedInput){
+    const {x,y}=await b.evaluate(`(()=>{const r=document.querySelector('#footer button[aria-label="${name}"]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`)
+    await b.command('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1})
+    await b.command('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1})
+  } else await b.evaluate(`document.querySelector('#footer button[aria-label="${name}"]').click()`)
   await b.waitFor(`location.pathname===${JSON.stringify(path)}`)
   await b.waitFor(ready[path],45000)
   const ms=await b.evaluate('performance.now()')-t0
@@ -85,7 +96,7 @@ async function sample(at){
   const query=async(proto,fn)=>{const {result:p}=await b.command('Runtime.evaluate',{expression:proto});const {objects}=await b.command('Runtime.queryObjects',{prototypeObjectId:p.objectId})
     const {result}=await b.command('Runtime.callFunctionOn',{objectId:objects.objectId,returnByValue:true,functionDeclaration:fn})
     await b.command('Runtime.releaseObject',{objectId:objects.objectId});await b.command('Runtime.releaseObject',{objectId:p.objectId});return result.value}
-  const images=await query('HTMLImageElement.prototype',`function(){const a=this.filter(i=>i.src.includes('/sprite-world/'));return {count:a.length,uniqueUrls:new Set(a.map(i=>i.src)).size,estimatedRGBAMiB:+(a.reduce((s,i)=>s+i.naturalWidth*i.naturalHeight*4,0)/1048576).toFixed(1)}}`)
+  const images=await query('HTMLImageElement.prototype',`function(){const a=this.filter(i=>i.src.includes('/sprite-world/'));const urls={};for(const i of a){const e=urls[i.src]??={count:0,estimatedMiB:0};e.count++;e.estimatedMiB=i.naturalWidth*i.naturalHeight*4/1048576}return {duplicates:Object.entries(urls).filter(([,v])=>v.count>1).map(([url,v])=>({url,...v})),count:a.length,uniqueUrls:new Set(a.map(i=>i.src)).size,estimatedRGBAMiB:+(a.reduce((s,i)=>s+i.naturalWidth*i.naturalHeight*4,0)/1048576).toFixed(1)}}`)
   const canvases=await query('HTMLCanvasElement.prototype',`function(){const g={};for(const c of this){const k=(c.hasAttribute('data-world-audio-interaction')?'home':c.dataset.documentWorld==='work'?'work':c.hasAttribute('data-genart-canvas')?'craft':'other')+(c.isConnected?'':'-detached');const e=g[k]??={count:0,nonzero:0,MiB:0};e.count++;if(c.width*c.height){e.nonzero++;e.MiB+=c.width*c.height*4/1048576}}for(const e of Object.values(g))e.MiB=+e.MiB.toFixed(2);return g}`)
   const listeners={}
   for(const [name,expr] of [['window','window'],['document','document']]){
@@ -100,18 +111,33 @@ async function sample(at){
   const c=await counters()
   const s={at,path:c.path,heapMiB:+(metric('JSHeapUsedSize')/1048576).toFixed(2),nodes:metric('Nodes'),jsEventListeners:metric('JSEventListeners'),documents:metric('Documents'),
     windowListeners:listeners.window,documentListeners:listeners.document,images,canvases,rssMiB,creates:c.creates,decodes:c.decodes}
-  result.samples.push(s);console.log(JSON.stringify(s));return s
+  if(diagnostics){const r=await b.command('Runtime.evaluate',{expression:listenerInventory,includeCommandLineAPI:true,returnByValue:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));s.listenerInventory=r.result.value
+    const {result:p}=await b.command('Runtime.evaluate',{expression:'EventTarget.prototype'})
+    const {objects}=await b.command('Runtime.queryObjects',{prototypeObjectId:p.objectId})
+    try{
+      await b.command('Runtime.callFunctionOn',{objectId:objects.objectId,functionDeclaration:'function(){window.__lifeTargets=this}'})
+      const all=await b.command('Runtime.evaluate',{expression:allListenerInventory,includeCommandLineAPI:true,returnByValue:true})
+      if(all.exceptionDetails)throw Error(JSON.stringify(all.exceptionDetails))
+      s.allListeners=all.result.value
+    }finally{
+      await b.evaluate('delete window.__lifeTargets')
+      await b.command('Runtime.releaseObject',{objectId:objects.objectId});await b.command('Runtime.releaseObject',{objectId:p.objectId})
+    }
+  }
+  result.samples.push(s);console.log(JSON.stringify({...s,allListeners:s.allListeners?{...s.allListeners,groups:undefined}:undefined,listenerInventory:s.listenerInventory?{...s.listenerInventory,groups:undefined}:undefined}));return s
 }
 
 try{
   await b.command('Performance.enable');await b.command('DOMDebugger.enable').catch(()=>{});await b.command('Inspector.enable').catch(()=>{})
   // A long session must distinguish an application failure from a lost browser.
   b.onEvent(m=>{if(['Inspector.targetCrashed','Inspector.detached','Target.targetCrashed'].includes(m.method))(result.browserEvents??=[]).push({method:m.method,params:m.params,activation:result.activations.length,at:new Date().toISOString()})})
-  await b.command('Page.addScriptToEvaluateOnNewDocument',{source:probe})
+  await b.command('Page.addScriptToEvaluateOnNewDocument',{source:probe+(diagnostics?';\n'+listenerProbe:'')})
   // Direct navigation to Craft must not initialize Home or Work.
   await b.command('Page.navigate',{url:base+'/craft'});await b.waitFor(craftReady,30000)
   const direct=await counters();result.directCraft=direct
   assert.equal(direct.home,null,'direct Craft does not create Home');assert.equal(direct.work,null,'direct Craft does not create Work')
+  // The Dock enters after cold paint; real pointer hit-testing needs it settled.
+  if(trustedInput)await sleep(1000)
   await go('Work');await go('Home');await sample(0)
   const sequences=[['Work','Craft','Home'],['Craft','Work','Home'],['Work','Home','Craft','Home']]
   for(let i=1;i<=cycles;i++){
