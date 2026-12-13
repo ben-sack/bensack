@@ -17,7 +17,10 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The site opens at `http://localhost:3000`. `NEXT_PUBLIC_SITE_URL` is the public
+The site opens at `http://localhost:3000`. Use the exact host/port printed by
+the server when reviewing an isolated worktree. In particular, a server bound to
+`127.0.0.1` can coexist with another listener reached through `localhost`; verify
+the served checkout before interpreting a regression. `NEXT_PUBLIC_SITE_URL` is the public
 canonical URL; production uses `https://sack.sh`. The archived ASCII location token
 is optional. `NEXT_PUBLIC_*` is public bundle data, never a secret. The example
 contains no credentials. Keep private provider credentials in the agent's personal
@@ -73,6 +76,27 @@ uses `--remote-debugging-port=0`, a fresh temporary profile and a loopback endpo
 focused scripts no longer reserve global debugging ports. Startup stderr, RPC and
 wait timeouts fail with diagnostics. Profiles are removed on close and signal exit.
 Windows is not currently validated.
+
+The Chrome launcher explicitly destroys its owned stderr pipe after termination:
+a descendant can inherit that pipe and keep Node alive after the launcher exits.
+The post-close 10 s watchdog remains as a fallback, preserving the script exit
+code. Each focused session writes `teardown.json`; managed `report.json` embeds
+`teardown.watchdogActivated` for each check (`null` if diagnostics were not
+produced). Watchdog-assisted passes remain visibly distinguishable from normal
+exits; assertion failures and runner deadlines still fail the check.
+
+For listener attribution, add `--diagnostics` to the focused combined lifecycle
+script, or set `LIFECYCLE_DIAGNOSTICS=1` in the managed production suite. This
+records weak registration references and native CDP listener inventories by stack,
+plus all live EventTarget listeners including property handlers. The combined soak
+uses trusted CDP pointer input by default (after the cold Dock settles). Use
+`--synthetic-input` only to reproduce historical DOM-click measurements: synthetic
+clicks repeatedly attempt Howler unlock without granting browser audio activation,
+accumulating suspended silent-source `ended` handlers.
+The probe retains bookkeeping/stacks, so its heap/latency measurements are not
+uninstrumented performance baselines. Image samples include duplicate URL counts
+and per-image dimension estimates; those are not proof of duplicate native decode
+surfaces.
 
 ```sh
 CHROME_PATH=/path/to/chrome npm run test:browser

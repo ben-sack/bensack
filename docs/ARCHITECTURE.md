@@ -58,7 +58,12 @@ jobs exist only while animating, none while hidden), two IntersectionObservers
 ResizeObserver (`resize.mjs`) and a reference-counted render scratch per grid
 size (`scratch.mjs`). Runners never request frames themselves. Retention keys
 include `GENART_VERSION`, type, seed, size and theme, so a changed algorithm or
-deployment never adopts incompatible artwork. Long-lived module singletons must
+deployment never adopts incompatible artwork. Pool claims, presence/stat reads,
+release and budget operations synchronously sweep wall-clock expiry; browser timer
+delivery is only a disposal wakeup. Mounted cards allow an expired claim to clear
+their parked handle before resuming or returning it to the pool. A failed final
+GenArt frame uses the same stop path as ordinary suspension, including visibility
+listener removal. Long-lived module singletons must
 not capture component scope (a minifier-inlined closure once retained a whole
 detached gallery; the Craft lifecycle check asserts zero detached cards).
 

@@ -857,7 +857,6 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     setState('idle')
   }
   const own = (h: Handle) => {
-    if (props.retainKey) pool.claim(h.key)
     h.onEvicted = onEvicted
     if (h.canvas.parentNode !== host) host.appendChild(h.canvas)
     handle = h
@@ -872,13 +871,17 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     if (h.job) scheduler.stop(h.job)
     // While the surface is inactive, keep the priority captured when it was
     // deactivated (tiers report every card as distant afterwards).
-    if (props.retainKey && !(props.active === false && pool.has(h.key))) pool.release(h.key, h, h.bytes, priority())
+    if (props.retainKey) {
+      const parked = pool.has(h.key) // expiry may dispose h and clear handle
+      if (!h.disposed && !(props.active === false && parked)) pool.release(h.key, h, h.bytes, priority())
+    }
   }
   // Leave this card: keep canonical retained artwork for a later revisit,
   // dispose everything else (reseeded, resized, other theme or type).
   const letGo = (h: Handle, retain: boolean, prio: number) => {
     if (h.job) scheduler.stop(h.job)
     if (props.retainKey) pool.claim(h.key)
+    if (h.disposed) return
     h.onEvicted = null
     if (retain && props.retainKey) {
       h.canvas.remove()
@@ -894,6 +897,9 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     if (props.retainKey && props.active) rect()
     const want = wanted()
     const key = width > 0 ? configKey(props, width, height) : null
+    // Claim before dereferencing a parked handle: a delayed expiry can dispose
+    // it synchronously and onEvicted clears our local ownership.
+    if (props.retainKey && handle && (want === 'active' || want === 'ready')) pool.claim(handle.key)
 
     if (handle && key && handle.key !== key && props.active) {
       const h = handle
@@ -912,11 +918,9 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     if (!handle) return setState('idle')
 
     if (want === 'active') {
-      if (props.retainKey) pool.claim(handle.key)
       if (handle.job) scheduler.start(handle.job)
       setState('active')
     } else if (want === 'ready') {
-      if (props.retainKey) pool.claim(handle.key)
       if (handle.job) scheduler.stop(handle.job)
       setState('ready')
     } else {

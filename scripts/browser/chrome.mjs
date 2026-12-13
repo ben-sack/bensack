@@ -36,6 +36,10 @@ export async function launchChrome({args=[],env=process.env,timeoutMs=15000}={})
     await Promise.race([exited,sleep(500)])
     if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGTERM');await Promise.race([exited,sleep(2000)])}
     if(chrome.exitCode===null&&chrome.signalCode===null){chrome.kill('SIGKILL');await Promise.race([exited,sleep(1000)])}
+    // A Chromium descendant can inherit stderr beyond the launcher's exit.
+    // Node exposes this pipe as a Socket; waiting for child 'exit' alone does
+    // not close it. We own this diagnostic stream and no longer consume it.
+    chrome.stderr.destroy()
     rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100})
   }
   const onExit=()=>{chrome.kill('SIGTERM');try{rmSync(profile,{recursive:true,force:true})}catch{}}

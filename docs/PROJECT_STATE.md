@@ -22,6 +22,7 @@ Update this file when shipped behavior or an approved/deferred boundary changes.
 | Approved release | First-visit welcome and retained Home approved by the user and authorized for main merge, push and deployment on 2026-12-12 |
 | Shipped | Performance & lifecycle integration (base `aec280b`): hardened retained Home; bounded retained Work (2 min; established document, no reveal/climb replay on return, certified re-seat); Craft shared scheduler, lazy tiers and bounded artwork pool (2 min; revisits continue artwork); one cross-route budget; tiered regression runner. See [handoff](handoffs/performance-lifecycle-release.md) |
 | Approved release | Performance & lifecycle integration, including the Work return and Craft revisit-continuation presentation, approved by the user and authorized for main merge, push and deployment on 2026-12-12 |
+| Approved release | Post-release Craft wall-clock expiry/controller guards, final-frame scheduler cleanup and browser stderr ownership fix. User reviewed the correct checkout and authorized commit, main merge, push and deployment on 2026-12-13. Retention policy, artwork and release gates unchanged. See [hardening handoff](handoffs/post-release-lifecycle-hardening.md) |
 | Review only | Development customization/editor and unified animation controls at `/dev` (30 playable takes plus the explicitly unavailable leaning take), with replay, pause/step, speed, seed and inspection; old `/world-preview` links redirect; production lacks internal review APIs |
 | Deferred | Storytelling homepage on `codex/my-story`; Craft document actor on `codex/deferred-craft-document-world`; intermediate book retrieval/closing artwork, certified leaning contacts and persistent autonomous scenery manipulation |
 | Active parallel work, unshipped | Old ASCII and hero prototypes retained. See the dated branch audit before cleaning any worktree. |
@@ -44,8 +45,12 @@ Chromium (headless, GPU disabled, emulated mobile): RSS is process-level and not
 attributable, RGBA/backing bytes are dimension estimates, and no WebKit/Safari or
 physical iOS measurement exists. Craft artwork has never honoured reduced motion
 (unchanged; a static fallback would be a design decision). Blink's
-`JSEventListeners` counter rises ~2–4 per route cycle on baseline and candidate
-alike while JS-level add/remove registrations balance; attribution is open.
+`JSEventListeners` growth in historical synthetic-click soaks was traced to Howler
+audio-unlock `AudioBufferSourceNode.ended` handlers: DOM clicks do not grant
+browser audio activation. A trusted-input 30-cycle mobile control keeps the full
+native listener inventory constant (347); no Framer Motion attribution is supported.
+The combined soak now defaults to trusted pointer input, retaining an explicit
+synthetic-input comparison. See the [hardening investigation](handoffs/post-release-lifecycle-hardening.md).
 
 ## Feature configuration
 

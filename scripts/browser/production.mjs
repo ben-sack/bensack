@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {join,resolve} from 'node:path'
 import {setTimeout as sleep} from 'node:timers/promises'
@@ -50,7 +50,13 @@ async function check(file,argv,name,timeoutMs=180000){
     if(result.code!==0)throw Error(`${name} exited ${result.code??result.signal}`)
     report.checks.push({name,status:'passed',ms:Date.now()-start})
   }catch(error){report.checks.push({name,status:'failed',ms:Date.now()-start,error:error.message});throw error}
-  finally{clearTimeout(timer);await stop(p.child);p.save();children.delete(p.child);saveReport()}
+  finally{
+    clearTimeout(timer);await stop(p.child);p.save();children.delete(p.child)
+    const entry=report.checks.at(-1)
+    try{entry.teardown=JSON.parse(readFileSync(join(childArtifacts,'teardown.json'),'utf8'))}
+    catch{entry.teardown={watchdogActivated:null,diagnostics:'not produced'}}
+    saveReport()
+  }
 }
 
 let server
