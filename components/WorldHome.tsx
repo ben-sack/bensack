@@ -104,7 +104,9 @@ export default function WorldHome({ preview = false, active = true }: { preview?
           ...features,
           ...(!preview ? { established: homeMemory.established, memento: homeMemory.memento } : {}),
           ...(features.previewStudio&&reviewRestart.seed!==undefined?{livingSeed:reviewRestart.seed,welcomeAutoplay:false}:{}),
-          getEditorAvoidRects: () => [intro.current?.querySelector('header')?.getBoundingClientRect(), intro.current?.querySelector('p')?.getBoundingClientRect(), customize.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect()].filter(Boolean),
+          // Development review chrome (present only in the /dev studio) is avoided like
+          // other page chrome, so the scenery toolbar never lands beneath its launcher.
+          getEditorAvoidRects: () => [intro.current?.querySelector('header')?.getBoundingClientRect(), intro.current?.querySelector('p')?.getBoundingClientRect(), customize.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect(), document.querySelector('[data-world-preview-controls]')?.getBoundingClientRect()].filter(Boolean),
           onStatus: (next: WorldStatus) => {
             if (cancelled) return
             if (!activeRef.current) { pendingStatus.current = next; return }
