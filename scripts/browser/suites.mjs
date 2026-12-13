@@ -1,4 +1,6 @@
 // Keep required smoke small; focused checks remain runnable with a managed URL.
+// Entries are [file, args, timeoutMs?]. Long checks declare their own deadline
+// instead of inflating the shared default (see production.mjs).
 export const browserSuites = Object.freeze({
   smoke: [
     ['world-home-browser.mjs',[]],
@@ -6,10 +8,16 @@ export const browserSuites = Object.freeze({
     ['world-home-traversal-browser.mjs',[]],
     ['world-home-retention-browser.mjs',['retained','--assert']],
     ['feature-isolation-browser.mjs',[]],
+    // Hard Craft budgets: zero hidden/inactive/offscreen callbacks, lazy init, bounded revisits.
+    ['craft-lifecycle-browser.mjs',['ci','--assert'],300000],
   ],
   production: [
     ['world-dock-production-browser.mjs',[]],
     ['world-preview-production-browser.mjs',[]],
+    ['craft-lifecycle-browser.mjs',['ci','--assert','--mobile'],300000],
+    ['runtime-retention-matrix.mjs',[],600000],
+    // Combined Home/Work/Craft route lifecycle with hard inactive-route assertions.
+    ['performance-lifecycle-browser.mjs',['ci'],600000],
   ],
   development: [
     ['world-reliability-browser.mjs',[]],
@@ -20,6 +28,15 @@ export const browserSuites = Object.freeze({
     ['world-behavior-browser.mjs',[]],
     ['world-coastal-birds-browser.mjs',[]],
     ['feature-isolation-browser.mjs',['--development']],
+    ['runtime-retention-packs-browser.mjs',[]],
+    ['work-entrance-browser.mjs',[]],
+    ['work-typography-browser.mjs',[]],
+  ],
+  // Release-candidate soak: real wall-clock expiry and long mixed-route sessions.
+  extended: [
+    ['runtime-retention-browser.mjs',[],1200000],
+    ['runtime-retention-expiry-browser.mjs',[],1200000],
+    ['performance-lifecycle-browser.mjs',['ci','--idle'],1800000],
   ],
 })
 

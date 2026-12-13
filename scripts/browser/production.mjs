@@ -69,11 +69,11 @@ try{
   }
   if(!ready)throw Error('Managed server did not become ready within 30 seconds')
   report.base=base
-  for(const [file,extra] of selection.checks){
+  for(const [file,extra,timeoutMs] of selection.checks){
     if(interrupted)break
     // One failure must not conceal the other release checks. No automatic retries:
     // the original failure and every subsequent outcome remain in report.json.
-    try{await check(join(root,'scripts',file),[base,...extra],file.replace('.mjs',''))}
+    try{await check(join(root,'scripts',file),[base,...extra],file.replace('.mjs',''),timeoutMs)}
     catch(error){console.error(error)}
   }
   report.status=report.checks.some(c=>c.status==='failed')?'failed':'passed'
