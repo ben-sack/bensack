@@ -147,8 +147,16 @@ try {
     assert.equal(alpine.samples,0);assert.ok(alpine.native>20,'alpine still uses its original flap/glide renderer')
     await click('beach scene');await waitFor(`${data}.scene==='coastal'&&!${data}.destination`)
     await capture('coastal after scene roundtrip',2)
+    // CDP updates media matches before delivering MediaQueryList events. Wait
+    // for that notification and its frame, not an assumed 200ms wall-clock slot.
+    await evaluate(`(()=>{
+      window.__birdReducedMotionReady=false;
+      matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{
+        requestAnimationFrame(()=>{window.__birdReducedMotionReady=true})
+      },{once:true});
+    })()`)
     await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
-    await sleep(200) // Media-query change handlers run after the emulation command returns.
+    await waitFor(`window.__birdReducedMotionReady&&(!document.querySelector('canvas[data-phase]').__worldPreview||(()=>{const s=document.querySelector('canvas[data-phase]').__worldPreview.inspectHome().lifecycle;return s.paused&&!s.scheduler})())`)
     const still=await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`);await sleep(150)
     assert.ok(await evaluate(`document.querySelector('canvas[data-phase]').toDataURL()`)===still,'reduced motion stays static')
   }

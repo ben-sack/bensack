@@ -77,13 +77,12 @@ try {
   const tag=`document.querySelector('[class*=nameTag]')`
   const data=`document.querySelector('canvas[data-phase]').dataset`
   const mouse=async(x,y)=>command('Input.dispatchMouseEvent',{type:'mouseMoved',x,y,button:'none'})
-  await viewport(1440,900);await command('Page.navigate',{url:base+'/world-preview'});await waitFor(`${phase}==='perched'`)
-  await click('customize world');await click('pause world');await click('close')
+  await viewport(1440,900);await command('Page.navigate',{url:base+'/dev'});await waitFor(`${phase}==='autonomous'&&document.querySelector('canvas[data-phase]').__worldPreview`)
+  await click('pause world');await click('Hide preview controls')
   async function locate(name){
     const points=await evaluate(`(()=>{
       const data=${data},d=data[${JSON.stringify(name==='Ben'?'actor':'dog')}];
       if(d){const [x,y]=d.split(',').map(Number);return[{x:x+innerWidth/2-450+2,y:y+innerHeight*.88-490-16}]}
-      if(${JSON.stringify(name)}==='Ben'&&data.phase==='perched')return Array.from(document.querySelectorAll('[data-world-perch]')).map(e=>{const range=document.createRange();range.selectNodeContents(e);const r=Array.from(range.getClientRects()).at(-1);return{x:r.right-4,y:r.top-12}}).reverse();
       return Array.from({length:Math.ceil((innerWidth-48)/6)},(_,i)=>({x:24+i*6,y:innerHeight*.88-(${JSON.stringify(name)}==='Ben'?28:16)}));
     })()`)
     for(const p of points){await mouse(p.x,p.y);if(await evaluate(`${tag}&&!${tag}.hidden&&${tag}.textContent===${JSON.stringify(name)}`))return p}
@@ -91,31 +90,33 @@ try {
   }
   for(const theme of ['light','dark']){
     await evaluate(`localStorage.setItem('theme','${theme}');window.dispatchEvent(new StorageEvent('storage',{key:'theme',newValue:'${theme}'}))`);await sleep(350)
+    assert.equal(await evaluate(`localStorage.getItem('theme')`),theme,'hover preserves the saved preference')
+    assert.equal(await evaluate(`document.documentElement.style.colorScheme`),'light','site presentation remains approved light; dark artwork is a separate dev review')
     for(const name of ['Ben','Andy']){
       const p=await locate(name)
       const label=await evaluate(`({text:${tag}.textContent,rect:${tag}.getBoundingClientRect().toJSON(),events:getComputedStyle(${tag}).pointerEvents})`)
       assert.equal(label.events,'none');assert.equal(label.text,name);assert.ok(label.rect.bottom<p.y&&label.rect.top>=0)
       await screenshot('hover-'+name.toLowerCase()+'-'+theme)
       await mouse(8,8);assert.equal(await evaluate(`${tag}.hidden`),true,'leaving the character hides the tag')
-      results.push({label:name+' '+theme,...label})
+      results.push({label:name+' with saved '+theme+' preference',...label})
     }
   }
   await locate('Ben')
   // Mouse crossing into the copy removes the canvas tooltip too.
   const link=await evaluate(`(()=>{const r=document.querySelector('p[class*=copy] a').getBoundingClientRect();return{x:r.x+5,y:r.y+10}})()`)
   await mouse(link.x,link.y);assert.equal(await evaluate(`${tag}.hidden`),true)
-  await click('customize world');await click('resume world');await click('close');await waitFor(`${phase}==='autonomous'`)
-  await click('customize world');await click('pause world');await click('close')
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.setPaused(false)`);await waitFor(`${phase}==='autonomous'`)
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.setPaused(true)`)
   await locate('Ben');await screenshot('hover-ben-grounded')
   // Starting an ordinary scene walk with a stationary pointer must not leave a sticky tag.
-  await click('customize world');await click('resume world')
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.setPaused(false)`)
   if(await evaluate(`${data}.actor!==undefined`)){
     await locate('Ben')
     await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.setScene('alpine')`)
     await waitFor(`${tag}.hidden`,7000)
     results.push({label:'stationary pointer clears when Ben walks away'})
   }
-  await click('pause world');await click('close')
+  await evaluate(`document.querySelector('canvas[data-phase]').__worldPreview.setPaused(true)`)
   await locate('Andy')
   await command('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:100,y:400}]})
   await command('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})

@@ -1,0 +1,28 @@
+// Engineering inventory, not application configuration. Keep runtime gates local
+// until the integration owner migrates them; never import this from the app.
+export const releaseGates = Object.freeze([
+  {
+    name: 'HOME_WELCOME_PRODUCTION',
+    source: 'lib/world/traversal-config.mjs',
+    owner: 'Home runtime maintainer',
+    approved: '2026-12-12',
+    fallback: 'Approved dock welcome without the scene/Andy sequence',
+    retireWhen: 'Production welcome and retained-route coverage pass; no material welcome defect or remaining need for the dock-only alternative',
+  },
+  {
+    name: 'WORK_ENTRANCE_PRODUCTION',
+    source: 'lib/world/work-entrance.mjs',
+    owner: 'Work runtime maintainer',
+    approved: '2026-12-11',
+    fallback: 'Instant certified divider seat',
+    retireWhen: 'Production divider entrance, unsafe geometry and reduced-motion checks pass; instant-seat release alternative no longer needed',
+  },
+  {
+    name: 'WORK_TYPOGRAPHY_PRODUCTION',
+    source: 'lib/world/typography-terrain.mjs',
+    owner: 'Work runtime maintainer',
+    approved: '2026-12-12',
+    fallback: 'Earlier divider-only or suppressed compact actor policy',
+    retireWhen: 'Compact/wide responsive and contact checks pass; no material terrain defect or remaining need for the earlier compact policy',
+  },
+])

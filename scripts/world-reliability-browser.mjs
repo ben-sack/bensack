@@ -11,7 +11,17 @@ const base = process.argv[2] || 'http://127.0.0.1:3000'
 const output = screenshotDirectory('optimization')
 mkdirSync(output, { recursive: true })
 const browser = await worldBrowser({consoleErrors:true})
-const {command,errors,failures} = browser
+const {command,errors,failures,requests:requested} = browser
+let blockedPattern=null
+const blockedRequests=[],interceptionErrors=[]
+const removeInterception=browser.onEvent(event=>{
+  if(event.method!=='Fetch.requestPaused')return
+  const {requestId,request}=event.params
+  const blocked=blockedPattern&&request.url.includes(blockedPattern)
+  if(blocked)blockedRequests.push(request.url)
+  void command(blocked?'Fetch.failRequest':'Fetch.continueRequest',
+    {requestId,...(blocked?{errorReason:'Failed'}:{})}).catch(error=>interceptionErrors.push(error.message))
+})
 try {
   await command('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
   await command('Page.addScriptToEvaluateOnNewDocument', { source: `
@@ -77,6 +87,7 @@ try {
   assert.equal(await evaluate(`${doc}.review('read')`),false,'optional failure is contained')
   assert.equal(await evaluate(`${doc}.inspect().placed`),true,'existing seated actor remains')
   await command('Fetch.disable');blockedPattern=null
+  assert.ok(blockedRequests.some(u=>u.includes('/traversal/')),'the failure fixture actually intercepted the optional pack')
   assert.equal(await evaluate(`${doc}.review('read')`),true,'optional pack retries successfully')
   await screenshot('optional-failure-retry')
   // Theme assets commit together; a failed theme leaves the old illustration.
@@ -89,6 +100,7 @@ try {
   await evaluate(`${home}.setScene('alpine')`)
   assert.equal(await evaluate(`document.querySelector('canvas[data-phase]').dataset.scene`),'coastal')
   await command('Fetch.disable');blockedPattern=null
+  assert.ok(blockedRequests.some(u=>u.includes('mountains-light.webp')),'the scene failure fixture was exercised')
   await evaluate(`${home}.setScene('alpine')`)
   assert.equal(await evaluate(`document.querySelector('canvas[data-phase]').dataset.scene`),'alpine')
   const hash=`(()=>{let h=0;for(const c of document.querySelector('canvas[data-phase]').toDataURL())h=(Math.imul(h,31)+c.charCodeAt(0))|0;return h})()`
@@ -98,6 +110,7 @@ try {
   await evaluate(`${home}.setTheme(true)`)
   assert.equal(await evaluate(hash),before,'failed theme retains a complete prior frame')
   await command('Fetch.disable');blockedPattern=null
+  assert.ok(blockedRequests.some(u=>u.includes('mountains-dark.webp')),'the theme failure fixture was exercised')
   await evaluate(`${home}.setTheme(true)`)
   assert.notEqual(await evaluate(hash),before,'retry draws the requested theme')
   // Latest intent wins even when switching back before an outstanding decode.
@@ -108,7 +121,7 @@ try {
   await waitFor(`!!document.querySelector('canvas')`)
   assert.equal(await evaluate(`!!document.querySelector('[data-document-world],canvas[data-phase]')`),false)
   assert.equal(requested.some(u=>u.includes('SignalField')),true,'density effect remains available only in its archive')
-  assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
+  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);assert.deepEqual(interceptionErrors,[])
   const result={optionalStartupAbsent:true,asciiArchived:true,optionalRetry:true,sceneRetry:true,themeRetry:true,latestThemeIntent:true,scrollDuringMeasurement:true,densityArchive:true,immediateResizeBuffer:true,errors,failures}
   writeFileSync(join(output,'reliability-results.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result))
-}finally {await browser.close()}
+}finally {removeInterception();await browser.close()}

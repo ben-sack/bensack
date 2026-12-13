@@ -107,8 +107,19 @@ try {
   // The landscape sketches in first; the approved first-visit welcome then follows.
   assert.equal(await evaluate(`${data}.revealing`),'true')
   const ink=()=>evaluate(`(()=>{const c=document.querySelector('canvas[data-phase]'),r=c.width/c.getBoundingClientRect().width,y=Math.round((innerHeight*.88-210)*r),pixels=c.getContext('2d').getImageData(0,y,c.width,Math.round(140*r)).data;let sum=0;for(let i=3;i<pixels.length;i+=4)sum+=pixels[i];return sum})()`)
-  const blank=await ink();await screenshot('home-sketch-start')
-  await sleep(800);const partial=await ink();await screenshot('home-sketch-drawing')
+  // Screenshot serialization can consume the reveal's remaining duration.
+  // Observe actual ink progress before requesting a capture, rather than
+  // assuming a fixed 800ms wall-clock delay lands between two render phases.
+  const blank=await ink();let partial=blank
+  const revealStart=Date.now()
+  while(Date.now()-revealStart<4000){
+    const sample=await evaluate(`${data}.revealing`)
+    if(sample!=='true')break
+    partial=await ink()
+    if(partial>blank)break
+    await sleep(40)
+  }
+  await screenshot('home-sketch-drawing')
   await waitFor(`${data}.revealing==='false'`,4000)
   const complete=await ink()
   assert.ok(partial>blank&&complete>partial,'landscape gains graphite coverage rather than appearing fully on the first frame')

@@ -70,7 +70,7 @@ try {
   }
   async function metrics(label) {
     const value = await evaluate(`({
-      width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
+      width:parseFloat(getComputedStyle(document.documentElement).width),height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
       dpr:devicePixelRatio,
       canvasPixels:(()=>{const c=document.querySelector('canvas[data-phase]');return c?{width:c.width,height:c.height}:null})(),
       canvas:document.querySelector('canvas[data-phase]')?.getBoundingClientRect().toJSON(),
@@ -90,7 +90,7 @@ try {
   }
   await viewport(1710,986)
   await command('Page.navigate',{url:base+'/world-preview'});await waitFor(ready);await waitFor(`${phase}==='autonomous'`)
-  await click('customize world');await click('pause world')
+  await click('pause world');await click('Hide preview controls');await click('customize world')
   await evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getAttribute('aria-label')==='alpine scene').click()`)
   await waitFor(`document.querySelector('canvas[data-phase]').dataset.scene==='alpine'`)
   await click('close')
@@ -114,7 +114,7 @@ try {
       console.log(JSON.stringify({width,label,iconVisible:bounds.button.visible,labelVisible:bounds.label?.visible}))
       assert.ok(bounds.button.visible,`${width} ${label} enlarged icon is visible`)
       assert.ok(bounds.label?.visible,`${width} ${label} hover label is visible`)
-      assert.equal(bounds.scrollWidth,width,'no sideways page overflow')
+      assert.equal(bounds.scrollWidth,await evaluate('Math.round(parseFloat(getComputedStyle(document.documentElement).width))'),'no sideways page overflow beyond the stable scrollbar gutter')
       await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:width/2,y:10});await sleep(250)
     }
   }
