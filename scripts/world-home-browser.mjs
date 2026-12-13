@@ -157,7 +157,11 @@ try {
   await waitFor(`location.pathname==='/'&&${phase}==='autonomous'`)
   assert.equal(await evaluate(`${data}.scene`),'alpine','explicit saved choices survive Home navigation')
   assert.deepEqual(await evaluate(`${store}.scenes`),saved.scenes)
-  assert.equal(await evaluate(`document.querySelectorAll('canvas').length`),1)
+  // One live Home canvas. Work is now retained too (bounded), so its single
+  // canvas may remain, but only hidden, inert, suspended and without a backing store.
+  assert.deepEqual(await evaluate(`(()=>{const all=[...document.querySelectorAll('canvas')],home=all.filter(c=>c.hasAttribute('data-world-audio-interaction')),rest=all.filter(c=>!home.includes(c))
+    return {home:home.length,others:rest.map(c=>{const b=c.closest('[data-retained-environment="work"]');return {work:c.dataset.documentWorld,hidden:!!b?.hidden,inert:!!b?.hasAttribute('inert'),suspended:c.dataset.suspended,running:c.dataset.running,width:c.width,height:c.height}})}})()`),
+    {home:1,others:[{work:'work',hidden:true,inert:true,suspended:'true',running:'false',width:0,height:0}]},'only Home is live; retained Work is fully suspended')
   await command('Page.reload');await waitFor(ready)
   assert.equal(await evaluate(`${data}.scene`),'alpine')
   results.push({label:'public scene picker, saved scene/layout restoration, Dock navigation and disposal'})

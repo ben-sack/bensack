@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useRef } from 'react'
 import type { AppProps } from 'next/app'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
@@ -8,6 +8,10 @@ import dynamic from 'next/dynamic'
 import { globalStyles, darkTheme, config } from '../stitches.config'
 import Box from '../components/Box'
 import Dock from '../components/Dock'
+import RetainedEnvironment from '../components/RetainedEnvironment'
+import { useRouteRetention } from '../lib/useRouteRetention'
+import { HOME_RETENTION_MS, WORK_RETENTION_MS } from '../lib/route-retention.mjs'
+import { WorkActive } from '../lib/work-lifecycle'
 
 const ColorWash   = dynamic(() => import('../components/ColorWash'),   { ssr: false })
 // Server-rendered on `/`; other routes load Home's code only when it is first visited.
@@ -23,9 +27,17 @@ export default function App({ Component, pageProps }: AppProps) {
   // Home is created lazily on its first visit, then retained (suspended) while
   // other routes are active, until bounded eviction releases it.
   const showHome = route === HOME_ROUTE
-  const [homeRetained, setHomeRetained] = useState(showHome)
-  useEffect(() => { if (showHome) setHomeRetained(true) }, [showHome])
-  const evictHome = useCallback(() => setHomeRetained(false), [])
+  // Review/archive worlds must not coexist with hidden production environments.
+  const retainInactive = route !== '/dev' && !route.startsWith('/archive/')
+  const home = useRouteRetention(showHome, HOME_RETENTION_MS, retainInactive)
+  const homeRetained = home.resident
+  const showWork = route === '/work'
+  const work = useRouteRetention(showWork, WORK_RETENTION_MS, retainInactive)
+  // Capture only Work's latest Next page and props, not another route's props.
+  const workPage = useRef<{ Component: typeof Component; pageProps: typeof pageProps } | null>(null)
+  if (showWork) workPage.current = { Component, pageProps }
+  if (!work.resident) workPage.current = null
+  const WorkPage = workPage.current?.Component
 
   const mainCss: CSS<typeof config> = {
     display: 'flex',
@@ -63,8 +75,11 @@ export default function App({ Component, pageProps }: AppProps) {
             no longer mount its independent background animation loop. */}
         <Dock />
         <Box as="main" css={mainCss}>
-          {(homeRetained || showHome) && <RetainedHome active={showHome} onEvict={evictHome} />}
-          {!showHome && <Component {...pageProps} key={router.route} />}
+          {(homeRetained || showHome) && <RetainedHome active={showHome} key={`home:${home.generation}`} />}
+          {work.resident && WorkPage && <RetainedEnvironment active={showWork} name="work" key={`work:${work.generation}`}>
+            <WorkActive.Provider value={showWork}><WorkPage {...workPage.current!.pageProps} /></WorkActive.Provider>
+          </RetainedEnvironment>}
+          {!showHome && !showWork && <Component {...pageProps} key={router.route} />}
         </Box>
         {/* Global grayscale→color wash. Sits above everything and blends its hue
             onto the whole site; pointer-events:none so it never blocks input. */}

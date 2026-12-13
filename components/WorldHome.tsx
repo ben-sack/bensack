@@ -79,6 +79,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   const dark = useRef(worldTheme === 'dark')
   const [status, setStatus] = useState<WorldStatus>({ ready: false, paused: false, scene: DEFAULT_SCENE })
   const activeRef = useRef(active), readyRef = useRef(false), pendingCreate = useRef<(() => void) | null>(null)
+  const pendingStatus = useRef<WorldStatus | null>(null)
   activeRef.current = active
   readyRef.current = !!status.ready
   const [controls, setControls] = useState(false)
@@ -105,6 +106,8 @@ export default function WorldHome({ preview = false, active = true }: { preview?
           ...(features.previewStudio&&reviewRestart.seed!==undefined?{livingSeed:reviewRestart.seed,welcomeAutoplay:false}:{}),
           getEditorAvoidRects: () => [intro.current?.querySelector('header')?.getBoundingClientRect(), intro.current?.querySelector('p')?.getBoundingClientRect(), customize.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect()].filter(Boolean),
           onStatus: (next: WorldStatus) => {
+            if (cancelled) return
+            if (!activeRef.current) { pendingStatus.current = next; return }
             if (canvas.current?.dataset.editing === 'true' && !next.selected && selection.current?.contains(document.activeElement)) canvas.current?.focus({ preventScroll: true })
             if(next.selected?.kind==='boulder')setLegacyRock(next.selected.id)
             setStatus(next)
@@ -133,12 +136,14 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   // synchronously before the returning frame is presented.
   useClientLayoutEffect(() => {
     if (active) {
+      if (pendingStatus.current) { setStatus(pendingStatus.current); pendingStatus.current = null }
       if (pendingCreate.current) pendingCreate.current()
       else runtime.current?.resume?.()
     } else {
       if (readyRef.current && !preview) homeMemory.established = true
       setControls(false); setScenesOpen(false)
       runtime.current?.suspend?.()
+      if (!runtime.current && canvas.current) { canvas.current.width = 0; canvas.current.height = 0 }
     }
   }, [active])
 

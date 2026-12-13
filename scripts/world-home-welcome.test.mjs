@@ -163,10 +163,13 @@ test('session claim: consumed once, readable for diagnostics, resettable only th
 
 test('retained Home: one lazily created boundary, bounded eviction, suspended lifecycle owns every subscription',()=>{
  const app=source('pages/_app.tsx'),retained=source('components/RetainedHome.tsx'),home=source('components/WorldHome.tsx'),runtime=source('lib/world/runtime.mjs')
- assert.match(app,/\{\(homeRetained \|\| showHome\) && <RetainedHome active=\{showHome\}/);assert.match(app,/!showHome && <Component/)
+  assert.match(app,/\{\(homeRetained \|\| showHome\) && <RetainedHome active=\{showHome\}/);assert.match(app,/!showHome && !showWork && <Component/)
+  assert.match(app,/useRouteRetention\(showHome, HOME_RETENTION_MS, retainInactive\)/,'Home still has bounded retention via the shared deadline owner')
  assert.match(source('pages/index.tsx'),/return null/)
- const minutes=Number(retained.match(/HOME_RETENTION_MS = (\d+) \* 60 \* 1000/)?.[1]);assert.ok(minutes>0&&minutes<=15,'bounded inactive retention')
- assert.match(retained,/hidden=\{!active\}/);assert.match(retained,/setAttribute\('inert'/)
+  const minutes=Number(source('lib/route-retention.mjs').match(/HOME_RETENTION_MS = (\d+) \* 60 \* 1000/)?.[1]);assert.ok(minutes>0&&minutes<=15,'bounded inactive retention')
+  assert.match(retained,/<RetainedEnvironment active=\{active\} name="home"/)
+  const boundary=source('components/RetainedEnvironment.tsx')
+  assert.match(boundary,/hidden=\{!active\}/);assert.match(boundary,/setAttribute\('inert'/)
  assert.match(home,/\{active && <SEO/);assert.match(home,/\{active && <HomeAmbience/);assert.match(home,/\{active && <TimeLocation/)
  const suspend=runtime.slice(runtime.indexOf('    suspend() {'),runtime.indexOf('    resume() {'))
  for(const part of ['animation?.stop()','detachLifecycle()','canvas.width=0','entrance.interrupt()','behavior?.cancel(','traversal?.cancel('])assert.ok(suspend.includes(part),part)
