@@ -35,6 +35,8 @@ a86f534 Avoid development review chrome when placing the scenery editor toolbar
 19a5a96 Establish one cross-route retention policy across Home, Work and Craft
 bbf901b Add combined route lifecycle soak and tier lifecycle checks in the runner
 a78ee36 Document the shared route lifecycle, cross-route budget, feature categories and release tiers
+9952f0d Report and bound post-close teardown hangs in browser sessions; draft integration handoff
+(final) Record integration validation and declare measured Work suite deadlines
 ```
 
 Order C → A → B, as recommended. No textual conflicts. The one file both C and A
@@ -144,7 +146,46 @@ host). No native memory-infra dump, WebKit or physical iOS measurement was made.
 
 ## Validation
 
-_Filled in below after the final serial runs._
+macOS, Node 22.22.2, Chrome 159.0.8154.58 headless (managed runner), all serial,
+evidence under this session's scratch directory (not committed).
+
+| Command | Result |
+|---|---|
+| `npm run check` | TypeScript + **232/232** (206 baseline + C 4 + A 9 + B 10 + D 3) |
+| `npm run build` | Pass. First Load JS: `_app` 55.6 → 56.5 kB, `/work` 150 → 152, `/craft` 143 → 145, `/` 137 → 137 (shared 136 → 137). Other routes do not gain Home/Work/Craft code |
+| `npm run test:browser` (smoke, with build) | 6/7 first run: `craft-lifecycle-browser` **timed out at 300 s after printing "craft lifecycle assertions passed"**; the process was held alive after Chrome exited. Fixed in tooling (below); rerun `--only=craft-lifecycle-browser` **pass, 76 s**. Home 56 s, Work 10 s, traversal 48 s, retention 56 s, isolation 4 s all pass |
+| `--suite=production` | **5/5 pass**: dock 7 s, preview 14 s, Craft mobile 63 s, retention matrix 98 s, combined lifecycle (30 cycles) 100 s |
+| `--suite=development` | **11/11 pass**, including C's previously failing `world-customization-browser` (obstruction fixed) and A's late-pack, Work entrance (124 s) and typography (179 s) |
+| `--suite=extended` | **3/3 pass**: 50-cycle retention 46 s, real 10-minute expiry 612 s, combined soak + real 125 s idle 227 s |
+| Combined soaks vs baseline (above) | Candidate desktop 50 + idle, candidate mobile 30: pass with hard assertions. Baseline runs record-only (`--baseline`) |
+
+Not re-run here: B's `craft-equivalence-browser` pixel comparison (integration
+changed no algorithm or GenArt rendering; B's 54 desktop / 17 mobile comparisons
+stand), A's alternating cold Home controls, Linux CI.
+
+Tooling incidents, reported rather than retried away:
+
+- An early unattended soak batch lost its Chrome mid-run (CDP closed after
+  cycle 10); the following runs in that batch then timed out on their first Work
+  step, on baseline and candidate alike. No crash report and no memory pressure
+  (16 GiB, 42% free) were found; the cause is unknown. The soak now records
+  `Inspector.targetCrashed`/`detached` events. Every later run, all serial,
+  completed with no browser events.
+- Post-close hang: twice (craft-lifecycle, then world-responsive), a check whose
+  assertions had passed and whose Chrome had exited kept Node alive. Live handles
+  were stdio plus one unidentified socket. `world-browser-session.mjs` now arms an
+  unref'd 10 s watchdog after the last session closes. It logs the handles and
+  exits with the script's own exit code, so a pass is never converted to a
+  failure, nor a failure to a pass. Root cause open.
+- Work entrance/typography now declare 300 s deadlines (measured 124/179 s against
+  the 180 s default). Assertions unchanged.
+
+Visual evidence inspected (captures from the runs above): coastal first-visit
+landing; Home return from Work without reveal; alpine scene with both characters;
+Work return re-seated on the Databricks divider (wide) and on "Architect"
+(compact); Craft revisit with all 9 visible cards continuing; reduced-motion
+production captures. No aesthetic change was made. Human approval is still
+needed for the two intentional presentation changes below.
 
 ## Remaining risks and limitations
 
@@ -166,8 +207,27 @@ _Filled in below after the final serial runs._
 
 ## Deployment and rollback
 
-Not merged, pushed or deployed. After approval: merge this branch to main
-(one merge or fast-forward); Netlify deploys main. Rollback options, cheapest first:
-shorten budgets; remove Craft `retainKey`; set `retainInactive`-style Work slot
-off by reverting `19a5a96`/`fc7021f` region of `_app.tsx`; or redeploy `aec280b`.
-No storage schema, asset or manifest bytes changed, so rollback needs no migration.
+Not merged, pushed or deployed. After approval: run Linux CI on the branch, then
+merge to main (Netlify deploys main) and verify the deployed Home → Work → Craft
+→ Home sequence. Rollback options, cheapest first:
+
+1. Shorten `WORK_RETENTION_MS` / `CRAFT_ARTWORK_RETENTION_MS` (behavior degrades
+   to baseline rebuild-on-return).
+2. Craft continuation only: remove `retainKey` from `CraftCard` (keeps scheduler,
+   lazy tiers and observer savings).
+3. Revert the merge commit, or redeploy `aec280b`.
+
+No storage schema, saved-scene key, sprite or manifest byte changed, so rollback
+needs no migration. The three release gates are unchanged and still `true`.
+
+## Recommendation
+
+Technically ready as a release candidate. Every workstream coexists, all four
+suites pass, and the hard lifecycle budgets hold over long sessions. Work
+revisits went from ~6.4 s to ~16 ms with 1 runtime instead of 84; Craft steady
+callbacks fell from ~260/s to ~14/s (desktop) and ~990/s to ~53/s (mobile).
+Retained resources expire to below-baseline levels. **Not production-ready until**
+(1) human visual approval of the Work return and Craft revisit continuation;
+(2) Linux CI passes; (3) a judgement on the higher renderer RSS while Work and
+Craft are retained, ideally informed by a physical iPhone check; and
+(4) explicit release authorization.

@@ -29,8 +29,9 @@ export const browserSuites = Object.freeze({
     ['world-coastal-birds-browser.mjs',[]],
     ['feature-isolation-browser.mjs',['--development']],
     ['runtime-retention-packs-browser.mjs',[]],
-    ['work-entrance-browser.mjs',[]],
-    ['work-typography-browser.mjs',[]],
+    // Measured 124 s / 179 s on the integration run, too close to the 180 s default.
+    ['work-entrance-browser.mjs',[],300000],
+    ['work-typography-browser.mjs',[],300000],
   ],
   // Release-candidate soak: real wall-clock expiry and long mixed-route sessions.
   extended: [
