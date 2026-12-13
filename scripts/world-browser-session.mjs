@@ -5,7 +5,25 @@ import {launchChrome,screenshotDirectory} from './browser/chrome.mjs'
 
 // Disposable Chromium session for focused world regressions. No browser profiles,
 // dependencies or persistent test controls are added to the application.
+// Teardown watchdog. Rarely, after a session has fully closed (Chrome exited,
+// results written), an unidentified handle keeps Node alive until the runner's
+// deadline, turning a completed check into a timeout. Only after the *last*
+// session closes, an unref'd timer reports the live handles and exits with the
+// exit code the script already determined. It never fires when the process exits
+// normally, and any new session cancels it. Assertions are unaffected.
+let teardownWatchdog=null
+function armTeardownWatchdog(){
+ clearTimeout(teardownWatchdog)
+ teardownWatchdog=setTimeout(()=>{
+  const handles=process._getActiveHandles?.().map(h=>h?.constructor?.name+(h?.fd!==undefined?`:fd${h.fd}`:''))
+  console.error('world-browser-session: process still alive 10s after the last browser closed; exiting with its existing code. Live handles:',JSON.stringify(handles))
+  process.exit(process.exitCode??0)
+ },10000)
+ teardownWatchdog.unref()
+}
+
 export async function worldBrowser({width=1440,height=900,dpr=1,mobile=false,consoleErrors=false,args=[]}={}) {
+ clearTimeout(teardownWatchdog);teardownWatchdog=null
  const launched=await launchChrome({args}),errors=[],failures=[],requests=[]
  let socket,sessionId,seq=0,requestClose,closed=false
  const pending=new Map(),handlers=new Set()
@@ -16,6 +34,7 @@ export async function worldBrowser({width=1440,height=900,dpr=1,mobile=false,con
   if(socket?.readyState===WebSocket.OPEN&&requestClose)await Promise.race([requestClose().catch(()=>{}),sleep(1000)])
   for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('Browser session closed'))}
   pending.clear();socket?.close();await launched.close()
+  armTeardownWatchdog()
  }
  try{
   const {connection}=launched
