@@ -26,6 +26,7 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
   variant?: 'work' | 'craft'
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const sky = useRef<HTMLCanvasElement>(null)
   const runtime = useRef<Runtime | null>(null)
   const siteTheme = useSiteTheme()
   const dark = useRef(siteTheme === 'dark')
@@ -36,7 +37,7 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
     if (active) runtime.current?.resume()
     else {
       runtime.current?.suspend()
-      if (!runtime.current && canvas.current) { canvas.current.width = 0; canvas.current.height = 0 }
+      if (!runtime.current) for (const c of [canvas.current, sky.current]) if (c) { c.width = 0; c.height = 0 }
     }
   }, [active])
   useEffect(() => {
@@ -48,7 +49,7 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
     let cancelled = false
     import('../lib/world/document-world.mjs').then(({ createDocumentWorld }) => {
       if (!cancelled && canvas.current && containerRef.current) {
-        runtime.current = createDocumentWorld({ canvas: canvas.current, container: containerRef.current, dark: dark.current, quiet: variant === 'craft',
+        runtime.current = createDocumentWorld({ canvas: canvas.current, sky: sky.current, container: containerRef.current, dark: dark.current, quiet: variant === 'craft',
           active: activeRef.current,
           entranceConsumed: variant === 'work' && workSession.entranceConsumed,
           onEntranceConsumed: () => { if (variant === 'work') workSession.entranceConsumed = true },
@@ -59,9 +60,15 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
     })
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null }
   }, [ready, containerRef, variant])
+  // The actor layer is anchored in the container (position: relative) and moves
+  // with native scrolling; the runtime sizes and places it from the actor's pose
+  // envelopes. Birds are viewport-relative, so they use a fixed strip instead.
+  // Both start without a backing store; the runtime allocates them on demand.
   return <>
-    <canvas ref={canvas} aria-hidden="true" data-document-world={variant}
-      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 3 }} />
+    <canvas ref={canvas} aria-hidden="true" data-document-world={variant} width={0} height={0}
+      style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none', zIndex: 3 }} />
+    {variant === 'work' && <canvas ref={sky} aria-hidden="true" data-document-world="work-sky" width={0} height={0}
+      style={{ position: 'fixed', left: 0, top: 0, pointerEvents: 'none', zIndex: 3 }} />}
     {active && WorkEntranceControls && variant === 'work' && <WorkEntranceControls canvas={canvas} />}
   </>
 }

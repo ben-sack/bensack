@@ -200,6 +200,8 @@ export const darkTheme = createTheme('dark', {
   },
 })
 
+const CONTAINED = '> body > #__next > main[data-scroll-policy="contained"]'
+
 export const globalStyles = globalCss({
   'html': {
     // Reserve the vertical scrollbar's space at all times so the centered
@@ -217,6 +219,19 @@ export const globalStyles = globalCss({
   'body': {
     margin: 0,
     background: 'var(--colors-gray1)',
+  },
+  // Home is a viewport-contained environment, not a scrollable document. The
+  // policy is server-rendered from the active route (`main[data-scroll-policy]`
+  // in _app), so it never outlives Home and needs no wheel/touch interception.
+  // Root rubber-banding is suppressed; pinch-zoom, keyboard and focus remain.
+  [`html:has(${CONTAINED}), html:has(${CONTAINED}) > body`]: {
+    overscrollBehavior: 'none',
+  },
+  // The scene fits from 400px (the world's minimum height). Shorter viewports
+  // (e.g. landscape phones) deliberately keep vertical scrolling as a fallback
+  // so the scene's ground and the intro are never clipped beneath the dock.
+  '@media (min-height: 400px)': {
+    [`html:has(${CONTAINED})`]: { overflow: 'hidden' },
   },
   // "Add some color" — recolor only the foreground ink tokens (text + icons via
   // currentColor). Background tokens (gray1–7) are untouched, so the page stays

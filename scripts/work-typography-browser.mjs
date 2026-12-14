@@ -30,14 +30,16 @@ await command('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
   window.__typo={frames,listeners,states,pixels(contacts=[]){
     const c=document.querySelector('[data-document-world="work"]'),api=c.__documentWorld,e=api.entrance.inspect(),s=api.inspect()
     if(!e.root)return {count:0}
-    const dpr=c.width/innerWidth,ox=e.root.viewportX-e.root.x,oy=e.root.viewportY-e.root.y,g=c.getContext('2d')
-    const x0=Math.max(0,Math.floor((e.root.viewportX-50)*dpr)),y0=Math.max(0,Math.floor((e.root.viewportY-80)*dpr)),w=Math.min(c.width-x0,Math.ceil(100*dpr)),h=Math.min(c.height-y0,Math.ceil(130*dpr))
+    const ox=e.root.viewportX-e.root.x,oy=e.root.viewportY-e.root.y,g=c.getContext('2d')
+    // Document-anchored layer: viewport px map through the layer's actual origin.
+    const cr=c.getBoundingClientRect(),dpr=cr.width?c.width/cr.width:1,lx=cr.left,ly=cr.top
+    const x0=Math.max(0,Math.floor((e.root.viewportX-50-lx)*dpr)),y0=Math.max(0,Math.floor((e.root.viewportY-80-ly)*dpr)),w=Math.min(c.width-x0,Math.ceil(100*dpr)),h=Math.min(c.height-y0,Math.ceil(130*dpr))
     const data=g.getImageData(x0,y0,w,h).data,line=e.root.viewportY,sup=e.support?.id
     const boxes=s.geometry.blockers.map(b=>({x:b.x+ox,y:b.y+oy,w:b.w,h:b.h,support:b.surface===sup,contact:contacts.includes(b.surface),id:b.surface||'text'})),hits={}
     let count=0,below=0,overText=0,overSupportAbove=0,l=1e9,t=1e9,r=-1e9,bt=-1e9
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       if(data[(y*w+x)*4+3]<=24)continue
-      const px=(x0+x+.5)/dpr,py=(y0+y+.5)/dpr;count++;l=Math.min(l,px);r=Math.max(r,px);t=Math.min(t,py);bt=Math.max(bt,py)
+      const px=lx+(x0+x+.5)/dpr,py=ly+(y0+y+.5)/dpr;count++;l=Math.min(l,px);r=Math.max(r,px);t=Math.min(t,py);bt=Math.max(bt,py)
       if(py>line+.5)below++
       for(const b of boxes)if(px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h){if(b.contact)continue;if(!b.support){overText++;hits[b.id]=(hits[b.id]||0)+1}else if(py<line-3)overSupportAbove++}
     }

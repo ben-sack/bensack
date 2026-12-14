@@ -68,16 +68,17 @@ try {
   const doc=`document.querySelector('[data-document-world]')?.__documentWorld`
   // Development runs the gated Work entrance first; measure the settled seat.
   await waitFor(`${doc}?.inspect().placed&&!${doc}.inspect().settling&&${doc}.inspect().stage!=='entrance'`,20000)
-  const actorBottom=`(()=>{const s=${doc}.inspect(),canvas=document.querySelector('[data-document-world]'),rect=canvas.parentElement.getBoundingClientRect(),x=Math.round(rect.left+s.actor.x),d=canvas.getContext('2d').getImageData(Math.max(0,x-32),0,64,500).data;let bottom=-1;for(let y=0;y<500;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3]>12)bottom=y;return bottom})()`
+  const actorBottom=`(()=>{const s=${doc}.inspect(),canvas=document.querySelector('[data-document-world]'),rect=canvas.parentElement.getBoundingClientRect(),layer=canvas.getBoundingClientRect(),x=Math.round(rect.left+s.actor.x-layer.left),h=Math.min(500,canvas.height),d=canvas.getContext('2d').getImageData(Math.max(0,x-32),0,64,h).data;let bottom=-1;for(let y=0;y<h;y++)for(let x=0;x<64;x++)if(d[(y*64+x)*4+3]>12)bottom=y;return bottom<0?-1:layer.top+bottom})()`
   const beforeScroll=await evaluate(actorBottom)
   const card=await evaluate(`document.querySelector('[data-platform="project"]').getBoundingClientRect().toJSON()`)
   await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:card.x+80,y:card.y+30})
   await evaluate('scrollTo(0,40)');await sleep(65)
+  // Viewport-space bottom of the painted actor (the layer is document-anchored).
   assert.ok(Math.abs(beforeScroll-(await evaluate(actorBottom))-40)<=3,'pending geometry must still track the scroll camera')
   await evaluate('scrollTo(0,0)');await sleep(250)
   await command('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false})
   await sleep(55)
-  assert.deepEqual(await evaluate(`(()=>{const c=document.querySelector('[data-document-world]');return [c.width,c.height]})()`),[1280,900],'real resize updates the buffer without a stale scaled frame')
+  assert.deepEqual(await evaluate(`(()=>{const c=document.querySelector('[data-document-world]'),b=c.getBoundingClientRect(),r=c.parentElement.getBoundingClientRect();return [c.width===Math.round(b.width),c.height===Math.round(b.height),b.width<=r.width,c.height<400]})()`),[true,true,true,true],'real resize keeps a bounded, unscaled actor layer')
   await command('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false})
   await waitFor(`${doc}.inspect().placed&&!${doc}.inspect().settling`)
   assert.equal(requested.some(u=>u.includes('/expression/')||u.includes('/traversal/')),false,'optional poses absent from startup')

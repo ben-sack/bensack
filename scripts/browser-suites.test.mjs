@@ -25,6 +25,7 @@ test('release tiers carry the cross-route lifecycle budgets',()=>{
   assert.ok(names('smoke').includes('craft-lifecycle-browser.mjs ci --assert'))
   assert.ok(names('production').includes('craft-lifecycle-browser.mjs ci --assert --mobile'))
   assert.ok(names('production').includes('performance-lifecycle-browser.mjs ci'))
+  assert.ok(names('production').includes('scroll-policy-browser.mjs'))
   assert.ok(names('extended').includes('performance-lifecycle-browser.mjs ci --idle'))
   assert.equal(selectedChecks(['--suite=extended']).development,false,'soaks run against an optimized build')
 })

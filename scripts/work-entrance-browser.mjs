@@ -30,18 +30,20 @@ const SAMPLER=`(()=>{
   function sample(){
     const c=document.querySelector('[data-document-world="work"]'),api=c?.__documentWorld
     if(!api||!state.on)return
-    const e=api.entrance.inspect(),s=api.inspect(),dpr=c.width/innerWidth,g=c.getContext('2d')
+    const e=api.entrance.inspect(),s=api.inspect(),g=c.getContext('2d')
+    // The actor layer is document-anchored: map viewport px through its actual origin.
+    const cr=c.getBoundingClientRect(),dpr=cr.width?c.width/cr.width:1,ox=cr.left,oy=cr.top
     const record={t:performance.now(),phase:e.phase,stage:e.stage,state:c.dataset.state,frame:e.frame,starts:e.starts,handoffs:e.handoffs,
       running:c.dataset.running,clip:e.clipY!==null,root:e.root,scrollY,dpr,pixels:0,bbox:null,below:0,overlap:[]}
     let x0,y0,w,h,line=Infinity
-    if(e.root){x0=Math.max(0,Math.floor((e.root.viewportX-70)*dpr));y0=Math.max(0,Math.floor((e.root.viewportY-100)*dpr));w=Math.min(c.width-x0,Math.ceil(140*dpr));h=Math.min(c.height-y0,Math.ceil(170*dpr));line=Math.ceil(e.root.viewportY*dpr-1e-6)}
-    else {x0=0;y0=Math.floor(80*dpr);w=c.width;h=c.height-y0}
+    if(e.root){x0=Math.max(0,Math.floor((e.root.viewportX-70-ox)*dpr));y0=Math.max(0,Math.floor((e.root.viewportY-100-oy)*dpr));w=Math.min(c.width-x0,Math.ceil(140*dpr));h=Math.min(c.height-y0,Math.ceil(170*dpr));line=Math.ceil((e.root.viewportY-oy)*dpr-1e-6)}
+    else {x0=0;y0=0;w=c.width;h=c.height}
     if(w<=0||h<=0){state.samples.push(record);return}
     const d=g.getImageData(x0,y0,w,h).data
     let l=1e9,t=1e9,r=-1,b=-1
     for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>12){record.pixels++;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);if(y0+y>=line)record.below++}
     if(r>=0){
-      const box=record.bbox={x:(x0+l)/dpr,y:(y0+t)/dpr,w:(r-l+1)/dpr,h:(b-t+1)/dpr}
+      const box=record.bbox={x:ox+(x0+l)/dpr,y:oy+(y0+t)/dpr,w:(r-l+1)/dpr,h:(b-t+1)/dpr}
       const rect=c.parentElement.getBoundingClientRect()
       for(const q of s.geometry?.blockers??[]){const v={x:q.x+rect.left,y:q.y+rect.top,w:q.w,h:q.h};if(hit(box,v))record.overlap.push('content')}
       for(const el of document.querySelectorAll('header,nav,[role="navigation"],#footer')){const q=el.getBoundingClientRect();if(q.width&&hit(box,{x:q.left,y:q.top,w:q.width,h:q.height}))record.overlap.push('chrome')}
@@ -208,7 +210,8 @@ try{
   await replay();await waitPhase('peek')
   await command('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:2,mobile:false})
   await released();assert.equal((await inspect()).reason,'completed','DPR change keeps the unchanged divider')
-  assert.deepEqual(await evaluate(`[${C}.width,${C}.height]`),[2880,2000])
+  // Bounded document-anchored layer at the new DPR (never the 2880×2000 viewport).
+  assert.deepEqual(await evaluate(`(()=>{const l=${W}.layer();return [${C}.width===l.w*2,${C}.height===l.h*2,l.h>0&&l.h<400]})()`),[true,true,true])
   await samples(true);await replay();await released()
   results.cases.dpr2=verify(await samples(true),'dpr2',{start:false})
   await command('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});await sleep(400)

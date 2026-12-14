@@ -33,7 +33,10 @@ test('document loading can suspend, resume and dispose without retaining subscri
     assert.equal(canvas.width,0);assert.equal(canvas.height,0)
     assert.equal(canvas.dataset.running,'false')
     runtime.suspend();assert.equal(listeners,0)
-    runtime.resume();assert.equal(observers,3);assert.equal(canvas.width,2880)
+    // The document-anchored actor layer is allocated only for a placed pose; a
+    // resumed runtime that has not measured/placed Ben holds no backing store
+    // (the former fixed canvas reallocated the whole viewport here).
+    runtime.resume();assert.equal(observers,3);assert.equal(canvas.width,0);assert.equal(canvas.height,0)
     runtime.suspend();runtime.dispose();runtime.dispose()
     assert.equal(listeners,0);assert.equal(observers,0);assert.equal(canvas.width,0)
     // A consumer can ignore AbortSignal: the disposed fence still wins.

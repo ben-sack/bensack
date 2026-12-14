@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createModules } from '../lib/world/modules.mjs'
-import { safeIntervals, clearPose, certifyRoute, contains } from '../lib/world/document-geometry.mjs'
+import { safeIntervals, clearPose, certifyRoute, contains, anchoredLayer } from '../lib/world/document-geometry.mjs'
 
 const bounds={x:0,y:0,w:672,h:1200},body={x:-23,y:-59,w:46,h:82}
 test('divider eligibility accounts for sprite width, headroom and dangling legs',()=>{
@@ -39,4 +39,42 @@ test('adjacent-border trial certifies the complete short hop and fails closed ab
     assert.ok(certifyRoute(w,{kind:'cross',target,dir},flight,[],bounds))
     assert.equal(certifyRoute(w,{kind:'cross',target,dir},flight,[{x:dir>0?480:155,y:135,w:30,h:60}],bounds),null)
   }
+})
+
+test('the document-anchored actor layer contains every pose at the root and stays inside the container',()=>{
+  const b={x:0,y:0,w:671.5,h:2400.4},u={x:-40,y:-96,w:80,h:130},pad=12
+  for(const rootY of [0,40,97.25,640.5,2390,2400]) {
+    const l=anchoredLayer(b,u,rootY,pad)
+    for(const k of ['x','y','w','h'])assert.ok(Number.isInteger(l[k]),k)
+    assert.ok(l.x>=0&&l.x+l.w<=b.w&&l.y>=0&&l.y+l.h<=b.y+b.h,'no page overflow')
+    assert.ok(l.h<=Math.ceil(u.h+2*pad),'bounded by the pose union, not the document')
+    // Every pose fits whenever the container itself can hold it.
+    if(rootY+u.y>=0&&rootY+u.y+u.h<=b.h)assert.ok(rootY+u.y>=l.y&&rootY+u.y+u.h<=l.y+l.h,'pose contained at '+rootY)
+  }
+  assert.equal(anchoredLayer(b,u,500,pad).w,671)
+  assert.equal(anchoredLayer({x:0,y:0,w:600,h:60},u,30,pad).h,60,'short container clamps')
+  assert.equal(anchoredLayer({x:0,y:0,w:0,h:900},u,30),null)
+})
+
+test('scrolling never repaints, remeasures or moves the Work actor; viewport-only resizes do not remeasure',()=>{
+  const s=readFileSync(new URL('../lib/world/document-world.mjs',import.meta.url),'utf8')
+  const scrolled=s.slice(s.indexOf('function scrolled()'),s.indexOf('function viewportChanged()'))
+  assert.doesNotMatch(scrolled,/measure\(|draw\(|world\.|invalidate|geometryChanged/)
+  assert.match(scrolled,/if\(actor\|\|skyVisible\(\)!==skyKey\)\{counters\.scrollSyncs\+\+;sync\(actor\)\}/)
+  assert.match(s,/listen\(window,'scroll',scrolled,\{passive:true\}\)/)
+  assert.match(s,/if\(ready&&!settling&&viewport\(\)===viewportKey\)\{sync\(\);return\}/)
+  assert.match(s,/draw:\(\)=>draw\(false\)/,'scheduler frames are not forced repaints')
+  assert.doesNotMatch(s,/innerHeight\*|innerHeight\)\*/,'no viewport-sized actor backing store')
+  const shell=readFileSync(new URL('../components/DocumentWorld.tsx',import.meta.url),'utf8')
+  assert.match(shell,/data-document-world=\{variant\} width=\{0\} height=\{0\}\s*\n\s*style=\{\{ position: 'absolute'/)
+})
+
+test('Home scroll containment is route-derived and declarative',()=>{
+  const app=readFileSync(new URL('../pages/_app.tsx',import.meta.url),'utf8'),css=readFileSync(new URL('../stitches.config.ts',import.meta.url),'utf8')
+  assert.match(app,/data-scroll-policy=\{showHome \? 'contained' : 'document'\}/)
+  assert.match(css,/main\[data-scroll-policy="contained"\]/)
+  assert.match(css,/overscrollBehavior: 'none'/)
+  assert.match(css,/'@media \(min-height: 400px\)': \{\s*\[`html:has\(\$\{CONTAINED\}\)`\]: \{ overflow: 'hidden' \}/)
+  const runtime=readFileSync(new URL('../lib/world/runtime.mjs',import.meta.url),'utf8')
+  assert.doesNotMatch(runtime,/'wheel'|'touchmove'|preventDefault\(\)[^;]*wheel/,'no global wheel/touch interception')
 })

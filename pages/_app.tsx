@@ -79,7 +79,9 @@ export default function App({ Component, pageProps }: AppProps) {
         {/* The ASCII field remains available at /archive/density and /archive/ascii. Content routes
             no longer mount its independent background animation loop. */}
         <Dock />
-        <Box as="main" css={mainCss}>
+        {/* Root scroll policy derives from the active route only (never from a mounted,
+            retained Home): `contained` makes Home a viewport environment (see globalStyles). */}
+        <Box as="main" css={mainCss} data-scroll-policy={showHome ? 'contained' : 'document'}>
           {(homeRetained || showHome) && <RetainedHome active={showHome} key={`home:${home.generation}`} />}
           {work.resident && WorkPage && <RetainedEnvironment active={showWork} name="work" key={`work:${work.generation}`}>
             <WorkActive.Provider value={showWork}><WorkPage {...workPage.current!.pageProps} /></WorkActive.Provider>

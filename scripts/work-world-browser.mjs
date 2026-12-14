@@ -153,7 +153,8 @@ try {
   await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
   await waitFor(`${api}.inspect().placed&&!${api}.inspect().settling`)
   await screenshot('retina')
-  assert.deepEqual(await evaluate(`(()=>{const c=document.querySelector('[data-document-world]');return [c.width,c.height]})()`),[2880,2000])
+  // Document-anchored actor layer: a DPR-2 backing of a bounded pose band, not the viewport.
+  assert.deepEqual(await evaluate(`(()=>{const c=document.querySelector('[data-document-world]'),l=${api}.layer(),r=c.parentElement.getBoundingClientRect();return [c.width===l.w*2,c.height===l.h*2,l.h>0&&l.h<400,l.w<=r.width,getComputedStyle(c).position]})()`),[true,true,true,true,'absolute'])
   await evaluate(`window.__retiredWorkCanvas=document.querySelector('[data-document-world="work"]');document.querySelector('button[aria-label="Craft"]').click()`)
   // Retained (bounded) Work: the same runtime suspends, hidden, inert, no backing store.
   await waitFor(`location.pathname==='/craft'&&window.__retiredWorkCanvas.dataset.suspended==='true'`);await sleep(150)
@@ -167,7 +168,7 @@ try {
   assert.equal(await evaluate('window.__worldReview.frames.size'),1,'route return has one loop')
   assert.equal(await evaluate(`document.querySelector('[data-document-world="work"]')===window.__retiredWorkCanvas`),true,'same retained runtime')
   assert.equal(await evaluate(`${api}.inspect().entrance.starts`),1,'Work climbs once per document session, not again on return')
-  assert.deepEqual(await evaluate(`(()=>{const c=document.querySelector('[data-document-world]');return [c.width,c.height]})()`),[2880,2000],'backing store restored at current DPR')
+  assert.deepEqual(await evaluate(`(()=>{const c=document.querySelector('[data-document-world]'),l=${api}.layer(),r=c.parentElement.getBoundingClientRect();return [c.width===l.w*2,c.height===l.h*2,l.h>0&&l.h<400,l.w<=r.width,getComputedStyle(c).position]})()`),[true,true,true,true,'absolute'],'bounded layer restored at current DPR')
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[])
   const results={states:[...new Set(snapshots.map(s=>s.stage))],samples:snapshots.length,responsive,activeFrames,retina:true,layoutPreserved:true,reducedMotion:true,offscreen:true,cleanup:true,errors,failures}
   writeFileSync(join(output,'results.json'),JSON.stringify(results,null,2))
