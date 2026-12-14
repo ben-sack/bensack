@@ -18,6 +18,8 @@ export const browserSuites = Object.freeze({
     ['runtime-retention-matrix.mjs',[],600000],
     // Combined Home/Work/Craft route lifecycle with hard inactive-route assertions.
     ['performance-lifecycle-browser.mjs',['ci'],600000],
+    // Rendered-frame Work attachment while scrolling; Home viewport containment and route policy.
+    ['scroll-policy-browser.mjs',[],600000],
   ],
   development: [
     ['world-reliability-browser.mjs',[]],

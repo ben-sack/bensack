@@ -12,6 +12,12 @@ Stitches defines shared tokens/styles; Framer Motion handles React entrances.
 (hidden, inert, its runtime suspended) while other routes are active, with bounded
 eviction; `pages/index.tsx` renders nothing. `pages/dev.tsx` mounts the same
 `WorldHome` directly and is not retained.
+Root scrolling follows the **active route**: `_app` sets
+`main[data-scroll-policy]` (`contained` only for `/`), and `globalStyles` makes a
+contained root `overflow: hidden` (≥ 400 px tall; shorter viewports keep a
+scrolling fallback) with `overscroll-behavior: none`. It is declarative: no
+wheel/touch interception, and an inactive retained Home can never lock another
+route. `/dev` is not contained.
 Do not fork the world for Home and preview. `lib/useWorldAmbience.ts` connects the
 existing sound preference/user gesture boundary to `lib/world/ambience.mjs`.
 
@@ -119,7 +125,18 @@ settled title lines), title/ink measurement, exact sprite-alpha profiles, suppor
 title-step certification. `document-world.mjs` applies it through the same runtime, entrance
 controller, scheduler and Relaxation/Graphite rendering. Scale changes only while unplaced.
 `document-geometry.mjs` certifies DOM surfaces and
-routes; document actors must not overlap text or block interaction. Craft support
+routes; document actors must not overlap text or block interaction.
+Coordinate spaces: support/blocker geometry and the actor root are
+container-relative document coordinates; physics uses a local vertical domain
+(`originY`). Ben paints on a **document-anchored layer** (`position: absolute` in
+the content container, `transform` in container px), sized by
+`anchoredLayer()` to the container width × the union of every paintable pose
+envelope, so native/compositor scrolling carries him with his support. A pure
+scroll never repaints, remeasures or moves him; scroll only updates
+offscreen/chrome/sky state. Birds use a separate fixed strip allocated only while
+a flock is visible, drawn by the same scheduler. Never size a document actor
+canvas to the viewport or document. See
+[scroll handoff](handoffs/scroll-viewport-policy.md). Craft support
 in the adapter is dormant; the shipped Craft page does not mount this actor.
 
 `scripts/*.test.mjs` contains Node tests, including source/art integrity.

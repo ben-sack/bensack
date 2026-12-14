@@ -52,7 +52,7 @@ or rebuild afterwards.
 | Suite (`--suite=`) | Server | Contents / when |
 |---|---|---|
 | `smoke` (default, CI) | production | Home, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop). Every PR |
-| `production` | production | Dock/preview production, Craft lifecycle (mobile), retention matrix (widths/DPR/resize/reduced motion/history), combined route lifecycle (30 cycles). Any lifecycle, route or Craft change; every release candidate |
+| `production` | production | Dock/preview production, Craft lifecycle (mobile), retention matrix (widths/DPR/resize/reduced motion/history), combined route lifecycle (30 cycles), scroll policy (rendered-frame Work attachment, Home containment/route policy). Any lifecycle, route, scroll or Craft change; every release candidate |
 | `development` | `next dev` | Reliability, hover, dock replay, customization, responsive, behavior, coastal birds, dev isolation, late-pack suspension, Work entrance/typography. Affected subsystems; every release candidate |
 | `extended` | production | 50-cycle Home/Work retention, real 10-minute expiry, combined soak with real 125 s idle expiry. Release candidates touching lifecycle/memory (~30–40 min) |
 

@@ -149,7 +149,8 @@ test('runtime keeps one owner/scheduler; relaxed routes and diagnostics stay out
   assert.match(s, /const candidate=process\.env\.NODE_ENV!=='production'&&!result\.ok\?certifyStep\(from,target,dir,x,true\):null/)
   assert.match(s, /walk=\{x:pick\.x,step:\{[^}]*relaxed:relaxed&&!pick\.ok\}\}/)
   assert.doesNotMatch(s.slice(s.indexOf('function chooseTypography'), s.indexOf('function startWalk')), /relaxed|candidate|'hang'/)
-  assert.match(s, /if\(process\.env\.NODE_ENV!=='production'&&diagnostics&&geometry\)drawDiagnostics\(rect\)/)
+  assert.match(s, /if\(process\.env\.NODE_ENV!=='production'&&diagnostics&&geometry\)drawDiagnostics\(\)/)
+  assert.match(s, /const pad=12\+\(process\.env\.NODE_ENV!=='production'&&diagnostics\?220:0\)/, 'diagnostics widen the layer in development only')
   assert.match(s, /const skyVisible=\(\)=>!quiet&&!typographic\(\)/, 'no birds on typography terrain')
   // Scale only changes while unplaced, never during an animation.
   assert.match(s, /if\(!placed\)applyTerrain\(choice\.terrain\)/)
