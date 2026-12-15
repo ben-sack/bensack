@@ -29,17 +29,19 @@ const CONTACT=`(()=>{const c=${ACTOR};if(!c||!c.dataset.actor)return null;const 
  return {x,y,state:c.dataset.state,running:c.dataset.running,lineBottom:line.bottom-box.top,lineLeft:line.left-box.left,lineRight:line.right-box.left,
   firstFrameTop:frames[0].top-box.top,layerTransform:c.style.transform,pointerEvents:getComputedStyle(c).pointerEvents}})()`
 try{
-  await b.command('Page.navigate',{url:base+'/craft'})
-  await b.waitFor(`${STUDIES}.length===18&&!!${ACTOR}`,30000)
+  await b.command('Page.navigate',{url:base+'/craft/studies'})
+  await b.waitFor(`${STUDIES}.length===18`,30000)
   // 1. Every study remains published once, with its canonical seed and a link.
   const studies=await page(`${STUDIES}.map(f=>({slug:f.dataset.craftStudy,href:f.querySelector('figcaption a')?.getAttribute('href'),label:f.querySelector('figcaption a')?.getAttribute('aria-label'),canvasInLink:!!f.querySelector('a canvas')}))`)
   assert.equal(new Set(studies.map(s=>s.slug)).size,18)
+  assert.ok(await page(`document.querySelector('[data-craft-study] [data-frame]').getBoundingClientRect().width<=720`),'complete collection preserves the editorial column')
   for(const s of studies){assert.match(s.href,new RegExp(`^/craft/${s.slug}\\?seed=[0-9a-f]{6}$`));assert.match(s.label,/^Open .+, seed [0-9a-f]{6}$/);assert.equal(s.canvasInLink,false,'no artwork inside a link')}
   assert.equal(studies[0].slug,'strange-attractor-ii','curated featured study')
   assert.equal(await page(`document.querySelectorAll('[data-craft-study] a a, a button, button a').length`),0,'no nested interactive elements')
   pass('18 studies, each with one accessible link and its canonical seed')
 
   // 2. The actor sits on the hairline (measured contact), clear of artwork, without blocking input.
+  await b.command('Page.navigate',{url:base+'/craft'})
   await b.waitFor(`${ACTOR}?.dataset.ready==='true'&&!!${ACTOR}.dataset.actor`,20000)
   await b.waitFor(`['sketch','sit','rest'].includes(${ACTOR}.dataset.state)`,15000)
   let contact=await page(CONTACT)
@@ -51,8 +53,11 @@ try{
   pass(`actor ${contact.state} on the measured hairline`)
 
   // 3. Keyboard reaches every study link in order.
+  await b.command('Page.navigate',{url:base+'/craft/studies'})
+  await b.waitFor(`${STUDIES}.length===18&&!!document.querySelector('[data-genart-canvas]')`,20000)
+  await b.command('Page.bringToFront')
   const order=[]
-  await page('document.activeElement?.blur();window.scrollTo(0,0)')
+  await page('window.scrollTo(0,0);document.querySelector(\'nav[aria-label="Breadcrumb"] a\').focus()')
   for(let i=0;i<40&&order.length<18;i++){await key('Tab');const href=await page(`document.activeElement?.closest?.('[data-craft-study]')?.dataset.craftStudy||null`);if(href&&!order.includes(href))order.push(href)}
   assert.deepEqual(order,studies.map(s=>s.slug),'tab order follows the numbered reading order')
   pass('keyboard reaches every study in reading order')
@@ -62,7 +67,7 @@ try{
   const pt=await page(`(()=>{const r=document.querySelector('[data-craft-study] [data-frame]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`)
   await click(pt.x,pt.y);await sleep(200)
   const reseeded=await page(`(()=>{const f=document.querySelector('[data-craft-study]');return {seed:f.querySelector('[data-seed]').textContent,href:f.querySelector('figcaption a').getAttribute('href'),path:location.pathname}})()`)
-  assert.equal(reseeded.path,'/craft','artwork click does not navigate')
+  assert.equal(reseeded.path,'/craft/studies','artwork click does not navigate')
   assert.notEqual(reseeded.seed,'seed aab83b');assert.ok(reseeded.href.endsWith(reseeded.seed.slice(5)),'link carries the displayed seed')
   pass('in-place reseed keeps caption and link in sync')
 
@@ -72,7 +77,7 @@ try{
   assert.equal(await page('location.search'),'?seed='+reseeded.seed.slice(5))
   assert.equal(await page(`document.querySelector('[data-seed]').textContent`),reseeded.seed)
   assert.equal(await page(`!!${ACTOR}`),false,'no actor on the full-bleed study')
-  await page('history.back()');await b.waitFor(`location.pathname==='/craft'&&${STUDIES}.length===18`,20000)
+  await page('history.back()');await b.waitFor(`location.pathname==='/craft/studies'&&${STUDIES}.length===18`,20000)
   pass('caption link opens the study with its seed; back returns to the gallery')
 
   // 6. Direct custom seed is never overwritten; Space reseeds and syncs the URL.
@@ -113,7 +118,7 @@ try{
   pass('Escape returns; studies never inherit another study\'s seed')
 
   // 10. Responsive: no horizontal overflow; compact layouts suppress the actor.
-  await b.command('Page.navigate',{url:base+'/craft'});await b.waitFor(`${STUDIES}.length===18`,20000)
+  await b.command('Page.navigate',{url:base+'/craft'});await b.waitFor(`${STUDIES}.length===4`,20000)
   const widths=[]
   for(const [w,h,mobile] of [[320,640,true],[390,844,true],[820,1180,true],[1024,768,false],[1440,900,false]]){
     await viewport(w,h,mobile);await sleep(500)

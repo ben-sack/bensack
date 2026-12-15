@@ -1,6 +1,7 @@
 # Project state
 
-Canonical release/context entry point. Base reviewed for this readiness pass:
+Canonical release/context entry point. Phase II.5 inspected/fetched actual main at
+`3a5a453` (2026-12-15). The original readiness-pass base was
 `99c02e4` on main (Living Engine v2 homepage enablement). Agentic readiness was
 subsequently approved and merged in PR #3 after macOS and Linux validation.
 Further releases still require scoped human authorization.
@@ -8,8 +9,9 @@ Update this file when shipped behavior or an approved/deferred boundary changes.
 
 | State | Functionality |
 |---|---|
-| Candidate, unshipped | Creative studio & public playground on `codex/creative-studio-playground` (base `19e5f26`): Craft contents line and world-building/motion/experiments exhibit shelves (studies, seeds and numbering unchanged), `/craft/playground` directory with static previews, Graphite world sandbox (isolated scene store), public motion studio, public ASCII worlds, generative lab and Buddy Run return link. Awaits visual review and release authorization. See [handoff](handoffs/creative-studio-playground.md) |
-| Approved, unshipped | Craft arrival (Candidate A, *arriving at the studio*) chosen by the user on 2026-12-15: once per tab session Ben climbs onto the hairline's far end, walks to his place, sits and sketches. On the candidate branch behind `CRAFT_ENTRANCE_PRODUCTION=true`; commit, merge, push and deployment not yet authorized. Candidate B (*drawn into existence*) not chosen; development review only |
+| Candidate, unshipped | Phase II.5 on `codex/creative-experience-refinement`, base `3a5a453`: four-family Craft selection, complete `/craft/studies` collection, grouped motion sketchbook with native contextual takes, sandbox interaction refinements, Buddy Run pause fixes and bounded seeded reduced-motion stills. Human creative review and release authorization remain outstanding. See [handoff](handoffs/creative-experience-refinement.md) |
+| On main; public routes observed | Creative studio & public playground merged in `3a5a453`. Production `/craft`, directory, world and motion routes returned HTTP 200 and Craft contained the playground links on 2026-12-15; `/craft/studies` was 404. Exact deployed commit was not independently identified. The earlier [handoff](handoffs/creative-studio-playground.md) describes its pre-release checkpoint, not current branch state |
+| On main, enabled | Approved Craft arrival (Candidate A, *arriving at the studio*): once per tab session Ben climbs onto the hairline's far end, walks to his place, sits and sketches. `CRAFT_ENTRANCE_PRODUCTION=true` in `3a5a453`. Candidate B (*drawn into existence*) was not chosen; development review only. Phase II.5 preserves the original support and choreography |
 | Approved release | Home startup: stable server-rendered scene control, hydration-safe clock fallback, earlier runtime discovery, concurrent welcome/movement loading, and scenery readiness before actor readiness in the same runtime/scheduler. Initial reveal is 0.5 s; deliberate scene changes remain 2.2 s. User approved the presentation and authorized latest-main integration, validation, commit, merge, push and deployment on 2026-12-15. Combined-tree build, 258 tests, smoke and production coverage passed. See [handoff](handoffs/home-startup.md) |
 | Shipped | Coastal Graphite Home and shared `/dev`; coastal/alpine picker, saved scene compatibility and approved dock foreground welcome (once per session, native petting and natural Living Engine handoff) |
 | Shipped | Living Engine v2 enabled on Home by default, utility intentions and quiet persistence, independent Andy, approved contextual expression/pet/fetch opportunities |
@@ -53,8 +55,9 @@ observations, not production performance budgets. Physical-device/audio and long
 background lifecycle checks remain human review work. Lifecycle/memory evidence is
 Chromium (headless, GPU disabled, emulated mobile): RSS is process-level and not
 attributable, RGBA/backing bytes are dimension estimates, and no WebKit/Safari or
-physical iOS measurement exists. Craft artwork has never honoured reduced motion
-(unchanged; a static fallback would be a design decision). Blink's
+physical iOS measurement exists. Phase II.5's reduced-motion artwork stills are
+implemented locally but await visual approval; production was previously animated.
+Blink's
 `JSEventListeners` growth in historical synthetic-click soaks was traced to Howler
 audio-unlock `AudioBufferSourceNode.ended` handlers: DOM clicks do not grant
 browser audio activation. A trusted-input 30-cycle mobile control keeps the full
@@ -68,7 +71,7 @@ Four categories; keep them separate and do not centralize them into one config:
 
 | Category | Current members | Owner / rule |
 |---|---|---|
-| Temporary release gates (build-time rollback, **not** remote kill switches; require rebuild + deploy) | `HOME_WELCOME_PRODUCTION` (`traversal-config.mjs`, enabled 2026-12-12), `WORK_ENTRANCE_PRODUCTION` (`work-entrance.mjs`, 2026-12-11), `WORK_TYPOGRAPHY_PRODUCTION` (`typography-terrain.mjs`, 2026-12-12), `CRAFT_ENTRANCE_PRODUCTION` (`craft-entrance.mjs`, approved 2026-12-15, unshipped); all `true` | Inventoried by `scripts/feature-governance.mjs` (tests only, never imported by the app). All are still stabilizing and are retained |
+| Temporary release gates (build-time rollback, **not** remote kill switches; require rebuild + deploy) | `HOME_WELCOME_PRODUCTION` (`traversal-config.mjs`, enabled 2026-12-12), `WORK_ENTRANCE_PRODUCTION` (`work-entrance.mjs`, 2026-12-11), `WORK_TYPOGRAPHY_PRODUCTION` (`typography-terrain.mjs`, 2026-12-12), `CRAFT_ENTRANCE_PRODUCTION` (`craft-entrance.mjs`, approved 2026-12-15, enabled on main); all `true` | Inventoried by `scripts/feature-governance.mjs` (tests only, never imported by the app). All are still stabilizing and are retained |
 | Development review capabilities | `/dev` studio, `canvas.__worldPreview`, `__documentWorld`, Work entrance panel, replay/inspect/advance APIs, `seed`, `entrance=1`, `autonomy=1` | Permanent; compile-time `NODE_ENV` guarded; preserved after any gate graduates |
 | Runtime admission policies | `worldFeatures`, geometry/terrain selection, reduced motion, visibility, route activity, retention budgets, lazy asset admission | Stay with their capability owners; not flags |
 | User preferences | Scene/layout storage and migrations, sound, colour wash, theme (currently forced light), welcome session claim | Preserve schema/compatibility; never "cleaned up" as flags |

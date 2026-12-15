@@ -17,11 +17,14 @@ export const browserSuites = Object.freeze({
     // Creative studio & playground: Craft discovery, lazy directory, deep links,
     // sandbox persistence/route isolation, motion playback, reduced motion, compact widths.
     ['creative-studio-browser.mjs',[],300000],
+    ['creative-refinement-browser.mjs',[],300000],
   ],
   production: [
     ['world-dock-production-browser.mjs',[]],
     ['world-preview-production-browser.mjs',[]],
     ['craft-lifecycle-browser.mjs',['ci','--assert','--mobile'],300000],
+    // Trusted scenery drag / real touch targets, including short landscape.
+    ['creative-mobile-browser.mjs',[],180000],
     ['runtime-retention-matrix.mjs',[],600000],
     // Combined Home/Work/Craft route lifecycle with hard inactive-route assertions.
     ['performance-lifecycle-browser.mjs',['ci'],600000],

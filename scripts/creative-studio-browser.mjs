@@ -30,7 +30,9 @@ const DRIFTWOOD=`(()=>{const l=${SANDBOX};return l?Object.values(l.scenes).reduc
 try{
  // 1. Craft: breadth visible early, studies unchanged, shelves lazy and inert.
  let start=b.requests.length
- await go('/craft',`document.querySelectorAll('[data-craft-study]').length===18`)
+ await go('/craft',`document.querySelectorAll('[data-craft-study]').length===4`)
+ assert.deepEqual(await page(`[...document.querySelectorAll('[data-craft-study] [data-number]')].map(n=>n.textContent)`),['01','02','03','05'])
+ assert.ok(await page(`!!document.querySelector('a[href="/craft/studies"]')`),'full collection discoverable')
  const index=await page(`[...document.querySelectorAll('nav[aria-label="Craft contents"] a')].map(a=>[a.textContent.trim(),a.getAttribute('href')])`)
  assert.deepEqual(index.map(i=>i[0]),['studies','worlds','motion','experiments','playground →'])
  for(const [,href] of index.slice(0,4))assert.ok(await page(`!!document.getElementById(${JSON.stringify(href.slice(1))})`),href+' anchor exists')
@@ -40,9 +42,13 @@ try{
  assert.deepEqual(shelf.exhibits,['world','motion','ascii','arcade']);assert.equal(shelf.lazy,true);assert.equal(shelf.supports,1)
  assert.ok(shelf.top<300,'the contents line is visible before the first study')
  assert.ok(!since(start).some(u=>/\/sprite-world\/(dog|coastal|nature|expression|bow)\//.test(u)),'Craft loads no exhibit engine assets')
- assert.ok(!since(start).some(u=>u.includes('/craft/previews/')),'shelf previews wait for the viewport')
+ // The shorter landing deliberately brings shelves into Chromium's native
+ // lazy-load distance. Keep lazy markup and asset/engine isolation assertions;
+ // zero preview requests was a consequence of the old 18-study page length.
+ const previewRequests=since(start).filter(u=>u.includes('/craft/previews/'))
+ assert.ok(previewRequests.every(u=>/\/(world-coastal|motion|ascii|buddy-run)\.webp$/.test(u)),'only the four static shelf captures may load')
  await capture('craft-desktop')
- pass('Craft: contents line, unchanged studies, four lazy exhibit shelves, one support hairline')
+ pass('Craft: contents line, four canonical selected studies, lazy static shelves, one support hairline')
 
  // 1b. Approved arrival (production): first visit climbs, walks and sits on the
  // hairline's measured contact; a revisit in the same tab is seated at once.
@@ -56,7 +62,15 @@ try{
  assert.equal(await page(`sessionStorage.getItem('sack.craft.entrance.v1')`),'1','claimed for this tab session')
  await go('/craft',`!!${ACTOR}?.dataset.actor`)
  assert.ok(['sit','sketch','rest'].includes(await page(`${ACTOR}.dataset.state`)),'a revisit is already seated')
- pass('Craft arrival: plays once per tab session, ends seated on the measured hairline; revisits are seated')
+ // Client-side return: Ben is painted with the gallery, not after the 180 ms
+ // convergence debounce (which read as him flashing back in).
+ await page(`window.next.router.push('/craft/studies')`)
+ await b.waitFor(`location.pathname==='/craft/studies'&&!document.querySelector('canvas[data-document-world="craft"]')`,15000)
+ await page(`(()=>{window.__craftReturn=null;const t0=performance.now();let shown=null;const f=()=>{const g=document.querySelector('[data-platform="craft"]'),c=${ACTOR};if(g&&shown===null)shown=performance.now();if(shown!==null&&c?.width>0&&c.dataset.actor){window.__craftReturn=Math.round(performance.now()-shown);return}if(performance.now()-t0<5000)requestAnimationFrame(f)};requestAnimationFrame(f);window.next.router.push('/craft')})()`)
+ await b.waitFor(`window.__craftReturn!==null`,10000)
+ const returnGap=await page('window.__craftReturn')
+ assert.ok(returnGap<120,`a client-side return paints the seated actor with the gallery (${returnGap} ms after it appeared)`)
+ pass(`Craft arrival: plays once per tab session, ends seated on the measured hairline; revisits are seated (return gap ${returnGap} ms)`)
 
  // 2. Playground directory: five exhibits, static previews, no engine starts.
  // Let Craft's own actor finish loading first, so its requests are not counted.
@@ -108,12 +122,12 @@ try{
  assert.equal(await page(`document.querySelectorAll('canvas').length`),1)
  await b.waitFor(SANDBOX,10000)
  const before=await page(DRIFTWOOD)
- await clickText('button','arrange');await sleep(200)
+ await clickText('button','arrange the world');await sleep(200)
  assert.ok(await page(`(()=>{const b=document.querySelector('button[aria-label="add driftwood"]');if(!b)return false;b.click();return true})()`),'add driftwood is offered on the beach')
  await b.waitFor(`${DRIFTWOOD}===${before+1}`,10000)
  assert.deepEqual(await page(HOME_KEYS),home,'Home layout and migration flag unchanged after editing')
  await clickText('button','done arranging')
- await clickText('button','reset')
+ await clickText('button','reset sandbox')
  await b.waitFor(`document.querySelector('[data-world-sandbox]')?.dataset.worldSandbox==='ready'`,30000);await sleep(500)
  assert.equal(await page(DRIFTWOOD),before,'reset restores the default arrangement')
  assert.deepEqual(await page(HOME_KEYS),home,'reset never touches Home')
@@ -138,17 +152,20 @@ try{
  await clickText('[aria-label="playback"] button','pause');await sleep(150)
  const held=await label();await sleep(700);assert.equal(await label(),held,'pause holds the frame')
  await clickText('[aria-label="playback"] button','play')
+ await clickText('[aria-label="kind"] button','gestures')
  await clickText('[aria-label="action"] button','wave')
  await b.waitFor(`document.querySelector('[data-frame-label]').textContent.startsWith('wave')`,10000)
  assert.ok(since(start).some(u=>u.includes('/sprite-world/expression/')),'gestures load the expression pack on demand')
  await page(`document.querySelector('button[aria-label="speed 0.25×"]').click()`);await sleep(100)
  assert.equal(await page(`document.querySelector('button[aria-label="speed 0.25×"]').getAttribute('aria-pressed')`),'true')
+ await clickText('[aria-label="kind"] button','activities')
  await clickText('[aria-label="action"] button','sketch')
  await b.waitFor(`document.querySelector('[data-frame-label]').textContent.startsWith('ledge')||document.querySelector('[data-frame-label]').textContent.startsWith('sketch')`,10000)
  assert.ok(!since(start).some(u=>u.includes('/sprite-world/dog/')),'Andy is not loaded until chosen')
  await clickText('[aria-label="who"] button','andy')
  await b.waitFor(`document.querySelector('[data-frame-label]').textContent.startsWith('idle')&&document.querySelector('[data-motion-studio]').dataset.motionStudio==='playing'`,15000)
  assert.ok(since(start).some(u=>u.includes('/sprite-world/dog/atlas.webp')))
+ await clickText('[aria-label="kind"] button','activities')
  await clickText('[aria-label="action"] button','play bow')
  await b.waitFor(`document.querySelector('[data-frame-label]').textContent.startsWith('bow')`,15000)
  await clickText('[aria-label="playback"] button','replay')
@@ -179,7 +196,7 @@ try{
  assert.equal(await page(`document.querySelectorAll('canvas').length`),0,'no ASCII loop until started')
  await page(`document.querySelector('[data-start]').click()`)
  await b.waitFor(`document.querySelector('[data-ascii-exhibit]')?.dataset.asciiExhibit==='running'&&!!document.querySelector('canvas')`,15000)
- await go('/craft/playground/generative',`!!document.querySelector('[data-still]')`)
+ await go('/craft/playground/generative',`document.querySelector('[data-genart-canvas]')?.dataset.still==='ready'`)
  await b.command('Emulation.setEmulatedMedia',{features:[]})
  pass('reduced motion: motion studio and generative lab start still, ASCII waits for an explicit start')
 

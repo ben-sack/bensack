@@ -1,5 +1,13 @@
 # Graphite: creative studio & public playground (Phases I–II handoff)
 
+**Historical checkpoint, reconciled during Phase II.5 (2026-12-15):** this work
+was subsequently committed as `7abe52d` and merged into main as `3a5a453`.
+The current origin/main was inspected, not assumed from this handoff. Public
+directory/world/motion routes returned 200 and live Craft included playground
+links; that is route/content evidence, not identification of an exact deployed
+commit. The authorization/unshipped statements below describe the earlier
+checkpoint. See [continuation](creative-experience-refinement.md).
+
 Branch `codex/creative-studio-playground`, base `19e5f26` (main). Local only:
 nothing is committed to main, pushed, merged or deployed. The user reviewed the
 work on 2026-12-15 and chose Candidate A for the Craft entrance (production

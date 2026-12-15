@@ -12,9 +12,11 @@ import {worldBrowser} from './world-browser-session.mjs'
 // observed for 4 s after readiness; rAF callbacks are counted over 2 s.
 const base=process.argv[2]||'http://127.0.0.1:3000',label=process.argv[3]||'run'
 const mobile=process.argv.includes('--mobile'),runs=Number((process.argv.find(a=>a.startsWith('--runs='))||'--runs=3').split('=')[1])
+const baseline=process.argv.includes('--baseline'),throttled=process.argv.includes('--throttled')
 const out=join(process.env.WORLD_ARTIFACT_DIR||'.screenshots/world-preview','creative-studio-metrics');mkdirSync(out,{recursive:true})
 const ROUTES=[
- ['/craft','document.querySelectorAll("[data-craft-study] [data-genart=active]").length>0','document.querySelectorAll("[data-craft-study]").length===18'],
+ ['/craft','document.querySelectorAll("[data-craft-study] [data-genart=active]").length>0',`document.querySelectorAll("[data-craft-study]").length===${baseline?18:4}`],
+ ['/craft/studies','document.querySelectorAll("[data-craft-study] [data-genart=active]").length>0','document.querySelectorAll("[data-craft-study]").length===18'],
  ['/craft/playground','[...document.querySelectorAll("[data-playground-exhibit] img")].slice(0,1).every(i=>i.complete&&i.naturalWidth>0)','document.querySelectorAll("[data-playground-exhibit] a[aria-describedby]").length===5'],
  ['/craft/playground/world','document.querySelector("canvas")?.dataset.sceneryReady==="true"','document.querySelector("[data-world-sandbox]")?.dataset.worldSandbox==="ready"'],
  ['/craft/playground/motion','!!document.querySelector("[data-frame-label]")?.textContent','["playing","paused"].includes(document.querySelector("[data-motion-studio]")?.dataset.motionStudio)'],
@@ -26,8 +28,13 @@ const PROBE=`(()=>{window.__m={long:0,longCount:0,raf:0};try{new PerformanceObse
  const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{__m.raf++;return r(cb)}})()`
 const median=v=>{const s=[...v].sort((a,b)=>a-b);return s.length?s[Math.floor((s.length-1)/2)]:null}
 const b=await worldBrowser({width:mobile?390:1440,height:mobile?844:900})
-const results={label,base,mobile,runs,routes:{}}
+const results={label,base,mobile,runs,throttled,routes:{}}
 try{
+ results.browser=await b.command('Browser.getVersion',{},false)
+ if(throttled){
+  await b.command('Emulation.setCPUThrottlingRate',{rate:4})
+  await b.command('Network.emulateNetworkConditions',{offline:false,latency:80,downloadThroughput:200000,uploadThroughput:100000})
+ }
  await b.command('Emulation.setDeviceMetricsOverride',{width:mobile?390:1440,height:mobile?844:900,deviceScaleFactor:mobile?3:1,mobile})
  await b.command('Network.setCacheDisabled',{cacheDisabled:true})
  await b.command('Page.addScriptToEvaluateOnNewDocument',{source:PROBE})
@@ -62,6 +69,6 @@ try{
   console.log(`${path.padEnd(30)} visual ${s.visualMs.median}ms  interactive ${s.interactiveMs.median}ms  long ${s.longMs.median}ms  rAF/s ${s.rafPerSecond.median}  req ${s.requests.median}  ${Math.round(s.transfer.median/1024)}KiB (sprites ${Math.round(s.sprite.median/1024)}KiB)  canvases ${s.canvases.median} backing ${(s.backing.median/1048576).toFixed(2)}MiB  art ${s.artworks.median}/${s.animating.median}`)
  }
 }finally{
- writeFileSync(join(out,`${label}${mobile?'-mobile':''}.json`),JSON.stringify(results,null,2)+'\n')
+ writeFileSync(join(out,`${label}${mobile?'-mobile':''}${throttled?'-throttled':''}.json`),JSON.stringify(results,null,2)+'\n')
  await b.close()
 }

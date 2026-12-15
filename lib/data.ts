@@ -264,6 +264,19 @@ export function craftStudyNumbers(): Record<string, string> {
   return out
 }
 
+// One representative from each published family. Keep the sculptural feature
+// and its support geometry; fewer attractors is less simultaneous work, not an
+// algorithmic optimization. Numbers always come from the complete collection.
+export const craftSelection = ['strange-attractor-ii', 'flow-field-ii', 'charge-field-iii', 'curl-flow-i'] as const
+export function composeCraftSelection(): ComposedCollection {
+  const full = composeCraft()[0]
+  const studies = [...full.rows.flatMap(r => r.studies), ...full.sheet]
+  const selected = craftSelection.map(slug => studies.find(s => s.slug === slug)!)
+  return { collection: full.collection, count: full.count,
+    rows: [{ row: { kind: 'feature', studies: [selected[0].slug] }, studies: [selected[0]] }],
+    sheet: selected.slice(1) }
+}
+
 /** Hex seed annotation used by captions, URLs and the study view. */
 export const seedHex = (seed: number) => (seed >>> 0).toString(16).padStart(6, '0')
 

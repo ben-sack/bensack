@@ -29,7 +29,7 @@ const HASH=`(()=>{const o={};const vh=innerHeight;for(const a of document.queryS
 const b=await worldBrowser({width,height,mobile})
 await b.command('Page.addScriptToEvaluateOnNewDocument',{source:manual})
 const hashes={}
-await b.command('Page.navigate',{url:base+'/craft'})
+await b.command('Page.navigate',{url:base+'/craft/studies'})
 await b.waitFor(`document.querySelectorAll('[data-craft-study] canvas, .grid a canvas').length>=2`,30000)
 await sleep(1500) // let IntersectionObserver tiers settle (independent of rAF)
 await b.evaluate('__step(90)');hashes.top90=await b.evaluate(HASH)

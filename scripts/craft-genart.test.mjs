@@ -111,8 +111,10 @@ test('viewport tracker: shared observers, derived tiers and disable/enable',()=>
 })
 
 test('craft page exposes the route activity contract and opts into retention',()=>{
- const src=readFileSync(new URL('../pages/craft/index.tsx',import.meta.url),'utf8')
- assert.match(src,/export default function Craft\(\{ active = true \}/)
+ const page=readFileSync(new URL('../pages/craft/index.tsx',import.meta.url),'utf8')
+ assert.match(page,/export default function Craft\(\{ active = true \}/)
+ assert.match(page,/<CraftGallery active=\{active\}>/)
+ const src=readFileSync(new URL('../components/CraftGallery.tsx',import.meta.url),'utf8')
  assert.match(src,/getTracker\(\)\.setEnabled\(active\)/)
  // Same retention key values as the masonry gallery (craft:<slug>).
  assert.match(src,/retainKey=\{`craft:\$\{study\.slug\}`\}/)

@@ -483,6 +483,16 @@ export default function Dock() {
   const chromeHidden = useChromeHidden()
   const [shown, setShown] = useState(false)
 
+  // A faded/transformed Dock must not remain an invisible keyboard destination
+  // during a run or short-landscape arranging. Inert preserves the existing
+  // visual transition while removing input/focus and assistive navigation.
+  useEffect(() => {
+    const dock = document.getElementById('footer')
+    dock?.toggleAttribute('inert', chromeHidden)
+    if (chromeHidden) dock?.setAttribute('aria-hidden', 'true')
+    else dock?.removeAttribute('aria-hidden')
+  }, [chromeHidden])
+
   useEffect(() => {
     if (isMounted.current) playBlow()
     isMounted.current = true

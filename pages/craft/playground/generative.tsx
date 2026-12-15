@@ -82,8 +82,14 @@ export default function GenerativeLab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [study, seed])
 
-  const choose = useCallback((next: (typeof studies)[number]) => { setSlug(next.slug); setSeed(next.seed) }, [])
-  const reseed = useCallback(() => setSeed(Math.floor(Math.random() * 0xFFFFFF)), [])
+  const choose = useCallback((next: (typeof studies)[number]) => { setSlug(next.slug); setSeed(next.seed); if (reduced) { setPaused(true); setDrawn(false) } }, [reduced])
+  const reseed = useCallback(() => { setSeed(Math.floor(Math.random() * 0xFFFFFF)); if (reduced) { setPaused(true); setDrawn(false) } }, [reduced])
+  useEffect(() => {
+    const q = matchMedia('(prefers-reduced-motion: reduce)')
+    const change = () => { setReduced(q.matches); if (q.matches) { setPaused(true); setDrawn(false) } }
+    q.addEventListener('change', change)
+    return () => q.removeEventListener('change', change)
+  }, [])
 
   const hex = seed === null ? '······' : seedHex(seed)
   const family = study?.type
@@ -116,8 +122,7 @@ export default function GenerativeLab() {
         </Row>}
       </Controls>
       <Stage data-generative-lab="">
-        {study && seed !== null && <GenArt key={study.type} type={study.type} seed={seed} paused={paused} onSeedChange={setSeed} style={{ width: '100%', height: '100%' }} />}
-        {reduced && paused && !drawn && <span data-still="">paused for reduced motion · press draw</span>}
+        {study && seed !== null && <GenArt key={study.type} type={study.type} seed={seed} paused={paused} motionPlayback={drawn && !paused} onSeedChange={next => { setSeed(next); if (reduced) { setPaused(true); setDrawn(false) } }} style={{ width: '100%', height: '100%' }} />}
       </Stage>
       <Controls>
         <Row role="group" aria-label="artwork">
@@ -125,7 +130,7 @@ export default function GenerativeLab() {
           <span data-seed="" aria-live="polite" aria-label={`Seed ${hex}`}>{hex}</span>
           <button type="button" onClick={reseed}>new seed</button>
           <span aria-hidden="true">·</span>
-          <button type="button" onClick={() => { setDrawn(true); setPaused((p) => !p) }}>{paused ? (reduced ? 'draw' : 'resume') : 'pause'}</button>
+          <button type="button" onClick={() => { setDrawn(true); setPaused((p) => !p) }}>{paused ? (reduced ? 'play' : 'resume') : 'pause'}</button>
           {study && seed !== null && <>
             <span aria-hidden="true">·</span>
             <Link href={`/craft/${study.slug}?seed=${hex}`} prefetch={false}>open full view <span aria-hidden="true">→</span></Link>

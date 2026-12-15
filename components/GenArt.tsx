@@ -5,6 +5,7 @@ import { genArtScheduler } from '../lib/genart/scheduler.mjs'
 import { craftRetentionPool } from '../lib/genart/retention.mjs'
 import { acquireScratch, releaseScratch } from '../lib/genart/scratch.mjs'
 import { observeResize } from '../lib/genart/resize.mjs'
+import { STILL_FRAMES } from '../lib/genart/still.mjs'
 
 export type { GenArtType }
 
@@ -763,6 +764,7 @@ const RESIZE_SETTLE_MS = 150
 type LifecycleState = 'idle' | 'ready' | 'active' | 'suspended'
 
 interface ControllerProps {
+  still: boolean
   type: GenArtType
   seed: number
   canonicalSeed: number | undefined
@@ -785,18 +787,34 @@ const pool = typeof window === 'undefined' ? null! : craftRetentionPool()
 // A runner with its canvas. A class rather than a closure-built object, so a
 // retained artwork references only its own canvas and simulation state.
 class Handle {
+  still = false
+  developed = false
+  frames = 0
   disposed = false
   onEvicted: ((h: Handle) => void) | null = null
   readonly job: { frame: (now: number) => void; resume?: () => void } | null
   readonly bytes: number
   constructor(
-    readonly key: string,
+    public key: string,
     readonly seed: number,
-    readonly canonical: boolean,
+    public canonical: boolean,
     readonly canvas: HTMLCanvasElement,
     readonly run: ArtRun,
+    still: boolean,
+    budget: number,
   ) {
-    this.job = run.frame ? { frame: run.frame, resume: run.resume } : null
+    this.still = still
+    canvas.style.visibility = still && run.frame ? 'hidden' : ''
+    this.job = run.frame ? { frame: now => {
+      run.frame!(this.still ? (++this.frames * 1000 / 60) : now)
+      if (this.still && this.frames >= budget) {
+        this.developed = true
+        canvas.style.visibility = ''
+        canvas.dataset.still = 'ready'
+        if (this.job) scheduler.stop(this.job)
+        canvas.closest<HTMLElement>('[data-genart]')?.setAttribute('data-genart', 'ready')
+      }
+    }, resume: () => { if (!this.still) run.resume?.() } } : null
     this.bytes = canvas.width * canvas.height * 4 + run.bytes
   }
   dispose() {
@@ -814,7 +832,7 @@ class Handle {
 }
 
 function configKey(p: ControllerProps, w: number, h: number) {
-  return `${p.retainKey ?? ''}|v${GENART_VERSION}|${p.type}|${p.seed}|${w}x${h}|${p.dark ? 1 : 0}`
+  return `${p.retainKey ?? ''}|v${GENART_VERSION}|${p.type}|${p.seed}|${w}x${h}|${p.dark ? 1 : 0}|${p.still ? 'still1' : 'motion'}`
 }
 
 function createHandle(p: ControllerProps, key: string, w: number, h: number): Handle {
@@ -826,7 +844,7 @@ function createHandle(p: ControllerProps, key: string, w: number, h: number): Ha
   canvas.width = w
   canvas.height = h
   const run = RUNNERS[p.type](canvas, p.seed, p.dark)
-  return new Handle(key, p.seed, p.canonicalSeed !== undefined && p.seed === p.canonicalSeed, canvas, run)
+  return new Handle(key, p.seed, p.canonicalSeed !== undefined && p.seed === p.canonicalSeed, canvas, run, p.still, STILL_FRAMES[p.type])
 }
 
 function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, initial: ControllerProps) {
@@ -926,6 +944,19 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     // it synchronously and onEvicted clears our local ownership.
     if (props.retainKey && handle && (want === 'active' || want === 'ready')) pool.claim(handle.key)
 
+    // A live preference change preserves existing ink, rather than replacing
+    // it with a blank warmup. Claims above remove any old-mode pool entry.
+    if (handle && key && handle.key.replace(/\|(motion|still1)$/, '') === key.replace(/\|(motion|still1)$/, '') && handle.still !== props.still) {
+      if (handle.job) scheduler.stop(handle.job)
+      handle.key = key
+      handle.still = props.still
+      handle.developed = true
+      // A frozen live frame is valid on this page, but is not the deterministic
+      // developed still for a future cold visit. Do not retain it across mounts.
+      handle.canonical = false
+      handle.canvas.style.visibility = ''
+      handle.canvas.dataset.still = props.still ? 'ready' : ''
+    }
     if (handle && key && handle.key !== key && props.active) {
       const h = handle
       handle = null
@@ -942,7 +973,10 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
     }
     if (!handle) return setState('idle')
 
-    if (want === 'active') {
+    if (props.still && (want === 'active' || want === 'ready')) {
+      if (!handle.developed && handle.job) scheduler.start(handle.job)
+      setState(handle.developed ? 'ready' : 'active')
+    } else if (want === 'active') {
       if (handle.job) scheduler.start(handle.job)
       setState('active')
     } else if (want === 'ready') {
@@ -1004,6 +1038,8 @@ const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLay
 
 // ── Component ────────────────────────────────────────────────────────────────
 export interface GenArtProps {
+  /** Explicit visitor-initiated playback overrides the system still policy. */
+  motionPlayback?: boolean
   type?:      GenArtType
   seed?:      number
   /** Suspend animation (state is kept). */
@@ -1024,6 +1060,7 @@ export interface GenArtProps {
 }
 
 export default function GenArt({
+  motionPlayback = false,
   type = 'flow-field',
   seed: seedProp,
   paused,
@@ -1041,12 +1078,21 @@ export default function GenArt({
   const ctrlRef    = useRef<ReturnType<typeof createArtworkController> | null>(null)
   const [seed,    setSeed]    = useState(() => seedProp ?? Math.floor(Math.random() * 0xFFFFFF))
   const [hovered, setHovered] = useState(false)
+  const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const query = matchMedia('(prefers-reduced-motion: reduce)')
+    const change = () => setReduced(query.matches)
+    query.addEventListener('change', change)
+    change()
+    return () => query.removeEventListener('change', change)
+  }, [])
   // Shared theme signal (next-themes) instead of one MutationObserver per artwork.
   const dark = useSiteTheme() === 'dark'
 
   useEffect(() => { if (seedProp !== undefined) setSeed(seedProp) }, [seedProp])
 
   const props: ControllerProps = {
+    still: reduced && !motionPlayback,
     type, seed, canonicalSeed: seedProp, dark, resolutionScale,
     paused: !!paused, prepare: !!prepare, lazy, active, retainKey,
   }
