@@ -125,3 +125,20 @@ test('entrance ground speed is scoped to the existing physics execution and rest
  assert.equal(f.world.clipSpeed('walk'),native)
  assert.equal(Object.hasOwn(f.world,'clipSpeed'),false)
 })
+test('dock magnification during the climb continues; a moved or hidden dock or a layout change still ends it',async()=>{
+ for(const change of ['magnify','move','hide','layout']){
+  const f=fixture();await f.start()
+  for(let i=0;i<1200&&f.entrance.phase!=='pull';i++)f.tick()
+  assert.equal(f.entrance.phase,'pull')
+  if(change==='magnify'){f.dock.x-=40;f.dock.w+=80}
+  if(change==='move')f.dock.y-=12
+  if(change==='hide')f.dock.visible=false
+  f.entrance.reflow(change==='layout'?undefined:'dock')
+  if(change==='magnify'){
+   assert.equal(f.entrance.phase,'pull','hover magnification never skips the presentation')
+   f.dock.x+=40;f.dock.w-=80;f.entrance.reflow('dock');assert.equal(f.entrance.phase,'pull')
+   for(let i=0;i<1200&&DOCK_CLIMB.some(c=>c[0]===f.entrance.phase);i++)f.tick()
+   assert.equal(f.entrance.phase,'greet')
+  }else{assert.equal(f.entrance.phase,'autonomous');assert.match(f.entrance.snapshot().reason,/geometry/)}
+ }
+})
