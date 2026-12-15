@@ -37,6 +37,11 @@ test('all recent gates preserve production rollback and development review indep
       import {homeWelcomeEnabled,worldFeatures} from './lib/world/traversal-config.mjs';
       import {workEntranceEnabled} from './lib/world/work-entrance.mjs';
       import {workTypographyEnabled} from './lib/world/typography-terrain.mjs';
+      import {craftEntranceCandidate,CRAFT_ENTRANCE_PRODUCTION} from './lib/world/craft-entrance.mjs';
+      assert.equal(CRAFT_ENTRANCE_PRODUCTION,true);
+      assert.equal(craftEntranceCandidate(undefined),'arrive');
+      assert.equal(craftEntranceCandidate(undefined,undefined,false),'instant','rollback restores the instant seat');
+      assert.equal(craftEntranceCandidate('drawn'),${env==='production'?"'arrive'":"'drawn'"},'review candidates never reach production');
       for(const enabled of [homeWelcomeEnabled,workEntranceEnabled,workTypographyEnabled]){
         assert.equal(enabled(),true);
         assert.equal(enabled(undefined,false),${env!=='production'});

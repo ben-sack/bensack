@@ -25,4 +25,12 @@ export const releaseGates = Object.freeze([
     fallback: 'Earlier divider-only or suppressed compact actor policy',
     retireWhen: 'Compact/wide responsive and contact checks pass; no material terrain defect or remaining need for the earlier compact policy',
   },
+  {
+    name: 'CRAFT_ENTRANCE_PRODUCTION',
+    source: 'lib/world/craft-entrance.mjs',
+    owner: 'Craft runtime maintainer',
+    approved: '2026-12-15',
+    fallback: 'Instant certified hairline seat, already sketching (the earlier approved Craft placement)',
+    retireWhen: 'Production arrival, unsafe geometry, session-claim and reduced-motion checks pass; instant-seat release alternative no longer needed',
+  },
 ])

@@ -4,23 +4,9 @@ import { useSiteTheme } from '../../lib/useSiteTheme'
 import SEO from '../../components/SEO'
 import type { BotEffect, BotScene } from '../../components/SignalField'
 import { shuffleLetters } from '../../lib/utils'
-import { ZONES, ZONE_ORDER } from '../../lib/zones'
+import AsciiControls, { SCENES } from '../../components/AsciiControls'
 
 const SignalField = dynamic(() => import('../../components/SignalField'), { ssr: false })
-
-const EFFECTS: { id: BotEffect; label: string }[] = [
-  { id: 'clouds', label: 'clouds' },
-  { id: 'rain',  label: 'rain'  },
-  { id: 'stars', label: 'stars' },
-]
-
-// World picker is driven by the zone registry — add a zone in lib/zones.ts and it
-// shows up here automatically.
-const SCENES: { id: BotScene; label: string }[] = ZONE_ORDER.map((id) => ({
-  id,
-  label: ZONES[id].label,
-}))
-
 
 // ─── Dot ──────────────────────────────────────────────────────────────────────
 function Dot() {
@@ -317,112 +303,22 @@ export default function AsciiArchive() {
               flexDirection: 'column',
               gap:           6,
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 11, color: 'var(--colors-gray8)', fontFamily: 'var(--fonts-body)', textTransform: 'lowercase', letterSpacing: '0.02em', width: 32 }}>
-                  fx
-                </span>
-                {EFFECTS.map(({ id, label }, i) => (
-                  <span key={id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    {i > 0 && <span style={{ color: 'var(--colors-gray6)', fontSize: 11 }}>·</span>}
-                    <button
-                      onClick={() => {
-                        setEffectTouched(true)
-                        setEffects((current) =>
-                          current.includes(id)
-                            ? current.filter((effectId) => effectId !== id)
-                            : [...current, id]
-                        )
-                      }}
-                      style={{
-                        fontSize:       11,
-                        fontFamily:     'var(--fonts-body)',
-                        textTransform:  'lowercase',
-                        letterSpacing:  '0.02em',
-                        color:          effects.includes(id) ? 'var(--colors-gray12)' : 'var(--colors-gray8)',
-                        background:     'transparent',
-                        border:         0,
-                        cursor:         'pointer',
-                        padding:        mobile ? '8px 6px' : 0,
-                        margin:         mobile ? '-8px -6px' : 0,
-                        transition:     'color 150ms ease',
-                      }}
-                    >
-                      {label}
-                    </button>
-                  </span>
-                ))}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 11, color: 'var(--colors-gray8)', fontFamily: 'var(--fonts-body)', textTransform: 'lowercase', letterSpacing: '0.02em', width: 32 }}>
-                  world
-                </span>
-                {SCENES.map(({ id, label }, i) => (
-                  <span key={id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    {i > 0 && <span style={{ color: 'var(--colors-gray6)', fontSize: 11 }}>·</span>}
-                    <button
-                      onClick={() => setScene(id)}
-                      style={{
-                        fontSize:       11,
-                        fontFamily:     'var(--fonts-body)',
-                        textTransform:  'lowercase',
-                        letterSpacing:  '0.02em',
-                        color:          scene === id ? 'var(--colors-gray12)' : 'var(--colors-gray8)',
-                        background:     'transparent',
-                        border:         0,
-                        cursor:         'pointer',
-                        padding:        mobile ? '8px 6px' : 0,
-                        margin:         mobile ? '-8px -6px' : 0,
-                        transition:     'color 150ms ease',
-                      }}
-                    >
-                      {label}
-                    </button>
-                  </span>
-                ))}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 11, color: 'var(--colors-gray8)', fontFamily: 'var(--fonts-body)', textTransform: 'lowercase', letterSpacing: '0.02em', width: 32 }}>
-                  buddies
-                </span>
-                <span style={{ width: 10, flexShrink: 0 }} />
-                <button
-                  onClick={() => setBuddySpawnRequest((current) => current + 1)}
-                  style={{
-                    fontSize:       11,
-                    fontFamily:     'var(--fonts-body)',
-                    textTransform:  'lowercase',
-                    letterSpacing:  '0.02em',
-                    color:          'var(--colors-gray12)',
-                    background:     'transparent',
-                    border:         0,
-                    cursor:         'pointer',
-                    padding:        mobile ? '8px 6px' : 0,
-                    margin:         mobile ? '-8px -6px' : 0,
-                    transition:     'color 150ms ease',
-                  }}
-                >
-                  +
-                </button>
-                <span style={{ color: 'var(--colors-gray6)', fontSize: 11, marginLeft: -3, marginRight: -3 }}>·</span>
-                <button
-                  onClick={() => setBuddyRemoveRequest((current) => current + 1)}
-                  style={{
-                    fontSize:       11,
-                    fontFamily:     'var(--fonts-body)',
-                    textTransform:  'lowercase',
-                    letterSpacing:  '0.02em',
-                    color:          'var(--colors-gray12)',
-                    background:     'transparent',
-                    border:         0,
-                    cursor:         'pointer',
-                    padding:        mobile ? '8px 6px' : 0,
-                    margin:         mobile ? '-8px -6px' : '0 0 0 -8px',
-                    transition:     'color 150ms ease',
-                  }}
-                >
-                  -
-                </button>
-              </div>
+              <AsciiControls
+                effects={effects}
+                onToggleEffect={(id) => {
+                  setEffectTouched(true)
+                  setEffects((current) =>
+                    current.includes(id)
+                      ? current.filter((effectId) => effectId !== id)
+                      : [...current, id]
+                  )
+                }}
+                scene={scene}
+                onScene={setScene}
+                onSpawn={() => setBuddySpawnRequest((current) => current + 1)}
+                onRemove={() => setBuddyRemoveRequest((current) => current + 1)}
+                mobile={mobile}
+              />
             </div>
 
           </div>

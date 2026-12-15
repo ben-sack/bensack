@@ -4,7 +4,9 @@ import Link from 'next/link'
 import SEO from '../../components/SEO'
 import { styled } from '../../stitches.config'
 import { composeCraft, seedHex } from '../../lib/data'
+import { composeShelves, PLAYGROUND_PATH } from '../../lib/exhibits'
 import type { CraftRow, CraftStudy } from '../../lib/data'
+import { ExhibitEntry, IndexLine } from '../../components/CraftExhibits'
 import { createViewportTracker } from '../../lib/genart/viewport.mjs'
 
 const GenArt = dynamic(() => import('../../components/GenArt'), { ssr: false })
@@ -89,6 +91,32 @@ const Sheet = styled('div', {
   // does not shrink with a study's size, so a denser two-column sheet kept
   // 5–7 studies animating at once (measured); this keeps about three in view.
   '@mobile': { gridTemplateColumns: '1fr', rowGap: '$5', mt: '$7', '> *': { width: '66%' }, '> :nth-child(even)': { justifySelf: 'end' } },
+})
+
+// Exhibit shelves follow the studies with the same rhythm between sections.
+const Shelf = styled('section', {
+  mt: '$11',
+  scrollMarginTop: 48,
+  '@mobile': { mt: '$9' },
+})
+
+// One closing line: the playground, for visitors who reach the end.
+const Closing = styled('p', {
+  display: 'flex',
+  flexWrap: 'wrap',
+  ai: 'baseline',
+  gap: '2px 12px',
+  mt: '$11',
+  fontFamily: '$body',
+  fontSize: 13,
+  lineHeight: '20px',
+  color: '$gray9',
+  '& a': {
+    color: '$gray11', textDecoration: 'none', borderRadius: 2, transition: 'color 150ms ease',
+    '&:hover, &:focus-visible': { color: '$gray12' },
+    '&:focus-visible': { outline: '1px solid $gray9', outlineOffset: 3 },
+  },
+  '@mobile': { mt: '$9' },
 })
 
 const Figure = styled('figure', {
@@ -213,6 +241,14 @@ function ComposedRow({ row, studies }: { row: CraftRow; studies: CraftStudy[] })
 // revalidates dimensions, keeps existing frames and resumes visible artwork.
 // Remounting (the current _app behaviour) restores retained artwork by key.
 const collections = composeCraft()
+const shelves = composeShelves()
+
+// A quiet table of contents: the breadth of Craft is visible before the first
+// study, without moving the approved gallery. Anchors, then the playground.
+const INDEX = [
+  ...collections.map(({ collection }) => ({ href: `#craft-${collection.id}`, label: collection.id === 'generative' ? 'studies' : collection.id })),
+  ...shelves.map(({ shelf }) => ({ href: `#craft-${shelf.id}`, label: shelf.id === 'world-building' ? 'worlds' : shelf.id })),
+]
 
 export interface CraftPageProps { active?: boolean }
 
@@ -234,6 +270,7 @@ export default function Craft({ active = true }: CraftPageProps) {
         <Intro>
           <h1>Craft</h1>
           <p>Experiments in code, motion and form.</p>
+          <IndexLine items={INDEX} playground={PLAYGROUND_PATH} />
         </Intro>
         {collections.map(({ collection, rows, sheet, count }) => (
           <section key={collection.id} aria-labelledby={`craft-${collection.id}`} data-collection={collection.id}>
@@ -248,6 +285,22 @@ export default function Craft({ active = true }: CraftPageProps) {
             {sheet.length > 0 && <Sheet>{sheet.map((s) => <Study key={s.slug} study={s} size="small" />)}</Sheet>}
           </section>
         ))}
+        {/* Interactive work: hairline headings like the studies, but not support
+            surfaces. Ben keeps the one approved hairline near the top. */}
+        {shelves.map(({ shelf, exhibits }) => (
+          <Shelf key={shelf.id} aria-labelledby={`craft-${shelf.id}-title`} data-collection={shelf.id} id={`craft-${shelf.id}`}>
+            <CollectionHeading>
+              <h2 id={`craft-${shelf.id}-title`}>{shelf.title}</h2>
+              <Hairline aria-hidden="true" />
+              <span data-count="">{exhibits.length === 1 ? 'interactive' : `${exhibits.length} pieces`}</span>
+            </CollectionHeading>
+            <Rows>{exhibits.map((e, i) => <ExhibitEntry key={e.id} exhibit={e} flip={i % 2 === 1} />)}</Rows>
+          </Shelf>
+        ))}
+        <Closing>
+          <Link href={PLAYGROUND_PATH} prefetch={false}>playground <span aria-hidden="true">→</span></Link>
+          <span>A place to experiment with the things I’ve made.</span>
+        </Closing>
         <DocumentWorld containerRef={pageRef} ready={settled} variant="craft" active={active} />
       </Page>
     </GalleryContext.Provider>
