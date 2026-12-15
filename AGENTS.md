@@ -38,6 +38,39 @@ passing assertions do not replace human design approval. Report actual commands,
 failures, skipped checks and limitations. Never change approved hashes, expected
 fixtures or assertions simply to hide a failure.
 
+## Proportionate validation and deployment
+
+Validate the change during development; deployment is not a new validation
+project. Choose checks from the actual diff and affected behavior.
+
+- Reuse recorded passing results for unchanged code after the user approves it.
+  Do not repeat builds, full-site suites or visual review merely because the next
+  step is commit, merge, push or deploy. Documentation-only changes need a diff
+  review, not application tests or a build.
+- When integrating newer main, inspect the incoming changes and conflict
+  resolutions. Recheck affected shared boundaries and rebuild if application
+  code changed; unrelated upstream changes do not automatically require every
+  suite to run again.
+- Use focused browser checks (`--only`) for affected behavior. Full production,
+  development and extended suites are escalation options for a concrete shared
+  risk, unresolved regression or explicit user request, not routine release gates.
+- Once the relevant checks pass and release is authorized, proceed with commit,
+  merge, push and deployment. Verify the published commit and the affected live
+  page(s); do not start another broad test campaign after deployment.
+- Keep environment troubleshooting bounded. Prefer a known, quick workaround;
+  treat unrelated browser, CI or tooling investigations as follow-up work rather
+  than silently expanding the release. Explain any substantial proposed expansion
+  and the specific risk it would resolve before undertaking it.
+- Never ignore a relevant failure or weaken an assertion to release. Distinguish
+  product regressions from pre-existing or environment failures, report concrete
+  limitations, and block release only for an unresolved risk relevant to the
+  approved change or a genuinely required check.
+
+An instruction such as "looks good, push/deploy" means finish the approved
+release using the evidence already collected. It does not request a fresh audit
+of the entire site. CI may run its configured checks automatically; do not
+duplicate them locally without a specific reason.
+
 ## Runtime and design invariants
 
 - Home and preview share `WorldHome` and `runtime.mjs`; the living engine is live

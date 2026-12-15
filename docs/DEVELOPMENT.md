@@ -28,6 +28,13 @@ credential store, not `.env.example`, project config or Git.
 
 ## Validation
 
+Follow [AGENTS.md's proportionate-validation policy](../AGENTS.md#proportionate-validation-and-deployment).
+These commands and suites are available coverage, not a checklist to restart after
+release approval. Select checks for the actual diff, reuse passing results for
+unchanged code, and use `--only` for affected browser checks. Documentation-only
+changes do not need application tests or builds. Broaden coverage only for an
+identified shared risk, an unresolved regression or an explicit user request.
+
 ```sh
 npm run check                   # typecheck + every Node unit/integrity test
 npm run build                   # standard optimized Next build
@@ -51,10 +58,10 @@ or rebuild afterwards.
 
 | Suite (`--suite=`) | Server | Contents / when |
 |---|---|---|
-| `smoke` (default, CI) | production | Home, startup readiness/failure races, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop), Craft sketchbook (links/keyboard, seed URLs, export, history, responsive layout, actor contact/suppression). Every PR |
-| `production` | production | Dock/preview production, Craft lifecycle (mobile), retention matrix (widths/DPR/resize/reduced motion/history), combined route lifecycle (30 cycles), scroll policy (rendered-frame Work attachment, Home containment/route policy). Any lifecycle, route, scroll or Craft change; every release candidate |
-| `development` | `next dev` | Reliability, hover, dock replay, customization, responsive, behavior, coastal birds, dev isolation, late-pack suspension, Work entrance/typography. Affected subsystems; every release candidate |
-| `extended` | production | 50-cycle Home/Work retention, real 10-minute expiry, combined soak with real 125 s idle expiry. Release candidates touching lifecycle/memory (~30–40 min) |
+| `smoke` (default, CI) | production | Home, startup readiness/failure races, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop), Craft sketchbook (links/keyboard, seed URLs, export, history, responsive layout, actor contact/suppression). CI/PR default; reuse passing results for unchanged approved code |
+| `production` | production | Dock/preview production, Craft lifecycle (mobile), retention matrix (widths/DPR/resize/reduced motion/history), combined route lifecycle (30 cycles), scroll policy. Select affected checks for lifecycle, route, scroll or Craft changes; full suite only for an identified broad risk or explicit request |
+| `development` | `next dev` | Reliability, hover, dock replay, customization, responsive, behavior, coastal birds, dev isolation, late-pack suspension, Work entrance/typography. Select affected subsystems; not an automatic deployment step |
+| `extended` | production | 50-cycle Home/Work retention, real 10-minute expiry, combined soak with real 125 s idle expiry (~30–40 min). Use when changed retention/memory behavior or unresolved growth warrants a soak, or when explicitly requested |
 
 `--only=<name>[,<name>]` selects checks within the chosen suite (strict names).
 
