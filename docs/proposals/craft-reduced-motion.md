@@ -1,7 +1,35 @@
 # Craft static artwork proposal — review required
 
-Status: proposal only, 2026-12-13. No approved presentation or application behavior
-changes in this follow-up. Craft currently animates even under reduced motion.
+Status: Phase II.5 candidate implemented, awaiting human visual approval
+(2026-12-15). The original proposal below records the constraints considered.
+
+This explicitly revises the earlier proposal's no-warmup preference: bounded,
+withheld development is the review candidate authorized by Phase II.5's bounded
+rendering direction. It is not an approved poster or new renderer.
+
+The candidate develops a withheld canvas one native runner frame per shared
+scheduler turn, using virtual 60 Hz timestamps, then reveals it once and retires
+the job. No synchronous batch, fade, new renderer, artwork poster files or worker
+is introduced. Normal-motion frames are unchanged.
+
+| Family | Frame budget | Reason |
+|---|---:|---|
+| Flow field | 120 | Accumulated trails through a particle-life interval |
+| Charge field | 120 | Developed field lines rather than initial particles |
+| Curl flow | 180 | Longer curved trails and visible eddies |
+| Strange attractor | 90 | 7.2 million native density samples |
+| Reaction diffusion | 180 | Developed pattern using the native iterations/frame (not currently published in Craft) |
+| Truchet | 1 | The native complete tile composition at one fixed phase (not currently published in Craft) |
+
+At 60 Hz these budgets take about 0.02–3 seconds before presentation; actual
+readiness depends on the device and combined workload. Computation remains on
+the UI thread and still incurs native per-frame CPU cost. This is bounded, not
+algorithmically faster. All 18 published canonical stills were captured for
+review; unpublished families have budget/unit coverage, not visual approval.
+
+Live preference reduction preserves current ink immediately. Reseeding returns
+to a new seeded still, including after explicit playback. Study HUD and lab
+offer intentional playback; gallery stills have no additional controls.
 
 ## Proposed behavior
 

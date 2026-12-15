@@ -76,7 +76,7 @@ async function sample(ms,name){
   longtasks:s1.longtasks-s0.longtasks,longtaskMs:s1.longtaskMs-s0.longtaskMs,end:s1}
 }
 const dock=label=>page(`document.querySelector('#footer button[aria-label="${label}"]').click()`)
-async function go(name){const path=name==='Home'?'/':'/'+name.toLowerCase();const t=await page('(window.__craft.firstGalleryPaint=null,performance.now())');await dock(name);await b.waitFor(`location.pathname===${JSON.stringify(path)}`,20000);return t}
+async function go(name){const path=name==='Craft'?'/craft/studies':name==='Home'?'/':'/'+name.toLowerCase();const t=await page('(window.__craft.firstGalleryPaint=null,performance.now())');if(name==='Craft')await page(`window.next.router.push('/craft/studies')`);else await dock(name);await b.waitFor(`location.pathname===${JSON.stringify(path)}`,20000);return t}
 // Ink fraction of visible artwork right after a revisit (before regrowth): a
 // retained or restored frame shows ink immediately; a restart shows background.
 const INK=`(()=>{const vh=innerHeight;return [...document.querySelectorAll('${CARD}')].filter(a=>{const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=vh}).map(a=>{const c=a.querySelector('canvas');if(!c||c.width<=1)return 0
@@ -90,7 +90,7 @@ const PRESENT=`(()=>{const vh=innerHeight,cards=[...document.querySelectorAll('$
  return {visible:v.length,present:v.filter(has).length,shown:s.length,shownPresent:s.filter(has).length}})()`
 const result={label,viewport:{width,height,mobile},base}
 // 1. Cold load
-await b.command('Page.navigate',{url:base+'/craft'})
+await b.command('Page.navigate',{url:base+'/craft/studies'})
 await b.waitFor(`document.querySelectorAll('${CARD}').length===18&&window.__craft.firstGalleryPaint!==null`,30000)
 const nav=await page(`performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd`)
 await b.waitFor(`window.__craft.firstInk!==null`,30000)

@@ -1,4 +1,5 @@
 /* Sandbox panel: Home's intro position and control rhythm, with exhibit copy. */
+.sandbox { isolation: isolate; }
 .panel { pointer-events: none; }
 .back { font: 12px/24px var(--fonts-body); margin-bottom: 12px; pointer-events: auto; }
 .back a { color: var(--colors-gray10); text-decoration: none; border-radius: 2px; transition: color 150ms ease; }
@@ -7,9 +8,33 @@
 .title { margin: 0; font: 400 25px/35px var(--fonts-body); letter-spacing: -.5px; color: var(--colors-gray12); }
 .lede { margin: 6px 0 0; max-width: 420px; font: 13px/20px var(--fonts-body); color: var(--colors-gray10); pointer-events: auto; }
 .controls { margin-top: 14px; }
+.controls button[aria-label$="the world"] { min-width: 44px; }
 .hint { margin: 2px 0 0 40px; max-width: 300px; line-height: 1.5; color: var(--colors-gray9); }
 @media (max-width: 639px) {
   .back a { display: inline-block; padding: 10px 0; margin: -10px 0; }
   .title { font-size: 18px; line-height: 27px; }
   .lede { font-size: 12px; line-height: 18px; }
+}
+@media (max-height: 520px) {
+  .panel { top: 16px; }
+  .lede { display: none; }
+  .back { margin-bottom: 2px; }
+  .controls { margin-top: 4px; }
+  .hint { font-size: 11px; line-height: 16px; }
+}
+/* Touch landscape can be wider than the phone breakpoint. Scope these targets
+   to the sandbox, without changing Home or the development editor. */
+@media (hover: none) {
+  .sandbox .controls button { min-height: 44px; min-width: 44px; }
+  .sandbox [aria-label="selected scenery"] { width: 196px; height: 44px; padding: 0 4px; gap: 2px; }
+  .sandbox [aria-label="selected scenery"] button { flex-basis: 44px; height: 44px; }
+  .sandbox input[type="range"] { height: 44px; flex: 1; margin-right: 4px; }
+}
+@media (min-width: 640px) and (max-height: 520px) and (hover: none) {
+  .panel { left: 24px; right: 24px; width: auto; max-width: none; transform: none; }
+  .panel .controls { display: grid; grid-template-columns: max-content 1fr; column-gap: 24px; pointer-events: none; }
+  .panel .controls button { pointer-events: auto; }
+  .panel .controls > fieldset { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: 24px; }
+  .panel .controls > p { grid-column: 1 / -1; }
+  .panel .hint { display: none; }
 }

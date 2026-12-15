@@ -2,7 +2,8 @@
 
 sack.sh should feel deliberate, quiet and personal. Preserve the minimal UI,
 typography, spacing, existing content, subtle transitions and generative art.
-This infrastructure pass authorizes no redesign or new visual direction.
+Material visual and movement changes require human review; permission to
+implement a candidate is not approval to promote it.
 
 ## World and characters
 
@@ -127,10 +128,28 @@ See the [handoff](handoffs/creative-studio-playground.md#craft-entrance).
 
 ## Craft reduced-motion follow-up
 
-Craft currently animates under reduced motion. The separate
-[static presentation proposal](proposals/craft-reduced-motion.md) is review-only;
-no still compositions, posters, reseed changes or motion preference transitions
-have been approved or implemented. The lifecycle hardening preserves rendering.
+Production previously animated under reduced motion. Phase II.5 implements a
+[bounded seeded still candidate](proposals/craft-reduced-motion.md), not a newly
+approved presentation. The complete collection, still-development budgets and
+explicit-play controls need human review.
+
+## Phase II.5 review candidates (not approved)
+
+- Craft retains its original featured attractor and support hairline, followed
+  by one flow field, charge field and curl flow. The four canonical numbers are
+  `01`, `02`, `03`, `05`; the complete original composition lives at
+  `/craft/studies`, without a second document actor. This shortens the landing
+  without replacing its editorial language or promoting a new hero.
+- Motion keeps approved frames and native controllers: Ben approaches Andy's
+  established 28-unit petting contact; a certified 10-unit boulder uses native
+  step-up/down; seated sequences use native sit, irregular read/sketch, put-away
+  and stand before walking along the support. These compositions need movement
+  review; no new sprite pixels or frames were made.
+- Sandbox offers two restrained variants of the approved coast (no solid props,
+  or the original driftwood alone). New arrangements replace obstacles only,
+  keep existing ground art and other-scene edits, and await composition review.
+
+Review evidence and deferred interactions: [Phase II.5 handoff](handoffs/creative-experience-refinement.md).
 
 ## Approved Home startup
 

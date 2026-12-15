@@ -68,6 +68,14 @@ function CraftStudy({ slug, number, title, canonicalSeed, type }: Props) {
   // not initialized only to be replaced a moment later.
   const [seed, setSeed] = useState<number | null>(null)
   const [hud, setHud] = useState(true)
+  const [reduced, setReduced] = useState(false)
+  const [motionPlayback, setMotionPlayback] = useState(false)
+  useEffect(() => {
+    const q = matchMedia('(prefers-reduced-motion: reduce)')
+    const change = () => { setReduced(q.matches); setMotionPlayback(false) }
+    change(); q.addEventListener('change', change)
+    return () => q.removeEventListener('change', change)
+  }, [])
   const hudTimer = useRef<ReturnType<typeof setTimeout>>()
 
   useEffect(() => {
@@ -87,7 +95,7 @@ function CraftStudy({ slug, number, title, canonicalSeed, type }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seed, router.isReady, slug])
 
-  const reseed = useCallback(() => setSeed(Math.floor(Math.random() * 0xFFFFFF)), [])
+  const reseed = useCallback(() => { setSeed(Math.floor(Math.random() * 0xFFFFFF)); if (reduced) setMotionPlayback(false) }, [reduced])
 
   const show = useCallback(() => {
     setHud(true)
@@ -139,7 +147,7 @@ function CraftStudy({ slug, number, title, canonicalSeed, type }: Props) {
       {/* Full-bleed canvas behind the HUD. A click or tap reseeds in place. */}
       <div ref={artRef} style={{ position: 'fixed', inset: 0, zIndex: 0 }}>
         {seed !== null && (
-          <GenArt type={type} seed={seed} onSeedChange={setSeed} style={{ width: '100vw', height: '100vh' }} />
+          <GenArt type={type} seed={seed} motionPlayback={motionPlayback} onSeedChange={next => { setSeed(next); if (reduced) setMotionPlayback(false) }} style={{ width: '100vw', height: '100vh' }} />
         )}
       </div>
 
@@ -152,6 +160,7 @@ function CraftStudy({ slug, number, title, canonicalSeed, type }: Props) {
         <div data-region="controls">
           <span data-seed="" aria-live="polite" aria-label={`Seed ${hex}`}>seed {hex}</span>
           <button type="button" onClick={reseed}>reseed</button>
+          {reduced && <button type="button" onClick={() => setMotionPlayback(p => !p)}>{motionPlayback ? 'pause' : 'play'}</button>}
           <button type="button" onClick={downloadPng}>save png</button>
         </div>
         <div data-region="hint">

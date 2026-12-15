@@ -9,6 +9,8 @@ import { sandboxFeatures } from '../lib/world/traversal-config.mjs'
 import { sandboxSceneStorage, clearSandbox } from '../lib/world/sandbox-storage.mjs'
 import { useWorldAmbience } from '../lib/useWorldAmbience'
 import { PLAYGROUND_PATH } from '../lib/exhibits'
+import { SANDBOX_PRESETS, SANDBOX_HINT_KEY } from '../lib/world/sandbox-presets.mjs'
+import { setChromeHidden } from '../lib/uiChrome'
 
 // The public Graphite world sandbox. It is a presentation shell, not a second
 // engine: the same createWorld runtime, scheduler, renderers, living policy and
@@ -37,6 +39,17 @@ export default function WorldSandbox() {
   const [arranging, setArranging] = useState(false)
   const [revision, setRevision] = useState(0)
   const [reduced, setReduced] = useState(false)
+  const [hint, setHint] = useState(false)
+  const arrangement = useRef<(typeof SANDBOX_PRESETS)[number] | undefined>()
+  useEffect(() => {
+    const query = matchMedia('(hover: none) and (max-height: 520px)')
+    const sync = () => { setChromeHidden(arranging && query.matches); runtime.current?.reflowEditor() }
+    sync(); query.addEventListener('change', sync)
+    return () => { query.removeEventListener('change', sync); setChromeHidden(false) }
+  }, [arranging])
+  useEffect(() => {
+    try { setHint(sessionStorage.getItem(SANDBOX_HINT_KEY) !== 'seen') } catch { setHint(true) }
+  }, [])
   useWorldAmbience(status)
 
   useEffect(() => {
@@ -44,11 +57,20 @@ export default function WorldSandbox() {
     setReduced(matchMedia('(prefers-reduced-motion: reduce)').matches)
     import('../lib/world/runtime.mjs').then(({ createWorld }) => {
       if (cancelled || !canvas.current) return
+      const preset = arrangement.current
+      arrangement.current = undefined
       runtime.current = createWorld({
         canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, dark: false,
         ...sandboxFeatures(),
         sceneStorage: sandboxSceneStorage(),
-        getEditorAvoidRects: () => [panel.current?.getBoundingClientRect(), document.getElementById('footer')?.getBoundingClientRect()].filter(Boolean),
+        arrangement: preset,
+        // Avoid actual copy/controls, not a large empty panel rectangle. This
+        // leaves safe toolbar positions beside the short-landscape control rows.
+        getEditorAvoidRects: () => [
+          ...Array.from(panel.current?.querySelectorAll<HTMLElement>('nav,h1,p,button') ?? [])
+            .filter(el => el.getClientRects().length > 0).map(el => el.getBoundingClientRect()),
+          document.getElementById('footer')?.getBoundingClientRect(),
+        ].filter(Boolean),
         onStatus: (next: Status) => { if (!cancelled) setStatus(next) },
       })
     }).catch((error) => {
@@ -73,10 +95,20 @@ export default function WorldSandbox() {
   }, [])
 
   const selected = status.selected
+  const arrange = () => {
+    setArranging(v => !v); setHint(false)
+    try { sessionStorage.setItem(SANDBOX_HINT_KEY, 'seen') } catch { /* optional */ }
+  }
+  const applyPreset = (preset: (typeof SANDBOX_PRESETS)[number]) => {
+    arrangement.current = preset
+    setArranging(false)
+    setStatus({ ready: false, scene: preset.scene })
+    setRevision(r => r + 1)
+  }
   const current = status.destination || status.scene || DEFAULT_SCENE
   const additions = SCENE_ADDITIONS[current as keyof typeof SCENE_ADDITIONS] ?? []
   return (
-    <div className={styles.world} data-world-sandbox={status.ready ? 'ready' : 'loading'}>
+    <div className={`${styles.world} ${own.sandbox}`} data-world-sandbox={status.ready ? 'ready' : 'loading'}>
       <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={arranging}
         aria-hidden={!arranging} tabIndex={arranging ? 0 : -1} role={arranging ? 'group' : undefined}
         aria-label={arranging ? 'world editor' : undefined} aria-describedby={arranging ? 'sandbox-edit-help' : undefined} />
@@ -98,9 +130,9 @@ export default function WorldSandbox() {
           </div>
           <div className={styles.toggleRow}>
             <span className={styles.rowLabel} aria-hidden="true">↳</span>
-            <button type="button" disabled={!status.ready} aria-expanded={arranging} aria-controls="sandbox-additions" className={styles.toggle} onClick={() => setArranging((v) => !v)}>{arranging ? 'done arranging' : 'arrange'}</button>
+            <button type="button" disabled={!status.ready || !!status.destination} aria-expanded={arranging} aria-controls="sandbox-additions" className={styles.toggle} onClick={arrange}>{arranging ? 'done arranging' : 'arrange the world'}</button>
             <button type="button" className={styles.pause} disabled={!status.ready || reduced} aria-label={status.paused ? 'resume the world' : 'pause the world'} title={reduced ? 'still for reduced motion' : status.paused ? 'resume' : 'pause'} onClick={() => runtime.current?.setPaused(!status.paused)}><WorldIcon name={status.paused ? 'play' : 'pause'} /></button>
-            <button type="button" disabled={!status.ready && !status.error} onClick={reset}>reset</button>
+            <button type="button" disabled={!status.ready && !status.error} title="Reset this tab’s sandbox only; Home stays unchanged" onClick={reset}>reset sandbox</button>
           </div>
           {arranging && <fieldset id="sandbox-additions" className={styles.additions} disabled={!!status.destination}>
             <legend className="vh">add scenery</legend>
@@ -110,7 +142,13 @@ export default function WorldSandbox() {
                 onClick={() => kind === 'cloud' ? runtime.current?.addCloud() : runtime.current?.addObject(kind)}>+ {kind === 'cloud' ? 'cloud' : OBJECT_PRESETS[kind].label}</button>)}
             </div>
             <p className={own.hint}>Drag scenery to move it. Select a piece to scale, flip or remove it.</p>
+            <div className={styles.controlRow} role="group" aria-label="starting arrangement">
+              <span className={styles.rowLabel} aria-hidden="true">start</span>
+              {SANDBOX_PRESETS.map(p => <button key={p.id} type="button" onClick={() => applyPreset(p)}>{p.label}</button>)}
+            </div>
+            <p className={own.hint}>Starting arrangements replace coastal obstacles only. Reset restores both original scenes.</p>
           </fieldset>}
+          {hint && !arranging && <p className={own.hint}>Choose “arrange the world” to select, drag or add scenery.</p>}
           {(status.destination || status.notice) && <p className={styles.notice} role="status">{status.destination ? 'moving to ' + label(status.destination) + '…' : status.notice}</p>}
           {reduced && status.ready && <p className={own.hint}>Shown still for reduced motion. Arranging still works.</p>}
           {status.error && <p className={styles.error} role="status">{status.error}</p>}

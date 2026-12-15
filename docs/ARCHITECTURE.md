@@ -183,6 +183,16 @@ canvas to the viewport or document. See
 
 ## Craft sketchbook
 
+Phase II.5 candidate: `components/CraftGallery.tsx` now owns the existing shared
+Study/Caption/rows/sheet, tracker and activity boundary. `/craft` renders
+`composeCraftSelection()` (one canonical study per published family, retaining
+full-collection numbering); `/craft/studies` renders the unchanged `composeCraft()`
+composition. Both use the same `craft:<slug>` pool keys, lazy tiers and resolution.
+The 720 px route constraint includes both routes. Ben remains on the landing's
+original support only; collection hairlines are decorative. `studies` is reserved
+against dynamic study slugs. The following paragraphs describe the shared
+composition and the previously shipped full-gallery landing.
+
 `pages/craft/index.tsx` composes collections from `lib/data.ts` and exhibit
 shelves from `lib/exhibits.ts`:
 `craftItems` stays the only source of studies, titles, canonical seeds and
@@ -259,12 +269,49 @@ arrangement survives leaving and returning in the tab but never reads or writes
 Home's layout, flag or welcome claim; reset clears only that namespace. There is
 no export/apply-to-Home.
 
+Short touch-landscape arranging uses the existing `uiChrome` boundary to move the
+Dock aside and restores it on Done/exit. The Dock's hidden state is inert and
+removed from assistive navigation while preserving its visual transition.
+Sandbox toolbar avoidance measures actual visible copy/controls, not empty panel
+space; compact rows and precise measurements keep the illustration usable.
+
 The motion studio is not `/dev`: it exposes no review API, imports no preview
 recipe and offers only actions whose context it can present (ground clips, a
-hairline ledge for reading/sketching; no climb, lean, pet or fetch). One fixed-step
+hairline ledge, placed actors for native petting and a conservative low-rock
+fixture; no tall mantle, lean or fetch). One fixed-step
 scheduler (rate 1/½/¼ is its `timeScale`), seeded cadences for deterministic
 replay, a canvas bounded to its stage (≤ 2× DPR), a hidden-tab stop and full
 disposal.
+
+### Phase II.5 candidate boundaries
+
+Motion adds plain-data `MOTION_GROUPS` and `MOTION_STUDIES` beside the unchanged
+12 Ben / 8 Andy catalog. The same `motion-studio.mjs` scheduler owns every take,
+including two-character petting, low-rock traversal and seated sequences. It
+reuses Relaxation, Companion, `createTraversal`, and `createQuietActivities`;
+terrain renderer/geometry modules and artwork load on demand. No second world,
+world-preview recipe, canvas inspector, scheduler or global decoded cache is
+admitted. Reset retires the old clock and increments the async revision.
+
+Sandbox's `arrangement` construction option validates one scene's rocks/ground
+with the existing v1 scene adapter. The shell applies a small plain-data preset
+by disposing/reconstructing its runtime, never by relocating a live actor.
+Other-scene edits survive; Home omits the option. The bounded scene namespace is
+unchanged. One separate session key, `sack.playground.world.hint.v1`, remembers
+that the arrange hint has been seen and is intentionally not reset with scenery.
+
+GenArt stills use existing runners, one frame per shared scheduler turn, at
+deterministic virtual 60 Hz. `lib/genart/still.mjs` supplies per-family budgets.
+The developing canvas is withheld, then shown without a transition and its job
+removed. Keys distinguish `still1` from `motion`; normal runners/timestamps are
+unchanged. Live motion reduction stops on current ink; explicit playback is
+available in the study HUD and lab. This is bounded main-thread development, not
+an off-thread efficiency improvement. Distant artwork remains uninitialized.
+Frozen live ink is not retained as a deterministic cold still across mounts.
+
+Buddy Run uses one shared pause/resume path for keyboard, touch and visibility.
+Hiding pauses the run, clears held inputs, suspends its synth and cancels rAF;
+showing resets its clock but leaves the run paused until a visitor gesture.
 
 `scripts/*.test.mjs` contains Node tests, including source/art integrity.
 `scripts/world-browser-session.mjs` owns CDP RPC; `scripts/browser/chrome.mjs` owns

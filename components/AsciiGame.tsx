@@ -229,6 +229,16 @@ export default function AsciiGame() {
   const setPhase = useCallback((p: Phase) => { phaseRef.current = p; setPhaseState(p) }, [])
   useEffect(() => { gameIndexRef.current = gameIndex }, [gameIndex])
 
+  // Pause/resume shared by the P key, the on-screen control and a hidden tab.
+  // Pausing quiets the synth; only an explicit visitor gesture resumes it.
+  const releaseInputRef = useRef<() => void>(() => {})
+  const pauseRun = useCallback(() => {
+    if (phaseRef.current !== 'playing') return
+    releaseInputRef.current()
+    setPhase('paused')
+    audioRef.current?.suspend().catch(() => {})
+  }, [setPhase])
+
   // Enter the arcade launcher (replays the sphere entrance animation).
   const goLauncher = useCallback(() => {
     const w = worldRef.current
@@ -283,6 +293,13 @@ export default function AsciiGame() {
     osc.start(t)
     osc.stop(t + dur + 0.02)
   }, [])
+
+  // Called only from a visitor's own gesture (key, tap or button).
+  const resumeRun = useCallback(() => {
+    if (phaseRef.current !== 'paused' || document.hidden) return
+    ensureAudio()
+    setPhase('playing')
+  }, [ensureAudio, setPhase])
 
   // ── Main effect: sizing, input, and the animation loop ───────────────────────
   useEffect(() => {
@@ -1147,6 +1164,7 @@ export default function AsciiGame() {
     let raf = 0
     let last = performance.now()
     const frame = (now: number) => {
+      if (document.hidden) { raf = 0; return }
       raf = requestAnimationFrame(frame)
       let dt = (now - last) / 1000
       last = now
@@ -1161,6 +1179,9 @@ export default function AsciiGame() {
 
     const onKeyDown = (e: KeyboardEvent) => {
       const code = e.code
+      // Space/Enter on the real pause/resume buttons belong to the button,
+      // rather than also becoming a jump/start through the game's global keys.
+      if (['Space', 'Enter'].includes(code) && (e.target as HTMLElement)?.closest?.('[data-run-control]')) return
       if (phaseRef.current === 'launcher') {
         ensureAudio()
         if (code === 'ArrowUp' || code === 'KeyW') { e.preventDefault(); setGameIndex((i) => (i - 1 + GAMES.length) % GAMES.length); beep(330, 0.05) }
@@ -1179,13 +1200,13 @@ export default function AsciiGame() {
         const ph = phaseRef.current
         if (ph === 'menu') startRun()
         else if (ph === 'playing') jump()
-        else if (ph === 'paused') setPhase('playing')
+        else if (ph === 'paused') resumeRun()
         else if (ph === 'dead' && W.deadT > 0.5) startRun()
       } else if (code === 'Enter') {
         e.preventDefault(); ensureAudio()
         const ph = phaseRef.current
         if (ph === 'menu') startRun()
-        else if (ph === 'paused') setPhase('playing')
+        else if (ph === 'paused') resumeRun()
         else if (ph === 'dead' && W.deadT > 0.5) startRun()
       } else if (code === 'ArrowDown' || code === 'KeyS') {
         e.preventDefault(); if (phaseRef.current === 'playing' && !flying()) W.player.ducking = true
@@ -1194,8 +1215,8 @@ export default function AsciiGame() {
       } else if (code === 'ArrowRight' || code === 'KeyD') {
         if (phaseRef.current === 'menu') { ensureAudio(); setSpeciesIndex((i) => (i + 1) % GAME_NAMES.length); beep(392, 0.05) }
       } else if (code === 'KeyP') {
-        if (phaseRef.current === 'playing') setPhase('paused')
-        else if (phaseRef.current === 'paused') setPhase('playing')
+        if (phaseRef.current === 'playing') pauseRun()
+        else if (phaseRef.current === 'paused') resumeRun()
       } else if (code === 'Escape') {
         const ph = phaseRef.current
         if (ph === 'menu') goLauncher()
@@ -1220,7 +1241,7 @@ export default function AsciiGame() {
       if (ph === 'launcher') return   // launcher selection handled by the DOM list
       if (ph !== 'playing') {
         if (ph === 'menu') startRun()
-        else if (ph === 'paused') setPhase('playing')
+        else if (ph === 'paused') resumeRun()
         else if (ph === 'dead' && W.deadT > 0.4) startRun()
         return
       }
@@ -1248,6 +1269,13 @@ export default function AsciiGame() {
         activeId = null
       }
     }
+    releaseInputRef.current = () => { held = false; W.player.ducking = false; gesture = 'none'; activeId = null }
+    const visibility = () => {
+      cancelAnimationFrame(raf); raf = 0
+      last = performance.now()
+      if (document.hidden) pauseRun()
+      else raf = requestAnimationFrame(frame)
+    }
 
     const ro = new ResizeObserver(resize)
     ro.observe(wrap)
@@ -1259,6 +1287,7 @@ export default function AsciiGame() {
     window.addEventListener('pointermove', onPointerMove)
     window.addEventListener('pointerup', onPointerUp)
     window.addEventListener('pointercancel', onPointerUp)
+    document.addEventListener('visibilitychange', visibility)
     raf = requestAnimationFrame(frame)
 
     return () => {
@@ -1270,10 +1299,12 @@ export default function AsciiGame() {
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', onPointerUp)
       window.removeEventListener('pointercancel', onPointerUp)
+      document.removeEventListener('visibilitychange', visibility)
+      releaseInputRef.current = () => {}
       audioRef.current?.close().catch(() => {})
       audioRef.current = null
     }
-  }, [beep, ensureAudio, setPhase])
+  }, [beep, ensureAudio, setPhase, pauseRun, resumeRun])
 
   // Staged menu entrance: a short delay (so the break-apart particles read),
   // then the ASCII wordmark decodes in, then the body text scrambles in with the
@@ -1338,12 +1369,16 @@ export default function AsciiGame() {
   return (
     <div
       ref={wrapRef}
+      data-arcade-phase={phase}
       style={{
         position: 'fixed', inset: 0, width: '100vw', height: '100dvh',
         overflow: 'hidden', background: 'var(--colors-gray1)', zIndex: 1,
       }}
     >
       <canvas ref={canvasRef} style={{ display: 'block', touchAction: 'none' }} aria-label="ASCII arcade game" />
+      {phase === 'playing' && <button type="button" data-run-control="" aria-label="pause run" onClick={pauseRun}
+        style={{ position: 'absolute', right: 16, top: 16, zIndex: 4, minWidth: 44, minHeight: 44,
+          border: 0, background: 'var(--colors-gray1)', color: 'var(--colors-gray11)', fontFamily: 'var(--fonts-mono)', cursor: 'pointer' }}>pause</button>}
 
       {/* CRT scanlines + vignette */}
       <div
@@ -1458,7 +1493,10 @@ export default function AsciiGame() {
       {phase === 'paused' && (
         <div style={overlayBase}>
           <h2 style={{ fontSize: 'clamp(26px, 6vw, 40px)', fontWeight: 500, textTransform: 'lowercase', margin: 0, letterSpacing: '-0.01em' }}>paused</h2>
-          <p style={prompt}>press p to resume</p>
+          <button type="button" data-run-control="" autoFocus aria-label="resume run" onClick={resumeRun}
+            style={{ ...prompt, pointerEvents: 'auto', minHeight: 44, padding: '8px 16px', border: 0,
+              background: 'none', color: 'var(--colors-gray11)', cursor: 'pointer', fontFamily: 'var(--fonts-mono)' }}>resume</button>
+          {!isTouch && <p style={dim}>p or space to resume · esc to menu</p>}
         </div>
       )}
 

@@ -31,7 +31,7 @@ export const exhibits: CreativeExhibit[] = [
   },
   {
     id: 'motion', kind: 'motion', title: 'Motion studio', href: `${PLAYGROUND_PATH}/motion`,
-    note: 'Ben and Andy’s movement vocabulary, one approved animation at a time.',
+    note: 'Movement, shared moments and quiet sequences with Ben and Andy.',
     preview: { src: '/craft/previews/motion.webp', alt: 'Ben sitting on a hairline ledge, sketching, drawn in graphite.', width: 960, height: 600 },
   },
   {
@@ -78,4 +78,4 @@ export function composeShelves(shelves: ExhibitShelf[] = craftShelves, list: Cre
  * generates one page per study; a study slug must never shadow (or be
  * shadowed by) a static Craft route.
  */
-export const RESERVED_CRAFT_SEGMENTS = ['playground', 'graphite'] as const
+export const RESERVED_CRAFT_SEGMENTS = ['playground', 'graphite', 'studies'] as const

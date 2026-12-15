@@ -59,7 +59,7 @@ export default function App({ Component, pageProps }: AppProps) {
     ...(route === '/work'   ? { maxWidth: 720 } : {}),
     ...(route === '/genart' ? { maxWidth: 900, py: '40px' } : {}),
     // Craft shares Work's reading column and vertical rhythm.
-    ...(route === '/craft' ? { maxWidth: 720 } : {}),
+    ...(['/craft', '/craft/studies'].includes(route) ? { maxWidth: 720 } : {}),
     // The playground directory and its document-style exhibits keep the column.
     ...(['/craft/playground', '/craft/playground/motion', '/craft/playground/generative'].includes(route) ? { maxWidth: 720 } : {}),
     ...(route === '/craft/[slug]' ? { padding: 0, maxWidth: 'none', minHeight: '100dvh' } : {}),

@@ -65,6 +65,18 @@ or rebuild afterwards.
 
 `--only=<name>[,<name>]` selects checks within the chosen suite (strict names).
 
+Phase II.5 adds `creative-refinement-browser` to smoke: native petting, certified
+small-step traversal, seated sequences, real playback pause/replay, touch/game
+visibility semantics, sandbox composition isolation and all 18 reduced-motion
+stills. `craft-lifecycle-browser` now exercises the complete `/craft/studies`
+gallery; `craft-sketchbook-browser` checks that gallery's links plus the landing's
+unchanged actor support. The shorter landing puts some static shelf captures
+within the browser's native lazy-load distance; zero preview requests is no
+longer a page-length invariant. Lazy markup and zero exhibit-engine admission
+remain asserted.
+The production tier also includes `creative-mobile-browser` for trusted scenery
+drag, non-overlapping touch targets and short-landscape editing/Dock clearance.
+
 Lifecycle hard budgets (asserted, not timing-based): zero draws from inactive
 routes; one steady animation loop per active route (≤75 requests/s at 60 Hz, after
 the pre-existing ~1 s Dock press transient); zero Craft callbacks while hidden,
@@ -143,6 +155,8 @@ node scripts/craft-lifecycle-browser.mjs http://127.0.0.1:3000 label --assert [-
 node scripts/craft-equivalence-browser.mjs http://127.0.0.1:3000 label [--mobile]   # deterministic artwork hashes
 node scripts/craft-sketchbook-browser.mjs http://127.0.0.1:3000 [--captures]       # Craft layout, study view, actor
 node scripts/creative-studio-browser.mjs http://127.0.0.1:3000 [--captures]        # Craft shelves, playground and exhibits
+node scripts/creative-refinement-browser.mjs http://127.0.0.1:3000              # native contextual takes, game pause, seeded stills
+node scripts/creative-mobile-browser.mjs http://127.0.0.1:3000                  # trusted scenery drag and real touch targets, portrait/landscape
 # Regenerate the exhibit previews from the real engines (review before committing):
 node scripts/capture-craft-previews.mjs http://127.0.0.1:3000
 node scripts/performance-lifecycle-browser.mjs http://127.0.0.1:3000 label [--baseline] [--mobile] [--idle]
@@ -153,6 +167,22 @@ node scripts/home-startup-browser.mjs <production-url> candidate
 # SSR shell, held movement/critical assets, failure, hidden/route/motion races:
 node scripts/home-startup-regression-browser.mjs <production-url>
 ```
+
+For a measured Phase II.5 comparison against an untouched production build:
+
+```sh
+node scripts/creative-studio-metrics.mjs <url> <label> [--mobile] [--runs=3]
+node scripts/creative-studio-metrics.mjs <baseline-url> baseline --baseline --throttled --routes=/craft,/craft/playground/motion,/craft/playground/world
+node scripts/creative-journey-metrics.mjs <url> <label> [--baseline] [--mobile]
+node scripts/creative-review-sheet.mjs   # actual screenshot contact sheets; no new artwork
+```
+
+Run comparable measurements serially, without other browser checks/builds.
+The throttled profile is 4× CPU, 80 ms latency, 200,000 B/s down and 100,000 B/s up.
+Journeys record one-shot readiness, pending rAF requests, inactive canvas clears,
+backing-store estimates and Image.decode admissions. They do not attribute native
+decoded surfaces or prove long-term native-memory stability. Timing proxies and
+short repeated journeys supplement, not replace, the existing lifecycle tests.
 
 The startup regression is included in smoke. The startup measurement script uses
 three fresh Chromium profiles per scenario (desktop, emulated mobile, throttled,
@@ -172,8 +202,8 @@ The unified animation workspace is at `/dev` in development, without URL flags;
 divider climb on the real Work page. In a phone-sized window it also reviews the compact
 typography terrain: forced terrain, scale, perch, contact tuning, poses, route candidates
 and a diagnostics overlay. `/craft` has a collapsed **Craft entrance · dev** panel
-(desktop widths) to compare the approved seated placement with the unapproved
-arrival candidates A (*arriving at the studio*) and B (*drawn into existence*):
+(desktop widths) to replay the approved arrival A (*arriving at the studio*),
+the instant seated fallback or the unchosen B (*drawn into existence*):
 replay (bypassing the proposed once-per-session claim), pause, step, 1/½/¼ speed,
 inspection and claim reset. The choice persists for the tab. Review UI/internal APIs are absent in production. Run the relevant focused scripts
 when a subsystem changes; smoke checks alone do not validate every action, edited
