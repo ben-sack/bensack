@@ -664,23 +664,33 @@ function runStrangeAttractor(
   const offCtx = scratch.ctx
   const imgData = scratch.img
   const pxArr = imgData.data
+  const pixels = new Uint32Array(pxArr.buffer, pxArr.byteOffset, pxArr.length / 4)
+  const littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1
+  const rgba = (v: number) => littleEndian ? (0xff000000 | (v * 0x010101)) >>> 0 : (v * 0x01010100 + 255) >>> 0
+  // Density counts are integers and most pixels share the same few counts.
+  // Reuse their exact shade within each render instead of repeating log/pow
+  // for every pixel. Zero is a safe sentinel (all shades are at least 10).
+  // Bound the table; unusually large counts use the original calculation.
+  const shades = new Uint32Array(65536)
 
   const render = () => {
     const logMax = Math.log(maxCount + 1)
+    shades.fill(0) // normalization changes with maxCount each frame
     for (let i = 0; i < gW * gH; i++) {
       const cnt = hist[i]
-      const j = i * 4
       let v: number
       if (cnt === 0) {
-        v = dark ? 14 : 243
+        v = rgba(dark ? 14 : 243)
+      } else if (cnt < shades.length && shades[cnt] !== 0) {
+        v = shades[cnt]
       } else {
         const t = Math.pow(Math.log(cnt + 1) / logMax, 0.55)
-        v = dark
+        v = rgba(dark
           ? Math.round(14  + t * (248 - 14))
-          : Math.round(243 - t * (243 - 10))
+          : Math.round(243 - t * (243 - 10)))
+        if (cnt < shades.length) shades[cnt] = v
       }
-      pxArr[j] = pxArr[j + 1] = pxArr[j + 2] = v
-      pxArr[j + 3] = 255
+      pixels[i] = v
     }
     offCtx.putImageData(imgData, 0, 0)
     ctx.imageSmoothingEnabled = true
@@ -692,10 +702,25 @@ function runStrangeAttractor(
   ctx.fillRect(0, 0, W, H)
 
   const ITERS_PER_FRAME = 80000
+  // Select once per runner, and update scalar state without allocating a tuple
+  // on each of the 80,000 iterations. Keep the same formulas and operation order.
+  const advance = attType === 'clifford' ? () => {
+    const nx = Math.sin(a * y) + c * Math.cos(a * x)
+    y = Math.sin(b * x) + d * Math.cos(b * y)
+    x = nx
+  } : attType === 'dejong' ? () => {
+    const nx = Math.sin(a * y) - Math.cos(b * x)
+    y = Math.sin(c * x) - Math.cos(d * y)
+    x = nx
+  } : () => {
+    const nx = d * Math.sin(a * x) - Math.sin(b * y)
+    y = c * Math.cos(a * x) + Math.cos(b * y)
+    x = nx
+  }
 
   const frame = () => {
     for (let i = 0; i < ITERS_PER_FRAME; i++) {
-      [x, y] = iterate(x, y)
+      advance()
       if (!isFinite(x) || !isFinite(y)) { x = 0.1; y = 0.1; continue }
       const gx = toGX(x), gy = toGY(y)
       if (gx >= 0 && gx < gW && gy >= 0 && gy < gH) {
@@ -708,7 +733,7 @@ function runStrangeAttractor(
     render()
   }
 
-  return { frame, dispose: () => releaseScratch(scratch), bytes: hist.byteLength }
+  return { frame, dispose: () => releaseScratch(scratch), bytes: hist.byteLength + shades.byteLength }
 }
 
 // ── Algorithm registry ───────────────────────────────────────────────────────
