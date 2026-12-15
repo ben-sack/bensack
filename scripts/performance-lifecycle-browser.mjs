@@ -33,7 +33,7 @@ const result={label,baseline,mobile,trustedInput,diagnostics,viewport:{width,hei
 
 const probe=`(()=>{if(window.__life)return;const m=window.__life={raf:0,draws:{home:0,work:0,craft:0},creates:{home:0,work:0},decodes:0}
 const rAF=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>{m.raf++;return rAF(cb)}
-const kind=c=>c.hasAttribute('data-world-audio-interaction')?'home':c.dataset.documentWorld==='work'?'work':(c.hasAttribute('data-genart-canvas')||c.closest('.grid'))?'craft':null
+const kind=c=>c.hasAttribute('data-world-audio-interaction')?'home':c.dataset.documentWorld==='work'?'work':(c.hasAttribute('data-genart-canvas')||c.closest('[data-craft-gallery], .grid'))?'craft':null
 let ids=0
 const P=CanvasRenderingContext2D.prototype
 for(const k of ['clearRect','fillRect','stroke','drawImage','putImageData']){const f=P[k];P[k]=function(...a){const c=this.canvas,t=c&&c.hasAttribute&&kind(c)
@@ -44,9 +44,10 @@ const home=`document.querySelector('canvas[data-world-audio-interaction]')`
 const work=`document.querySelector('canvas[data-document-world="work"]')`
 const homeReady=`(()=>{const h=${home};return location.pathname==='/'&&!!h&&h.width>0&&h.dataset.revealing==='false'})()`
 const workReady=`(()=>{const w=${work};return location.pathname==='/work'&&!!w&&w.width>0&&!['waiting','entrance','unavailable',''].includes(w.dataset.state||'')})()`
-// Craft is ready when every fully visible artwork card shows ink.
-const craftReady=`(()=>{if(location.pathname!=='/craft')return false;let cards=[...document.querySelectorAll('.grid [data-genart]')];if(!cards.length)cards=[...document.querySelectorAll('.grid canvas')].map(c=>c.parentElement);if(!cards.length)return false
- const vis=cards.filter(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight});return vis.length>0&&vis.every(c=>c.querySelector('canvas')?.__painted)})()`
+// Craft is ready when every artwork in view (fully or partly: a featured study
+// can be taller than the viewport) shows ink.
+const craftReady=`(()=>{if(location.pathname!=='/craft')return false;let cards=[...document.querySelectorAll('[data-craft-study] [data-genart], .grid [data-genart]')];if(!cards.length)cards=[...document.querySelectorAll('[data-craft-study] canvas, .grid canvas')].map(c=>c.parentElement);if(!cards.length)return false
+ const vis=cards.filter(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight});return vis.length>0&&vis.every(c=>c.querySelector('canvas')?.__painted)})()`
 const ready={'/':homeReady,'/work':workReady,'/craft':craftReady}
 const counters=()=>b.evaluate(`({...__life,draws:{...__life.draws},creates:{...__life.creates},path:location.pathname,
  canonical:document.querySelectorAll('link[rel="canonical"]').length,titles:document.querySelectorAll('title').length,

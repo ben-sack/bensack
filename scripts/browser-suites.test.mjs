@@ -23,6 +23,7 @@ test('browser selection is explicit, bounded and rejects misspelled checks',()=>
 test('release tiers carry the cross-route lifecycle budgets',()=>{
   const names=suite=>browserSuites[suite].map(([file,args])=>[file,...args].join(' '))
   assert.ok(names('smoke').includes('craft-lifecycle-browser.mjs ci --assert'))
+  assert.ok(names('smoke').includes('craft-sketchbook-browser.mjs'))
   assert.ok(names('production').includes('craft-lifecycle-browser.mjs ci --assert --mobile'))
   assert.ok(names('production').includes('performance-lifecycle-browser.mjs ci'))
   assert.ok(names('production').includes('scroll-policy-browser.mjs'))

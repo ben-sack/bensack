@@ -8,8 +8,11 @@ import {worldBrowser} from './world-browser-session.mjs'
 // application review APIs), so the same script measures the untouched baseline
 // and the current build. Usage:
 //   node scripts/craft-lifecycle-browser.mjs <base> [label] [--assert] [--mobile]
-// Artwork attribution: a "gallery paint" is any 2D draw on a canvas inside the
-// masonry grid; an "artwork frame" is one canvas painted in one animation frame.
+// Artwork attribution: a "gallery paint" is any 2D draw on an artwork canvas
+// inside the gallery; an "artwork frame" is one canvas painted in one animation
+// frame. Selectors accept the editorial layout ([data-craft-study]) and the
+// earlier masonry (.grid a), so the same script measures either build. The
+// gallery's document actor canvas is counted separately (actorFrames).
 // rAF counts include every requester on the page; Home is suspended on Craft.
 const base=process.argv[2]||'http://127.0.0.1:3000'
 const label=process.argv[3]&&!process.argv[3].startsWith('--')?process.argv[3]:'current'
@@ -17,18 +20,20 @@ const strict=process.argv.includes('--assert'),mobile=process.argv.includes('--m
 const width=mobile?390:Number(process.env.WORLD_WIDTH||1440),height=mobile?844:Number(process.env.WORLD_HEIGHT||900)
 const out=join(process.env.WORLD_ARTIFACT_DIR||'.screenshots/world-preview','craft-lifecycle');mkdirSync(out,{recursive:true})
 const tag=`${label}-${mobile?'mobile':'desktop'}`
+const CARD='[data-craft-study], .grid a'
 
 const probe=`(()=>{const W=window;if(W.__craft)return;const m=W.__craft={raf:{requested:0,run:0,canceled:0},frame:0,lastT:-1,artFrames:0,
- perCanvas:new Map(),contexts:0,createdCanvases:0,widthSets:0,canvases:[],obs:{},longtasks:[],hidden:false,firstGalleryPaint:null,firstInk:null,intervals:null}
+ perCanvas:new Map(),actorFrames:0,contexts:0,createdCanvases:0,widthSets:0,canvases:[],obs:{},longtasks:[],hidden:false,firstGalleryPaint:null,firstInk:null,intervals:null}
 const rAF=W.requestAnimationFrame.bind(W),cAF=W.cancelAnimationFrame.bind(W)
 W.requestAnimationFrame=function(cb){m.raf.requested++;return rAF(t=>{m.raf.run++;if(t!==m.lastT){m.lastT=t;m.frame++;if(m.intervals)m.intervals.push(t)}cb(t)})}
 W.cancelAnimationFrame=function(id){m.raf.canceled++;return cAF(id)}
 let ids=0
 // __painted: the canvas has drawn content (also before it was attached).
-const mark=c=>{if(!c||c.__f===m.frame)return;c.__f=m.frame;c.__painted=true;const g=c.isConnected&&!!c.closest('.grid');if(!g)return
+const mark=c=>{if(!c||c.__f===m.frame)return;c.__f=m.frame;c.__painted=true;const g=c.isConnected&&!!c.closest('[data-craft-gallery], .grid');if(!g)return
+ if(c.dataset.documentWorld){m.actorFrames++;return}
  c.__id??=++ids;m.artFrames++;m.perCanvas.set(c.__id,(m.perCanvas.get(c.__id)||0)+1);m.firstGalleryPaint??=performance.now()}
 const P=CanvasRenderingContext2D.prototype
-for(const k of ['fillRect','stroke','drawImage','putImageData']){const f=P[k];P[k]=function(...a){mark(this.canvas);if(k!=='fillRect'&&m.firstInk===null&&this.canvas.isConnected&&this.canvas.closest('.grid'))m.firstInk=performance.now();return f.apply(this,a)}}
+for(const k of ['fillRect','stroke','drawImage','putImageData']){const f=P[k];P[k]=function(...a){mark(this.canvas);if(k!=='fillRect'&&m.firstInk===null&&this.canvas.isConnected&&!this.canvas.dataset.documentWorld&&this.canvas.closest('[data-craft-gallery], .grid'))m.firstInk=performance.now();return f.apply(this,a)}}
 const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){if(!this.__ctx){this.__ctx=true;m.contexts++;m.canvases.push(new WeakRef(this))}return gc.call(this,t,...a)}
 const wd=Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype,'width');Object.defineProperty(HTMLCanvasElement.prototype,'width',{...wd,set(v){m.widthSets++;wd.set.call(this,v)}})
 const ce=Document.prototype.createElement;Document.prototype.createElement=function(n,...a){if(String(n).toLowerCase()==='canvas')m.createdCanvases++;return ce.call(this,n,...a)}
@@ -49,24 +54,24 @@ const page=e=>b.evaluate(e)
 async function metrics(gc=false){if(gc)await b.command('HeapProfiler.collectGarbage');const {metrics}=await b.command('Performance.getMetrics');const v=n=>metrics.find(x=>x.name===n)?.value
  return {task:v('TaskDuration'),script:v('ScriptDuration'),heapMB:+(v('JSHeapUsedSize')/1048576).toFixed(2),listeners:v('JSEventListeners'),nodes:v('Nodes')}}
 // Snapshot of page-visible artwork resources.
-const STATE=`(()=>{const m=window.__craft,cards=[...document.querySelectorAll('.grid a')],vh=innerHeight
+const STATE=`(()=>{const m=window.__craft,cards=[...document.querySelectorAll('${CARD}')],vh=innerHeight
  const canv=m.canvases.map(r=>r.deref()).filter(Boolean),live=canv.filter(c=>c.width*c.height>1)
  const vis=cards.filter(a=>{const r=a.getBoundingClientRect();return r.bottom>0&&r.top<vh})
  const visCanvas=vis.map(a=>a.querySelector('canvas'))
- return {path:location.pathname,cards:cards.length,mountedCanvases:document.querySelectorAll('.grid canvas').length,
-  initializedCanvases:[...document.querySelectorAll('.grid canvas')].filter(c=>c.__ctx&&c.width*c.height>1).length,
+ return {path:location.pathname,cards:cards.length,mountedCanvases:document.querySelectorAll('[data-craft-study] canvas, .grid canvas').length,
+  initializedCanvases:[...document.querySelectorAll('[data-craft-study] canvas, .grid canvas')].filter(c=>c.__ctx&&c.width*c.height>1).length,
   liveContexts:live.length,backingMB:+(live.reduce((s,c)=>s+c.width*c.height*4,0)/1048576).toFixed(2),
   detachedBackingMB:+(live.filter(c=>!c.isConnected).reduce((s,c)=>s+c.width*c.height*4,0)/1048576).toFixed(2),
   visible:vis.length,nearWindow:cards.filter(a=>{const r=a.getBoundingClientRect();return r.bottom>-vh*.75&&r.top<vh*1.75}).length,activeWindow:cards.filter(a=>{const r=a.getBoundingClientRect();return r.bottom>-80&&r.top<vh+80}).length,visibleUnpainted:visCanvas.filter(c=>!c||!c.__painted||c.width<=1).length,
-  contexts:m.contexts,createdCanvases:m.createdCanvases,widthSets:m.widthSets,raf:{...m.raf},artFrames:m.artFrames,frame:m.frame,
+  contexts:m.contexts,createdCanvases:m.createdCanvases,widthSets:m.widthSets,raf:{...m.raf},artFrames:m.artFrames,actorFrames:m.actorFrames,frame:m.frame,
   obs:JSON.parse(JSON.stringify(m.obs)),longtasks:m.longtasks.length,longtaskMs:Math.round(m.longtasks.reduce((s,l)=>s+l.d,0)),
-  firstGalleryPaint:m.firstGalleryPaint,now:performance.now(),genart:[...document.querySelectorAll('.grid [data-genart]')].reduce((o,e)=>(o[e.dataset.genart]=(o[e.dataset.genart]||0)+1,o),{})}})()`
+  firstGalleryPaint:m.firstGalleryPaint,now:performance.now(),genart:[...document.querySelectorAll('[data-craft-study] [data-genart], .grid [data-genart]')].reduce((o,e)=>(o[e.dataset.genart]=(o[e.dataset.genart]||0)+1,o),{})}})()`
 const state=()=>page(STATE)
 async function sample(ms,name){
  const s0=await state(),m0=await metrics();await sleep(ms);const s1=await state(),m1=await metrics()
  const wall=(s1.now-s0.now)/1000
  return {name,seconds:+wall.toFixed(2),rafPerSec:+((s1.raf.run-s0.raf.run)/wall).toFixed(1),rafRequestsPerSec:+((s1.raf.requested-s0.raf.requested)/wall).toFixed(1),
-  framesPerSec:+((s1.frame-s0.frame)/wall).toFixed(1),artFramesPerSec:+((s1.artFrames-s0.artFrames)/wall).toFixed(1),
+  framesPerSec:+((s1.frame-s0.frame)/wall).toFixed(1),artFramesPerSec:+((s1.artFrames-s0.artFrames)/wall).toFixed(1),actorFramesPerSec:+((s1.actorFrames-s0.actorFrames)/wall).toFixed(1),
   cpuPercent:+(100*(m1.task-m0.task)/wall).toFixed(1),scriptPercent:+(100*(m1.script-m0.script)/wall).toFixed(1),
   longtasks:s1.longtasks-s0.longtasks,longtaskMs:s1.longtaskMs-s0.longtaskMs,end:s1}
 }
@@ -74,15 +79,19 @@ const dock=label=>page(`document.querySelector('#footer button[aria-label="${lab
 async function go(name){const path=name==='Home'?'/':'/'+name.toLowerCase();const t=await page('(window.__craft.firstGalleryPaint=null,performance.now())');await dock(name);await b.waitFor(`location.pathname===${JSON.stringify(path)}`,20000);return t}
 // Ink fraction of visible artwork right after a revisit (before regrowth): a
 // retained or restored frame shows ink immediately; a restart shows background.
-const INK=`(()=>{const vh=innerHeight;return [...document.querySelectorAll('.grid a')].filter(a=>{const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=vh}).map(a=>{const c=a.querySelector('canvas');if(!c||c.width<=1)return 0
+const INK=`(()=>{const vh=innerHeight;return [...document.querySelectorAll('${CARD}')].filter(a=>{const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=vh}).map(a=>{const c=a.querySelector('canvas');if(!c||c.width<=1)return 0
  const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let ink=0;for(let i=0;i<x.length;i+=16)if(x[i]<200)ink++;return +(ink/(x.length/16)).toFixed(4)})})()`
 
 // Fully visible cards that already show a sized canvas (retained artwork in place).
-const PRESENT=`(()=>{const vh=innerHeight,v=[...document.querySelectorAll('.grid a')].filter(a=>{const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=vh});return {visible:v.length,present:v.filter(a=>{const c=a.querySelector('canvas');return c&&c.width>1}).length}})()`
+// `shown` also counts partially visible studies: a large featured study may
+// never fit the viewport entirely, and must still be present on a revisit.
+const PRESENT=`(()=>{const vh=innerHeight,cards=[...document.querySelectorAll('${CARD}')],has=a=>{const c=a.querySelector('canvas');return !!c&&c.width>1}
+ const v=cards.filter(a=>{const r=a.getBoundingClientRect();return r.top>=0&&r.bottom<=vh}),s=cards.filter(a=>{const r=a.querySelector('canvas, [data-genart]')?.getBoundingClientRect()??a.getBoundingClientRect();return r.bottom>0&&r.top<vh})
+ return {visible:v.length,present:v.filter(has).length,shown:s.length,shownPresent:s.filter(has).length}})()`
 const result={label,viewport:{width,height,mobile},base}
 // 1. Cold load
 await b.command('Page.navigate',{url:base+'/craft'})
-await b.waitFor(`document.querySelectorAll('.grid a').length===18&&window.__craft.firstGalleryPaint!==null`,30000)
+await b.waitFor(`document.querySelectorAll('${CARD}').length===18&&window.__craft.firstGalleryPaint!==null`,30000)
 const nav=await page(`performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd`)
 await b.waitFor(`window.__craft.firstInk!==null`,30000)
 result.cold={firstGalleryPaintMs:Math.round(await page('window.__craft.firstGalleryPaint')),firstInkStrokeMs:Math.round(await page('window.__craft.firstInk')),domContentLoadedMs:Math.round(nav)}
@@ -115,17 +124,17 @@ const revisits=[]
 for(let i=0;i<3;i++){
  await go('Work');await sleep(800);const away=await sample(2000,'work')
  const s=await state(),t=await go('Craft')
- await b.waitFor(`document.querySelectorAll('.grid a').length===18`,20000)
+ await b.waitFor(`document.querySelectorAll('${CARD}').length===18`,20000)
  const presentNow=await page(PRESENT),inkNow=await page(INK);await sleep(200);const ink200=await page(INK)
  await b.waitFor(`window.__craft.firstGalleryPaint>${t}`,20000).catch(()=>{})
  const first=await page('window.__craft.firstGalleryPaint');await sleep(1500);const e=await state()
- revisits.push({awayArtFramesPerSec:away.artFramesPerSec,awayRafPerSec:away.rafPerSec,awayCpuPercent:away.cpuPercent,firstPaintAfterClickMs:Math.round(first-t),
+ revisits.push({awayArtFramesPerSec:away.artFramesPerSec,awayActorFramesPerSec:away.actorFramesPerSec,awayRafPerSec:away.rafPerSec,awayCpuPercent:away.cpuPercent,firstPaintAfterClickMs:Math.round(first-t),
   presentImmediate:presentNow,inkImmediate:inkNow,ink200ms:ink200,contextsCreated:e.contexts-s.contexts,canvasesCreated:e.createdCanvases-s.createdCanvases,widthSets:e.widthSets-s.widthSets})
 }
 await b.screenshot(join(out,`${tag}-revisit.png`))
 result.revisits=revisits
 await go('Home');await sleep(1500);result.home=await sample(2500,'home-while-craft-left');result.home.metrics=await metrics(true)
-const tc=await go('Craft');await b.waitFor(`document.querySelectorAll('.grid a').length===18`,20000);result.homeToCraftPresent=await page(PRESENT);result.homeToCraftInk=await page(INK)
+const tc=await go('Craft');await b.waitFor(`document.querySelectorAll('${CARD}').length===18`,20000);result.homeToCraftPresent=await page(PRESENT);result.homeToCraftInk=await page(INK)
 await sleep(1500);await go('Home');await sleep(1000);await go('Craft');await sleep(1500)
 // 7. Repeated navigation growth
 const cyc0=await metrics(true),st0=await state()
@@ -135,7 +144,7 @@ result.cycles={heapMB:[cyc0.heapMB,cyc1.heapMB],listeners:[cyc0.listeners,cyc1.l
  backingMB:[st0.backingMB,st1.backingMB],observerTargets:[st0.obs,st1.obs]}
 // 8. Repeated reseeding of one visible card
 const r0=await state()
-for(let i=0;i<12;i++){await page(`(document.querySelector('.grid a [data-genart]')||document.querySelector('.grid a canvas').parentElement).click()`);await sleep(120)}
+for(let i=0;i<12;i++){await page(`(document.querySelector('[data-craft-study] [data-genart], .grid a [data-genart]')||document.querySelector('[data-craft-study] canvas, .grid a canvas').parentElement).click()`);await sleep(120)}
 await sleep(1500);const rs=await sample(2000,'after-reseed');await metrics(true);const r1=await state()
 result.reseed={liveContexts:[r0.liveContexts,r1.liveContexts],backingMB:[r0.backingMB,r1.backingMB],rafPerSec:rs.rafPerSec,artFramesPerSec:rs.artFramesPerSec,framesPerSec:rs.framesPerSec}
 // 9. Resize: column change (3→2) and back, and a same-column width change
@@ -158,8 +167,8 @@ result.errors=b.errors.slice(0,5);result.failures=b.failures.slice(0,5)
 writeFileSync(join(out,`${tag}.json`),JSON.stringify(result,null,1))
 const s=result
 console.log(JSON.stringify({tag,coldFirstPaint:s.cold.firstGalleryPaintMs,cold:{init:s.cold.settled.initializedCanvases,contexts:s.cold.settled.contexts,canvases:s.cold.settled.createdCanvases,widthSets:s.cold.settled.widthSets,backingMB:s.cold.settled.backingMB,obs:s.cold.settled.obs,heapMB:s.cold.metrics.heapMB},
- steadyTop:{raf:s.steadyTop.rafPerSec,frames:s.steadyTop.framesPerSec,art:s.steadyTop.artFramesPerSec,cpu:s.steadyTop.cpuPercent,visible:s.steadyTop.end.visible},
- hidden:{raf:s.hidden.rafPerSec,art:s.hidden.artFramesPerSec,cpu:s.hidden.cpuPercent},scroll:s.scroll,
+ steadyTop:{raf:s.steadyTop.rafPerSec,frames:s.steadyTop.framesPerSec,art:s.steadyTop.artFramesPerSec,actor:s.steadyTop.actorFramesPerSec,cpu:s.steadyTop.cpuPercent,visible:s.steadyTop.end.visible},
+ hidden:{raf:s.hidden.rafPerSec,art:s.hidden.artFramesPerSec,actor:s.hidden.actorFramesPerSec,cpu:s.hidden.cpuPercent},scroll:s.scroll,
  steadyBottom:{raf:s.steadyBottom.rafPerSec,art:s.steadyBottom.artFramesPerSec,cpu:s.steadyBottom.cpuPercent},
  revisits:s.revisits,home:{raf:s.home.rafPerSec,art:s.home.artFramesPerSec,cpu:s.home.cpuPercent},homeToCraftInk:s.homeToCraftInk,
  cycles:s.cycles,reseed:s.reseed,leaveCraft:s.leaveCraft,resize:s.resize,errors:s.errors.length,failures:s.failures},null,1))
@@ -168,8 +177,10 @@ await b.close()
 if(strict){
  assert.equal(s.errors.length,0,'page errors')
  assert.equal(s.hidden.artFramesPerSec,0,'hidden document paints artwork')
+ assert.equal(s.hidden.actorFramesPerSec||0,0,'hidden document paints the Craft actor')
  assert.ok(s.hidden.rafPerSec<=1,`hidden document schedules recurring frames (${s.hidden.rafPerSec}/s)`)
  for(const r of s.revisits)assert.equal(r.awayArtFramesPerSec,0,'artwork paints while Craft is not active')
+ for(const r of s.revisits)assert.equal(r.awayActorFramesPerSec||0,0,'the Craft actor paints while Craft is not active')
  assert.equal(s.home.artFramesPerSec,0,'artwork paints on Home')
  // Only visible artwork animates: art frames per second bounded by visible cards × frame rate.
  assert.ok(s.steadyTop.artFramesPerSec<=s.steadyTop.end.activeWindow*s.steadyTop.framesPerSec*1.05+1,'offscreen artwork paints')
@@ -191,5 +202,7 @@ if(strict){
  assert.equal(s.leaveCraft.detachedCards,0,'detached Craft cards retained after leaving Craft')
  // Warm revisits show retained artwork immediately for every fully visible card.
  for(const r of [...s.revisits.map(r=>r.presentImmediate),s.homeToCraftPresent])assert.equal(r.present,r.visible,`revisit shows ${r.present}/${r.visible} visible artworks immediately`)
+ for(const r of [...s.revisits.map(r=>r.presentImmediate),s.homeToCraftPresent])assert.equal(r.shownPresent,r.shown,`revisit shows ${r.shownPresent}/${r.shown} partly visible artworks immediately`)
+ assert.ok(s.revisits.every(r=>r.presentImmediate.shown>0),'a revisit lands with at least one artwork in view')
  console.log('craft lifecycle assertions passed')
 }
