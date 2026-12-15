@@ -73,8 +73,9 @@ and deliberately not a framework:
 | Work (`RetainedEnvironment name="work"`, `WorkActive`) | Latest Work page props, completed document, one document runtime and decoded assets | Intent cancelled, subscriptions disconnected, scheduler stopped, 0×0 canvas, scratch released | 2 min (`WORK_RETENTION_MS`) | Revalidates DOM/viewport/motion/terrain, then a certified safe seat (never cached raw y); completed entrance not replayed |
 | Craft (remounted page) | Bounded pool of suspended artwork runners + their canvases (`lib/genart/retention.mjs`) | Gallery unmounted; no scheduler job, observer or listener remains | 2 min (`CRAFT_ARTWORK_RETENTION_MS`); ≤12 entries; ≤16 MB wide / ≤8 MB ≤480 px | Retained artwork continues; evicted artwork regrows from its seed |
 
-Craft is not a hidden retained page: that would keep 18 cards, videos and a second
+Craft is not a hidden retained page: that would keep 18 studies and a second
 `<SEO>` head mounted, while the pool already supplies continuity at bounded cost.
+Its actor is not retained either: every visit places Ben quietly again.
 `pages/craft/index.tsx` still accepts `active` if a future retained Craft is
 measured and justified. `/dev` and `/archive/*` pass `retainInactive=false`, which
 disposes both slots immediately and releases the Craft pool; review worlds never
@@ -176,8 +177,41 @@ scroll never repaints, remeasures or moves him; scroll only updates
 offscreen/chrome/sky state. Birds use a separate fixed strip allocated only while
 a flock is visible, drawn by the same scheduler. Never size a document actor
 canvas to the viewport or document. See
-[scroll handoff](handoffs/scroll-viewport-policy.md). Craft support
-in the adapter is dormant; the shipped Craft page does not mount this actor.
+[scroll handoff](handoffs/scroll-viewport-policy.md).
+
+## Craft sketchbook
+
+`pages/craft/index.tsx` composes collections from `lib/data.ts`:
+`craftItems` stays the only source of studies, titles, canonical seeds and
+routes; `craftCollections` (typed rows: `feature`, `pair`, `lead`) and
+`composeCraft()` decide presentation and numbering. Studies a collection does
+not place in a row fall into its sheet, so curation cannot drop a study, and a
+collection without studies is not rendered (no placeholders). The reserved
+`world-building`, `motion` and `experiments` ids need approved content first.
+Each study is a `figure[data-craft-study]` with a square `[data-frame]` (the
+artwork keeps its intrinsic composition) and a caption whose title is the one
+link to `/craft/<slug>?seed=<hex>`. The canvas keeps its in-place click reseed;
+`GenArt`'s optional `onSeedChange` keeps caption, link and the study HUD in
+sync. Gallery lifecycle (shared tracker/scheduler, lazy tiers, retention keys
+`craft:<slug>`, `resolutionScale` 0.62) is unchanged.
+
+Ben on Craft is `DocumentWorld variant="craft"` (`quiet` in the adapter):
+- Terrain: only `[data-platform="craft"]` collection hairlines, measured like
+  Work dividers (contact on the line's bottom edge, settled flag, semantic id).
+  Every `[data-craft-study] [data-frame]` is a full exclusion zone even before
+  its lazy canvas mounts; text and media are blockers as on Work.
+- Poses: the approved ledge seat (`ledgeDangle`, `ledgeSit` under reduced
+  motion), native `ledgeSitDown`/`ledgeStandUp`, the shared `SketchCadence`
+  and put-away before standing. No ground seat, drops, hangs, crossings or birds.
+- Policy (`chooseCraft`): instant placement already sketching (the reading pack
+  is preloaded before admission), then long irregular sketching, seated rests
+  and rare short walks along the same hairline. No entrance on any visit.
+- Loop: the adapter's fixed-step scheduler requests frames through
+  `sharedFrameRequests(genArtScheduler())`, so the actor and every artwork share
+  one animation frame. Compact widths (<640 px) and short viewports keep the
+  shipped suppression; the actor shell is lazily loaded.
+- Lifecycle: mount/dispose with the page; `active` is passed explicitly, so a
+  future retained Craft would suspend it like Work.
 
 `scripts/*.test.mjs` contains Node tests, including source/art integrity.
 `scripts/world-browser-session.mjs` owns CDP RPC; `scripts/browser/chrome.mjs` owns

@@ -1,218 +1,207 @@
 import { createContext, useCallback, useContext, useRef, useEffect, useLayoutEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
-import Masonry from 'react-masonry-css'
+import Link from 'next/link'
 import SEO from '../../components/SEO'
-import Box from '../../components/Box'
-import Text from '../../components/Text'
-import { css } from '../../stitches.config'
-import { craftItems } from '../../lib/data'
-import type { GenArtType } from '../../lib/data'
-import { slugify } from '../../lib/utils'
+import { styled } from '../../stitches.config'
+import { composeCraft, seedHex } from '../../lib/data'
+import type { CraftRow, CraftStudy } from '../../lib/data'
 import { createViewportTracker } from '../../lib/genart/viewport.mjs'
 
 const GenArt = dynamic(() => import('../../components/GenArt'), { ssr: false })
+// The actor is placed only after mount and measurement, so its shell (shared
+// with Work) stays out of Craft's first-load bundle.
+const DocumentWorld = dynamic(() => import('../../components/DocumentWorld'), { ssr: false })
 
-// ─── Card styles ─────────────────────────────────────────────────────────────
-const cardCss = css({
+// ─── Layout ─────────────────────────────────────────────────────────────────
+// An editorial page in Work's 720 px column: a quiet introduction, then each
+// collection as a hairline heading, composed rows and a sheet of smaller
+// studies. Artwork keeps its intrinsic square composition; only the layout
+// around it varies. Spacing uses the shared 8 px scale.
+const Page = styled('div', {
   position: 'relative',
-  overflow: 'hidden',
-  borderRadius: 12,
-  border: '1px solid $gray5',
-  background: '$gray2',
-  cursor: 'pointer',
+  pb: '$4',
+})
+
+const Intro = styled('header', {
+  mb: '$9',
+  '& h1': { fontSize: 15, fontWeight: 500, lineHeight: '24px', color: '$gray12', fontFamily: '$body' },
+  '& p': { fontSize: 14, lineHeight: '24px', color: '$gray11', fontFamily: '$body' },
+  '@mobile': { mb: '$7' },
+})
+
+// Mirrors a Work experience row: heading, hairline, annotation. The hairline is
+// the sketchbook's one deliberate support surface (see DocumentWorld).
+const CollectionHeading = styled('div', {
+  display: 'flex',
+  ai: 'baseline',
+  gap: 8,
+  mb: '$4',
+  '& h2': { fontSize: 14, fontWeight: 500, color: '$gray12', fontFamily: '$body', flexShrink: 0 },
+  '[data-count]': { fontSize: 13, color: '$gray9', fontFamily: '$body', whiteSpace: 'nowrap', flexShrink: 0 },
+  '@mobile': { mb: '$3' },
+})
+
+const Hairline = styled('span', {
+  flex: 1,
   display: 'block',
-  marginBottom: 8,
-  '&:hover [data-overlay]': { opacity: 1 },
-  '&:hover video': { filter: 'none' },
-  video: {
-    display: 'block',
-    width: '100%',
-    aspectRatio: '1 / 1',
-    objectFit: 'cover',
+  borderBottom: '1px solid $gray5',
+  mb: 3,
+})
+
+const Rows = styled('div', {
+  display: 'flex',
+  fd: 'column',
+  gap: '$11',
+  '@mobile': { gap: '$7' },
+})
+
+const Row = styled('div', {
+  display: 'grid',
+  columnGap: '$3',
+  variants: {
+    kind: {
+      feature: { gridTemplateColumns: '1fr' },
+      pair: { gridTemplateColumns: '1fr 1fr', '@mobile': { columnGap: '$2' } },
+      // The smaller study shares the larger one's lower edge (left lead) or its
+      // top edge (right lead), so the two asymmetric rows answer each other.
+      // The large square is exactly twice the small one, so a top margin of
+      // the small column's own width (100%) aligns the two frames' bottoms
+      // regardless of caption height.
+      leadLeft: {
+        gridTemplateColumns: '2fr 1fr', ai: 'start', '> :last-child': { mt: '100%' },
+        '@mobile': { gridTemplateColumns: '1fr 1fr', columnGap: '$2', rowGap: '$3', '> :first-child': { gridColumn: '1 / -1' }, '> :last-child': { gridColumn: 2, mt: 0 } },
+      },
+      leadRight: {
+        gridTemplateColumns: '1fr 2fr', ai: 'start',
+        '@mobile': { gridTemplateColumns: '1fr 1fr', columnGap: '$2', rowGap: '$3', '> :first-child': { gridColumn: 1 }, '> :last-child': { gridColumn: '1 / -1' } },
+      },
+    },
   },
 })
 
-const overlayGradient = css({
-  position: 'absolute',
-  inset: 0,
-  background: 'linear-gradient(to top, hsla(0 0% 0% / 90%), 50%, hsla(0 0% 0% / 0))',
-  opacity: 0,
-  transition: 'opacity 200ms ease',
-  zIndex: 1,
+const Sheet = styled('div', {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, 1fr)',
+  columnGap: '$3',
+  rowGap: '$5',
+  mt: '$11',
+  // Phones: a staggered single column at two-thirds width. Simulation cost
+  // does not shrink with a study's size, so a denser two-column sheet kept
+  // 5–7 studies animating at once (measured); this keeps about three in view.
+  '@mobile': { gridTemplateColumns: '1fr', rowGap: '$5', mt: '$7', '> *': { width: '66%' }, '> :nth-child(even)': { justifySelf: 'end' } },
 })
 
-// One shared pair of IntersectionObservers for every card (visible / near tiers)
-// and the route's activity. See lib/genart/viewport.mjs.
+const Figure = styled('figure', {
+  margin: 0,
+  minWidth: 0,
+  '[data-frame]': {
+    position: 'relative',
+    aspectRatio: '1 / 1',
+    width: '100%',
+    overflow: 'hidden',
+    borderRadius: 2,
+    background: '$gray2',
+  },
+})
+
+// Persistent annotations below each study: number / title (the link to the
+// full study) and its seed. One line beside larger studies; the seed sits
+// beneath the title on smaller ones (and on phones, below full width).
+const Caption = styled('figcaption', {
+  display: 'flex',
+  jc: 'space-between',
+  ai: 'baseline',
+  gap: '2px 12px',
+  mt: 10,
+  variants: {
+    size: {
+      large: { '@mobile': { fd: 'column', ai: 'flex-start' } },
+      small: { fd: 'column', ai: 'flex-start' },
+    },
+  },
+  fontFamily: '$body',
+  lineHeight: '20px',
+  '& a': {
+    display: 'inline-flex',
+    ai: 'baseline',
+    gap: 6,
+    minWidth: 0,
+    maxWidth: '100%',
+    color: '$gray11',
+    fontSize: 13,
+    textDecoration: 'none',
+    transition: 'color 150ms ease',
+    borderRadius: 2,
+    '&:hover, &:focus-visible': { color: '$gray12' },
+    '&:hover [data-open], &:focus-visible [data-open]': { color: '$gray11', transform: 'translateX(2px)' },
+    '&:focus-visible': { outline: '1px solid $gray9', outlineOffset: 3 },
+  },
+  '[data-number]': { fontFamily: '$mono', fontSize: 11, color: '$gray9', letterSpacing: '0.02em' },
+  '[data-slash]': { color: '$gray7' },
+  '[data-title]': { truncate: true },
+  '[data-open]': { color: '$gray8', fontSize: 12, transition: 'color 150ms ease, transform 150ms ease' },
+  '[data-seed]': { fontFamily: '$mono', fontSize: 11, color: '$gray9', letterSpacing: '0.02em', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' },
+})
+
+// One shared pair of IntersectionObservers for every study (visible / near
+// tiers) and the route's activity. See lib/genart/viewport.mjs.
 type Tracker = ReturnType<typeof createViewportTracker>
 const GalleryContext = createContext<{ getTracker: (() => Tracker) | null; active: boolean }>({ getTracker: null, active: true })
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-interface CardProps {
-  title: string
-  src?: string
-  genArt?: { type: GenArtType; seed: number }
-  id: string
-  href?: string
-}
-
-function compactLabel(title: string, genArt?: CardProps['genArt']) {
-  if (genArt) {
-    const seed = genArt.seed.toString(16).padStart(6, '0')
-    const prefix = {
-      'flow-field': 'Flow',
-      'charge-field': 'Charge',
-      'curl-flow': 'Curl',
-      'reaction-diffusion': 'Reaction',
-      'truchet': 'Truchet',
-      'strange-attractor': 'Attractor',
-    } satisfies Record<GenArtType, string>
-
-    return `${prefix[genArt.type]} ${seed}`
-  }
-
-  return title
-}
-
-function scatterItems<T extends { genArt?: { type: GenArtType; seed?: number } }>(items: T[]) {
-  const groups = new Map<GenArtType | 'other', T[]>()
-
-  for (const item of items) {
-    const key = item.genArt?.type ?? 'other'
-    const bucket = groups.get(key) ?? []
-    bucket.push(item)
-    groups.set(key, bucket)
-  }
-
-  // Deterministic shuffle so the grid feels mixed without changing on every render.
-  const hash = (value: string) => {
-    let h = 2166136261
-    for (let i = 0; i < value.length; i++) {
-      h ^= value.charCodeAt(i)
-      h = Math.imul(h, 16777619)
-    }
-    return h >>> 0
-  }
-
-  const orderedGroups = Array.from(groups.entries())
-    .sort((a, b) => b[1].length - a[1].length)
-    .map(([key, bucket]) =>
-      [...bucket].sort((a, b) => {
-        const aKey = `${key}:${a.genArt?.seed ?? 0}:${'id' in a ? String(a.id) : ''}`
-        const bKey = `${key}:${b.genArt?.seed ?? 0}:${'id' in b ? String(b.id) : ''}`
-        return hash(aKey) - hash(bKey)
-      }),
-    )
-
-  const scattered: T[] = []
-  let lastType: GenArtType | 'other' | null = null
-
-  while (orderedGroups.some((bucket) => bucket.length > 0)) {
-    const nextBucket = [...orderedGroups]
-      .filter((bucket) => bucket.length > 0)
-      .sort((a, b) => b.length - a.length)
-      .find((bucket) => (bucket[0]?.genArt?.type ?? 'other') !== lastType)
-      ?? [...orderedGroups]
-        .filter((bucket) => bucket.length > 0)
-        .sort((a, b) => b.length - a.length)[0]
-
-    const next = nextBucket?.shift()
-    if (next) {
-      scattered.push(next)
-      lastType = next.genArt?.type ?? 'other'
-    }
-  }
-
-  return scattered
-}
-
-function CraftCard({ title, src, genArt, id, href }: CardProps) {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const itemRef  = useRef<HTMLAnchorElement>(null)
+function Study({ study, size }: { study: CraftStudy; size: 'feature' | 'large' | 'small' }) {
+  const ref = useRef<HTMLElement>(null)
   const { getTracker, active } = useContext(GalleryContext)
   const [tier, setTier] = useState({ visible: false, near: false })
-  const inView = tier.visible
+  const genArt = study.item.genArt!
+  // The canvas still reseeds in place on click; the caption and link follow it.
+  const [seed, setSeed] = useState(genArt.seed)
 
   // Layout effect: the initial tier is known before the first paint.
   useClientLayoutEffect(() => {
-    const el = itemRef.current
+    const el = ref.current
     if (!el || !getTracker) return
     return getTracker().observe(el, setTier)
   }, [getTracker])
 
-  // An inactive gallery stops any playing video.
-  useEffect(() => {
-    if (!active) videoRef.current?.pause()
-  }, [active])
-
-  const isGenArt  = !!genArt
-  const isExternal = href?.startsWith('https')
-  const target     = href !== undefined ? href : `/craft/${id}${isGenArt ? `?seed=${genArt!.seed.toString(16).padStart(6, '0')}` : ''}`
-  const label      = compactLabel(title, genArt)
-
+  const hex = seedHex(seed)
+  const href = `/craft/${study.slug}?seed=${hex}`
+  const title = study.item.title.toLowerCase()
   return (
-    <a
-      ref={itemRef}
-      href={target || undefined}
-      className={cardCss()}
-      target={isExternal ? '_blank' : undefined}
-      rel={isExternal ? 'noopener noreferrer' : undefined}
-      onPointerEnter={() => !isGenArt && videoRef.current?.play()}
-      onPointerLeave={() => {
-        if (!isGenArt && videoRef.current) {
-          videoRef.current.pause()
-          videoRef.current.currentTime = 0
-        }
-      }}
-    >
-      {isGenArt ? (
-        // Gen art canvas — animates only in view, prepares near the viewport,
-        // and retains bounded suspended state across scrolling and revisits.
-        <div style={{ aspectRatio: '1 / 1', width: '100%' }} onClick={e => e.preventDefault()}>
-          <GenArt
-            type={genArt!.type}
-            seed={genArt!.seed}
-            paused={!inView}
-            prepare={tier.near}
-            lazy
-            active={active}
-            retainKey={`craft:${id}`}
-            resolutionScale={0.62}
-            style={{ width: '100%', height: '100%' }}
-          />
-        </div>
-      ) : (
-        <video ref={videoRef} playsInline loop muted src={active && inView && src ? src : undefined} style={{ filter: 'none' }} />
-      )}
-      <div className={overlayGradient()} data-overlay="" />
-      <Box
-        data-overlay=""
-        css={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          p: '12px 16px',
-          zIndex: 2,
-          opacity: 0,
-          transition: 'opacity 200ms ease',
-          pointerEvents: 'none',
-        }}
-      >
-        <Text
-          size="10"
-          weight="500"
-          css={{
-            color: 'rgba(255,255,255,0.9)',
-            d: 'block',
-            letterSpacing: '0.02em',
-            textTransform: 'lowercase',
-          }}
-        >
-          {label}
-        </Text>
-      </Box>
-    </a>
+    <Figure ref={ref} data-craft-study={study.slug} data-href={href}>
+      <div data-frame="">
+        <GenArt
+          type={genArt.type}
+          seed={genArt.seed}
+          paused={!tier.visible}
+          prepare={tier.near}
+          lazy
+          active={active}
+          retainKey={`craft:${study.slug}`}
+          resolutionScale={0.62}
+          onSeedChange={setSeed}
+          style={{ width: '100%', height: '100%' }}
+        />
+      </div>
+      <Caption size={size === 'feature' ? undefined : size}>
+        {/* No viewport prefetch for 18 links; hover/focus intent still prefetches. */}
+        <Link href={href} prefetch={false} aria-label={`Open ${study.item.title}, seed ${hex}`}>
+          <span data-number="">{study.number}</span>
+          <span data-slash="" aria-hidden="true">/</span>
+          <span data-title="">{title}</span>
+          <span data-open="" aria-hidden="true">→</span>
+        </Link>
+        <span data-seed="" aria-hidden="true">seed {hex}</span>
+      </Caption>
+    </Figure>
   )
+}
+
+function ComposedRow({ row, studies }: { row: CraftRow; studies: CraftStudy[] }) {
+  const kind = row.kind === 'lead' ? (row.side === 'left' ? 'leadLeft' : 'leadRight') : row.kind
+  const size = (i: number) => row.kind === 'feature' ? 'feature' as const
+    : row.kind === 'lead' && i !== (row.side === 'left' ? 0 : 1) ? 'small' as const : 'large' as const
+  return <Row kind={kind}>{studies.map((s, i) => <Study key={s.slug} study={s} size={size(i)} />)}</Row>
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -223,39 +212,44 @@ function CraftCard({ title, src, genArt, id, href }: CardProps) {
 // suspended artwork is handed to the bounded retention pool. Re-activating
 // revalidates dimensions, keeps existing frames and resumes visible artwork.
 // Remounting (the current _app behaviour) restores retained artwork by key.
-const items = scatterItems(craftItems)
+const collections = composeCraft()
 
 export interface CraftPageProps { active?: boolean }
 
 export default function Craft({ active = true }: CraftPageProps) {
   const trackerRef = useRef<Tracker | null>(null)
+  const pageRef = useRef<HTMLDivElement>(null)
   const getTracker = useCallback(() => (trackerRef.current ??= createViewportTracker()), [])
+  // The page has no reveal: the measured hairline is settled once mounted.
+  const [settled, setSettled] = useState(false)
 
   useClientLayoutEffect(() => { getTracker().setEnabled(active) }, [getTracker, active])
   useEffect(() => () => { trackerRef.current?.disconnect(); trackerRef.current = null }, [])
+  useEffect(() => { setSettled(true) }, [])
 
   return (
     <GalleryContext.Provider value={{ getTracker, active }}>
-      <SEO title="Craft" description="Interactive components, shaders, and generative art." />
-      <Masonry
-        breakpointCols={{ default: 3, 960: 2, 480: 1 }}
-        className="grid"
-        columnClassName="column"
-      >
-        {items.map((item) => {
-          const id = slugify(item.title)
-          return (
-            <CraftCard
-              key={item.title}
-              title={item.title}
-              src={item.src}
-              genArt={item.genArt as CardProps['genArt']}
-              id={id}
-              href={item.href}
-            />
-          )
-        })}
-      </Masonry>
+      <SEO title="Craft" description="Experiments in code, motion and form." />
+      <Page ref={pageRef} data-craft-gallery="">
+        <Intro>
+          <h1>Craft</h1>
+          <p>Experiments in code, motion and form.</p>
+        </Intro>
+        {collections.map(({ collection, rows, sheet, count }) => (
+          <section key={collection.id} aria-labelledby={`craft-${collection.id}`} data-collection={collection.id}>
+            <CollectionHeading>
+              <h2 id={`craft-${collection.id}`}>{collection.title}</h2>
+              <Hairline data-platform="craft" data-world-support-id={`craft-${collection.id}`} data-world-settled={settled ? 'true' : 'false'} aria-hidden="true" />
+              <span data-count="">{count} studies</span>
+            </CollectionHeading>
+            <Rows>
+              {rows.map(({ row, studies }) => <ComposedRow key={studies[0].slug} row={row} studies={studies} />)}
+            </Rows>
+            {sheet.length > 0 && <Sheet>{sheet.map((s) => <Study key={s.slug} study={s} size="small" />)}</Sheet>}
+          </section>
+        ))}
+        <DocumentWorld containerRef={pageRef} ready={settled} variant="craft" active={active} />
+      </Page>
     </GalleryContext.Provider>
   )
 }

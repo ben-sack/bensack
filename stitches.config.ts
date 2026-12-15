@@ -277,18 +277,6 @@ export const globalStyles = globalCss({
     fontFamily: 'var(--fonts-body)',
     border: 0,
   },
-  '.grid': {
-    '--gap': '8px',
-    display: 'flex',
-    marginLeft: 'calc(var(--gap) * -1)',
-    width: 'auto',
-    paddingRight: '8px',
-    paddingLeft: '4px',
-  },
-  '.column': {
-    paddingLeft: 'var(--gap)',
-    backgroundClip: 'padding-box',
-  },
   '.cursor-resizing-ew *': { cursor: 'ew-resize' },
   '.cursor-resizing-ew * *': { userSelect: 'none' },
   '.cursor-none *': { cursor: 'none' },

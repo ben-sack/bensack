@@ -11,6 +11,9 @@ export const browserSuites = Object.freeze({
     ['feature-isolation-browser.mjs',[]],
     // Hard Craft budgets: zero hidden/inactive/offscreen callbacks, lazy init, bounded revisits.
     ['craft-lifecycle-browser.mjs',['ci','--assert'],300000],
+    // Craft sketchbook: study links/keyboard, seed URL contract, export, history,
+    // responsive layout and the actor's measured hairline contact/suppression.
+    ['craft-sketchbook-browser.mjs',[]],
   ],
   production: [
     ['world-dock-production-browser.mjs',[]],

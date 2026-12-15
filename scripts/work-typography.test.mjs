@@ -154,8 +154,9 @@ test('runtime keeps one owner/scheduler; relaxed routes and diagnostics stay out
   assert.match(s, /const skyVisible=\(\)=>!quiet&&!typographic\(\)/, 'no birds on typography terrain')
   // Scale only changes while unplaced, never during an animation.
   assert.match(s, /if\(!placed\)applyTerrain\(choice\.terrain\)/)
-  // Reading/sketching reuse the shared cadence controllers, typography only.
-  assert.match(s, /cadence=typographic\(\)\?\{kind:name,controller:new CADENCES\[name\]\(\)\}:null/)
+  // Reading/sketching reuse the shared cadence controllers on typography terrain
+  // and on Craft (quiet); Work's divider world keeps its looping clips.
+  assert.match(s, /cadence=typographic\(\)\|\|quiet\?\{kind:name,controller:new CADENCES\[name\]\(\)\}:null/)
 })
 
 test('compact safe intervals: lower titles can seat but not stand at the proposed scale', () => {

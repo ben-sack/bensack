@@ -189,7 +189,9 @@ try {
   await command('Page.navigate',{url:base+'/play'});await waitFor(`!!document.querySelector('canvas[aria-label="ASCII arcade game"]')`)
   await command('Page.navigate',{url:base+'/craft'});await waitFor(`location.pathname==='/craft'&&document.readyState==='complete'`)
   assert.equal(await evaluate(`!!document.querySelector('canvas[data-phase]')`),false)
-  assert.equal(await evaluate(`!!document.querySelector('[data-document-world]')`),false,'Craft integration remains deferred')
+  // Craft mounts only its own quiet sketchbook actor (no Work actor or sky strip).
+  await waitFor(`document.querySelectorAll('[data-document-world="craft"]').length===1`)
+  assert.equal(await evaluate(`document.querySelectorAll('[data-document-world]').length`),1,'Craft mounts exactly one document actor, its own')
   await lightOnly('Craft')
   await evaluate(`localStorage.removeItem('theme')`)
   await command('Page.reload');await waitFor(`document.readyState==='complete'&&document.documentElement.style.colorScheme==='light'`)

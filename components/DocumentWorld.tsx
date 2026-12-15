@@ -20,17 +20,20 @@ export function settledSurface(element: HTMLElement | null, settled = true) {
 type Runtime = { setTheme: (dark: boolean) => void; suspend: () => void; resume: () => void; dispose: () => void }
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-export default function DocumentWorld({ containerRef, ready, variant = 'work' }: {
+export default function DocumentWorld({ containerRef, ready, variant = 'work', active: activeProp }: {
   containerRef: React.RefObject<HTMLDivElement>
   ready: boolean
   variant?: 'work' | 'craft'
+  /** Route activity for hosts outside Work's retained boundary (Craft). */
+  active?: boolean
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const sky = useRef<HTMLCanvasElement>(null)
   const runtime = useRef<Runtime | null>(null)
   const siteTheme = useSiteTheme()
   const dark = useRef(siteTheme === 'dark')
-  const active = useContext(WorkActive)
+  const workActive = useContext(WorkActive)
+  const active = activeProp ?? workActive
   const activeRef = useRef(active)
   activeRef.current = active
   useClientLayoutEffect(() => {
@@ -47,9 +50,13 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work' }:
   useEffect(() => {
     if (!ready) return
     let cancelled = false
-    import('../lib/world/document-world.mjs').then(({ createDocumentWorld }) => {
+    // Craft's actor shares the gallery's single frame scheduler rather than
+    // adding a second animation loop to the page.
+    const craft = variant === 'craft'
+    Promise.all([import('../lib/world/document-world.mjs'), craft ? import('../lib/genart/scheduler.mjs') : null]).then(([{ createDocumentWorld }, shared]) => {
       if (!cancelled && canvas.current && containerRef.current) {
-        runtime.current = createDocumentWorld({ canvas: canvas.current, sky: sky.current, container: containerRef.current, dark: dark.current, quiet: variant === 'craft',
+        runtime.current = createDocumentWorld({ canvas: canvas.current, sky: sky.current, container: containerRef.current, dark: dark.current, quiet: craft,
+          frames: shared ? shared.sharedFrameRequests(shared.genArtScheduler()) : null,
           active: activeRef.current,
           entranceConsumed: variant === 'work' && workSession.entranceConsumed,
           onEntranceConsumed: () => { if (variant === 'work') workSession.entranceConsumed = true },

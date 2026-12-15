@@ -114,9 +114,11 @@ test('craft page exposes the route activity contract and opts into retention',()
  const src=readFileSync(new URL('../pages/craft/index.tsx',import.meta.url),'utf8')
  assert.match(src,/export default function Craft\(\{ active = true \}/)
  assert.match(src,/getTracker\(\)\.setEnabled\(active\)/)
- assert.match(src,/retainKey=\{`craft:\$\{id\}`\}/)
+ // Same retention key values as the masonry gallery (craft:<slug>).
+ assert.match(src,/retainKey=\{`craft:\$\{study\.slug\}`\}/)
  assert.match(src,/resolutionScale=\{0\.62\}/,'gallery resolution policy unchanged')
- assert.match(src,/breakpointCols=\{\{ default: 3, 960: 2, 480: 1 \}\}/,'masonry breakpoints unchanged')
+ assert.match(src,/lazy\n/,'gallery artwork stays lazily initialized')
+ assert.doesNotMatch(src,/react-masonry-css/,'editorial layout replaced the masonry')
 })
 
 

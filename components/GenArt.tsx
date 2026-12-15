@@ -971,10 +971,11 @@ function createArtworkController(wrap: HTMLDivElement, host: HTMLDivElement, ini
 
   observe(props.active)
   sync()
-  // A parent may re-flow synchronously right after this mount (react-masonry-css
-  // re-columns in componentDidMount without re-rendering kept cards). One
-  // microtask retry sees the final layout before paint, so a retained artwork
-  // whose size only matches after the re-flow is still shown immediately.
+  // A parent may re-flow synchronously right after this mount (the former
+  // react-masonry-css gallery re-columned in componentDidMount; the editorial
+  // grid does not, but any host layout may). One microtask retry sees the final
+  // layout before paint, so a retained artwork whose size only matches after
+  // the re-flow is still shown immediately.
   if (!handle && props.retainKey) queueMicrotask(() => { if (!handle && !destroyed) sync() })
 
   return {
@@ -1016,6 +1017,8 @@ export interface GenArtProps {
   /** Opt in to bounded cross-mount retention of the canonical artwork (Craft gallery). */
   retainKey?: string
   resolutionScale?: number
+  /** Reports the displayed seed after a click reseeds the artwork in place. */
+  onSeedChange?: (seed: number) => void
   style?:     React.CSSProperties
   className?: string
 }
@@ -1029,6 +1032,7 @@ export default function GenArt({
   active = true,
   retainKey,
   resolutionScale = 1,
+  onSeedChange,
   style,
   className,
 }: GenArtProps) {
@@ -1059,7 +1063,13 @@ export default function GenArt({
     ctrlRef.current?.update(propsRef.current)
   })
 
-  const reseed = useCallback(() => setSeed(Math.floor(Math.random() * 0xFFFFFF)), [])
+  const onSeedRef = useRef(onSeedChange)
+  onSeedRef.current = onSeedChange
+  const reseed = useCallback(() => {
+    const next = Math.floor(Math.random() * 0xFFFFFF)
+    setSeed(next)
+    onSeedRef.current?.(next)
+  }, [])
 
   return (
     <div

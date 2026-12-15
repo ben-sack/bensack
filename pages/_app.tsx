@@ -57,7 +57,8 @@ export default function App({ Component, pageProps }: AppProps) {
     ...(route === '/play' ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden' } : {}),
     ...(route === '/work'   ? { maxWidth: 720 } : {}),
     ...(route === '/genart' ? { maxWidth: 900, py: '40px' } : {}),
-    ...(route === '/craft' ? { maxWidth: 720, padding: '8px 0px 4px 4px' } : {}),
+    // Craft shares Work's reading column and vertical rhythm.
+    ...(route === '/craft' ? { maxWidth: 720 } : {}),
     ...(route === '/craft/[slug]' ? { padding: 0, maxWidth: 'none', minHeight: '100dvh' } : {}),
     ...(route === '/photos' ? { padding: 8, maxWidth: 'none' } : {}),
   }
