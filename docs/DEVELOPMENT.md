@@ -58,7 +58,7 @@ or rebuild afterwards.
 
 | Suite (`--suite=`) | Server | Contents / when |
 |---|---|---|
-| `smoke` (default, CI) | production | Home, startup readiness/failure races, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop), Craft sketchbook (links/keyboard, seed URLs, export, history, responsive layout, actor contact/suppression). CI/PR default; reuse passing results for unchanged approved code |
+| `smoke` (default, CI) | production | Home, startup readiness/failure races, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop), Craft sketchbook (links/keyboard, seed URLs, export, history, responsive layout, actor contact/suppression), creative studio (Craft contents/shelves, lazy playground directory, exhibit deep links/returns, sandbox persistence and route isolation, motion playback and pack admission, ASCII/arcade cleanup, reduced motion, 320/390 px). CI/PR default; reuse passing results for unchanged approved code |
 | `production` | production | Dock/preview production, Craft lifecycle (mobile), retention matrix (widths/DPR/resize/reduced motion/history), combined route lifecycle (30 cycles), scroll policy. Select affected checks for lifecycle, route, scroll or Craft changes; full suite only for an identified broad risk or explicit request |
 | `development` | `next dev` | Reliability, hover, dock replay, customization, responsive, behavior, coastal birds, dev isolation, late-pack suspension, Work entrance/typography. Select affected subsystems; not an automatic deployment step |
 | `extended` | production | 50-cycle Home/Work retention, real 10-minute expiry, combined soak with real 125 s idle expiry (~30–40 min). Use when changed retention/memory behavior or unresolved growth warrants a soak, or when explicitly requested |
@@ -142,6 +142,9 @@ node scripts/world-sketch-cadence-browser.mjs http://127.0.0.1:3000 --realtime=3
 node scripts/craft-lifecycle-browser.mjs http://127.0.0.1:3000 label --assert [--mobile]
 node scripts/craft-equivalence-browser.mjs http://127.0.0.1:3000 label [--mobile]   # deterministic artwork hashes
 node scripts/craft-sketchbook-browser.mjs http://127.0.0.1:3000 [--captures]       # Craft layout, study view, actor
+node scripts/creative-studio-browser.mjs http://127.0.0.1:3000 [--captures]        # Craft shelves, playground and exhibits
+# Regenerate the exhibit previews from the real engines (review before committing):
+node scripts/capture-craft-previews.mjs http://127.0.0.1:3000
 node scripts/performance-lifecycle-browser.mjs http://127.0.0.1:3000 label [--baseline] [--mobile] [--idle]
 node scripts/runtime-cold-browser.mjs <baseline-url> <candidate-url>               # alternating cold Home controls
 # Repeated startup profiles + page-level metrics + timestamped Chromium frames:
@@ -168,7 +171,11 @@ The unified animation workspace is at `/dev` in development, without URL flags;
 **Work entrance · dev** panel to replay, skip, pause, step or compare the
 divider climb on the real Work page. In a phone-sized window it also reviews the compact
 typography terrain: forced terrain, scale, perch, contact tuning, poses, route candidates
-and a diagnostics overlay. Review UI/internal APIs are absent in production. Run the relevant focused scripts
+and a diagnostics overlay. `/craft` has a collapsed **Craft entrance · dev** panel
+(desktop widths) to compare the approved seated placement with the unapproved
+arrival candidates A (*arriving at the studio*) and B (*drawn into existence*):
+replay (bypassing the proposed once-per-session claim), pause, step, 1/½/¼ speed,
+inspection and claim reset. The choice persists for the tab. Review UI/internal APIs are absent in production. Run the relevant focused scripts
 when a subsystem changes; smoke checks alone do not validate every action, edited
 layout, audible transition or physical device. Preserve the expected checks rather
 than weakening them for new tooling. Integrity inventories and frozen vendor hashes

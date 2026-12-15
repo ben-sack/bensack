@@ -208,9 +208,11 @@ export const craftCollections: CraftCollection[] = [
       'strange-attractor-vii', 'curl-flow-ii', 'strange-attractor-iv',
     ],
   },
-  // 'world-building', 'motion' and 'experiments' are reserved identifiers.
-  // Publishing Graphite scenery or motion studies needs editorial/artwork
-  // approval first (see docs/PROJECT_STATE.md); they are intentionally absent.
+  // 'world-building', 'motion' and 'experiments' are not study collections:
+  // interactive work is presented as exhibit shelves (lib/exhibits.ts), so
+  // study numbering, seeds and routes never change when exhibits are added.
+  // Seeded or static studies in those mediums would be added here, with
+  // approved artwork, and numbered after the existing 18.
 ]
 
 export interface CraftStudy {

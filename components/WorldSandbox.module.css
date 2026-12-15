@@ -1,0 +1,15 @@
+/* Sandbox panel: Home's intro position and control rhythm, with exhibit copy. */
+.panel { pointer-events: none; }
+.back { font: 12px/24px var(--fonts-body); margin-bottom: 12px; pointer-events: auto; }
+.back a { color: var(--colors-gray10); text-decoration: none; border-radius: 2px; transition: color 150ms ease; }
+.back a:hover, .back a:focus-visible { color: var(--colors-gray12); }
+.back a:focus-visible { outline: 1px solid var(--colors-gray9); outline-offset: 3px; }
+.title { margin: 0; font: 400 25px/35px var(--fonts-body); letter-spacing: -.5px; color: var(--colors-gray12); }
+.lede { margin: 6px 0 0; max-width: 420px; font: 13px/20px var(--fonts-body); color: var(--colors-gray10); pointer-events: auto; }
+.controls { margin-top: 14px; }
+.hint { margin: 2px 0 0 40px; max-width: 300px; line-height: 1.5; color: var(--colors-gray9); }
+@media (max-width: 639px) {
+  .back a { display: inline-block; padding: 10px 0; margin: -10px 0; }
+  .title { font-size: 18px; line-height: 27px; }
+  .lede { font-size: 12px; line-height: 18px; }
+}

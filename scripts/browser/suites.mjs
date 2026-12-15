@@ -14,6 +14,9 @@ export const browserSuites = Object.freeze({
     // Craft sketchbook: study links/keyboard, seed URL contract, export, history,
     // responsive layout and the actor's measured hairline contact/suppression.
     ['craft-sketchbook-browser.mjs',[]],
+    // Creative studio & playground: Craft discovery, lazy directory, deep links,
+    // sandbox persistence/route isolation, motion playback, reduced motion, compact widths.
+    ['creative-studio-browser.mjs',[],300000],
   ],
   production: [
     ['world-dock-production-browser.mjs',[]],

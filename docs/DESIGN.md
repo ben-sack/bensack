@@ -112,6 +112,19 @@ collection hairline with the approved ledge seat and sketching cadence, at
 Work's scale, desktop only. Rationale, measurements and follow-ups are in the
 [handoff](handoffs/craft-living-sketchbook.md).
 
+## Approved Craft arrival
+
+On 2026-12-15 the user chose Candidate A, *arriving at the studio*, for Craft.
+On the first Craft visit in a tab session Ben pulls up from behind the
+collection hairline at its far end (the approved Work climb, clipped at the
+line's real bottom edge), walks a few steps along the line to his usual place,
+sits through the native `ledgeSitDown → ledgeDangle` and takes out his
+sketchbook; the approved sketching cadence follows. Revisits, reduced motion,
+compact widths and unsafe geometry keep the instant seat. No new art. The
+alternative *drawn into existence* reveal was not chosen and stays a
+development review option only. Roll back with `CRAFT_ENTRANCE_PRODUCTION=false`.
+See the [handoff](handoffs/creative-studio-playground.md#craft-entrance).
+
 ## Craft reduced-motion follow-up
 
 Craft currently animates under reduced motion. The separate

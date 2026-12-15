@@ -9,6 +9,18 @@ import { WorkActive, workSession } from '../lib/work-lifecycle'
 const WorkEntranceControls = process.env.NODE_ENV !== 'production'
   ? dynamic(() => import('./WorkEntranceControls'), { ssr: false })
   : null
+// Development-only review of the Craft entrance candidates.
+const CraftEntranceControls = process.env.NODE_ENV !== 'production'
+  ? dynamic(() => import('./CraftEntranceControls'), { ssr: false })
+  : null
+// The candidate chosen in that panel (development only). Undefined means the
+// shipped entrance, which the runtime resolves (lib/world/craft-entrance.mjs).
+function reviewedCraftEntrance() {
+  if (process.env.NODE_ENV === 'production') return undefined
+  // Same key as CRAFT_REVIEW_KEY in lib/world/craft-entrance.mjs (kept literal so
+  // first-load bundles never include the review panel's modules).
+  try { return window.sessionStorage.getItem('sack.dev.craft-entrance') || undefined } catch { return undefined }
+}
 
 // Completion signals supplement Framer's existing entrance; they never drive it.
 export function settledSurface(element: HTMLElement | null, settled = true) {
@@ -62,7 +74,8 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work', a
           onEntranceConsumed: () => { if (variant === 'work') workSession.entranceConsumed = true },
           entrance: variant === 'work' && workEntranceEnabled() ? 'climb' : 'instant',
           // Responsive typography terrain is review-gated; production keeps the shipped policy.
-          typography: variant === 'work' && workTypographyEnabled() })
+          typography: variant === 'work' && workTypographyEnabled(),
+          ...(craft ? { craftEntrance: reviewedCraftEntrance() } : {}) })
       }
     })
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null }
@@ -77,5 +90,6 @@ export default function DocumentWorld({ containerRef, ready, variant = 'work', a
     {variant === 'work' && <canvas ref={sky} aria-hidden="true" data-document-world="work-sky" width={0} height={0}
       style={{ position: 'fixed', left: 0, top: 0, pointerEvents: 'none', zIndex: 3 }} />}
     {active && WorkEntranceControls && variant === 'work' && <WorkEntranceControls canvas={canvas} />}
+    {active && CraftEntranceControls && variant === 'craft' && <CraftEntranceControls canvas={canvas} />}
   </>
 }

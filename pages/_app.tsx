@@ -10,7 +10,7 @@ import Box from '../components/Box'
 import Dock from '../components/Dock'
 import RetainedEnvironment from '../components/RetainedEnvironment'
 import { useRouteRetention } from '../lib/useRouteRetention'
-import { HOME_RETENTION_MS, WORK_RETENTION_MS } from '../lib/route-retention.mjs'
+import { HOME_RETENTION_MS, WORK_RETENTION_MS, isolatesEnvironments } from '../lib/route-retention.mjs'
 import { WorkActive } from '../lib/work-lifecycle'
 
 const ColorWash   = dynamic(() => import('../components/ColorWash'),   { ssr: false })
@@ -27,8 +27,9 @@ export default function App({ Component, pageProps }: AppProps) {
   // Home is created lazily on its first visit, then retained (suspended) while
   // other routes are active, until bounded eviction releases it.
   const showHome = route === HOME_ROUTE
-  // Review/archive worlds must not coexist with hidden production environments.
-  const retainInactive = route !== '/dev' && !route.startsWith('/archive/')
+  // Review/archive worlds and playground engines must not coexist with hidden
+  // production environments (see ISOLATED_ROUTES).
+  const retainInactive = !isolatesEnvironments(route)
   // The same isolation releases suspended Craft artwork (Craft itself is never a
   // hidden retained page; only its bounded artwork pool outlives the gallery).
   useEffect(() => {
@@ -53,12 +54,14 @@ export default function App({ Component, pageProps }: AppProps) {
     py: '120px',
     margin: '0 auto',
     '@mobile': { pt: '40px' },
-    ...(['/', '/dev', '/archive/ascii'].includes(route) ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden', '@mobile': { padding: 0 } } : {}),
+    ...(['/', '/dev', '/archive/ascii', '/craft/playground/world', '/craft/playground/ascii'].includes(route) ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden', '@mobile': { padding: 0 } } : {}),
     ...(route === '/play' ? { padding: 0, maxWidth: 'none', minHeight: '100dvh', overflow: 'hidden' } : {}),
     ...(route === '/work'   ? { maxWidth: 720 } : {}),
     ...(route === '/genart' ? { maxWidth: 900, py: '40px' } : {}),
     // Craft shares Work's reading column and vertical rhythm.
     ...(route === '/craft' ? { maxWidth: 720 } : {}),
+    // The playground directory and its document-style exhibits keep the column.
+    ...(['/craft/playground', '/craft/playground/motion', '/craft/playground/generative'].includes(route) ? { maxWidth: 720 } : {}),
     ...(route === '/craft/[slug]' ? { padding: 0, maxWidth: 'none', minHeight: '100dvh' } : {}),
     ...(route === '/photos' ? { padding: 8, maxWidth: 'none' } : {}),
   }
