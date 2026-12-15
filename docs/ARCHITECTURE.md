@@ -21,6 +21,34 @@ route. `/dev` is not contained.
 Do not fork the world for Home and preview. `lib/useWorldAmbience.ts` connects the
 existing sound preference/user gesture boundary to `lib/world/ambience.mjs`.
 
+### Home startup
+
+The Home shell server-renders its scene trigger and a fixed-footprint clock
+fallback. A client layout effect fills the Los Angeles clock before hydration's
+next paint; the existing single interval is removed while Home is inactive.
+The picker can expand immediately after hydration. Scene actions stay disabled,
+with no selected-state claim, until the runtime resolves saved preferences and
+reports readiness. There is no second scene queue or storage writer.
+
+`WorldHome` discovers the runtime chunk when its own client module is admitted,
+not from the global application shell. Runtime construction still waits for an
+active Home with real layout. Welcome chunks load alongside manifests; initial
+scenery and movement requests overlap, prioritized by discovering scenery first.
+`sceneryReady` means the selected scene's complete artwork, fonts and geometry
+exist. That allows the existing draw/update/scheduler to reveal scenery with
+actors hidden, while actor and movement dependencies finish. `ready` admits the
+ordinary interactive runtime and welcome. No actor tick or paint runs before it.
+The welcome still waits for actual reveal completion, then its approved holds.
+First arrival/replay uses `INITIAL_REVEAL_DURATION` (0.5 s); intentional scene
+changes keep `SCENE_TRANSITION_DURATION` (2.2 s). Native layers and rendering are
+unchanged. The startup presentation was approved on 2026-12-15.
+
+The same suspension/disposal fences apply before either milestone. A hidden or
+inactive initialization defers the welcome claim until visible activation;
+resume rechecks reduced motion even before full readiness. There is one scheduler,
+one world, no global decoded cache and no unconditional Home preloads on Work or
+Craft. Details and measurements: [startup handoff](handoffs/home-startup.md).
+
 ## Route lifecycle and resource ownership
 
 Only the active route advances ordinary simulation. The shared contract is small

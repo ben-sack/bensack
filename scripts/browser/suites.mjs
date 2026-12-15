@@ -4,6 +4,7 @@
 export const browserSuites = Object.freeze({
   smoke: [
     ['world-home-browser.mjs',[]],
+    ['home-startup-regression-browser.mjs',[]],
     ['work-world-browser.mjs',['--production']],
     ['world-home-traversal-browser.mjs',[]],
     ['world-home-retention-browser.mjs',['retained','--assert']],

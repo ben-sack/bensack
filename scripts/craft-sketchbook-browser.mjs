@@ -117,8 +117,14 @@ try{
   const widths=[]
   for(const [w,h,mobile] of [[320,640,true],[390,844,true],[820,1180,true],[1024,768,false],[1440,900,false]]){
     await viewport(w,h,mobile);await sleep(500)
-    const s=await page(`({overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,actor:${ACTOR}?.dataset.actor||'',frames:${STUDIES}.map(f=>Math.round(f.getBoundingClientRect().width))})`)
+    // Stable scrollbar gutters reserve layout space on Linux even when Chrome
+    // hides the scrollbar. Match Home's content-box measurement, not clientWidth.
+    const s=await page(`({overflow:document.documentElement.scrollWidth-Math.round(parseFloat(getComputedStyle(document.documentElement).width)),actor:${ACTOR}?.dataset.actor||'',frames:${STUDIES}.map(f=>Math.round(f.getBoundingClientRect().width))})`)
     assert.equal(s.overflow,0,`no horizontal overflow at ${w}px`)
+    if(w===1024){
+      const forced=await page(`(()=>{const probe=document.createElement('div');probe.style.cssText='position:absolute;left:0;top:0;height:1px;width:'+(innerWidth+64)+'px';document.body.append(probe);try{return document.documentElement.scrollWidth-Math.round(parseFloat(getComputedStyle(document.documentElement).width))}finally{probe.remove()}})()`)
+      assert.ok(forced>0,'the layout-width measurement still detects deliberate horizontal overflow')
+    }
     if(w<640)assert.equal(s.actor,'','compact layouts suppress the actor')
     widths.push({width:w,actor:!!s.actor,featured:s.frames[0],sheet:s.frames.at(-1)})
     if(captures)await b.screenshot(join(out,`width-${w}.png`))
