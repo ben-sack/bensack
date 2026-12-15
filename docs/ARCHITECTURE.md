@@ -73,6 +73,18 @@ listener removal. Long-lived module singletons must
 not capture component scope (a minifier-inlined closure once retained a whole
 detached gallery; the Craft lifecycle check asserts zero detached cards).
 
+Craft's strange attractors still use a 700-pixel simulation grid and 80,000
+iterations per animation frame, including thumbnails. Shared scheduling and
+offscreen suspension bound lifecycle work but do not bound the combined CPU cost
+of visible artworks. A local investigation reproduced UI-thread saturation on
+the landing gallery; route arrival itself was fast. The renderer now memoizes
+exact density shades within a frame in a bounded 256 KiB table (included in each
+runner's retention estimate), writes packed RGBA pixels with native byte order,
+and selects scalar iteration formulas once per runner. These preserve output;
+they do not resolve the remaining main-thread saturation. Moving computation off
+the UI thread remains follow-up work; changing resolution, iteration counts or
+animation cadence would need visual review.
+
 ## Illustrated world
 
 | Boundary | Owns | Extend here for |
