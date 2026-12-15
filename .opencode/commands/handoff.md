@@ -1,12 +1,16 @@
 ---
-description: Record durable decisions and an actionable handoff
+description: Record only what another agent needs to resume
 ---
 
-Read AGENTS.md and inspect the branch, diff and verification evidence for
-$ARGUMENTS or the active task. Update canonical architecture/design/project-state
-docs only for durable changes, preserving historical evidence and approved scope.
-Write docs/HANDOFF.md with base/branch, objective, completed work, decisions and
-rationale, exact commands/results, failures/skips, remaining tasks, relevant file
-paths and release authorization. Clearly distinguish implemented, verified,
-approved and deployed. Preserve unrelated work and keep credentials and personal
-machine paths out. Do not commit or publish the handoff unless requested.
+For $ARGUMENTS or the active task, inspect branch, `git status` and the diff.
+Write a short `docs/handoffs/<task>.md` (create or update) containing only:
+
+- base commit and branch/worktree;
+- objective and current status (implemented / verified / approved / deployed);
+- decisions not evident from the diff, with one-line rationale;
+- validation level, checks run and results, known failures or skips;
+- remaining tasks and pending approvals.
+
+Do not restate the diff, paste logs or copy policy from AGENTS.md. Update
+canonical docs (PROJECT_STATE, ARCHITECTURE, DESIGN) only for durable decisions.
+No credentials or machine paths. Do not commit or publish unless requested.

@@ -1,13 +1,18 @@
 ---
-description: Review the diff for regressions and continuity
+description: Read-only review of the diff and its affected boundaries
 agent: plan
 ---
 
-Read AGENTS.md and the current architecture/design/state docs. Independently
-assess $ARGUMENTS or the current diff from a reviewer's perspective: correctness,
-regressions, ownership/lifecycle, async cancellation, saved-scene compatibility,
-performance, reduced motion, responsiveness and approved art/contact continuity.
-Check verification evidence and missing meaningful tests. Report actionable
-findings first with severity and file/line references; then open questions and
-remaining risks. This is a read-only review; do not edit code, approve visual
-decisions, alter fixtures or perform remote/release actions.
+Review $ARGUMENTS or the current diff from a fresh reviewer's perspective. Read
+AGENTS.md, the changed hunks and only the surrounding code and reference docs
+the diff actually touches (e.g. ARCHITECTURE for lifecycle/routing, DESIGN for
+visible changes). Do not review unchanged areas.
+
+Check what applies: correctness, regressions, ownership/lifecycle and async
+cancellation, saved-scene compatibility, performance, reduced motion,
+responsiveness, approved art/contact continuity, and whether validation matches
+the change's level (missing meaningful tests, or unnecessary broad ones).
+
+Report actionable findings first with severity and file:line, then brief open
+questions. If there are no findings, say so in one line. Read-only: do not edit,
+approve visual decisions, alter fixtures or perform remote/release actions.

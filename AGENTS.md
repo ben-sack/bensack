@@ -2,74 +2,101 @@
 
 sack.sh is a personal portfolio with a quiet illustrated world. Make scoped,
 reviewable changes; preserve its minimal UI, approved artwork, organic character
-behavior, performance, and existing content. This file applies to every coding
-agent, regardless of model or provider.
+behavior, performance and existing content. This file applies to every coding
+agent, regardless of model or provider, and is the only required reading.
 
-## Read first
+## Context: load what the task needs
 
-- [Project state](docs/PROJECT_STATE.md): shipped behavior, experiments and limits.
-- [Architecture](docs/ARCHITECTURE.md): module ownership and integration boundaries.
-- [Design](docs/DESIGN.md): approved appearance, movement and asset constraints.
-- [Development](docs/DEVELOPMENT.md): setup, browser checks and OpenCode operation.
+Read code and docs on demand with targeted search and line ranges, not whole
+trees. Consult a reference only when the task touches its area:
 
-These entry points describe current state; detailed `docs/world-preview/` reports
-retain historical decisions and measurements. Follow code and current state over
-old branch/deployment claims. Record durable decisions in the relevant entry
-point, including rationale and validation, rather than relying on chat history.
+| Reference | Read when |
+|---|---|
+| [PROJECT_STATE](docs/PROJECT_STATE.md) | Changing shipped/experimental status, gates or approvals |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Shared runtime, routing, lifecycle, retention or module boundaries |
+| [DESIGN](docs/DESIGN.md) | Visible appearance, movement, sprites or contact geometry |
+| [DEVELOPMENT](docs/DEVELOPMENT.md) | Setup, browser suites/scripts, OpenCode config, release gates |
 
-## Stack and verification
+`docs/world-preview/` and `docs/handoffs/` are historical; open them only for a
+specific question. Code and current docs win over old branch/deployment claims.
 
-Node 22, npm, Next.js 13 Pages Router, React 18, TypeScript, Stitches, Framer Motion,
-Howler; native canvas and dependency-free Chromium/CDP regression tooling.
+Stack: Node 22, npm, Next.js 13 Pages Router, React 18, TypeScript, Stitches,
+Framer Motion, Howler; native canvas and dependency-free Chromium/CDP tooling.
 
 ```sh
-nvm use
-npm ci
-npm run dev                 # local development
-npm run check               # TypeScript, unit and artwork/vendor integrity tests
+npm ci && npm run dev
+npm run check            # typecheck + unit + artwork/vendor integrity (fast)
+node --test scripts/<name>.test.mjs            # one unit/integrity test
 npm run build
-npm run test:browser -- --skip-build  # owns production server and Chrome lifecycle
+npm run test:browser -- --skip-build --only=<check>[,<check>]  # focused; owns server + Chrome
 ```
 
-`npm run test:browser` also builds first. Chrome/Chromium is required; use
-`CHROME_PATH` if discovery fails. For runtime/UI/tooling changes, run the relevant
-focused checks plus production smoke tests. Inspect captures for visible changes;
-passing assertions do not replace human design approval. Report actual commands,
-failures, skipped checks and limitations. Never change approved hashes, expected
-fixtures or assertions simply to hide a failure.
+## Validation levels
 
-## Proportionate validation and deployment
+Pick the lowest applicable level. Levels are guides, not cumulative checklists.
+For nontrivial work, state the level and planned checks in one line.
 
-Validate the change during development; deployment is not a new validation
-project. Choose checks from the actual diff and affected behavior.
+- **L0 Trivial** — copy, docs, labels, links, minor cosmetic tweaks. Diff review;
+  a quick visual look if visible. No suites, builds or baselines.
+- **L1 Scoped (default)** — an isolated component, animation, sprite, creative
+  refinement or localized feature. Relevant targeted tests, `npm run typecheck`
+  (or `check`) when code changed, representative visual check (one or two
+  viewports). No broad suites, unrelated subsystems or profiling.
+- **L2 Integration** — shared runtime, routing, physics, lifecycle, retention or
+  cross-component behavior. `npm run check`, a production build, and `--only`
+  browser checks for the affected boundaries. Expand only into touched boundaries.
+- **L3 Critical** — architectural or dependency migrations, scheduler/memory
+  redesign, reproducible widespread regressions. Full/extended suites and
+  baseline comparisons as warranted. Justify the escalation before starting.
 
-- Reuse recorded passing results for unchanged code after the user approves it.
-  Do not repeat builds, full-site suites or visual review merely because the next
-  step is commit, merge, push or deploy. Documentation-only changes need a diff
-  review, not application tests or a build.
-- When integrating newer main, inspect the incoming changes and conflict
-  resolutions. Recheck affected shared boundaries and rebuild if application
-  code changed; unrelated upstream changes do not automatically require every
-  suite to run again.
-- Use focused browser checks (`--only`) for affected behavior. Full production,
-  development and extended suites are escalation options for a concrete shared
-  risk, unresolved regression or explicit user request, not routine release gates.
-- Once the relevant checks pass and release is authorized, proceed with commit,
-  merge, push and deployment. Verify the published commit and the affected live
-  page(s); do not start another broad test campaign after deployment.
-- Keep environment troubleshooting bounded. Prefer a known, quick workaround;
-  treat unrelated browser, CI or tooling investigations as follow-up work rather
-  than silently expanding the release. Explain any substantial proposed expansion
-  and the specific risk it would resolve before undertaking it.
-- Never ignore a relevant failure or weaken an assertion to release. Distinguish
-  product regressions from pre-existing or environment failures, report concrete
-  limitations, and block release only for an unresolved risk relevant to the
-  approved change or a genuinely required check.
+Tests are available capabilities, not obligations. Suite contents and focused
+scripts are listed in DEVELOPMENT.md; look up only the ones you need.
 
-An instruction such as "looks good, push/deploy" means finish the approved
-release using the evidence already collected. It does not request a fresh audit
-of the entire site. CI may run its configured checks automatically; do not
-duplicate them locally without a specific reason.
+## Stopping conditions
+
+When the change is implemented and its relevant checks pass, stop. Do not:
+
+- rerun checks after approval, or because a commit/merge/push/deploy was asked for;
+- rebuild an unchanged tree or run unrelated suites for reassurance;
+- create baseline builds without a concrete comparison to make;
+- capture exhaustive screenshots or viewport permutations;
+- chase incidental non-blocking findings or unreproducible one-offs (report them);
+- start audits after a successful deployment.
+
+Escalate only for a concrete failure, a material risk or an explicit request, and
+explain the risk and proposed expansion before broadening scope. Keep environment
+troubleshooting bounded; unrelated tooling issues are follow-up work.
+
+Never weaken assertions, skip a genuinely required check silently, delete useful
+coverage or change approved hashes/fixtures to make something pass. Separate
+product regressions from pre-existing or environment failures.
+
+## Token hygiene
+
+- Summarize successful command output in a line; keep verbose logs in files
+  (browser runs already write `.screenshots/world-preview/runs/`) and read only
+  failure excerpts.
+- Avoid repeated polling, redundant reads of unchanged code, large screenshot
+  batches and subagents for work you can do directly.
+- Completion summary: what changed, checks run and results, limitations,
+  release status. No long reports.
+- Update canonical docs only for durable architectural, behavioral or design
+  decisions (with brief rationale). Task logs are not project state.
+
+## Release
+
+An authorized push/deploy is a release operation, not a new development phase.
+
+- Reuse passing evidence for unchanged code. After merging newer `main`, inspect
+  the incoming delta and conflict resolutions; recheck only affected boundaries
+  (rebuild only if application code changed).
+- CI (`.github/workflows/ci.yml`) runs check, build and the smoke suite on pushes
+  and PRs; don't duplicate it locally without a reason. Netlify builds `main`
+  independently (`netlify.toml`); a red CI run does not by itself block deploy,
+  so check the Netlify deploy status rather than assuming.
+- After deploy, confirm the published commit and the affected live page(s), then stop.
+- Before building in a checkout where you started a dev server, stop it. After
+  significant visible work, leave `npm run dev` running and report the URL/pages.
 
 ## Runtime and design invariants
 
@@ -87,35 +114,23 @@ duplicate them locally without a specific reason.
 - Autonomous behavior must not persistently manipulate customized scenery.
 - Only the active route advances simulation. Retained routes use the shared
   residency slot and the single budget in `lib/route-retention.mjs`; each
-  environment owns its own suspend/resume/dispose and fences late async work.
-  Never retain a route or cache without a measured, bounded lifetime
-  (see `docs/ARCHITECTURE.md`, route lifecycle).
-- Add a release gate only when a candidate must coexist with shipped behavior;
-  follow the gate lifecycle in `docs/DEVELOPMENT.md` and keep gates, dev review
-  tools, runtime policies and user preferences separate.
+  environment owns its suspend/resume/dispose and fences late async work. Never
+  retain a route or cache without a measured, bounded lifetime.
+- Add a release gate only when a candidate must coexist with shipped behavior
+  (gate lifecycle in DEVELOPMENT.md).
 
-## Git, release and definition of done
+## Git and approvals
 
-Inspect branch/status first. Preserve unrelated edits and untracked assets;
-never stash, discard, overwrite or revert them. Use an isolated `codex/` branch or
-worktree when necessary. Do not add machine paths, credentials or generated output.
+Inspect branch/status first. Preserve unrelated edits and untracked assets; never
+stash, discard, overwrite or revert them. Use an isolated `codex/` branch or
+worktree when needed. No machine paths, credentials or generated output in Git;
+validation must leave no new tracked files.
 
 Human authorization is required for visual design decisions, experimental
-promotion, destructive operations, remote pushes/merges and production deployment.
-Main pushes can trigger Netlify deployment. Routine scoped implementation and local
-verification may proceed within the user's request; request approval only for an
-action that is not already authorized. OpenCode permissions are guardrails, not
-an OS sandbox; never bypass an approval prompt or use auto-approve for releases.
+promotion, destructive operations, remote pushes/merges and production deploys
+(main pushes trigger Netlify). Routine scoped implementation and local checks need
+no extra approval. OpenCode permissions are guardrails, not a sandbox; never
+bypass a prompt or auto-approve releases.
 
-Done means the scoped outcome is implemented, the diff is reviewed, appropriate
-checks pass (or concrete blockers are reported), visual decisions are approved,
-durable docs reflect reality, and validation leaves no new tracked generated files.
-For handoff, record the base/branch, changed boundaries, decisions, commands/results,
-remaining work and release authorization. Keep task logs separate from current
-project state; do not commit one merely because a session ended.
-
-After significant development work, finish validation, then leave a development
-server running (`npm run dev`, in the background) from the working tree that
-contains the change. Report its URL and the pages to review so the user can
-inspect the result. Stop any server you started before building in the same
-checkout (see Stack and verification); restart it once the build is done.
+Done = scoped outcome implemented, diff reviewed, level-appropriate checks pass
+(or blockers reported), visual decisions approved, durable docs current.

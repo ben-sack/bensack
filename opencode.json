@@ -28,6 +28,8 @@
       "npm run build": "allow",
       "npm run test:browser": "allow",
       "npm run test:browser -- --skip-build": "allow",
+      "npm run test:browser -- *": "allow",
+      "node --test scripts/*": "allow",
       "git push *": "ask",
       "git reset *": "ask",
       "git clean *": "ask",

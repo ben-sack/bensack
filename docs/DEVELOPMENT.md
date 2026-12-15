@@ -28,12 +28,10 @@ credential store, not `.env.example`, project config or Git.
 
 ## Validation
 
-Follow [AGENTS.md's proportionate-validation policy](../AGENTS.md#proportionate-validation-and-deployment).
-These commands and suites are available coverage, not a checklist to restart after
-release approval. Select checks for the actual diff, reuse passing results for
-unchanged code, and use `--only` for affected browser checks. Documentation-only
-changes do not need application tests or builds. Broaden coverage only for an
-identified shared risk, an unresolved regression or an explicit user request.
+Choose checks with [AGENTS.md's validation levels](../AGENTS.md#validation-levels)
+(L0 docs/copy → L3 critical). Everything below is a reference catalogue of
+available coverage, not a checklist: look up the checks the diff needs, prefer
+`--only`, and reuse passing results for unchanged code.
 
 ```sh
 npm run check                   # typecheck + every Node unit/integrity test
@@ -85,8 +83,10 @@ completed welcome or Work climb replay on ordinary return; hidden retained subtr
 inert; one canonical link; non-zero canvas backing stores only for the active
 route plus the bounded Craft pool; Work and Craft artwork released after expiry;
 no detached Craft gallery after leaving. Latency/memory figures are reported as
-measured ranges, never asserted as machine-specific milliseconds. Compare against
-an untouched baseline build in a separate worktree with the same browser/viewport.
+measured ranges, never asserted as machine-specific milliseconds. When a change
+needs a performance comparison (L3, or a concrete regression question), compare
+against an untouched baseline build in a separate worktree with the same
+browser/viewport; otherwise no baseline is needed.
 
 Chrome discovery supports macOS and Linux: `CHROME_PATH` overrides discovery;
 otherwise macOS application locations and common Chrome/Chromium names on `PATH`
@@ -189,8 +189,8 @@ three fresh Chromium profiles per scenario (desktop, emulated mobile, throttled,
 saved alpine, reduced motion, Work-first); desktop also measures warm refresh and
 retained return. `STARTUP_SCENARIOS=desktop,alpine` narrows measurement profiles.
 Throttled profiles use 80 ms latency, 200,000 B/s download, 100,000 B/s upload and
-4× CPU slowdown. Compare the same viewport/cache/profile on an untouched build
-before implementation. Measurements report ranges/medians, never timing gates.
+4× CPU slowdown. For startup-performance work, compare the same
+viewport/cache/profile on an untouched build. Measurements report ranges/medians, never timing gates.
 Frame-boundary DOM/canvas observations are not compositor presentation timestamps;
 inspect the timestamped screencast frames alongside paint entries. All probes and
 filmstrips remain in ignored `.screenshots/world-preview/home-startup/` (or the
@@ -247,17 +247,16 @@ Inside OpenCode:
 /models         # select an available OpenAI model
 /connect        # connect Anthropic using your own permitted authentication
 /models         # switch to an available Anthropic model in the same session
-/verify         # run scoped validation and report actual evidence
-/review         # read-only review from a fresh reviewer's perspective
-/handoff        # update durable docs and record remaining work
+/verify         # classify L0–L3, run only matching checks, report evidence
+/review         # read-only review scoped to the diff and touched boundaries
+/handoff        # short resume note in docs/handoffs/; durable docs only if needed
 ```
 
 Use the provider/model IDs shown by your installed CLI; availability/authentication
 depends on your account. No live model call or account login is needed for repository
 configuration validation. Before changing provider, run `/handoff` and keep the same
-worktree. A new session/model should read `AGENTS.md`, the current docs, the diff and
-the handoff; context-window/compaction differences mean chat history is not durable
-project memory.
+worktree. A new session/model reads `AGENTS.md`, the handoff and the diff, then only
+the references the task needs; chat history is not durable project memory.
 
 Routine project reads/edits and known local verification commands are allowed.
 Unknown shell commands, destructive Git operations, remote pushes, GitHub release
@@ -301,8 +300,12 @@ rationale; deferred is not rejected.
 ## Handoff and release
 
 Keep architecture/design decisions in their canonical docs; retain detailed
-measurement artifacts as historical evidence. Handoffs should name the base/branch,
-scope, actual checks, remaining tasks and approval status. Check `git status` before
-and after validation; generated files must not change the tracked tree. CI currently
-runs checks/build/browser smoke with read-only repository permissions. This readiness
-branch is not authorization to push, merge, deploy or promote a feature.
+measurement artifacts as historical evidence. `/handoff` defines the handoff
+contents. Check `git status` before and after validation; generated files must not
+change the tracked tree.
+
+CI runs `check`, build and the smoke suite on pushes to `main` and on PRs, with
+read-only repository permissions, and uploads reports. Netlify builds and deploys
+`main` itself (`netlify.toml`); nothing in the repository gates that deploy on CI,
+so confirm the Netlify deploy status and published commit rather than inferring it
+from CI. Release steps and stopping rules are in AGENTS.md.
