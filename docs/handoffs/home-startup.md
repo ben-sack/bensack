@@ -3,10 +3,10 @@
 2026-12-15. Base `9f577ba` (clean detached checkout at task entry). Branch `codex/home-startup-first-paint`. The user approved the presentation and authorized latest-main integration,
 validation, commit, main merge, push and deployment on 2026-12-15. The original
 implementation/measurement record follows; release progress is recorded below.
-During validation, main/origin/main advanced to `3d02389` (the separate approved
-Craft living-sketchbook release). This scoped branch does not contain that release;
-its docs/tooling overlaps need reconciliation at authorized integration, followed
-by verification on the combined tree. No latest-Craft validation is claimed here.
+The original implementation used `9f577ba`. Latest main `3d02389` (the approved
+Craft living-sketchbook release) was integrated through `ce28343` for the
+user-authorized release. The Craft product source matches that main exactly.
+The combined release validation and deployment record follows at the end.
 
 ## Outcome and confirmed causes
 
@@ -228,3 +228,65 @@ the scene picker before readiness on a slow link, saved alpine, reduced motion,
 and Home → Work/Craft → Home. `/dev` provides the existing replay controls.
 The production server is stopped; a development server is left running from this
 branch at `http://127.0.0.1:3107/` (Home) and `http://127.0.0.1:3107/dev` (replay).
+
+
+## Approved release integration (2026-12-15)
+
+- Presentation approved; user explicitly authorized integration, validation,
+  commit, merge to main, push and production deployment.
+- `d9b9ea4` checkpoints the reviewed Home work; `ce28343` integrates main
+  `3d02389`. The sole textual conflict was the development-guide smoke-suite
+  description; both Home startup and Craft sketchbook coverage were retained.
+- Craft gallery/study components, rendering, collection data, document actor,
+  shared Craft scheduler and package/lockfile remain byte-identical to that main.
+- Release validation uses a separate official Chrome for Testing 159.0.8154.59
+  download in temporary storage. It changes neither the user Chrome installation
+  nor repository dependencies and resolves the earlier launch blocker for tests.
+- Existing main Linux CI run `49595660757` failed Craft's overflow measurement:
+  `scrollWidth - clientWidth` was -15 because the stable scrollbar gutter reserved
+  layout space. The Craft browser check now uses the same root CSS content width
+  as Home's existing checks, retains exact zero-overflow assertions and includes
+  a deliberately oversized element to prove actual overflow is still detected.
+  No Craft presentation change or reduced assertion tolerance was introduced.
+- Combined-tree clean install, TypeScript, all **258 unit/integrity tests**, and
+  optimized build passed. Browser-suite results and release identifiers are
+  recorded after validation below.
+
+
+### Integrated browser validation
+
+- Full smoke: **8/8 passed**, including both startup and Craft sketchbook checks;
+  report `runs/2026-12-15T17-24-39-222Z/report.json` under the ignored screenshot root.
+- The first production-tier run passed **5/6** checks. Scroll capture failed because
+  this Chrome for Testing build's default field-trial configuration reported zero
+  compositor scroll offsets even on a plain page (DOM/layout offset 160 px).
+- A plain-page control with `--disable-field-trial-config` reported the real 160 px
+  frame offset. Its legacy capture surface was then found to be 756×413 while the
+  emulated viewport was 1440×900, causing the second failed pixel comparison.
+  Matching the native capture window to the emulated viewport fixed that mismatch.
+- The **unchanged** `scroll-policy-browser.mjs` then passed completely. Rapid,
+  slow, loaded-main-thread and trackpad runs measured 0 px maximum separation;
+  programmatic scroll measured 1 px; no frames exceeded the existing 1 px budget.
+  Pure scrolling repainted the actor zero times, and Home containment/welcome,
+  mobile touch, route return and short-viewport checks passed. Evidence:
+  `home-release-calibrated-scroll/scroll-policy/current/results.json` beneath the
+  ignored screenshot root. No scroll assertion or tolerance was changed.
+- The failed production reports remain preserved at
+  `runs/2026-12-15T17-28-54-575Z/report.json` and
+  `runs/2026-12-15T17-36-32-073Z/report.json`; this is a diagnosed browser-capture
+  configuration change, not an assertion retry with the same unexplained failure.
+
+
+### Release handoff
+
+Combined-tree build, all 258 unit/integrity tests, all eight smoke checks, and
+production coverage (five suite checks plus the calibrated, unchanged scroll
+check) passed. Development checks passed: world-reliability-browser, world-hover-browser, world-dock-replay-browser, world-customization-browser, world-responsive-browser, world-behavior-browser, world-coastal-birds-browser, feature-isolation-browser, runtime-retention-packs-browser, work-entrance-browser.
+The remaining development run was stopped at the user’s request to proceed with
+the approved release. No additional validation expansion is required for this
+release. Main integration preserves the Craft product source from `3d02389`;
+the only Craft-specific follow-up changes its browser-test width measurement.
+
+User reconfirmed the instruction to proceed with commit, main merge, push and
+Netlify deployment. Previous production commit `3d02389` remains the rollback
+reference. Deployment is verified against the published commit after pushing main.
