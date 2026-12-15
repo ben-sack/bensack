@@ -100,6 +100,18 @@ Returning to Home shows the existing, retained scene without replaying the
 reveal or the welcome. Roll back with `HOME_WELCOME_PRODUCTION=false`. See
 [implementation evidence](world-preview/HOME-WELCOME.md).
 
+## Approved Craft sketchbook
+
+On 2026-12-15 the user approved Craft as a quiet sketchbook in Work's 720 px column: a two-line introduction, a Work-style
+collection row (heading, hairline, count), one featured study across the
+column, curated pairs and mirrored asymmetric rows (a 2:1 large/small pair
+aligned on frame edges), then a three-column sheet. Artwork stays square and
+borderless on its own tone with 2 px corners; captions are persistent
+annotations (`01 / title →` and `seed <hex>`), never overlays. Ben sits on the
+collection hairline with the approved ledge seat and sketching cadence, at
+Work's scale, desktop only. Rationale, measurements and follow-ups are in the
+[handoff](handoffs/craft-living-sketchbook.md).
+
 ## Craft reduced-motion follow-up
 
 Craft currently animates under reduced motion. The separate

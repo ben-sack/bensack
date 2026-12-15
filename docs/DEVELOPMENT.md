@@ -51,7 +51,7 @@ or rebuild afterwards.
 
 | Suite (`--suite=`) | Server | Contents / when |
 |---|---|---|
-| `smoke` (default, CI) | production | Home, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop). Every PR |
+| `smoke` (default, CI) | production | Home, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop), Craft sketchbook (links/keyboard, seed URLs, export, history, responsive layout, actor contact/suppression). Every PR |
 | `production` | production | Dock/preview production, Craft lifecycle (mobile), retention matrix (widths/DPR/resize/reduced motion/history), combined route lifecycle (30 cycles), scroll policy (rendered-frame Work attachment, Home containment/route policy). Any lifecycle, route, scroll or Craft change; every release candidate |
 | `development` | `next dev` | Reliability, hover, dock replay, customization, responsive, behavior, coastal birds, dev isolation, late-pack suspension, Work entrance/typography. Affected subsystems; every release candidate |
 | `extended` | production | 50-cycle Home/Work retention, real 10-minute expiry, combined soak with real 125 s idle expiry. Release candidates touching lifecycle/memory (~30–40 min) |
@@ -134,6 +134,7 @@ node scripts/world-sketch-cadence-browser.mjs http://127.0.0.1:3000 --realtime=3
 # Lifecycle/performance (production server; page-level probes, also run on a baseline build):
 node scripts/craft-lifecycle-browser.mjs http://127.0.0.1:3000 label --assert [--mobile]
 node scripts/craft-equivalence-browser.mjs http://127.0.0.1:3000 label [--mobile]   # deterministic artwork hashes
+node scripts/craft-sketchbook-browser.mjs http://127.0.0.1:3000 [--captures]       # Craft layout, study view, actor
 node scripts/performance-lifecycle-browser.mjs http://127.0.0.1:3000 label [--baseline] [--mobile] [--idle]
 node scripts/runtime-cold-browser.mjs <baseline-url> <candidate-url>               # alternating cold Home controls
 ```
