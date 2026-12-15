@@ -14,6 +14,10 @@ import { worldFeatures } from '../lib/world/traversal-config.mjs'
 const WorldBehaviorReview=dynamic(()=>import('./WorldBehaviorReview'),{ssr:false})
 const WorldTraversalReview=dynamic(()=>import('./WorldTraversalReview'),{ssr:false})
 const WorldPreviewControls=dynamic(()=>import('./WorldPreviewControls'),{ssr:false})
+// This module is admitted only for Home or /dev. Discover its runtime chunk as
+// soon as that boundary loads, without adding Home requests to other routes.
+// The promise retains code only; decoded artwork still belongs to each world.
+const runtimeModule = typeof window === 'undefined' ? null : import('../lib/world/runtime.mjs').then(value => ({ value }), error => ({ error }))
 
 // Working copy: kept separate from the entrance and easy to revise.
 const COPY = { name: 'ben sack.', role: 'engineer at', ending: 'usually making', perch: 'something.' }
@@ -53,8 +57,10 @@ const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLay
 function HomeAmbience({ status }: { status: WorldStatus }) { useWorldAmbience(status); return null }
 
 function TimeLocation() {
-  const [time, setTime] = useState('')
-  useEffect(() => {
+  // Static HTML and the hydration render agree. Reserve the existing clock
+  // footprint without publishing a stale build-time date; fill before paint.
+  const [time, setTime] = useState('—:——:—— —')
+  useClientLayoutEffect(() => {
     const format = () => setTime(new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true,
     }).format(new Date()).toLowerCase())
@@ -96,7 +102,10 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   useEffect(() => {
     let cancelled = false
     const features=worldFeatures(preview,window.location.search)
-    import('../lib/world/runtime.mjs').then(({ createWorld }) => {
+    const load = runtimeModule ?? import('../lib/world/runtime.mjs').then(value => ({ value }), error => ({ error }))
+    load.then(result => {
+      if ('error' in result) throw result.error
+      const { createWorld } = result.value
       const create = () => {
         pendingCreate.current = null
         if (cancelled || !canvas.current || !perch.current) return
@@ -186,13 +195,13 @@ export default function WorldHome({ preview = false, active = true }: { preview?
         </p>
         <h1 className="vh">Ben Sack — Engineer at Databricks. Venice, California.</h1>
       <div ref={customize} className={styles.customize} data-world-audio-interaction>
-        {status.error && <p className={styles.error} role="status">{status.error}</p>}
-        {status.ready && <div className={styles.scenePicker} role="group" aria-label="scene">
+        <div className={styles.scenePicker} role="group" aria-label="scene">
           <button className={styles.rowLabel} type="button" aria-expanded={scenesOpen} aria-controls="world-scene-options" onClick={() => setScenesOpen(value => !value)}>scene</button>
           <div id="world-scene-options" className={styles.sceneOptions} hidden={!scenesOpen}>
-            {ACTIVE_SCENES.map(scene => <button key={scene} type="button" aria-label={(scene === 'coastal' ? 'beach' : scene) + ' scene'} aria-pressed={(status.destination || status.scene) === scene} onClick={() => runtime.current?.setScene(scene)}>{scene === 'coastal' ? 'beach' : scene}</button>)}
+            {ACTIVE_SCENES.map(scene => <button key={scene} type="button" disabled={!status.ready} aria-label={(scene === 'coastal' ? 'beach' : scene) + ' scene'} aria-pressed={status.ready ? (status.destination || status.scene) === scene : undefined} onClick={() => runtime.current?.setScene(scene)}>{scene === 'coastal' ? 'beach' : scene}</button>)}
           </div>
-        </div>}
+        </div>
+        {status.error && <p className={styles.error} role="status">{status.error}</p>}
         {status.ready && process.env.NODE_ENV === 'development' && <>
           <div className={styles.toggleRow}>
             <span className={styles.rowLabel} aria-hidden="true">↳</span>

@@ -51,7 +51,7 @@ or rebuild afterwards.
 
 | Suite (`--suite=`) | Server | Contents / when |
 |---|---|---|
-| `smoke` (default, CI) | production | Home, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop). Every PR |
+| `smoke` (default, CI) | production | Home, startup readiness/failure races, Work, Home traversal, retained Home, feature isolation, Craft lifecycle (desktop). Every PR |
 | `production` | production | Dock/preview production, Craft lifecycle (mobile), retention matrix (widths/DPR/resize/reduced motion/history), combined route lifecycle (30 cycles), scroll policy (rendered-frame Work attachment, Home containment/route policy). Any lifecycle, route, scroll or Craft change; every release candidate |
 | `development` | `next dev` | Reliability, hover, dock replay, customization, responsive, behavior, coastal birds, dev isolation, late-pack suspension, Work entrance/typography. Affected subsystems; every release candidate |
 | `extended` | production | 50-cycle Home/Work retention, real 10-minute expiry, combined soak with real 125 s idle expiry. Release candidates touching lifecycle/memory (~30–40 min) |
@@ -136,7 +136,24 @@ node scripts/craft-lifecycle-browser.mjs http://127.0.0.1:3000 label --assert [-
 node scripts/craft-equivalence-browser.mjs http://127.0.0.1:3000 label [--mobile]   # deterministic artwork hashes
 node scripts/performance-lifecycle-browser.mjs http://127.0.0.1:3000 label [--baseline] [--mobile] [--idle]
 node scripts/runtime-cold-browser.mjs <baseline-url> <candidate-url>               # alternating cold Home controls
+# Repeated startup profiles + page-level metrics + timestamped Chromium frames:
+node scripts/home-startup-browser.mjs <production-url> baseline
+node scripts/home-startup-browser.mjs <production-url> candidate
+# SSR shell, held movement/critical assets, failure, hidden/route/motion races:
+node scripts/home-startup-regression-browser.mjs <production-url>
 ```
+
+The startup regression is included in smoke. The startup measurement script uses
+three fresh Chromium profiles per scenario (desktop, emulated mobile, throttled,
+saved alpine, reduced motion, Work-first); desktop also measures warm refresh and
+retained return. `STARTUP_SCENARIOS=desktop,alpine` narrows measurement profiles.
+Throttled profiles use 80 ms latency, 200,000 B/s download, 100,000 B/s upload and
+4× CPU slowdown. Compare the same viewport/cache/profile on an untouched build
+before implementation. Measurements report ranges/medians, never timing gates.
+Frame-boundary DOM/canvas observations are not compositor presentation timestamps;
+inspect the timestamped screencast frames alongside paint entries. All probes and
+filmstrips remain in ignored `.screenshots/world-preview/home-startup/` (or the
+provided `WORLD_ARTIFACT_DIR`); none are imported by the site.
 
 The unified animation workspace is at `/dev` in development, without URL flags;
 `/world-preview` redirects there. In development, `/work` also has a collapsed

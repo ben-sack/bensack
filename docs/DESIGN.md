@@ -106,3 +106,12 @@ Craft currently animates under reduced motion. The separate
 [static presentation proposal](proposals/craft-reduced-motion.md) is review-only;
 no still compositions, posters, reseed changes or motion preference transitions
 have been approved or implemented. The lifecycle hardening preserves rendering.
+
+## Approved Home startup
+
+On 2026-12-15 the stable Home shell and faster initial arrival were approved.
+Initial scenery reveals over 0.5 s; deliberate environment changes retain the
+approved 2.2 s erase/draw treatment. Artwork, composition, native rendering and
+character choreography/cadence are unchanged. The scene trigger is present from
+static HTML, and unresolved scene actions remain disabled until saved preferences
+and runtime readiness are known. See [startup evidence](handoffs/home-startup.md).
