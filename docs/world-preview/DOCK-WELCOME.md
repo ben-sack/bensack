@@ -113,7 +113,14 @@ Graphite rendering maps the relaxation controller's timing as in production.
 The bounded readiness loop samples only the footer shell every 100ms, after at
 least 700ms, requiring 250ms of stable geometry and opacity > .99. It times out at
 four seconds of simulation time. After admission, shell ResizeObserver/style
-MutationObserver and viewport lifecycle events invalidate ownership. There are
+MutationObserver and viewport lifecycle events invalidate ownership. Shell
+observers re-measure first (`reflow('dock')`): desktop hover magnification only
+widens the centred shell and grows icons above it, so the presentation continues
+while the shell is visible, its top edge is within .5 CSS px of admission and the
+start point is still on the shell. Any other shell change, and every layout or
+viewport change, ends it. Once Ben has left the dock (ground approach, settle,
+pet) shell changes are ignored. Before this (2026-12-14) hovering the dock
+mid-climb skipped Ben to the end of the welcome. There are
 no continuous DOM reads in the active animation. Admission and abort recovery use
 the complete scene geometry, including colliders temporarily deferred by editing
 for the ordinary actor escape path. Copy/control avoid rectangles
