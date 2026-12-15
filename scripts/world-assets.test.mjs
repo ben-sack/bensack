@@ -69,3 +69,19 @@ test('all baseline sprite pixels and animation manifests remain byte-identical',
     const data=readFileSync(path);assert.equal(data.length,file.bytes,file.path);assert.equal(createHash('sha256').update(data).digest('hex'),file.sha256,file.path)
   }
 })
+
+test('document manifests are memoized per page, cloned per caller, and failures are not kept',async()=>{
+  const {memoizedFetchJSON}=await import('../lib/world/assets.mjs')
+  let calls=0,fail=true
+  const fetchJSON=async url=>{calls++;if(url.endsWith('bad.json')&&fail)throw Error('offline');return {url,frames:{a:[1,2]}}}
+  const a=memoizedFetchJSON(fetchJSON),b=memoizedFetchJSON(fetchJSON)
+  const first=await a('/memo-test/m.json'),second=await b('/memo-test/m.json')
+  assert.equal(calls,1,'a remounted runtime reuses the parsed manifest without a round trip')
+  assert.deepEqual(first,second);assert.notEqual(first,second,'each runtime receives its own copy')
+  first.frames.a.push(3);assert.deepEqual((await a('/memo-test/m.json')).frames.a,[1,2],'caller mutation never leaks')
+  await assert.rejects(a('/memo-test/bad.json'));fail=false
+  assert.deepEqual((await a('/memo-test/bad.json')).url,'/memo-test/bad.json','a failed fetch is retried, not cached')
+  const aborted=new AbortController();aborted.abort()
+  await a('/memo-test/late.json',aborted.signal);await a('/memo-test/late.json')
+  assert.equal(calls,5,'a disposed owner\'s late result is not memoized')
+})

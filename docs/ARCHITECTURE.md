@@ -88,6 +88,12 @@ reports referenced images and *estimated* RGBA bytes separately from cumulative
 decode counters). There is no global decoded-image cache, no shared mutable
 manifest and no shared image pool; identical URLs may or may not share a native
 decoded surface, so do not add pooling without native-memory evidence.
+Exception, parsed JSON only: document runtimes (Work/Craft actors) fetch sprite
+manifests through `memoizedFetchJSON`, a page-lifetime memo bounded by the fixed
+manifest URLs (~100 KB). Each caller receives a structured clone (no shared
+mutable manifest); failures and disposed owners' late results are never stored.
+It exists because hosting revalidates manifests on every remount, which delayed
+Ben's revisit pose by sequential round trips.
 Alpha-hit/extent owners expose `releaseBackingStore()` (drop scratch canvases,
 keep numeric masks). Craft artwork shares one frame scheduler (`lib/genart/scheduler.mjs`;
 jobs exist only while animating, none while hidden), two IntersectionObservers

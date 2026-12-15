@@ -27,14 +27,22 @@ performed. Material presentation and choreography still require human review.**
 - Ben stays on the landing's original hairline, with the approved once-per-tab
   climb/walk/sit/sketch and safe fallback. No second actor on `/craft/studies`,
   cross-collection traversal, Andy document actor or drawn-in entrance promotion.
-- Revisit continuity (review feedback): after this tab's arrival is claimed, the
-  remounted runtime measures as soon as its (HTTP-cached) assets are ready
-  instead of after the 180 ms convergence debounce, so Ben returns with the
-  gallery rather than flashing in ~200 ms later. Measured client-side return:
-  ~200 ms → 14 ms (about one frame after the gallery's first paint) and asserted
-  `< 120 ms` in `creative-studio-browser`. No process-global asset cache or
-  route retention was added; the remaining frame is the runtime's async
-  manifest/decode admission. Later layout changes still re-validate the seat.
+- Revisit continuity (review feedback): Ben flashed back in ~100–250 ms after
+  the gallery on every client-side return. Two causes, both fixed:
+  1. After this tab's arrival is claimed, the remounted runtime measures as soon
+     as its assets are ready instead of after the 180 ms convergence debounce.
+     Later layout changes still re-validate the seat.
+  2. Live hosting serves sprite manifests `max-age=0, must-revalidate`, so each
+     remount waited on two sequential revalidation rounds (~90 ms each; measured
+     live after release `6a1f240`). Atlases already came from the memory image
+     cache. Document runtimes now use a page-lifetime parsed-manifest memo
+     (`memoizedFetchJSON`, `lib/world/assets.mjs`): bounded by the fixed manifest
+     URLs (~100 KB JSON, never images), structured-cloned per caller, failures
+     and disposed owners' late results never stored.
+  Measured return (production build, 90 ms emulated latency, studies / Work /
+  Home → Craft): 0 / 10–25 / 0 ms after the gallery's first paint; live `6a1f240`
+  was 168 / 183 / 96 ms. Asserted `< 120 ms` in `creative-studio-browser`. No
+  image cache or route retention was added.
 
 ### Motion Studio V2
 
