@@ -6,7 +6,7 @@ import MotionStudio from '../../../components/MotionStudio'
 export default function MotionExhibit() {
   return (
     <>
-      <SEO title="Motion studio" description="Ben and Andy’s movement vocabulary from sack.sh, one approved animation at a time." />
+      <SEO title="Motion studio" description="An animation sketchbook of Ben and Andy’s movements, shared moments and quiet rituals." />
       <MotionStudio />
     </>
   )

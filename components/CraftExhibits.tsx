@@ -141,3 +141,11 @@ export const Intro = styled('header', {
   '@mobile': { mb: '$7' },
 })
 
+
+// A quiet project introduction, shared by the landing and exhibit directory.
+export const ProjectIntro = styled('header', {
+  mb: '$5', fontFamily: '$body',
+  '& h2': { fontSize: 15, fontWeight: 500, lineHeight: '24px', color: '$gray12', margin: 0 },
+  '& p': { fontSize: 13, lineHeight: '22px', color: '$gray10', maxWidth: 460, margin: '6px 0 0' },
+  '& a': { ...linkStyle, fontSize: 13, lineHeight: '32px', display: 'inline-block', '@mobile': { minHeight: 44, lineHeight: '44px' } },
+})

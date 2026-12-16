@@ -34,19 +34,19 @@ try{
  assert.deepEqual(await page(`[...document.querySelectorAll('[data-craft-study] [data-number]')].map(n=>n.textContent)`),['01','02','03','05'])
  assert.ok(await page(`!!document.querySelector('a[href="/craft/studies"]')`),'full collection discoverable')
  const index=await page(`[...document.querySelectorAll('nav[aria-label="Craft contents"] a')].map(a=>[a.textContent.trim(),a.getAttribute('href')])`)
- assert.deepEqual(index.map(i=>i[0]),['studies','worlds','motion','experiments','playground →'])
- for(const [,href] of index.slice(0,4))assert.ok(await page(`!!document.getElementById(${JSON.stringify(href.slice(1))})`),href+' anchor exists')
- assert.equal(index[4][1],'/craft/playground')
+ assert.deepEqual(index.map(i=>i[0]),['studies','graphite','experiments','playground →'])
+ for(const [,href] of index.slice(0,3))assert.ok(await page(`!!document.getElementById(${JSON.stringify(href.slice(1))})`),href+' anchor exists')
+ assert.equal(index[3][1],'/craft/playground')
  const shelf=await page(`({exhibits:[...document.querySelectorAll('[data-craft-exhibit]')].map(e=>e.dataset.craftExhibit),lazy:[...document.querySelectorAll('[data-craft-exhibit] img')].every(i=>i.loading==='lazy'),
   supports:document.querySelectorAll('[data-platform="craft"]').length,top:document.querySelector('nav[aria-label="Craft contents"]').getBoundingClientRect().bottom})`)
- assert.deepEqual(shelf.exhibits,['world','motion','control','ascii','garage','arcade']);assert.equal(shelf.lazy,true);assert.equal(shelf.supports,1)
+ assert.deepEqual(shelf.exhibits,['world','motion','control','garage','ascii','generative','arcade']);assert.equal(shelf.lazy,true);assert.equal(shelf.supports,1)
  assert.ok(shelf.top<300,'the contents line is visible before the first study')
  assert.ok(!since(start).some(u=>/\/sprite-world\/(dog|coastal|nature|expression|bow)\/|\/garage\//.test(u)),'Craft loads no exhibit engine or vehicle assets')
  // The shorter landing deliberately brings shelves into Chromium's native
  // lazy-load distance. Keep lazy markup and asset/engine isolation assertions;
  // zero preview requests was a consequence of the old 18-study page length.
  const previewRequests=since(start).filter(u=>u.includes('/craft/previews/'))
- assert.ok(previewRequests.every(u=>/\/(world-coastal|motion|control|ascii|garage|buddy-run)\.webp$/.test(u)),'only the six static shelf captures may load')
+ assert.ok(previewRequests.every(u=>/\/(world-coastal|motion|control|ascii|generative|garage|buddy-run)\.webp$/.test(u)),'only the seven static shelf captures may load')
  await capture('craft-desktop')
  pass('Craft: contents line, four canonical selected studies, lazy static shelves, one support hairline')
 
@@ -83,8 +83,8 @@ try{
   links:[...document.querySelectorAll('[data-playground-exhibit] a[aria-describedby]')].map(a=>a.getAttribute('href')),canvases:document.querySelectorAll('canvas').length,
   previews:[...document.querySelectorAll('[data-playground-exhibit] img')].map(i=>i.complete&&i.naturalWidth),
   hiddenPreviewLinks:[...document.querySelectorAll('[data-exhibit-preview]')].every(a=>a.tabIndex===-1&&a.getAttribute('aria-hidden')==='true')})`)
- assert.deepEqual(directory.ids,['world','motion','control','ascii','generative','garage','arcade'])
- assert.deepEqual(directory.links,['/craft/playground/world','/craft/playground/motion','/craft/playground/control','/craft/playground/ascii','/craft/playground/generative','/craft/playground/garage','/play'])
+ assert.deepEqual(directory.ids,['world','motion','control','garage','ascii','generative','arcade'])
+ assert.deepEqual(directory.links,['/craft/playground/world','/craft/playground/motion','/craft/playground/control','/craft/playground/garage','/craft/playground/ascii','/craft/playground/generative','/play'])
  assert.equal(directory.canvases,0,'no exhibit runtime or canvas on the directory');assert.ok(directory.previews.every(w=>w===960));assert.equal(directory.hiddenPreviewLinks,true)
  const sprites=since(start).filter(u=>u.includes('/sprite-world/'))
  assert.deepEqual(sprites,[],'no sprite atlases or manifests')

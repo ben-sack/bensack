@@ -61,7 +61,7 @@ export default function MotionStudio() {
       <Back aria-label="Breadcrumb"><Link href={PLAYGROUND_PATH}>← playground</Link></Back>
       <Intro>
         <h1>Motion studio</h1>
-        <p>A living animation sketchbook. Individual movements, shared moments, and the quiet transitions between them.</p>
+        <p>An animation sketchbook of Ben and Andy’s movements, shared moments and quiet rituals.</p>
       </Intro>
       <Choices label="studies" items={['characters', 'interactions', 'sequences']} value={category} onChange={changeCategory} />
       {category === 'characters' && <Choices label="who" items={['ben', 'andy'] as const} value={character} onChange={(c) => { setGroup('movement'); choose(c, 'idle') }} />}
@@ -85,8 +85,8 @@ export default function MotionStudio() {
           <span aria-hidden="true">·</span>
           {MOTION_RATES.map((r) => <button key={r} type="button" aria-pressed={status.rate === r} aria-label={`speed ${r}×`} onClick={() => studio.current?.setRate(r)}>{r === 1 ? '1×' : r === 0.5 ? '½×' : '¼×'}</button>)}
           {category === 'characters' && <><span aria-hidden="true">·</span>
-            <button type="button" aria-pressed={status.facing === -1} aria-label="face left" onClick={() => studio.current?.setFacing(-1)}>←</button>
-            <button type="button" aria-pressed={status.facing !== -1} aria-label="face right" onClick={() => studio.current?.setFacing(1)}>→</button>
+            <button type="button" aria-pressed={status.facing === -1} aria-label="face left" onClick={() => studio.current?.setFacing(-1)}>left</button>
+            <button type="button" aria-pressed={status.facing !== -1} aria-label="face right" onClick={() => studio.current?.setFacing(1)}>right</button>
           </>}
         </Row>
       </div>

@@ -162,3 +162,14 @@ approved 2.2 s erase/draw treatment. Artwork, composition, native rendering and
 character choreography/cadence are unchanged. The scene trigger is present from
 static HTML, and unresolved scene actions remain disabled until saved preferences
 and runtime readiness are known. See [startup evidence](handoffs/home-startup.md).
+
+## Approved Graphite experience cohesion
+
+On 2026-12-16 the user approved the Phase IV candidate. Craft keeps its selected
+Studies opening and arrival, then introduces Graphite as an ongoing creative
+project, with a direct contents anchor. Garage joins movement and mechanics;
+ASCII Worlds, Generative Lab and Buddy Run remain independent experiments.
+Playground groups the four Graphite exhibits before these other experiments,
+using existing static captures and editorial rows. Shared typography and concise
+copy provide continuity while individual stages keep their own layouts. No
+standalone Graphite route, new artwork or runtime changes accompany this direction.

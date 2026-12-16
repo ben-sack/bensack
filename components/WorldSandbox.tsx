@@ -121,7 +121,7 @@ export default function WorldSandbox() {
       <div ref={panel} className={`${styles.intro} ${own.panel}`}>
         <nav aria-label="Breadcrumb" className={own.back}><Link href={PLAYGROUND_PATH}>← playground</Link></nav>
         <h1 className={own.title}>graphite world.</h1>
-        <p className={own.lede}>The same world as the home page, yours to rearrange. Ben and Andy carry on around you. Changes stay in this tab and never touch the home page.</p>
+        <p className={own.lede}>Arrange a coast or mountain meadow and watch Ben and Andy make themselves at home.</p>
         <div className={`${styles.customize} ${own.controls}`} data-world-audio-interaction>
           <div className={styles.controlRow} role="group" aria-label="scene">
             <span className={styles.rowLabel} aria-hidden="true">scene</span>

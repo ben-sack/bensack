@@ -36,7 +36,7 @@ export const exhibits: CreativeExhibit[] = [
   },
   {
     id: 'control', kind: 'control', title: 'Graphite Control', href: `${PLAYGROUND_PATH}/control`,
-    note: 'A hands-on exploration of movement, traversal and character behavior.',
+    note: 'Walk, jump and climb with Ben across rocks and pencil-line ledges.',
     preview: { src: '/craft/previews/control.webp', alt: 'Ben hanging by his hands from a thin pencil line above the ground, drawn in graphite.', width: 960, height: 600 },
   },
   {
@@ -72,8 +72,8 @@ export interface ExhibitShelf {
 
 export const craftShelves: ExhibitShelf[] = [
   { id: 'world-building', title: 'World-building', exhibits: ['world'] },
-  { id: 'motion', title: 'Motion studies', exhibits: ['motion', 'control'] },
-  { id: 'experiments', title: 'Experiments', exhibits: ['ascii', 'garage', 'arcade'] },
+  { id: 'motion', title: 'Movement & mechanics', exhibits: ['motion', 'control', 'garage'] },
+  { id: 'experiments', title: 'Experiments', exhibits: ['ascii', 'generative', 'arcade'] },
 ]
 
 /** Resolve shelves to exhibits; unknown ids are ignored and empty shelves omitted. */
@@ -89,3 +89,9 @@ export function composeShelves(shelves: ExhibitShelf[] = craftShelves, list: Cre
  * shadowed by) a static Craft route.
  */
 export const RESERVED_CRAFT_SEGMENTS = ['playground', 'graphite', 'studies'] as const
+
+/** Editorial groups only: no shared runtime or persisted state. */
+export const exhibitGroups = [
+  { id: 'graphite', title: 'Graphite', note: 'Hand-drawn worlds, shared moments and mechanical motion.', ids: ['world', 'motion', 'control', 'garage'] },
+  { id: 'experiments', title: 'Other experiments', note: 'Text landscapes, generative drawings and a tiny arcade.', ids: ['ascii', 'generative', 'arcade'] },
+].map(group => ({ ...group, exhibits: group.ids.map(id => exhibits.find(e => e.id === id)!) }))

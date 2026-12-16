@@ -81,7 +81,7 @@ export default function GraphiteControl() {
       <Back aria-label="Breadcrumb"><Link href={PLAYGROUND_PATH}>← playground</Link></Back>
       <Intro>
         <h1>Graphite Control</h1>
-        <p>A hands-on exploration of movement, traversal and character behavior: walk, run, jump and climb with Ben.</p>
+        <p>Walk, run, jump and climb with Ben through a pencil-drawn world.</p>
       </Intro>
       <Choices label="place" items={PLACES} value={preset} onChange={choose} format={p => PLACE_LABEL[p]} />
       <Stage data-control={ready ? (status.paused ? 'paused' : 'ready') : status.error ? 'error' : 'loading'} data-control-preset={preset}>
@@ -117,8 +117,8 @@ export default function GraphiteControl() {
       <Note>{preset === 'traversal'
         ? 'At the taller rock, press ↑ to climb. Walk toward either edge to climb down.'
         : preset === 'ledges'
-        ? 'The lines are the original physics study: reachable from a jump, wide enough to hang from and traverse.'
-        : 'The rocks are the certified step height, so Ben steps up and over rather than jumping. Andy is resting on the right.'}</Note>
+        ? 'Jump and hold to catch a pencil line, then move along it or pull yourself up.'
+        : 'Walk toward the low rocks to step over them. Andy is resting on the right.'}</Note>
     </div>
   )
 }
