@@ -33,6 +33,9 @@ Approved sprite manifests, source inventories and integrity hashes in
 `docs/world-preview/` are regression evidence, not automatically regenerated test
 fixtures. Relevant tests include `world-assets`, `world-preview`, `world-coastal`,
 `world-behavior`, and `world-supported`. Never refresh a baseline to mask a change.
+Approved art revisions are the only exception: update the affected entries with
+`previousSha256` and `revision` provenance after a decoded-pixel audit, as for the
+[seated v2.0.6 alpha cleanup](handoffs/graphite-seated-v2.0.6.md).
 
 The three tracked `.screenshots/menu-*.png` files are retained visual references.
 New validation captures belong in ignored `.screenshots/world-preview/`; scout

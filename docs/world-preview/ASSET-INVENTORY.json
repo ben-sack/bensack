@@ -158,8 +158,10 @@
     },
     {
       "path": "public/graphite/atlas.webp",
-      "bytes": 445538,
-      "sha256": "9d917457b8281f03a1203b8f5cf3a5d8282ceb56113b0296cf3d3669185e4f79"
+      "bytes": 445170,
+      "sha256": "54f53ddc13385aee85f0b3b4fe71936cb7ec7578d5711e486c09fdf3f8b36db1",
+      "previousSha256": "9d917457b8281f03a1203b8f5cf3a5d8282ceb56113b0296cf3d3669185e4f79",
+      "revision": "graphite-seated-v2.0.6 (alpha-only, approved 2026-12-15)"
     },
     {
       "path": "public/graphite/manifest.json",

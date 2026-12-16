@@ -8,8 +8,10 @@
     },
     {
       "path": "public/sprite-world/traversal/atlas.png",
-      "bytes": 241487,
-      "sha256": "fe99c41841c09a4fda517c3fc19a99014f3cd882d00c1bc17d9a67021f9a1c44"
+      "bytes": 217343,
+      "sha256": "e3bdfb6587de6e3ce93a5d8d05881094aaa05b78f76d237b642fa41e104b99dc",
+      "previousSha256": "fe99c41841c09a4fda517c3fc19a99014f3cd882d00c1bc17d9a67021f9a1c44",
+      "revision": "graphite-seated-v2.0.6 (alpha-only, approved 2026-12-15)"
     },
     {
       "path": "public/sprite-world/traversal/manifest.json",

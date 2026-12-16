@@ -381,8 +381,10 @@
     },
     {
       "path": "public/sprite-world/graphite/atlas.webp",
-      "sha256": "9d917457b8281f03a1203b8f5cf3a5d8282ceb56113b0296cf3d3669185e4f79",
-      "bytes": 445538
+      "sha256": "54f53ddc13385aee85f0b3b4fe71936cb7ec7578d5711e486c09fdf3f8b36db1",
+      "bytes": 445170,
+      "previousSha256": "9d917457b8281f03a1203b8f5cf3a5d8282ceb56113b0296cf3d3669185e4f79",
+      "revision": "graphite-seated-v2.0.6 (alpha-only, approved 2026-12-15)"
     },
     {
       "path": "public/sprite-world/graphite/manifest.json",
@@ -416,8 +418,10 @@
     },
     {
       "path": "public/sprite-world/traversal/atlas.png",
-      "sha256": "fe99c41841c09a4fda517c3fc19a99014f3cd882d00c1bc17d9a67021f9a1c44",
-      "bytes": 241487
+      "sha256": "e3bdfb6587de6e3ce93a5d8d05881094aaa05b78f76d237b642fa41e104b99dc",
+      "bytes": 217343,
+      "previousSha256": "fe99c41841c09a4fda517c3fc19a99014f3cd882d00c1bc17d9a67021f9a1c44",
+      "revision": "graphite-seated-v2.0.6 (alpha-only, approved 2026-12-15)"
     }
   ],
   "integration": {
