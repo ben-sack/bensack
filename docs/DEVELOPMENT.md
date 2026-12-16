@@ -206,7 +206,10 @@ and a diagnostics overlay. `/craft` has a collapsed **Craft entrance · dev** pa
 (desktop widths) to replay the approved arrival A (*arriving at the studio*),
 the instant seated fallback or the unchosen B (*drawn into existence*):
 replay (bypassing the proposed once-per-session claim), pause, step, 1/½/¼ speed,
-inspection and claim reset. The choice persists for the tab. Review UI/internal APIs are absent in production. Run the relevant focused scripts
+inspection and claim reset. The choice persists for the tab. `/dev/graphite-3d` (development only; production builds return 404) reviews
+Blender-rendered Graphite vehicle packs from `public/graphite-3d/` on the Garage's stage geometry: rendered
+headings, side-view wheel roll and an approved-993 overlay at the same scale. Packs are built outside this
+repo by the graphite-3d pipeline; `scripts/graphite-3d-pack.test.mjs` verifies them. Review UI/internal APIs are absent in production. Run the relevant focused scripts
 when a subsystem changes; smoke checks alone do not validate every action, edited
 layout, audible transition or physical device. Preserve the expected checks rather
 than weakening them for new tooling. Integrity inventories and frozen vendor hashes
