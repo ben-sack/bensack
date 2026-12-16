@@ -28,18 +28,34 @@ arriving at a named place shows a quiet caption.
 | | |
 |---|---|
 | `vehicle.mjs` | Pure handling: dynamic bicycle model at 120 Hz, power-limited rear drive, friction circles, load transfer, locked-rear handbrake slide, reverse from rest, speed-sensitive rate-limited steering with a gentle countersteer assist, kinematic blend at walking pace, visual pitch/roll springs; car as three circles against boxes/posts. |
-| `city.mjs` | Seeded 7×7 district (66 m blocks, 14 m streets, kerbs), places, highway, harbour/pier, bounds; `heightAt` for kerbs. |
-| `graphite.mjs` | Lambert/Phong lighting with the output replaced by the approved v13 tone (`base·(lift+(1−lift)·diffuse^γ)+spec·glossy`, form darkening, surface-attached grain, warm tint), facade windows, light hatching in shade, lamp colours (only colour in the art); post pass: normals + linear depth in one override render, lines from inverse-depth second differences and normal creases (tone 0.3, alpha 0.7), paper tooth, page vignette; car contact footprint. |
-| `scene.mjs` | Builds the scene: merged ground/kerbs/markings, instanced buildings/lights/trees/columns, highway, pier, lighthouse, far ridge and bridge, sun with car-following texel-snapped shadows. |
+| `city.mjs` | Seeded 7×7 district (66 m blocks, 14 m streets, kerbs), places, highway, harbour/pier, edge pavements, bounds; assigns each building a type, seed, street-facing faces and a height fitted to whole floors; `heightAt` for kerbs. |
+| `surfaces.mjs` | The surface table: every surface is `{mat, tone, color}`: a material id (brick, stone, glass, asphalt…), its graphite tone and its real colour. Palettes per building type. |
+| `mesh.mjs` | Dependency-free mesh builder (`box` with per-face surfaces, `obox`, `gable`, `cylinder`, `poly`…); every vertex carries `color` and `aSurf` (material, tone, parameter). |
+| `architecture.mjs` | Building generators: walk-up (brick/stucco/stone/civic), mid-rise, tower (curtain wall, fins, setbacks; podiums), rowhouses, market shed, arcade, garage. Street faces get real geometry (recessed glass, piers, sills, lintels, shopfronts, awnings, cornices, fire escapes, balconies, porticos, stoops); other faces use shader windows. Stoops/porticos/columns become colliders. Pure and seeded. |
+| `graphite.mjs` | Lambert/Phong lighting with the output replaced by the approved v13 tone (`base·(lift+(1−lift)·diffuse^γ)+spec·glossy`, form darkening, surface-attached grain, warm tint); per-material drawn detail (brick courses, joints, mullions, ribs, tiles, planks, paving grid, mottle, water strokes), shader windows, light hatching in shade, lamp colours; the colour reveal (below). |
+| `post.mjs` | Post pass: normals + linear depth in one override render, lines from inverse-depth second differences and normal creases (tone 0.3, alpha 0.7), paper tooth, fog to paper, page vignette; car contact footprint. |
+| `scene.mjs` | Builds the scene with the mesh builder: ground, markings, kerbs/parks/court/fountain per block, buildings merged per block (frustum culling), instanced lamps/trees, highway, harbour, pier, lighthouse, far ridge and bridge; sun with car-following texel-snapped shadows. |
 | `game.mjs` | Runtime: fixed-step loop with interpolation, keyboard/touch/gamepad, chase/far/low cameras with building pull-in and drag-to-look, places, adaptive pixel ratio, pause, visibility and context-loss handling, full dispose, dev-only `canvas.__graphiteCity`. |
 
 Controls: WASD/arrows, Space handbrake, C camera, R back to the road, H lamps, Esc pause, drag to look;
 touch hold pads; gamepad (triggers, stick, A handbrake, Y camera, Back reset, Start pause). The site
 dock hides while driving (shared `setChromeHidden`).
 
+## Colour (built in, not yet designed)
+Everything is drawn in graphite, but every surface also knows its real colour, so the world can
+go graphite → colour. The same lighting, detail, hatching and grain shade both; the shader blends
+them by a global amount (`uColor`) limited to a sphere (`uRevealO`, `uRevealR`) with a ragged,
+drawn edge (`uSoft`). New geometry must carry a surface from `surfaces.mjs` (tested) so it can be
+coloured. `revealColor({on, x, z, speed})` grows the sphere from a point; turning it off withdraws
+it to the car. The page's "colour preview" button and dev `setColor(amount, radius)` exist only to
+review the capability: how and when the colour moment happens is an open design decision, and the
+palette, the car's colour (a placeholder red) and the colour grain are unreviewed.
+
 ## Checks
 - `node --test scripts/graphite-city.test.mjs`: GLB hash/manifest, handling ranges, limit stability,
-  handbrake and reverse, determinism, walls, district layout, a 90 s scripted drive staying in bounds.
+  handbrake and reverse, determinism, walls, district layout, a 90 s scripted drive staying in bounds,
+  the surface table, deterministic buildings within a triangle budget (~276k, 420k cap) with fitted
+  heights, and facade detail staying within pavement reach.
 - Production build: three.js is two lazy chunks (~655 KB minified) referenced only from the webpack
   runtime; no page, including `_app`, loads them initially.
 - Visual review frames (gitignored): `.screenshots/world-preview/city/`. Headless SwiftShader timings
@@ -48,5 +64,7 @@ dock hides while driving (shared `setChromeHidden`).
 ## Known gaps
 - 930 stand-in, not the 993; no driver; no engine sound.
 - Limit handling has a mild ~1 Hz yaw wobble with full lock held above ~90 km/h.
-- Window panes occasionally speckle with grain; kerb and marking edges alias at 1× pixel ratio.
-- One fixed time of day; lamps are drawn colour only (no light cast).
+- Kerb and marking edges alias at 1× pixel ratio.
+- One fixed time of day; lamps are drawn colour only (no light cast); no ambient occlusion.
+- Realism roadmap after architecture: street level (furniture, signage, parked cars), light/AO,
+  life (traffic, people, sound), hills.

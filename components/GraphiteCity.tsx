@@ -11,11 +11,11 @@ import { setChromeHidden } from '../lib/uiChrome'
 
 type Status = {
   loading?: boolean; ready?: boolean; error?: string | null; paused?: boolean; speed?: number; gear?: string
-  place?: string | null; placeAt?: number; camera?: string; headlights?: boolean; reducedMotion?: boolean
+  place?: string | null; placeAt?: number; camera?: string; headlights?: boolean; reducedMotion?: boolean; color?: boolean
 }
 type Game = {
   press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
-  cycleCamera: () => void; reset: () => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; focus: () => void; dispose: () => void
+  cycleCamera: () => void; reset: () => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; focus: () => void; dispose: () => void
 }
 
 const Stage = styled('div', {
@@ -100,6 +100,7 @@ export default function GraphiteCity() {
         treatment. The district is generated from a fixed seed. Places to find: a plaza, a park, a market, a court, a drawing school, a garage and a pier.
         {' '}<button type="button" onClick={() => { g()?.cycleCamera(); g()?.focus() }} disabled={!ready}>camera</button>
         {' '}<button type="button" onClick={() => { g()?.reset(); g()?.focus() }} disabled={!ready}>reset</button>
+        {' '}<button type="button" aria-pressed={!!status.color} onClick={() => { g()?.revealColor({ on: !status.color }); g()?.focus() }} disabled={!ready}>colour preview</button>
       </Note>
     </div>
   )

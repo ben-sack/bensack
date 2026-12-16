@@ -115,3 +115,46 @@ test('a long scripted drive through the district never leaves its bounds', () =>
     assert.ok(Number.isFinite(s.x + s.z + s.yaw + s.vx + s.vy + s.r))
   }
 })
+
+// Architecture: every surface can be drawn in graphite and in colour, buildings are deterministic,
+// stay within budget, and their street details never reach past the pavement.
+import { createMeshBuilder } from '../lib/graphite-city/mesh.mjs'
+import { buildBuilding, fitHeight, TYPES } from '../lib/graphite-city/architecture.mjs'
+import { SURFACES, MAT, PALETTES } from '../lib/graphite-city/surfaces.mjs'
+
+test('every surface has a material, a graphite tone and a colour', () => {
+  const ids = new Set(Object.values(MAT))
+  for (const [k, s] of Object.entries(SURFACES)) {
+    assert.ok(ids.has(s.mat), k)
+    assert.ok(s.tone > .2 && s.tone <= 1, `${k} tone`)
+    assert.equal(s.color.length, 3); for (const c of s.color) assert.ok(c >= 0 && c <= 1, `${k} colour`)
+  }
+  for (const [k, list] of Object.entries(PALETTES)) for (const n of list) assert.ok(SURFACES[n], `${k}: ${n}`)
+})
+
+test('buildings are deterministic, fitted to whole floors and within the triangle budget', () => {
+  const city = createCity()
+  const build = () => { const m = createMeshBuilder(); for (const b of city.buildings) buildBuilding(m, b); return m.finish() }
+  const a = build(), b = build()
+  assert.deepEqual(a.position, b.position); assert.deepEqual(a.color, b.color); assert.deepEqual(a.surf, b.surf)
+  const tris = a.index.length / 3
+  assert.ok(tris < 420000, `${tris} triangles`)
+  const ids = new Set(Object.values(MAT))
+  for (let i = 0; i < a.surf.length; i += 3) { if (!ids.has(a.surf[i]) || !(a.surf[i + 1] > 0)) assert.fail(`vertex ${i / 3} surf`) }
+  for (const bl of city.buildings) {
+    assert.ok(TYPES[bl.type], bl.type)
+    if (bl.type !== 'rowhouse') assert.equal(bl.h, fitHeight(bl.type, bl.h, bl.y0 ?? 0).top, `${bl.type} height`)
+  }
+})
+
+test('facade details stay on the pavement, clear of the roads', () => {
+  const city = createCity(), { sidewalk } = city.size
+  for (const bl of city.buildings) {
+    const m = createMeshBuilder(); buildBuilding(m, bl); const { position: p } = m.finish()
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, y1 = -Infinity
+    for (let i = 0; i < p.length; i += 3) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y1 = Math.max(y1, p[i + 1]); z0 = Math.min(z0, p[i + 2]); z1 = Math.max(z1, p[i + 2]) }
+    const reach = bl.edge ? 7 : sidewalk + 1.0 // portico steps may cross the pavement, never the kerb line + 1 m
+    assert.ok(x0 >= bl.x0 - reach && x1 <= bl.x1 + reach && z0 >= bl.z0 - reach && z1 <= bl.z1 + reach, `${bl.type} ${bl.x0},${bl.z0} reaches ${[x0 - bl.x0, bl.x1 - x1, z0 - bl.z0, bl.z1 - z1].map(v => v.toFixed(2))}`)
+    assert.ok(y1 <= bl.h + 15, `${bl.type} height ${y1} vs ${bl.h}`)
+  }
+})
