@@ -11,7 +11,7 @@ type Status = {
   ready?: boolean; loading?: boolean; error?: string; heading?: number | null; headings?: number
   turning?: boolean; rolling?: boolean; compare?: boolean; rollAvailable?: boolean; reducedMotion?: boolean
   mode?: 'inspect' | 'drive'; lights?: boolean; brake?: boolean; steer?: number; steerAngles?: number[]; lampsAvailable?: boolean
-  engine?: string; gear?: number; paused?: boolean; speed?: number
+  engine?: string; gear?: number; paused?: boolean; speed?: number; body?: string; bodyPresets?: string[]
   displayName?: string; version?: string
 }
 type Control = 'throttle' | 'brake' | 'left' | 'right'
@@ -20,7 +20,7 @@ type Lab = {
   setRolling: (on: boolean) => void; setCompare: (on: boolean) => Promise<void>; dispose: () => void
   setLights: (on: boolean) => void; setBrake: (on: boolean) => void; setSteer: (deg: number) => void
   setMode: (mode: 'inspect' | 'drive') => void; press: (control: Control, on: boolean) => void
-  ignition: () => void; toggleGear: () => void; reset: () => void; setPaused: (on: boolean) => void
+  setBody: (preset: string) => void; ignition: () => void; toggleGear: () => void; reset: () => void; setPaused: (on: boolean) => void
 }
 const ENGINE: Record<string, string> = { off: 'off', cranking: 'cranking', settling: 'settling', running: 'running', stopping: 'stopping' }
 
@@ -93,6 +93,7 @@ export default function Graphite3DLab() {
         ]}</Items>
         {!driving && <Choices label="steer" items={steerItems} value={status.steer ?? 0} disabled={!ready || !steers.length} onChange={d => l()?.setSteer(d)}
           format={d => d === 0 ? 'straight' : `${Math.abs(d)}° ${d > 0 ? 'left' : 'right'}`} />}
+        {!driving && !!status.bodyPresets?.length && <Choices label="body" items={status.bodyPresets} value={status.body ?? 'rest'} disabled={!ready} onChange={b => l()?.setBody(b)} />}
         {driving && <Items label="engine">{[
           <button key="ign" type="button" aria-pressed={status.engine !== 'off'} onClick={() => l()?.ignition()}>ignition</button>,
           <button key="gear" type="button" aria-pressed={status.gear === -1} disabled={(status.speed ?? 0) > 0} onClick={() => l()?.toggleGear()}>reverse</button>,
@@ -115,9 +116,9 @@ export default function Graphite3DLab() {
       <Note>
         {driving
           ? <>Focus the stage, press E to start, W or ↑ to drive, S or ↓ to brake, A D or ← → to steer. G reverses at rest, L lights, R resets, Esc pauses.
-            Speed is the 993&apos;s dynamics, unchanged; the nearest of {status.headings} renders is painted as the car turns.</>
+            Speed, pitch and engine shake are the 993&apos;s dynamics, unchanged; body roll follows cornering. The nearest of {status.headings} renders is painted as the car turns.</>
           : <>Drag the stage or use ← → to turn through {status.headings || 'the'} rendered headings; the nearest render is shown, never warped.
-            Wheels roll on the two side views. Lamp and steer states are rendered patches over each heading. The overlay draws the approved 993 side sprite at the same scale and ground line.</>}
+            Wheels roll and steer at every heading. Lamp, wheel and body states are rendered in Blender; the body moves on its suspension, the wheels stay planted. The overlay draws the approved 993 side sprite at the same scale and ground line.</>}
         {status.version ? ` Pack ${status.version}.` : ''}
       </Note>
     </div>

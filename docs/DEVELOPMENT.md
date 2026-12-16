@@ -208,8 +208,11 @@ the instant seated fallback or the unchosen B (*drawn into existence*):
 replay (bypassing the proposed once-per-session claim), pause, step, 1/½/¼ speed,
 inspection and claim reset. The choice persists for the tab. `/dev/graphite-3d` (development only; production builds return 404) reviews
 Blender-rendered Graphite vehicle packs from `public/graphite-3d/` on the Garage's stage geometry: rendered
-headings, side-view wheel roll, lamp (head, tail, brake) and front-wheel steer patches, an approved-993 overlay at
-the same scale, and a drive mode (ground-plane bicycle steering; speed from the 993's `DYNAMICS.advance`, unchanged). Packs are built outside this
+headings; wheel patches that roll and steer at every heading (6 phases over the 72° Fuchs period × 5 steer angles);
+lamp (head, tail, brake) patches; a Blender body map (sprung weight and car-space position per pixel) that moves the
+body on its suspension while the wheels stay planted (`lib/graphite-3d/compose.mjs`); an approved-993 overlay at
+the same scale; and a drive mode (ground-plane bicycle steering; speed, pitch and engine shake from the 993's
+`DYNAMICS.advance`, unchanged; body roll from lateral acceleration in the lab). Packs are built outside this
 repo by the graphite-3d pipeline; `scripts/graphite-3d-pack.test.mjs` verifies them. Review UI/internal APIs are absent in production. Run the relevant focused scripts
 when a subsystem changes; smoke checks alone do not validate every action, edited
 layout, audible transition or physical device. Preserve the expected checks rather

@@ -4,10 +4,11 @@ import {createHash} from 'node:crypto'
 import {readFileSync,readdirSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
 import {nearestView,nearestSteer,driveStep} from '../lib/graphite-3d/lab.mjs'
+import {writeChanged,writeOpaque,displacement,suspend} from '../lib/graphite-3d/compose.mjs'
 
 // Graphite 3D lab (development only): the Blender-rendered pack is served
 // exactly as its manifest records, and every wheel-roll frame recomposes to its
-// recorded RGBA by exact rectangle replacement over the view crop.
+// recorded RGBA, and the suspension warp moves only the sprung body.
 const root=new URL('../',import.meta.url)
 const read=p=>readFileSync(new URL(p,root))
 const sha=b=>createHash('sha256').update(b).digest('hex')
@@ -48,47 +49,67 @@ test('views cover the circle in the Garage heading convention, inside the atlas'
  assert.equal(nearestView(list,184).heading,180);assert.equal(nearestView(list,356).heading,0)
 })
 
-test('every wheel-roll frame recomposes to its recorded RGBA by exact replacement',()=>{
- const atlas=png(read(DIR+m.views.atlas)),roll=png(read(DIR+m.roll.atlas))
+test('wheel tiles roll and steer at every heading, recomposing to their recorded RGBA',()=>{
+ const atlas=png(read(DIR+m.views.atlas)),wheels=png(read(DIR+m.wheels.atlas)),Wh=m.wheels
+ assert.equal(Wh.periodDeg,72);assert.ok(Wh.phases>=6&&Wh.steers.includes(0))
+ assert.equal(Object.keys(Wh.views).length,m.views.list.length,'every heading has wheels')
  let checked=0
- for(const [heading,p] of Object.entries(m.roll.profiles)){
-  const v=m.views.list.find(v=>v.heading===Number(heading)),[,,W,H]=v.rect,base=crop(atlas,v.rect)
-  for(const [name,f] of Object.entries(p.frames)){
-   const out=base.slice()
-   for(const id of f.tiles){const {src,dst:[dx,dy]}=m.roll.tiles[id],t=crop(roll,src),[, ,w,h]=src
-    for(let r=0;r<h;r++)out.set(t.subarray(r*w*4,(r+1)*w*4),((dy+r)*W+dx)*4)}
-   assert.equal(sha(out),f.rgbaSha256,`${heading} ${name}`);checked++
+ const compose=(base,W,id)=>{const out=base.slice();writeChanged(out,base,W,wheels,Wh.tiles[id],null);return out}
+ for(const v of m.views.list){
+  const key=String(v.heading),e=Wh.views[key],hashes=Wh.rgbaSha256[key],[,,W]=v.rect,base=crop(atlas,v.rect)
+  assert.equal(e.rear.length,Wh.phases)
+  e.rear.forEach((id,k)=>{if(id<0)return;assert.equal(sha(compose(base,W,id)),hashes.rear[k],`rear ${key} ${k}`);checked++})
+  for(const s of Wh.steers){
+   assert.equal(e.front[String(s)].length,Wh.phases)
+   e.front[String(s)].forEach((id,k)=>{if(id<0)return;assert.equal(sha(compose(base,W,id)),hashes.front[String(s)][k],`front ${key} ${s} ${k}`);checked++})
   }
-  assert.equal(Object.keys(p.frames).length,m.roll.phases)
  }
- assert.equal(checked,m.roll.phases*Object.keys(m.roll.profiles).length)
+ for(const h of [0,90,180,270])assert.ok(Wh.views[String(h)].front['30'].some(id=>id>=0),'steer visible at '+h)
+ assert.ok(checked>m.views.list.length*Wh.phases*Wh.steers.length,'tiles '+checked)
 })
 
-test('steer and lamp patches recompose to their recorded RGBA',()=>{
- const atlas=png(read(DIR+m.views.atlas)),states=png(read(DIR+m.states.atlas))
- let steer=0,lamps=0
+test('lamp tiles recompose to their recorded RGBA',()=>{
+ const atlas=png(read(DIR+m.views.atlas)),lamps=png(read(DIR+m.lamps.atlas))
+ let checked=0
  for(const v of m.views.list){
   const [,,W]=v.rect,base=crop(atlas,v.rect),key=String(v.heading)
-  for(const [angle,e] of Object.entries(m.steer.views[key]??{})){
-   assert.ok(m.steer.angles.includes(Number(angle)))
-   const {src,dst:[dx,dy]}=m.states.tiles[e.tile],t=crop(states,src),[, ,w,h]=src,out=base.slice()
-   for(let r=0;r<h;r++)out.set(t.subarray(r*w*4,(r+1)*w*4),((dy+r)*W+dx)*4)
-   assert.equal(sha(out),e.rgbaSha256,`steer ${key} ${angle}`);steer++
-  }
   for(const [state,per] of Object.entries(m.lamps.states)){
    const e=per[key];if(!e)continue
-   const {src,dst:[dx,dy]}=m.states.tiles[e.tile],t=crop(states,src),[, ,w,h]=src,out=base.slice()
-   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=(r*w+c)*4,o=((dy+r)*W+dx+c)*4
-    if(!t[i+3])continue
+   const {src,dst:[dx,dy]}=m.lamps.tiles[e.tile],[sx,sy,w,h]=src,out=base.slice()
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=((sy+r)*lamps.width+sx+c)*4,o=((dy+r)*W+dx+c)*4
     // Source-over equals replacement: every tile pixel is opaque or lands on a clear base pixel.
-    assert.ok(t[i+3]===255||base[o+3]===0,`${state} ${key} pixel`)
-    out.set(t.subarray(i,i+4),o)}
-   assert.equal(sha(out),e.rgbaSha256,`${state} ${key}`);lamps++
+    if(lamps.data[i+3])assert.ok(lamps.data[i+3]===255||base[o+3]===0,`${state} ${key} pixel`)}
+   writeOpaque(out,W,lamps,m.lamps.tiles[e.tile])
+   assert.equal(sha(out),e.rgbaSha256,`${state} ${key}`);checked++
   }
  }
- assert.ok(steer>=m.views.list.length*2,'steer patches '+steer);assert.ok(lamps>=m.views.list.length,'lamp patches '+lamps)
+ assert.ok(checked>=m.views.list.length,'lamp tiles '+checked)
  for(const h of [90,180])assert.ok(m.lamps.states.head[String(h)],'headlights visible at '+h)
  for(const h of [0,270])assert.ok(m.lamps.states.brake[String(h)],'brake lights visible at '+h)
+})
+
+test('suspension: the body map moves the sprung body and leaves the wheels planted',()=>{
+ const views=png(read(DIR+m.views.atlas)),body=png(read(DIR+m.body.atlas)),b=m.body
+ assert.equal(body.width,views.width);assert.equal(body.height,views.height)
+ const opts={longHalf:b.longHalf,latHalf:b.latHalf,ppu:b.nativePxPerUnit}
+ const side=m.views.list.find(v=>v.heading===180),[,,W,H]=side.rect,map=crop(body,side.rect),hub=m.wheels.views['180']
+ assert.equal(displacement(map,W,H,{},opts),null,'rest moves nothing')
+ const heave=displacement(map,W,H,{heave:1},opts)
+ let sprung=0,still=0
+ for(let i=0;i<W*H;i++){if(map[i*4]===255){sprung++;assert.ok(heave[i]>.44&&heave[i]<=1.0001)}else if(!map[i*4]){still++;assert.equal(heave[i],0)}}
+ assert.ok(sprung>W*H*.25&&still>0)
+ // Facing screen-left at 180: the nose is on the left. Accelerating (pitch +) lifts the nose and drops the tail.
+ const pitch=displacement(map,W,H,{pitch:1.5},opts),row=Math.round(side.anchor[1]*.55)
+ const at=x=>pitch[row*W+x],xs=[...Array(W).keys()].filter(x=>map[(row*W+x)*4]===255)
+ assert.ok(at(xs[0])<-.5&&at(xs[xs.length-1])>.5,'nose up, tail down')
+ // Unsprung marks (pixels a wheel tile wrote) are never moved.
+ const unsprung=new Uint8Array(W*H).fill(1);assert.equal(displacement(map,W,H,{heave:1},opts,unsprung),null)
+ // The warp is a whole-pixel shift for integer displacement, and identity at zero.
+ const base=crop(views,side.rect),dst=new Uint8ClampedArray(base.length)
+ suspend(base,dst,new Float32Array(W*H),W,H);assert.equal(sha(dst),sha(base))
+ const one=new Float32Array(W*H).fill(1);suspend(base,dst,one,W,H)
+ for(let y=1;y<H;y+=17)for(let x=0;x<W;x+=13)for(let c=0;c<4;c++)assert.equal(dst[(y*W+x)*4+c],base[((y-1)*W+x)*4+c])
+ assert.ok(hub)
 })
 
 test('drive geometry: bicycle model in the Garage heading convention',()=>{
