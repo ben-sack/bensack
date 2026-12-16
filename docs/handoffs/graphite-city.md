@@ -32,9 +32,10 @@ arriving at a named place shows a quiet caption.
 | `surfaces.mjs` | The surface table: every surface is `{mat, tone, color}`: a material id (brick, stone, glass, asphalt…), its graphite tone and its real colour. Palettes per building type. |
 | `mesh.mjs` | Dependency-free mesh builder (`box` with per-face surfaces, `obox`, `gable`, `cylinder`, `poly`…); every vertex carries `color` and `aSurf` (material, tone, parameter). |
 | `architecture.mjs` | Building generators: walk-up (brick/stucco/stone/civic), mid-rise, tower (curtain wall, fins, setbacks; podiums), rowhouses, market shed, arcade, garage. Street faces get real geometry (recessed glass, piers, sills, lintels, shopfronts, awnings, cornices, fire escapes, balconies, porticos, stoops); other faces use shader windows. Stoops/porticos/columns become colliders. Pure and seeded. |
-| `graphite.mjs` | Lambert/Phong lighting with the output replaced by the approved v13 tone (`base·(lift+(1−lift)·diffuse^γ)+spec·glossy`, form darkening, surface-attached grain, warm tint); per-material drawn detail (brick courses, joints, mullions, ribs, tiles, planks, paving grid, mottle, water strokes), shader windows, light hatching in shade, lamp colours; the colour reveal (below). |
+| `street.mjs` | Street level, pure and seeded: parked cars (four period shapes, ~640, in the kerb lane facing their traffic, clear of junctions and bus stops), hydrants, bins, benches, news and post boxes, bus shelters, street trees in pits, traffic signals at inner junctions (lit red/green, street-name blades), manholes. Furniture keeps to the 1.5 m kerbside strip, clear of lamps and building extras; everything solid is a collider. Shop signs, blade signs and café tables are part of `architecture.mjs` shopfronts (a second random stream, so they never reshuffle a building). |
+| `graphite.mjs` | Lambert/Phong lighting with the output replaced by the approved v13 tone (`base·(lift+(1−lift)·diffuse^γ)+spec·glossy`, form darkening, surface-attached grain, warm tint); per-material drawn detail (brick courses, joints, mullions, ribs, tiles, planks, paving grid, mottle, water strokes, block lettering on signs), car paint whose graphite tone follows its colour, shader windows, light hatching in shade, lamp colours; the colour reveal (below). |
 | `post.mjs` | Post pass: normals + linear depth in one override render, lines from inverse-depth second differences and normal creases (tone 0.3, alpha 0.7), paper tooth, fog to paper, page vignette; car contact footprint. |
-| `scene.mjs` | Builds the scene with the mesh builder: ground, markings, kerbs/parks/court/fountain per block, buildings merged per block (frustum culling), instanced lamps/trees, highway, harbour, pier, lighthouse, far ridge and bridge; sun with car-following texel-snapped shadows. |
+| `scene.mjs` | Builds the scene with the mesh builder: ground, markings and manholes, kerbs/parks/court/fountain per block, buildings, furniture and parked cars (each baked in with its paint via `place`) merged per block (frustum culling), instanced lamps/trees, highway, harbour, pier, lighthouse, far ridge and bridge; sun with car-following texel-snapped shadows. |
 | `game.mjs` | Runtime: fixed-step loop with interpolation, keyboard/touch/gamepad, chase/far/low cameras with building pull-in and drag-to-look, places, adaptive pixel ratio, pause, visibility and context-loss handling, full dispose, dev-only `canvas.__graphiteCity`. |
 
 Controls: WASD/arrows, Space handbrake, C camera, R back to the road, H lamps, Esc pause, drag to look;
@@ -55,7 +56,9 @@ palette, the car's colour (a placeholder red) and the colour grain are unreviewe
 - `node --test scripts/graphite-city.test.mjs`: GLB hash/manifest, handling ranges, limit stability,
   handbrake and reverse, determinism, walls, district layout, a 90 s scripted drive staying in bounds,
   the surface table, deterministic buildings within a triangle budget (~276k, 420k cap) with fitted
-  heights, and facade detail staying within pavement reach.
+  heights, facade detail staying within pavement reach, parked cars in the kerb lane facing their
+  traffic with the driving lane clear, furniture on the pavement clear of buildings, and a street
+  triangle budget (~200k now, 220k cap).
 - Production build: three.js is two lazy chunks (~655 KB minified) referenced only from the webpack
   runtime; no page, including `_app`, loads them initially.
 - Visual review frames (gitignored): `.screenshots/world-preview/city/`. Headless SwiftShader timings
@@ -66,5 +69,8 @@ palette, the car's colour (a placeholder red) and the colour grain are unreviewe
 - Limit handling has a mild ~1 Hz yaw wobble with full lock held above ~90 km/h.
 - Kerb and marking edges alias at 1× pixel ratio.
 - One fixed time of day; lamps are drawn colour only (no light cast); no ambient occlusion.
-- Realism roadmap after architecture: street level (furniture, signage, parked cars), light/AO,
-  life (traffic, people, sound), hills.
+- Signals are static (red one way, green the other); parked cars never move; lettering is
+  pseudo-text by design (no words to localise or misread).
+- Geometry: ~325k building + ~45k furniture + ~160k parked-car triangles, culled per block. Profile
+  on a real device before any promotion; wheels and car count are the first levers.
+- Realism roadmap: light/AO, life (traffic, people, sound), hills.

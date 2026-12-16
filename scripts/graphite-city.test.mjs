@@ -158,3 +158,50 @@ test('facade details stay on the pavement, clear of the roads', () => {
     assert.ok(y1 <= bl.h + 15, `${bl.type} height ${y1} vs ${bl.h}`)
   }
 })
+
+// Street level: parked cars sit in the kerb lane facing their traffic and leave the driving lane
+// open; furniture stands on the pavement, clear of buildings; everything is colourable and budgeted.
+import { CAR_TYPES, buildCarShape, buildStreetItem } from '../lib/graphite-city/street.mjs'
+
+test('parked cars keep to the kerb lane, face their traffic and leave the lane clear', () => {
+  const city = createCity(), { road, n, pitch, half } = city.size, { parked } = city.street
+  assert.ok(parked.length > 300, `${parked.length} parked`)
+  const lines = Array.from({ length: n + 1 }, (_, k) => roadLine(k))
+  for (const c of parked) {
+    const T = CAR_TYPES[c.type], alongZ = Math.abs(Math.sin(c.yaw)) < .5
+    const perp = alongZ ? c.x : c.z, along = alongZ ? c.z : c.x
+    const L = lines.reduce((a, b) => Math.abs(perp - b) < Math.abs(perp - a) ? b : a)
+    const d = Math.abs(perp - L)
+    assert.ok(d + T.W / 2 <= road / 2 - .2 && d - T.W / 2 >= road / 4 + 1.0, `car ${c.x.toFixed(1)},${c.z.toFixed(1)} lane offset ${d.toFixed(2)}`)
+    const u = ((along + half) % pitch + pitch) % pitch // clear of the junction box and its crossings
+    assert.ok(u - T.L / 2 > road / 2 + 3.7 && u + T.L / 2 < pitch - road / 2 - 3.7, `car in a junction at ${along.toFixed(1)}`)
+    const heading = [Math.sin(c.yaw), Math.cos(c.yaw)], right = [-heading[1], heading[0]] // keep right: the kerb is on the right
+    assert.ok((alongZ ? right[0] * (c.x - L) : right[1] * (c.z - L)) > 0, 'faces its traffic')
+    assert.equal(heightAt(city, c.x, c.z), 0)
+  }
+  const boxes = city.street.boxes
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j]
+    assert.ok(a.x1 <= b.x0 || b.x1 <= a.x0 || a.z1 <= b.z0 || b.z1 <= a.z0, `street solids ${i} and ${j} overlap`)
+  }
+  // The spawn lane runs clear for a straight drive of several blocks.
+  const world = createCollisionWorld(cityObstacles(city)), s = createVehicleState(city.spawn)
+  for (let i = 0; i < 6 / STEP; i++) { stepVehicle(s, spec, { throttle: .6, steer: 0 }, world); for (const c of bodyCircles(s, spec)) assert.equal(world.contact(c), null, `t ${(i * STEP).toFixed(2)}`) }
+})
+
+test('street furniture stands on the pavement, clear of buildings, and street level is budgeted', () => {
+  const city = createCity(), { items } = city.street
+  for (const it of items) {
+    assert.equal(heightAt(city, it.x, it.z), KERB, `${it.type} at ${it.x.toFixed(1)},${it.z.toFixed(1)}`)
+    assert.ok(!city.buildings.some(b => it.x > b.x0 - .3 && it.x < b.x1 + .3 && it.z > b.z0 - .3 && it.z < b.z1 + .3), `${it.type} inside a building`)
+  }
+  const m = createMeshBuilder()
+  for (const it of items) buildStreetItem(m, it, KERB)
+  const shapes = Object.fromEntries(Object.keys(CAR_TYPES).map(k => { const b = createMeshBuilder(); buildCarShape(b, b, k); return [k, b.finish()] }))
+  for (const c of city.street.parked) m.place(shapes[c.type], c.x, 0, c.z, c.yaw, { mat: MAT.paint, color: [1, 0, 0] })
+  const d = m.finish(), ids = new Set(Object.values(MAT))
+  assert.ok(d.index.length / 3 < 220000, `${d.index.length / 3} street triangles`)
+  for (let i = 0; i < d.surf.length; i += 3) if (!ids.has(d.surf[i]) || !(d.surf[i + 1] > 0)) assert.fail(`vertex ${i / 3} surf`)
+  const st = createCity().street
+  assert.deepEqual(st, city.street)
+})
