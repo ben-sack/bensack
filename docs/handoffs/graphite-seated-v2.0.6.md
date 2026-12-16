@@ -1,6 +1,7 @@
 # Graphite seated clean silhouette v2.0.6
 
-Status: integrated on `codex/graphite-seated-v2.0.6`; not merged, pushed or deployed.
+Status: light-theme refinement approved by the user and authorized for main merge, push and
+deployment on 2026-12-15. Dark-theme equivalents were not adopted (see Open items).
 
 ## Approval and scope
 
@@ -15,8 +16,6 @@ proportions and graphite texture.
 |---|---|---:|
 | `graphite/atlas.webp` | `ledgePose`, `dangle0–7` | 782 |
 | `traversal/atlas.png` | `seat0`, `read1–5`, `sketch1–5` | 913 |
-| `graphite/atlas-dark.webp` | same masks — **pending visual approval** | 782 |
-| `traversal/atlas-dark.png` | same masks — **pending visual approval** | 913 |
 
 Unchanged: every RGB value, all other decoded pixels, atlas/frame dimensions and
 coordinates, seat/ledge anchors, manifests, cadence, traversal and the legacy
@@ -40,9 +39,7 @@ WebP files are byte-identical to the reference; PNGs differ only in compression
 | File | Before SHA-256 | After SHA-256 | Bytes |
 |---|---|---|---|
 | `graphite/atlas.webp` | `9d917457…4e79` | `54f53ddc…36db1` | 445538 → 445170 |
-| `graphite/atlas-dark.webp` | `b18f05e9…72b2` | `35ad6c87…3c06` | 445166 → 444988 |
 | `traversal/atlas.png` | `fe99c418…1c44` | `e3bdfb65…99dc` | 241487 → 217343 |
-| `traversal/atlas-dark.png` | `8ed75917…72911` | `20d7371b…fa023` | 241536 → 217426 |
 
 Only the affected entries in `ARTWORK-INTEGRITY`, `ASSET-INVENTORY`,
 `SUPPORTED-ASSETS` and `TRAVERSAL-ASSETS` were updated, each recording
@@ -65,9 +62,10 @@ Only the affected entries in `ARTWORK-INTEGRITY`, `ASSET-INVENTORY`,
 
 ## Open items
 
-- Dark variants: pixel-integrity verified, visually consistent in enlarged
-  sheets, but need explicit approval; they are isolated in their own commit and
-  production currently renders light sheets only.
+- Dark variants: the package's matching dark masks passed pixel integrity and were
+  briefly committed, but the user chose not to adopt them; `atlas-dark` files keep
+  their original hashes. Production renders light sheets only. Re-apply with the
+  package patcher only after separate dark-theme visual approval.
 - `public/craft/previews/motion.webp` (static Craft shelf preview captured before
   this change) still shows the old wedge; regenerating it with
   `scripts/capture-craft-previews.mjs` is a separate visual decision.
