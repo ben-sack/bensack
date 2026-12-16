@@ -42,6 +42,7 @@ Update this file when shipped behavior or an approved/deferred boundary changes.
 | Approved release | Work divider entrance visually approved and authorized for production, main merge, push and deployment on 2026-12-11 |
 | Approved release | Compact Work typography terrain approved as is (no mobile traversal) and authorized for production, main merge, push and deployment on 2026-12-12 |
 | Approved release | Irregular seated sketching cadence visually approved and authorized for main merge, push and deployment on 2026-12-11 |
+| Approved release | Graphite seated clean silhouette v2.0.6 (light): alpha-only removal of the dark wedge under the seated thigh/behind dangling legs and stray contour pixels in `ledgePose`, `dangle0–7`, `seat0`, `read1–5`, `sketch1–5`, approved through the standalone continuity lab and integrated by the guarded patcher. RGB, geometry, manifests, cadence and the legacy Relaxation atlas unchanged. Dark equivalents not adopted. User authorized main merge, push and deployment on 2026-12-15. See [handoff](handoffs/graphite-seated-v2.0.6.md) |
 
 The new engine is **not** preview-only. Preview flags select reproducible review
 and experimental modes; they do not describe whether the Home engine is live.
