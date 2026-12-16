@@ -263,7 +263,7 @@ metadata. The Dock keeps three destinations (Craft stays highlighted).
 |---|---|---|---|
 | Graphite world | `/craft/playground/world` | `WorldSandbox.tsx` → the shared `createWorld` with `sandboxFeatures()` (Home's living policy and traversal; no welcome, autoplay, claim or review APIs) and `sceneStorage` from `lib/world/sandbox-storage.mjs` | Isolated route; disposed on exit |
 | Motion studio | `/craft/playground/motion` | `MotionStudio.tsx` → `lib/world/motion-studio.mjs` over the vendor physics, Relaxation, Graphite, Expression, Companion/DogRenderer, Bow and quiet-activity controllers; catalog in `motion-catalog.mjs` | Isolated route; packs per action; disposed on exit |
-| Graphite Control (candidate) | `/craft/playground/control` | `GraphiteControl.tsx` → `lib/world/graphite-control.mjs`; fixtures, key map and the manual policy (`manualInput`/`manualStep`) in `control-presets.mjs`; vendor physics + `createTraversal` step clips, Relaxation, quiet activities, Companion/DogRenderer | Isolated route; packs per preset; disposed on exit |
+| Graphite Control (candidate) | `/craft/playground/control` | `GraphiteControl.tsx` → `lib/world/graphite-control.mjs`; fixtures, key map and the manual policy (`manualInput`/`manualStep`) in `control-presets.mjs`; vendor physics + `createTraversal` step and supported clips, Relaxation, quiet activities, Companion/DogRenderer | Isolated route; packs per preset; disposed on exit |
 | Graphite Garage (candidate) | `/craft/playground/garage` | `GraphiteGarage.tsx` → `lib/garage/garage.mjs` over `vehicle-dynamics` (verbatim package dynamics), `vehicle-mechanics`, `vehicle-compose` (exact RGBA patches) and `vehicle-orientation`; assets in `public/garage/` | Isolated route; one vehicle admitted at a time; disposed on exit |
 | ASCII worlds | `/craft/playground/ascii` | `SignalField` and `AsciiControls` (shared with `/archive/ascii`) | Isolated route; reduced motion waits for an explicit start |
 | Generative lab | `/craft/playground/generative` | One `GenArt` (published families and canonical seeds only); full view, sharing and PNG export stay in `/craft/[slug]` | Ordinary document route |
@@ -293,19 +293,29 @@ disposal.
 
 Graphite Control and Garage share `lib/playground/held-input.mjs`: held intents
 by key `code` and per-pointer id, edges only on not-held → held (auto-repeat
-ignored), and release on blur, hidden tab, Meta, pause, reset and dispose. Keys
+ignored), and release on blur, focus leaving the exhibit, hidden tab, browser
+shortcut modifiers, pause, reset and dispose. Clearing also drops buffered edges,
+even after the key or pointer has been released. Keys
 are ignored in editable fields, on links and on focus outside the exhibit
 region; Space/Enter on a focused button stay native. Touch pads
 (`PlaygroundControls.tsx`) use pointer capture and release on up, cancel and
-lost capture.
+lost capture. Both shells keep the latest choice while their runtime imports.
+A failed asset admission can retry that choice in place. Revisions fence late
+completion after a switch or route exit.
 
 Control has exactly one movement owner per tick: an active traversal clip, else
 an activity (pet approach, sit/read/sketch/stand), else `manualStep`, which maps
 held intent to native `World.tick` input (no auto-grab; a jump grabs only while
-held; running yields to certified step clips). Presets use only geometry the
-approved systems certify (10-unit step boulders, hairline ledges reachable by a
-held jump); the supported mantle is excluded because it needs Home's alpha
-contact fit. Andy rests and wags; he has no independent policy here.
+held; running yields to certified step clips). The Traversal preset also admits
+the Alpine boulder's supported ascent and descent using the same alpha fit and
+clearance check as Home. Up at the ascent entry requests the clip. Walking
+toward the top edge requests descent. During either clip, new action edges
+expire and held movement resumes at the exit. The camera clamps to the stage,
+holds a horizontal dead zone and skips easing under reduced motion. Andy rests
+and wags only while his preset participates. Switching presets retires the
+current activity and fences pending pack admission. A pause or focus loss also
+retires a pending seated study. Admitted activities resume from the same pose. See the
+[traversal inventory](handoffs/graphite-phase-iii-refinement.md).
 
 The Garage renders the Garage v1.0 package exactly: rectangular RGBA replacement
 patches and source-over light/brake/tailgate layers, verified against the
@@ -314,7 +324,9 @@ pinned by golden traces. `vehicle-orientation` admits only approved views: the
 canonical side view and its mirror today, future `manifest.views[]` when drawn;
 there is no rotation or warping. The scheduler runs only while something moves
 and stops when parked, paused or hidden; a vehicle switch aborts and fences the
-previous load.
+previous load. A vehicle switch resets pause along with the mechanical state.
+Changing inspection/driving mode while paused retains pause and starts any
+queued door or tailgate closure on resume. Both modes expose pause and reset.
 
 ### Phase II.5 candidate boundaries
 

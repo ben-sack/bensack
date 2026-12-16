@@ -6,7 +6,7 @@ import installEditor from '../lib/world/vendor/scene-editor.mjs'
 import {createPhysicsWorld} from '../lib/world/physics-adapter.mjs'
 import {createTraversal} from '../lib/world/traversal-world.mjs'
 import {classify,STEP_LIMITS} from '../lib/world/traversal.mjs'
-import {CONTROL_PRESETS,PRESET_IDS,GROUND_Y,BOUNDS,KEY_BINDINGS,EDGE_BUFFER,manualInput,manualStep,heldDirection,expireEdges} from '../lib/world/control-presets.mjs'
+import {CONTROL_PRESETS,PRESET_IDS,GROUND_Y,BOUNDS,KEY_BINDINGS,EDGE_BUFFER,manualInput,manualStep,heldDirection,expireEdges,controlRocks,controlCamera} from '../lib/world/control-presets.mjs'
 import {createHeldInput} from '../lib/playground/held-input.mjs'
 
 // Graphite Control: the manual policy drives only native World input, every
@@ -17,14 +17,18 @@ const read=p=>readFileSync(new URL(p,root),'utf8')
 const physics=JSON.parse(read('public/sprite-world/manifest.json'))
 const DT=1/120
 
-function environment(id){
+function environment(id,{contactFit=()=>true}={}){
  const M=createCoreModules();installEditor(M)
  const p=CONTROL_PRESETS[id],world=createPhysicsWorld(M.SpritePhysics,physics,{horizontalBounds:()=>BOUNDS})
  const ground={id:'ground',x:20,y:GROUND_Y,w:860,solid:false}
- const rocks=p.rocks.map(art=>({...M.SpriteSceneEditor.rockGeometry([art])[0],id:'rock-'+art[1],y:GROUND_Y-art[3],bottom:GROUND_Y,solid:true,art}))
+ const rocks=controlRocks(p,M.SpriteSceneEditor,world.scale)
  world.platforms=[ground,...rocks,...p.lines.map(l=>({...l,solid:false,seatable:true}))];world.obstacles=rocks
  world.x=p.spawn.x;world.y=GROUND_Y;world.facing=p.spawn.facing;world.platform=ground;world.state='idle'
- const terrain=createTraversal(world,{enabled:true});terrain.setArt({manifest:{frames:{}},images:[]})
+ const terrain=createTraversal(world,{enabled:true,supported:true,automaticSupported:false,contactFit})
+ terrain.setArt({manifest:{frames:{}},images:[]})
+ terrain.setSupportedArt(Object.fromEntries(['up','down'].map(kind=>[kind,{
+  manifest:JSON.parse(read('public/sprite-world/mantle-'+kind+'/manifest.json')),images:[],
+ }])))
  const held={left:false,right:false,run:false,grab:false},edges={}
  let now=0
  const trace=[]
@@ -32,7 +36,8 @@ function environment(id){
   now+=DT
   if(terrain.active)terrain.step(DT,{});else manualStep({world,terrain,rocks,held,edges,now,dt:DT})
   expireEdges(edges,now)
-  const s=(terrain.active?'step-'+terrain.snapshot().kind:world.state)+'@'+(world.platform?.id??'air')
+  const clip=terrain.snapshot()
+  const s=(terrain.active?(clip.mode==='supported'?'supported-':'step-')+clip.kind:world.state)+'@'+(world.platform?.id??'air')
   if(trace.at(-1)!==s)trace.push(s)
  }
  const run=(seconds,until=()=>false)=>{for(let i=0;i<seconds*120&&!until();i++)tick()}
@@ -63,13 +68,13 @@ test('manual policy: hanging, climbing, standing and airborne map to native Worl
 })
 
 test('presets use only certified geometry and clear, fixed spawns',()=>{
- assert.deepEqual(PRESET_IDS,['ground','ledges'])
+ assert.deepEqual(PRESET_IDS,['ground','ledges','traversal'])
  const M=createCoreModules();installEditor(M)
  const world=createPhysicsWorld(M.SpritePhysics,physics),{JUMP,G}=M.SpritePhysics
  const apex=JUMP*JUMP/(2*G),reach=114*world.scale
  for(const p of Object.values(CONTROL_PRESETS)){
-  const rocks=p.rocks.map(a=>M.SpriteSceneEditor.rockGeometry([a])[0])
-  for(const r of rocks)assert.equal(classify(r.bottom-r.y,r.w,world.scale,STEP_LIMITS),'step',p.id+' rock is in the certified step band')
+  const rocks=controlRocks(p,M.SpriteSceneEditor,world.scale)
+  for(const r of rocks.filter(r=>p.rocks.includes(r.art)))assert.equal(classify(r.bottom-r.y,r.w,world.scale,STEP_LIMITS),'step',p.id+' rock is in the certified step band')
   for(const l of p.lines){
    // Each line is reached from the highest support beneath it, over a shared grippable span.
    const below=[{id:'ground',x:20,y:GROUND_Y,w:860},...p.lines].filter(s=>s.y>l.y&&Math.min(s.x+s.w,l.x+l.w-world.gripMargin(l))-Math.max(s.x,l.x+world.gripMargin(l))>20).sort((a,b)=>a.y-b.y)[0]
@@ -127,13 +132,14 @@ function host(){
 test('held input: held keys, single edges, focus rules and lost key-ups never leave intent stuck',()=>{
  const win=host(),doc=host(),body={},edges=[]
  const region={contains:el=>el?.inRegion}
+ let buffered, cleared=0
  const button={inRegion:true,closest:s=>s.includes('button')?button:null}
  const outside={inRegion:false,closest:()=>null}
  const field={closest:s=>s.includes('input')?field:null}
  const link={inRegion:true,closest:s=>s.includes('a[href]')?link:null}
  const target={addEventListener:win.on,removeEventListener:win.off}
  const document={addEventListener:doc.on,removeEventListener:doc.off,body,hidden:false}
- const input=createHeldInput({bindings:KEY_BINDINGS,edges:['jump','reset'],target,doc:document,region:()=>region,onEdge:e=>edges.push(e)})
+ const input=createHeldInput({bindings:KEY_BINDINGS,edges:['jump','reset'],target,doc:document,region:()=>region,onEdge:e=>{edges.push(e);buffered=e},onClear:()=>{buffered=undefined;cleared++},onCancel:e=>{if(buffered===e)buffered=undefined}})
  const key=(type,code,extra={})=>win.fire(type,{code,key:code,target:body,...extra})
  assert.equal(key('keydown','ArrowRight'),true,'handled keys prevent page scrolling');assert.equal(input.held('right'),true)
  key('keydown','KeyD');key('keyup','ArrowRight');assert.equal(input.held('right'),true,'letters and arrows are equivalent')
@@ -152,7 +158,18 @@ test('held input: held keys, single edges, focus rules and lost key-ups never le
  input.press('right','a');input.press('right','b');input.release('right','a');assert.equal(input.held('right'),true)
  input.release('right','b');assert.equal(input.held('right'),false);input.release('right','b')
  input.press('right','a');input.clear();assert.equal(input.held('right'),false,'clear (pause, reset, route change) releases pointers')
- input.dispose();assert.equal(win.handlers.keydown.size+win.handlers.keyup.size+win.handlers.blur.size+doc.handlers.visibilitychange.size,0,'dispose removes every listener')
+ key('keydown','Space');key('keyup','Space')
+ assert.equal(buffered,'jump','a regular tap keeps its pending edge')
+ doc.fire('focusout',{target:button,relatedTarget:null})
+ assert.equal(buffered,undefined,'blur to no focus target clears the pending edge')
+ key('keydown','Space');key('keyup','Space')
+ doc.fire('focusin',{target:outside});assert.equal(buffered,undefined,'focus leaving clears released but buffered presses')
+ input.press('jump','a');input.press('jump','b');input.release('jump','a',true)
+ assert.equal(buffered,'jump','another finger still owns the intent')
+ input.release('jump','b',true);assert.equal(buffered,undefined,'cancelling the last finger discards the edge')
+ const before=cleared
+ win.fire('blur');assert.equal(cleared,before+1,'blur also clears when no sources remain')
+ input.dispose();assert.equal(win.handlers.keydown.size+win.handlers.keyup.size+win.handlers.blur.size+doc.handlers.visibilitychange.size+doc.handlers.focusin.size+doc.handlers.focusout.size,0,'dispose removes every listener')
  key('keydown','ArrowRight');assert.equal(input.held('right'),false)
 })
 
@@ -165,4 +182,56 @@ test('directory and Craft never load an interactive exhibit runtime',()=>{
  // No public diagnostic surfaces: inspection handles are compile-time development-only.
  for(const f of ['lib/garage/garage.mjs','lib/world/graphite-control.mjs'])assert.match(read(f),/if \(process\.env\.NODE_ENV !== 'production'\) canvas\.__/)
  for(const f of ['components/GraphiteGarage.tsx','components/GraphiteControl.tsx'])assert.doesNotMatch(read(f),/data-frame-label|inspect\(|__garage|__graphiteControl/)
+})
+
+test('the traversal course requires a new climb press, completes both supported directions and returns to ground',()=>{
+ for(const dir of [-1,1]){
+  const e=environment('traversal'),rock=e.rocks[1],direction=dir>0?'right':'left'
+  e.world.x=(dir>0?rock.x:rock.x+rock.w)-dir*50
+  e.world.facing=dir
+  e.held[direction]=true;e.held.run=true
+  e.press('up');e.run(4)
+  assert.equal(e.world.platform.id,'ground','a stale press never starts a climb')
+  assert.ok(Math.abs(e.world.x-e.terrain.entryX('up',rock,dir))<=.9,'running stops in the contact window')
+  e.held[direction]=false
+  e.press('up');e.run(2,()=>e.world.platform===rock)
+  assert.equal(e.world.platform,rock,'the approved ascent ends on the rock')
+  e.held[direction]=true;e.run(3,()=>e.world.platform?.id==='ground')
+  assert.equal(e.world.platform?.id,'ground','the approved descent returns to ground')
+  assert.deepEqual(e.trace.filter(s=>s.startsWith('supported')),['supported-up@air','supported-down@air'])
+  assert.ok(!e.trace.some(s=>/^(fall|jump)@/.test(s)))
+ }
+})
+
+test('camera holds a dead zone and centers fitted stages or clamps scrolling stages',()=>{
+ assert.equal(controlCamera(100,1000,null),-50)
+ assert.equal(controlCamera(400,400,null),200)
+ assert.equal(controlCamera(415,400,200),200)
+ assert.equal(controlCamera(450,400,200),214)
+ assert.equal(controlCamera(20,400,200),20)
+ assert.equal(controlCamera(880,400,200),480)
+})
+
+test('a failed alpha contact fit leaves the boulder as a physical blocker',()=>{
+ const e=environment('traversal',{contactFit:()=>false}),rock=e.rocks[1]
+ e.world.x=rock.x-30
+ e.held.right=true;e.run(2)
+ e.press('up');e.run(.5)
+ assert.deepEqual([e.world.x,e.world.platform.id,e.terrain.active],[rock.x-6,'ground',false])
+ e.held.right=false;e.held.left=true;e.run(.2)
+ assert.ok(e.world.x<rock.x-6,'reversing can retreat from the blocker')
+})
+
+test('a running jump keeps its native launch and landing states and a late buffered jump fires once',()=>{
+ const e=environment('ledges')
+ e.held.right=true;e.held.run=true;e.run(.2)
+ e.press('jump');e.run(.1)
+ assert.equal(e.world.jumpStyle,'run')
+ e.held.right=false;e.held.run=false
+ e.run(1,()=>e.world.state==='fall'&&e.world.y>460)
+ e.press('jump');e.run(.15)
+ assert.equal(e.world.state,'jump','a fresh airborne press survives until the ground boundary')
+ e.run(1.4)
+ assert.equal(e.world.state,'idle','one buffered press does not repeat')
+ assert.equal(e.trace.filter(s=>s==='jump@air').length,2)
 })

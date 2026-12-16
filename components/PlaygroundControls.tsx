@@ -1,4 +1,4 @@
-import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import { isValidElement, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { styled } from '../stitches.config'
 
 // Quiet text controls shared by the playground's interactive exhibits (motion
@@ -25,14 +25,14 @@ export const Row = styled('div', {
 
 export const Note = styled('p', { fontFamily: '$body', fontSize: 13, lineHeight: '20px', color: '$gray10', mt: '$3', minHeight: 40, maxWidth: 460 })
 
-export function Choices<T extends string | number>({ label, items, value, onChange, format }: { label: string; items: readonly T[]; value: T; onChange: (v: T) => void; format?: (v: T) => string }) {
+export function Choices<T extends string | number>({ label, items, value, onChange, format, disabled = false }: { label: string; items: readonly T[]; value: T; onChange: (v: T) => void; format?: (v: T) => string; disabled?: boolean }) {
   return (
     <Row role="group" aria-label={label}>
       <span data-label="" aria-hidden="true">{label}</span>
       {items.map((item, i) => (
         <span key={String(item)} data-item="">
           {i > 0 && <span aria-hidden="true">·</span>}
-          <button type="button" aria-pressed={item === value} onClick={() => onChange(item)}>{format ? format(item) : String(item)}</button>
+          <button type="button" aria-pressed={item === value} disabled={disabled} onClick={() => onChange(item)}>{format ? format(item) : String(item)}</button>
         </span>
       ))}
     </Row>
@@ -45,7 +45,7 @@ export function Items({ label, children }: { label: string; children: ReactNode[
   return (
     <Row role="group" aria-label={label}>
       <span data-label="" aria-hidden="true">{label}</span>
-      {items.map((child, i) => <span key={i} data-item="">{i > 0 && <span aria-hidden="true">·</span>}{child}</span>)}
+      {items.map((child, i) => <span key={isValidElement(child) && child.key !== null ? child.key : i} data-item="">{i > 0 && <span aria-hidden="true">·</span>}{child}</span>)}
     </Row>
   )
 }
@@ -61,25 +61,26 @@ export const HoldPad = styled('div', {
   '& button': {
     minWidth: 48, height: 48, px: 12, borderRadius: 24, border: '1px solid $gray5', background: '$gray1', color: '$gray11',
     fontFamily: '$body', fontSize: 13, touchAction: 'none', WebkitTouchCallout: 'none', cursor: 'pointer',
-    '&[data-held="true"]': { background: '$gray3', color: '$gray12' },
+    '&:active': { background: '$gray3', color: '$gray12' },
     '&:disabled': { opacity: 0.4 },
   },
 })
 
-type Hold = { press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string) => void }
+type Hold = { press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void }
 /** Pointer handlers holding `intent` for exactly as long as a pointer stays down on the control. */
 export function holdHandlers(intent: string, target: () => Hold | null) {
   const id = (e: ReactPointerEvent) => intent + ':' + e.pointerId
-  const end = (e: ReactPointerEvent<HTMLButtonElement>) => { target()?.release(intent, id(e)); e.currentTarget.dataset.held = 'false' }
+  const end = (e: ReactPointerEvent<HTMLButtonElement>) => { target()?.release(intent, id(e)) }
   return {
     onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return
       e.preventDefault()
       e.currentTarget.setPointerCapture?.(e.pointerId)
-      e.currentTarget.dataset.held = 'true'
       target()?.press(intent, id(e))
     },
-    onPointerUp: end, onPointerCancel: end, onLostPointerCapture: end,
+    onPointerUp: end,
+    onPointerCancel: (e: ReactPointerEvent<HTMLButtonElement>) => target()?.release(intent, id(e), true),
+    onLostPointerCapture: (e: ReactPointerEvent<HTMLButtonElement>) => target()?.release(intent, id(e), true),
     onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
   }
 }
