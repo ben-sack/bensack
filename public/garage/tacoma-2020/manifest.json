@@ -1,0 +1,1200 @@
+{
+  "vehicle": "2020 Toyota Tacoma Access Cab",
+  "version": "1.0.0",
+  "frame": [
+    540,
+    180
+  ],
+  "anchor": [
+    270,
+    176
+  ],
+  "facing": "left",
+  "doorFrames": 10,
+  "wheelFrames": 24,
+  "atlasColumns": 4,
+  "frames": {
+    "door00": {
+      "patches": [],
+      "rgbaSha256": "deec2cc81228d7ebd19e9e49c228b103d76d363ade248a6702a4702a5742c2f1"
+    },
+    "door01": {
+      "patches": [
+        "door01_0"
+      ],
+      "rgbaSha256": "9f1fa9feb3d1bdd582ffc28a00a4fee0fbb11c1c8e586c0caf1e97b29b6bcd85"
+    },
+    "door02": {
+      "patches": [
+        "door02_0"
+      ],
+      "rgbaSha256": "26b62a79e928814a26f54fe8c9e82d8429831d783ffac21ae2bea7fa4b8dbecd"
+    },
+    "door03": {
+      "patches": [
+        "door03_0"
+      ],
+      "rgbaSha256": "fb1ba59002f5b0b0d36849ff1f9c7e73a3c1d6d60d8659308ae6e695feb19691"
+    },
+    "door04": {
+      "patches": [
+        "door04_0"
+      ],
+      "rgbaSha256": "6b225afa2b5ec5dc5eaf8338f9af9cf33c7ae2b01411239fd7e836a8a59f06d2"
+    },
+    "door05": {
+      "patches": [
+        "door05_0"
+      ],
+      "rgbaSha256": "ddc42def0b99278ce785eee1e52d73b4b885207bb295f2893428c4f8c5c74233"
+    },
+    "door06": {
+      "patches": [
+        "door06_0"
+      ],
+      "rgbaSha256": "72080c82d97fedcb715ac2b264a3acd8e1add42a57037aa34bb77d0980e5deb2"
+    },
+    "door07": {
+      "patches": [
+        "door07_0"
+      ],
+      "rgbaSha256": "d6f9663cc4a3f9353db1cc09667a09f233ef7974df6b05459e1725a740de44e1"
+    },
+    "door08": {
+      "patches": [
+        "door08_0"
+      ],
+      "rgbaSha256": "ad80e99682880aa1d43fb7198e134f21ed4e9f4eab3d76ad2dd11f507314ba42"
+    },
+    "door09": {
+      "patches": [
+        "door09_0"
+      ],
+      "rgbaSha256": "fc4bc6a2ea7d5e4daf19fca8d48595d1743d8f4583629811b1904ea61a15d730"
+    },
+    "wheel00": {
+      "patches": [],
+      "rgbaSha256": "deec2cc81228d7ebd19e9e49c228b103d76d363ade248a6702a4702a5742c2f1"
+    },
+    "wheel01": {
+      "patches": [
+        "wheel01_0",
+        "wheel01_1"
+      ],
+      "rgbaSha256": "c19bb868fd18c30bfc8dcc7231395c49146121b728d6ba71e79c23308ed53c8a"
+    },
+    "wheel02": {
+      "patches": [
+        "wheel02_0",
+        "wheel02_1"
+      ],
+      "rgbaSha256": "e659409bbe1267d0f8b61aca187dd9f2059139c9f41de1760c3e846d157b50be"
+    },
+    "wheel03": {
+      "patches": [
+        "wheel03_0",
+        "wheel03_1"
+      ],
+      "rgbaSha256": "68656b436882927057ee0d669c3f4ae9a60f8dfe65d9cff253bcc27cfdd006ee"
+    },
+    "wheel04": {
+      "patches": [
+        "wheel04_0",
+        "wheel04_1"
+      ],
+      "rgbaSha256": "6974e5bd8cd40d462f8a16e6211378e8c626c4ffcff87e7e21187a911957d661"
+    },
+    "wheel05": {
+      "patches": [
+        "wheel05_0",
+        "wheel05_1"
+      ],
+      "rgbaSha256": "e215cb405c5b0fdc48888cd729043d8481f3989b3fbc062f7aaf3baba6fa6184"
+    },
+    "wheel06": {
+      "patches": [
+        "wheel06_0",
+        "wheel06_1"
+      ],
+      "rgbaSha256": "034c03298b4bc791b9e6eafb60a5a2832ba3d2a99d21c212d9d027bd5d960d06"
+    },
+    "wheel07": {
+      "patches": [
+        "wheel07_0",
+        "wheel07_1"
+      ],
+      "rgbaSha256": "f79fd9c09f58dabdff361dae70281525dd7a625fb9c1c63dd4976728baaf725c"
+    },
+    "wheel08": {
+      "patches": [
+        "wheel08_0",
+        "wheel08_1"
+      ],
+      "rgbaSha256": "65c9fd5ca6502a4f92ce430fbdcda1ad236d0b724257ab60f609569fe1f2ac69"
+    },
+    "wheel09": {
+      "patches": [
+        "wheel09_0",
+        "wheel09_1"
+      ],
+      "rgbaSha256": "472eab9d309d326e3741f6334d77868f9bb7efc431415345bf4a65e09fae857c"
+    },
+    "wheel10": {
+      "patches": [
+        "wheel10_0",
+        "wheel10_1"
+      ],
+      "rgbaSha256": "a7f4572f38c49afa7bfc105b6ec88f0e49c6747221d223317b228684a7acb8e0"
+    },
+    "wheel11": {
+      "patches": [
+        "wheel11_0",
+        "wheel11_1"
+      ],
+      "rgbaSha256": "997f7013e1df4f0dd48859ed23dad26d8aa02b490fcacf061b087f737c0c9c95"
+    },
+    "wheel12": {
+      "patches": [
+        "wheel12_0",
+        "wheel12_1"
+      ],
+      "rgbaSha256": "c08681dd40cb981ec87c2af5423f6e77df6f19c79d4f9d5c1ab120dd0b6dc492"
+    },
+    "wheel13": {
+      "patches": [
+        "wheel13_0",
+        "wheel13_1"
+      ],
+      "rgbaSha256": "ced8a57f7f310cb3b76706e1c1648080017e13d7fb035928b462b2c9741d9d3d"
+    },
+    "wheel14": {
+      "patches": [
+        "wheel14_0",
+        "wheel14_1"
+      ],
+      "rgbaSha256": "b289caa24e4c788796a504261dcfb700dac47331fc8a960d7432831c16a05006"
+    },
+    "wheel15": {
+      "patches": [
+        "wheel15_0",
+        "wheel15_1"
+      ],
+      "rgbaSha256": "5af4ad749f49ccd502bb2c7b46764cf43fd1c3383b513795ce2a15ea4c509cc3"
+    },
+    "wheel16": {
+      "patches": [
+        "wheel16_0",
+        "wheel16_1"
+      ],
+      "rgbaSha256": "efe23ea8a0474916f4d2ae1afce8e47f896da35a3123b46846e2927cdfa9c320"
+    },
+    "wheel17": {
+      "patches": [
+        "wheel17_0",
+        "wheel17_1"
+      ],
+      "rgbaSha256": "fe76881a80ab36b5b3943de13fd9fba823afc31d3ae3f01929e36c8adfbbdbf8"
+    },
+    "wheel18": {
+      "patches": [
+        "wheel18_0",
+        "wheel18_1"
+      ],
+      "rgbaSha256": "424d43be6c75eaaae55cf306d22d4b208b4e9b814da65df124af4a3be4a50501"
+    },
+    "wheel19": {
+      "patches": [
+        "wheel19_0",
+        "wheel19_1"
+      ],
+      "rgbaSha256": "d89ec8e7163c7ee882eafb9aa5f63d6260cc8d4496ce5bb72705b4a4afd6d4ce"
+    },
+    "wheel20": {
+      "patches": [
+        "wheel20_0",
+        "wheel20_1"
+      ],
+      "rgbaSha256": "f06cfc7b78f4c1d2b02854024d26f9b4b6784e3e153d6ef9003f3891a2df411e"
+    },
+    "wheel21": {
+      "patches": [
+        "wheel21_0",
+        "wheel21_1"
+      ],
+      "rgbaSha256": "fcd458fef591a82f9e6524aa1ea6eef562f11f38c04b5e68b646c2f9f882b5fd"
+    },
+    "wheel22": {
+      "patches": [
+        "wheel22_0",
+        "wheel22_1"
+      ],
+      "rgbaSha256": "10056704395a22b8d5ee9005474077ca1813d98a1f52098815f769cf1f4ac84a"
+    },
+    "wheel23": {
+      "patches": [
+        "wheel23_0",
+        "wheel23_1"
+      ],
+      "rgbaSha256": "ca7798bdfec9a8e19caf1c255a8910582c95356ec53e0970b5493ed7132949dc"
+    }
+  },
+  "doorBox": [
+    175,
+    3,
+    290,
+    142
+  ],
+  "wheelBoxes": [
+    [
+      102,
+      115,
+      153,
+      165
+    ],
+    [
+      399,
+      115,
+      450,
+      165
+    ]
+  ],
+  "wheelCenters": [
+    [
+      126.9,
+      139.32000000000002
+    ],
+    [
+      423.90000000000003,
+      139.32000000000002
+    ]
+  ],
+  "rimRadii": [
+    24.3,
+    24.3
+  ],
+  "sourceSha256": "6a4e5106f41c1e8ca17664d727c08c0122ecc773ac91e7a8f1885cd45f54f6e5",
+  "parkedSha256": "7ebb2974d151ab2092438e329027aa50e08249c53d81f574496512893a6a0f5f",
+  "openDoorReferenceSha256": "c1530ad8bd249173e32f6e544c73f04c46ea78773495aa863527dce34d535056",
+  "doorMethod": "registered open reference + landmark mesh morph; fixed body outside swept region",
+  "tailgate": {
+    "frame": [
+      600,
+      180
+    ],
+    "columns": 4,
+    "poses": 10,
+    "hinge": [
+      511,
+      115
+    ],
+    "length": 44,
+    "method": "procedural side-view edge from approved body texture; no cutaway or visible support cable",
+    "atlas": "tailgate-patches.png",
+    "patchMode": "source-over",
+    "patches": {
+      "gate01": {
+        "src": [
+          0,
+          0,
+          18,
+          48
+        ],
+        "dst": [
+          507,
+          70
+        ]
+      },
+      "gate02": {
+        "src": [
+          20,
+          0,
+          24,
+          47
+        ],
+        "dst": [
+          507,
+          71
+        ]
+      },
+      "gate03": {
+        "src": [
+          46,
+          0,
+          32,
+          46
+        ],
+        "dst": [
+          506,
+          73
+        ]
+      },
+      "gate04": {
+        "src": [
+          80,
+          0,
+          36,
+          43
+        ],
+        "dst": [
+          508,
+          77
+        ]
+      },
+      "gate05": {
+        "src": [
+          118,
+          0,
+          42,
+          37
+        ],
+        "dst": [
+          508,
+          82
+        ]
+      },
+      "gate06": {
+        "src": [
+          0,
+          50,
+          46,
+          32
+        ],
+        "dst": [
+          507,
+          88
+        ]
+      },
+      "gate07": {
+        "src": [
+          48,
+          50,
+          46,
+          25
+        ],
+        "dst": [
+          509,
+          95
+        ]
+      },
+      "gate08": {
+        "src": [
+          96,
+          50,
+          48,
+          18
+        ],
+        "dst": [
+          508,
+          102
+        ]
+      },
+      "gate09": {
+        "src": [
+          146,
+          50,
+          46,
+          9
+        ],
+        "dst": [
+          510,
+          111
+        ]
+      }
+    },
+    "frames": {
+      "gate00": {
+        "patches": [],
+        "rgbaSha256": "5d25b7bb95c73ae27434d4651f2a79280dd4bdcdb56bd43cddbbc5d19f5cf2ae"
+      },
+      "gate01": {
+        "patches": [
+          "gate01"
+        ],
+        "rgbaSha256": "d8d0868638a0fd7f6eaa6369c87fcde8d2eb412778ebc063f63e3ab0db92253e"
+      },
+      "gate02": {
+        "patches": [
+          "gate02"
+        ],
+        "rgbaSha256": "84f7e8af91c84f19320353c7d2d0bde4654ed0867ffae5a26d1049f1abd70901"
+      },
+      "gate03": {
+        "patches": [
+          "gate03"
+        ],
+        "rgbaSha256": "eb011e2807f192e070e3db49a7861737fbe02076504d8d0c91ed2a117485b8ed"
+      },
+      "gate04": {
+        "patches": [
+          "gate04"
+        ],
+        "rgbaSha256": "812aaa63930238d500bb956bb1898edbd664cd35a3d6b66bc07e9fb06cdf5ed3"
+      },
+      "gate05": {
+        "patches": [
+          "gate05"
+        ],
+        "rgbaSha256": "0f442480775f3f421183c802387866dd673ddc29fb64598ac89c146de33209dc"
+      },
+      "gate06": {
+        "patches": [
+          "gate06"
+        ],
+        "rgbaSha256": "3de02736144c7ec01e4b85efdc122f0c932ca5b625709819abacfa13f14469fd"
+      },
+      "gate07": {
+        "patches": [
+          "gate07"
+        ],
+        "rgbaSha256": "1915540a0eb5216a1d30da47f3084f36bc2aeb9b1b8787b198fb66f6e0ede973"
+      },
+      "gate08": {
+        "patches": [
+          "gate08"
+        ],
+        "rgbaSha256": "35982abd5f70d4fd43e88c0590f13d2a0776f7c171c5ac8df9d17fab0077bbbc"
+      },
+      "gate09": {
+        "patches": [
+          "gate09"
+        ],
+        "rgbaSha256": "0020cc380d7c253be8ae96e42c701873d8b945b37ec8f8c9fd5296c198275b96"
+      }
+    }
+  },
+  "lights": [
+    "headlights",
+    "tail",
+    "brake"
+  ],
+  "suspension": {
+    "heaveLimit": 3,
+    "pitchLimit": 2.5,
+    "mask": "suspension-mask.png"
+  },
+  "dynamics": {
+    "maxSpeed": 300,
+    "acceleration": 105,
+    "braking": 220,
+    "wheelRadius": 38,
+    "units": "native sprite pixels, seconds",
+    "terrain": "stylized sinusoidal profile"
+  },
+  "limitations": [
+    "Tailgate side-profile articulation is a review approximation; no character contact or bed entry authored.",
+    "Suspension is procedural and not a physical model."
+  ],
+  "schemaVersion": 1,
+  "vehicleId": "tacoma-2020",
+  "displayName": "2020 Toyota Tacoma Access Cab",
+  "frameSize": [
+    540,
+    180
+  ],
+  "groundAnchor": [
+    270,
+    176
+  ],
+  "base": "parked.png",
+  "patchAtlas": "motion-patches.png",
+  "patchMode": "exact RGBA rectangle replacement, not source-over",
+  "patches": {
+    "door08_0": {
+      "src": [
+        0,
+        0,
+        115,
+        139
+      ],
+      "dst": [
+        175,
+        3
+      ]
+    },
+    "door09_0": {
+      "src": [
+        117,
+        0,
+        115,
+        139
+      ],
+      "dst": [
+        175,
+        3
+      ]
+    },
+    "door07_0": {
+      "src": [
+        0,
+        141,
+        115,
+        137
+      ],
+      "dst": [
+        175,
+        4
+      ]
+    },
+    "door06_0": {
+      "src": [
+        117,
+        141,
+        114,
+        136
+      ],
+      "dst": [
+        176,
+        4
+      ]
+    },
+    "door05_0": {
+      "src": [
+        0,
+        280,
+        113,
+        133
+      ],
+      "dst": [
+        177,
+        6
+      ]
+    },
+    "door04_0": {
+      "src": [
+        115,
+        280,
+        112,
+        131
+      ],
+      "dst": [
+        178,
+        7
+      ]
+    },
+    "door03_0": {
+      "src": [
+        0,
+        415,
+        111,
+        128
+      ],
+      "dst": [
+        179,
+        9
+      ]
+    },
+    "door02_0": {
+      "src": [
+        113,
+        415,
+        110,
+        124
+      ],
+      "dst": [
+        180,
+        11
+      ]
+    },
+    "door01_0": {
+      "src": [
+        0,
+        545,
+        109,
+        121
+      ],
+      "dst": [
+        181,
+        13
+      ]
+    },
+    "wheel01_0": {
+      "src": [
+        111,
+        545,
+        48,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel01_1": {
+      "src": [
+        161,
+        545,
+        48,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel02_0": {
+      "src": [
+        0,
+        668,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel02_1": {
+      "src": [
+        51,
+        668,
+        48,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel03_0": {
+      "src": [
+        101,
+        668,
+        48,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel03_1": {
+      "src": [
+        151,
+        668,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel04_0": {
+      "src": [
+        202,
+        668,
+        48,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel04_1": {
+      "src": [
+        0,
+        718,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel05_0": {
+      "src": [
+        51,
+        718,
+        48,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel05_1": {
+      "src": [
+        101,
+        718,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel06_0": {
+      "src": [
+        152,
+        718,
+        48,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel06_1": {
+      "src": [
+        202,
+        718,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel07_0": {
+      "src": [
+        0,
+        768,
+        48,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel07_1": {
+      "src": [
+        50,
+        768,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel08_0": {
+      "src": [
+        101,
+        768,
+        48,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel08_1": {
+      "src": [
+        151,
+        768,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel09_0": {
+      "src": [
+        202,
+        768,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel09_1": {
+      "src": [
+        0,
+        818,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel10_0": {
+      "src": [
+        51,
+        818,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel10_1": {
+      "src": [
+        102,
+        818,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel11_0": {
+      "src": [
+        153,
+        818,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel11_1": {
+      "src": [
+        204,
+        818,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel12_0": {
+      "src": [
+        0,
+        868,
+        48,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel12_1": {
+      "src": [
+        50,
+        868,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel13_0": {
+      "src": [
+        101,
+        868,
+        48,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel13_1": {
+      "src": [
+        151,
+        868,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel14_0": {
+      "src": [
+        202,
+        868,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel14_1": {
+      "src": [
+        0,
+        918,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel15_0": {
+      "src": [
+        51,
+        918,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel15_1": {
+      "src": [
+        102,
+        918,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel16_0": {
+      "src": [
+        153,
+        918,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel16_1": {
+      "src": [
+        204,
+        918,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel17_0": {
+      "src": [
+        0,
+        968,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel17_1": {
+      "src": [
+        51,
+        968,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel18_0": {
+      "src": [
+        102,
+        968,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel18_1": {
+      "src": [
+        153,
+        968,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel19_0": {
+      "src": [
+        204,
+        968,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel19_1": {
+      "src": [
+        0,
+        1018,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel20_0": {
+      "src": [
+        51,
+        1018,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel20_1": {
+      "src": [
+        102,
+        1018,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel21_0": {
+      "src": [
+        153,
+        1018,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel21_1": {
+      "src": [
+        204,
+        1018,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel22_0": {
+      "src": [
+        0,
+        1068,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel22_1": {
+      "src": [
+        51,
+        1068,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    },
+    "wheel23_0": {
+      "src": [
+        102,
+        1068,
+        49,
+        48
+      ],
+      "dst": [
+        103,
+        116
+      ]
+    },
+    "wheel23_1": {
+      "src": [
+        153,
+        1068,
+        49,
+        48
+      ],
+      "dst": [
+        400,
+        116
+      ]
+    }
+  },
+  "displayScale": {
+    "samePlane": 0.4,
+    "locked": true,
+    "perspectiveDependent": true
+  },
+  "capabilities": {
+    "door": true,
+    "lighting": true,
+    "driving": true,
+    "suspension": true,
+    "tailgate": true,
+    "characterEntry": false
+  },
+  "interaction": {
+    "tailgateHinge": [
+      511,
+      115
+    ],
+    "tailgateSeatCandidate": [
+      545,
+      111
+    ],
+    "bedFloorCandidate": [
+      389,
+      109
+    ],
+    "status": "static contact study only; not certified for traversal"
+  },
+  "integrity": {
+    "parked.png": "7ebb2974d151ab2092438e329027aa50e08249c53d81f574496512893a6a0f5f",
+    "tail.png": "60e7b9052a855c10cf37ec7e5630b19677af4f9c8494c6e6f7e7eacccc081e9c",
+    "brake.png": "7a6f55741f9ba5ac473cb1136dc809e3719904363727ff0b46dd724c009037ec",
+    "motion-patches.png": "63fee0bcb12f141c4914bfb798973bdc9d3121312e5e5ffdd33c210375a1bbc5",
+    "suspension-mask.png": "32390788fd0fb3f3b1931144c2b784b48ca9715c325b312bf4efe716afa3e02a",
+    "tailgate-patches.png": "06ee0de8ca9d3536fb0a6257e2064bf7419290ae3e2e3eeb954717b98bf6c616",
+    "headlights.png": "9818125cecda82555b8b7ea43a9500b1460b72e40cac5b009d2ea9f97fd3fcc5"
+  }
+}

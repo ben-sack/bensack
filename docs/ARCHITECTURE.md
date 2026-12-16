@@ -263,6 +263,8 @@ metadata. The Dock keeps three destinations (Craft stays highlighted).
 |---|---|---|---|
 | Graphite world | `/craft/playground/world` | `WorldSandbox.tsx` → the shared `createWorld` with `sandboxFeatures()` (Home's living policy and traversal; no welcome, autoplay, claim or review APIs) and `sceneStorage` from `lib/world/sandbox-storage.mjs` | Isolated route; disposed on exit |
 | Motion studio | `/craft/playground/motion` | `MotionStudio.tsx` → `lib/world/motion-studio.mjs` over the vendor physics, Relaxation, Graphite, Expression, Companion/DogRenderer, Bow and quiet-activity controllers; catalog in `motion-catalog.mjs` | Isolated route; packs per action; disposed on exit |
+| Graphite Control (candidate) | `/craft/playground/control` | `GraphiteControl.tsx` → `lib/world/graphite-control.mjs`; fixtures, key map and the manual policy (`manualInput`/`manualStep`) in `control-presets.mjs`; vendor physics + `createTraversal` step clips, Relaxation, quiet activities, Companion/DogRenderer | Isolated route; packs per preset; disposed on exit |
+| Graphite Garage (candidate) | `/craft/playground/garage` | `GraphiteGarage.tsx` → `lib/garage/garage.mjs` over `vehicle-dynamics` (verbatim package dynamics), `vehicle-mechanics`, `vehicle-compose` (exact RGBA patches) and `vehicle-orientation`; assets in `public/garage/` | Isolated route; one vehicle admitted at a time; disposed on exit |
 | ASCII worlds | `/craft/playground/ascii` | `SignalField` and `AsciiControls` (shared with `/archive/ascii`) | Isolated route; reduced motion waits for an explicit start |
 | Generative lab | `/craft/playground/generative` | One `GenArt` (published families and canonical seeds only); full view, sharing and PNG export stay in `/craft/[slug]` | Ordinary document route |
 | Buddy Run | `/play` (unchanged route) | `AsciiGame` plus a return link hidden during a run | Ordinary document route |
@@ -288,6 +290,31 @@ fixture; no tall mantle, lean or fetch). One fixed-step
 scheduler (rate 1/½/¼ is its `timeScale`), seeded cadences for deterministic
 replay, a canvas bounded to its stage (≤ 2× DPR), a hidden-tab stop and full
 disposal.
+
+Graphite Control and Garage share `lib/playground/held-input.mjs`: held intents
+by key `code` and per-pointer id, edges only on not-held → held (auto-repeat
+ignored), and release on blur, hidden tab, Meta, pause, reset and dispose. Keys
+are ignored in editable fields, on links and on focus outside the exhibit
+region; Space/Enter on a focused button stay native. Touch pads
+(`PlaygroundControls.tsx`) use pointer capture and release on up, cancel and
+lost capture.
+
+Control has exactly one movement owner per tick: an active traversal clip, else
+an activity (pet approach, sit/read/sketch/stand), else `manualStep`, which maps
+held intent to native `World.tick` input (no auto-grab; a jump grabs only while
+held; running yields to certified step clips). Presets use only geometry the
+approved systems certify (10-unit step boulders, hairline ledges reachable by a
+held jump); the supported mantle is excluded because it needs Home's alpha
+contact fit. Andy rests and wags; he has no independent policy here.
+
+The Garage renders the Garage v1.0 package exactly: rectangular RGBA replacement
+patches and source-over light/brake/tailgate layers, verified against the
+manifest `rgbaSha256` in Node. Dynamics are the package's own (993 and Tacoma),
+pinned by golden traces. `vehicle-orientation` admits only approved views: the
+canonical side view and its mirror today, future `manifest.views[]` when drawn;
+there is no rotation or warping. The scheduler runs only while something moves
+and stops when parked, paused or hidden; a vehicle switch aborts and fences the
+previous load.
 
 ### Phase II.5 candidate boundaries
 

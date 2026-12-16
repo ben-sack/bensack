@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "samePlaneScales": {
+    "993-turbo": 0.5,
+    "tacoma-2020": 0.4,
+    "ben": 0.5,
+    "andy": 0.205
+  },
+  "rule": "renderScale = canonicalScale * sceneDepthMultiplier; same depth implies same multiplier",
+  "reviewDepth": {
+    "foreground": 1.2,
+    "samePlane": 1,
+    "background": 0.8
+  },
+  "interaction": "Actors seated on or inside vehicle inherit its depth multiplier; contact coordinates are vehicle-local. Depth factors are illustrative and tunable."
+}
