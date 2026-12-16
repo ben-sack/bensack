@@ -213,7 +213,9 @@ lamp (head, tail, brake) patches; a Blender body map (sprung weight and car-spac
 body on its suspension while the wheels stay planted (`lib/graphite-3d/compose.mjs`); an approved-993 overlay at
 the same scale; and a drive mode (ground-plane bicycle steering; speed, pitch and engine shake from the 993's
 `DYNAMICS.advance`, unchanged; body roll from lateral acceleration in the lab). Packs are built outside this
-repo by the graphite-3d pipeline; `scripts/graphite-3d-pack.test.mjs` verifies them. Review UI/internal APIs are absent in production. Run the relevant focused scripts
+repo by the graphite-3d pipeline; `scripts/graphite-3d-pack.test.mjs` verifies them. `/craft/playground/between-worlds` (development only; production 404) is the
+Between Worlds transition lab: the approved departure v0.6 (`public/graphite-between-worlds/`) bridged into that pack
+and a greybox street (`lib/between-worlds/`); `scripts/between-worlds.test.mjs` pins its assets and continuity. Review UI/internal APIs are absent in production. Run the relevant focused scripts
 when a subsystem changes; smoke checks alone do not validate every action, edited
 layout, audible transition or physical device. Preserve the expected checks rather
 than weakening them for new tooling. Integrity inventories and frozen vendor hashes
