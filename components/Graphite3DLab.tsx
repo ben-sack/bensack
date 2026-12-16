@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { styled } from '../stitches.config'
 import { Back, Intro } from './CraftExhibits'
-import { Items, Note } from './PlaygroundControls'
+import { Choices, HoldPad, Items, Note, holdHandlers } from './PlaygroundControls'
 
 // Graphite 3D lab shell (development only). The runtime (lib/graphite-3d/lab.mjs)
 // owns the canvas, clock, input and assets; React holds only a coarse status.
@@ -10,12 +10,19 @@ import { Items, Note } from './PlaygroundControls'
 type Status = {
   ready?: boolean; loading?: boolean; error?: string; heading?: number | null; headings?: number
   turning?: boolean; rolling?: boolean; compare?: boolean; rollAvailable?: boolean; reducedMotion?: boolean
+  mode?: 'inspect' | 'drive'; lights?: boolean; brake?: boolean; steer?: number; steerAngles?: number[]; lampsAvailable?: boolean
+  engine?: string; gear?: number; paused?: boolean; speed?: number
   displayName?: string; version?: string
 }
+type Control = 'throttle' | 'brake' | 'left' | 'right'
 type Lab = {
   step: (dir: number) => void; face: (heading: number) => void; setTurning: (on: boolean) => void
   setRolling: (on: boolean) => void; setCompare: (on: boolean) => Promise<void>; dispose: () => void
+  setLights: (on: boolean) => void; setBrake: (on: boolean) => void; setSteer: (deg: number) => void
+  setMode: (mode: 'inspect' | 'drive') => void; press: (control: Control, on: boolean) => void
+  ignition: () => void; toggleGear: () => void; reset: () => void; setPaused: (on: boolean) => void
 }
+const ENGINE: Record<string, string> = { off: 'off', cranking: 'cranking', settling: 'settling', running: 'running', stopping: 'stopping' }
 
 const FACING: Record<number, string> = { 0: 'facing right', 90: 'facing the viewer', 180: 'facing left', 270: 'facing away' }
 
@@ -46,6 +53,10 @@ export default function Graphite3DLab() {
   const l = () => lab.current, ready = !!status.ready
   const heading = status.heading ?? 180
   const label = `${status.displayName || 'vehicle'}, ${FACING[heading] ?? heading + '°'}`
+  const driving = status.mode === 'drive'
+  const hold = () => lab.current && { press: (c: string) => lab.current?.press(c as Control, true), release: (c: string) => lab.current?.press(c as Control, false) }
+  const steers = [...(status.steerAngles ?? [])].sort((a, b) => b - a)
+  const steerItems = [...steers.filter(a => a > 0), 0, ...steers.filter(a => a < 0)]
 
   return (
     <div>
@@ -58,10 +69,12 @@ export default function Graphite3DLab() {
         <canvas ref={canvas} tabIndex={0} role="img" aria-label={label} />
         {status.loading && <span data-stage-note="" role="status">loading…</span>}
         {status.error && <span data-stage-note="" role="status">{status.error}</span>}
-        {ready && <span data-stage-note="" aria-live="polite">{heading}° · {FACING[heading] ?? 'turning'}</span>}
+        {ready && !driving && <span data-stage-note="" aria-live="polite">{heading}° · {FACING[heading] ?? 'turning'}</span>}
+        {ready && driving && <span data-stage-note="" aria-live="polite">engine {ENGINE[status.engine ?? 'off']} · {status.gear === -1 ? 'reverse' : 'drive'} · {status.speed} px/s{status.paused ? ' · paused' : ''}</span>}
       </Stage>
       <Controls>
-        <Items label="view">{[
+        <Choices label="mode" items={['inspect', 'drive'] as const} value={status.mode ?? 'inspect'} disabled={!ready} onChange={m => l()?.setMode(m)} />
+        {!driving && <Items label="view">{[
           <span key="step" style={{ display: 'inline-flex', gap: 10 }}>
             <button type="button" aria-label="previous heading" disabled={!ready} onClick={() => l()?.step(1)}>←</button>
             <button type="button" aria-label="next heading" disabled={!ready} onClick={() => l()?.step(-1)}>→</button>
@@ -69,18 +82,42 @@ export default function Graphite3DLab() {
           <button key="left" type="button" aria-pressed={heading === 180} disabled={!ready} onClick={() => l()?.face(180)}>side</button>,
           <button key="front" type="button" aria-pressed={heading === 90} disabled={!ready} onClick={() => l()?.face(90)}>front</button>,
           <button key="rear" type="button" aria-pressed={heading === 270} disabled={!ready} onClick={() => l()?.face(270)}>rear</button>,
-        ]}</Items>
-        <Items label="motion">{[
+        ]}</Items>}
+        {!driving && <Items label="motion">{[
           <button key="turn" type="button" aria-pressed={!!status.turning} disabled={!ready} onClick={() => l()?.setTurning(!status.turning)}>turn</button>,
           <button key="roll" type="button" aria-pressed={!!status.rolling} disabled={!ready || (!status.rollAvailable && !status.rolling)} onClick={() => l()?.setRolling(!status.rolling)}>roll wheels</button>,
+        ]}</Items>}
+        <Items label="lamps">{[
+          <button key="lights" type="button" aria-pressed={!!status.lights} disabled={!ready || !status.lampsAvailable} onClick={() => l()?.setLights(!status.lights)}>lights</button>,
+          !driving && <button key="brake" type="button" aria-pressed={!!status.brake} disabled={!ready || !status.lampsAvailable} onClick={() => l()?.setBrake(!status.brake)}>brake</button>,
         ]}</Items>
-        <Items label="review">{[
+        {!driving && <Choices label="steer" items={steerItems} value={status.steer ?? 0} disabled={!ready || !steers.length} onChange={d => l()?.setSteer(d)}
+          format={d => d === 0 ? 'straight' : `${Math.abs(d)}° ${d > 0 ? 'left' : 'right'}`} />}
+        {driving && <Items label="engine">{[
+          <button key="ign" type="button" aria-pressed={status.engine !== 'off'} onClick={() => l()?.ignition()}>ignition</button>,
+          <button key="gear" type="button" aria-pressed={status.gear === -1} disabled={(status.speed ?? 0) > 0} onClick={() => l()?.toggleGear()}>reverse</button>,
+          <button key="reset" type="button" onClick={() => l()?.reset()}>reset</button>,
+        ]}</Items>}
+        {!driving && <Items label="review">{[
           <button key="compare" type="button" aria-pressed={!!status.compare} disabled={!ready} onClick={() => void l()?.setCompare(!status.compare)}>993 overlay</button>,
-        ]}</Items>
+        ]}</Items>}
       </Controls>
+      {driving && <HoldPad>
+        <span data-group="">
+          <button type="button" aria-label="steer left" {...holdHandlers('left', hold)}>◀</button>
+          <button type="button" aria-label="steer right" {...holdHandlers('right', hold)}>▶</button>
+        </span>
+        <span data-group="">
+          <button type="button" {...holdHandlers('brake', hold)}>brake</button>
+          <button type="button" {...holdHandlers('throttle', hold)}>throttle</button>
+        </span>
+      </HoldPad>}
       <Note>
-        Drag the stage or use ← → to turn through {status.headings || 'the'} rendered headings; the nearest render is shown, never warped.
-        Wheels roll on the two side views. The overlay draws the approved 993 side sprite at the same scale and ground line.
+        {driving
+          ? <>Focus the stage, press E to start, W or ↑ to drive, S or ↓ to brake, A D or ← → to steer. G reverses at rest, L lights, R resets, Esc pauses.
+            Speed is the 993&apos;s dynamics, unchanged; the nearest of {status.headings} renders is painted as the car turns.</>
+          : <>Drag the stage or use ← → to turn through {status.headings || 'the'} rendered headings; the nearest render is shown, never warped.
+            Wheels roll on the two side views. Lamp and steer states are rendered patches over each heading. The overlay draws the approved 993 side sprite at the same scale and ground line.</>}
         {status.version ? ` Pack ${status.version}.` : ''}
       </Note>
     </div>

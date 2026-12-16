@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync,readdirSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
-import {nearestView} from '../lib/graphite-3d/lab.mjs'
+import {nearestView,nearestSteer,driveStep} from '../lib/graphite-3d/lab.mjs'
 
 // Graphite 3D lab (development only): the Blender-rendered pack is served
 // exactly as its manifest records, and every wheel-roll frame recomposes to its
@@ -62,6 +62,44 @@ test('every wheel-roll frame recomposes to its recorded RGBA by exact replacemen
   assert.equal(Object.keys(p.frames).length,m.roll.phases)
  }
  assert.equal(checked,m.roll.phases*Object.keys(m.roll.profiles).length)
+})
+
+test('steer and lamp patches recompose to their recorded RGBA',()=>{
+ const atlas=png(read(DIR+m.views.atlas)),states=png(read(DIR+m.states.atlas))
+ let steer=0,lamps=0
+ for(const v of m.views.list){
+  const [,,W]=v.rect,base=crop(atlas,v.rect),key=String(v.heading)
+  for(const [angle,e] of Object.entries(m.steer.views[key]??{})){
+   assert.ok(m.steer.angles.includes(Number(angle)))
+   const {src,dst:[dx,dy]}=m.states.tiles[e.tile],t=crop(states,src),[, ,w,h]=src,out=base.slice()
+   for(let r=0;r<h;r++)out.set(t.subarray(r*w*4,(r+1)*w*4),((dy+r)*W+dx)*4)
+   assert.equal(sha(out),e.rgbaSha256,`steer ${key} ${angle}`);steer++
+  }
+  for(const [state,per] of Object.entries(m.lamps.states)){
+   const e=per[key];if(!e)continue
+   const {src,dst:[dx,dy]}=m.states.tiles[e.tile],t=crop(states,src),[, ,w,h]=src,out=base.slice()
+   for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=(r*w+c)*4,o=((dy+r)*W+dx+c)*4
+    if(!t[i+3])continue
+    // Source-over equals replacement: every tile pixel is opaque or lands on a clear base pixel.
+    assert.ok(t[i+3]===255||base[o+3]===0,`${state} ${key} pixel`)
+    out.set(t.subarray(i,i+4),o)}
+   assert.equal(sha(out),e.rgbaSha256,`${state} ${key}`);lamps++
+  }
+ }
+ assert.ok(steer>=m.views.list.length*2,'steer patches '+steer);assert.ok(lamps>=m.views.list.length,'lamp patches '+lamps)
+ for(const h of [90,180])assert.ok(m.lamps.states.head[String(h)],'headlights visible at '+h)
+ for(const h of [0,270])assert.ok(m.lamps.states.brake[String(h)],'brake lights visible at '+h)
+})
+
+test('drive geometry: bicycle model in the Garage heading convention',()=>{
+ assert.equal(nearestSteer([-30,-15,15,30],6),0);assert.equal(nearestSteer([-30,-15,15,30],-22),-15)
+ const straight=driveStep({x:0,z:0,heading:0},10,0,186)
+ assert.ok(Math.abs(straight.x-10)<1e-9&&Math.abs(straight.z)<1e-9&&straight.heading===0)
+ // Facing screen-right, steering left turns the nose away from the viewer (toward 270).
+ const left=driveStep({x:0,z:0,heading:0},10,30,186)
+ assert.ok(left.heading>350&&left.z<0)
+ let p={x:0,z:0,heading:90};for(let i=0;i<1000;i++)p=driveStep(p,1,15,186)
+ assert.ok(Math.abs(Math.hypot(p.x,p.z)-2*186/Math.tan(Math.PI/12)*Math.abs(Math.sin(1000/(186/Math.tan(Math.PI/12))/2)))<1,'constant-steer circle')
 })
 
 test('the lab page is development only',()=>{
