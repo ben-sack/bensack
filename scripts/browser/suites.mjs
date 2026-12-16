@@ -18,6 +18,9 @@ export const browserSuites = Object.freeze({
     // sandbox persistence/route isolation, motion playback, reduced motion, compact widths.
     ['creative-studio-browser.mjs',[],300000],
     ['creative-refinement-browser.mjs',[],300000],
+    // Graphite Garage & Control: trusted keyboard/touch input, lazy admission,
+    // fenced vehicle switching, pause/blur/hidden, reduced motion, route isolation.
+    ['graphite-exhibits-browser.mjs',[],300000],
   ],
   production: [
     ['world-dock-production-browser.mjs',[]],

@@ -64,7 +64,7 @@ test('reserved Craft segments never collide with study routes and exist as stati
 test('exhibits: unique, routable, with authentic static previews and text alternatives',()=>{
  const ids=data.exhibits.map(e=>e.id)
  assert.equal(new Set(ids).size,ids.length)
- assert.deepEqual(ids,['world','motion','ascii','generative','arcade'])
+ assert.deepEqual(ids,['world','motion','control','ascii','generative','garage','arcade'])
  for(const e of data.exhibits){
   assert.ok(pageFor(e.href),e.href+' has a page')
   assert.match(e.preview.src,/^\/craft\/previews\/[a-z-]+\.webp$/)
@@ -76,7 +76,7 @@ test('exhibits: unique, routable, with authentic static previews and text altern
 
 test('Craft shelves resolve deterministically; unknown ids and empty shelves are omitted',()=>{
  const shelves=data.composeShelves()
- assert.deepEqual(shelves.map(s=>[s.shelf.id,s.exhibits.map(e=>e.id)]),[['world-building',['world']],['motion',['motion']],['experiments',['ascii','arcade']]])
+ assert.deepEqual(shelves.map(s=>[s.shelf.id,s.exhibits.map(e=>e.id)]),[['world-building',['world']],['motion',['motion','control']],['experiments',['ascii','garage','arcade']]])
  assert.deepEqual(data.composeShelves([{id:'motion',title:'M',exhibits:['missing']},{id:'experiments',title:'E',exhibits:['ascii','nope']}]).map(s=>s.exhibits.map(e=>e.id)),[['ascii']])
  // Shelves are not studies: the generative collection and its numbering are separate.
  assert.equal(data.composeCraft().length,1)
@@ -93,7 +93,7 @@ test('playground directory starts no runtime; Craft shelf hairlines are not supp
 })
 
 test('engine routes are isolated from hidden production environments; documents are not',()=>{
- for(const route of ['/dev','/archive/ascii','/archive/density','/craft/playground/world','/craft/playground/ascii','/craft/playground/motion'])assert.equal(isolatesEnvironments(route),true,route)
+ for(const route of ['/dev','/archive/ascii','/archive/density','/craft/playground/world','/craft/playground/ascii','/craft/playground/motion','/craft/playground/control','/craft/playground/garage'])assert.equal(isolatesEnvironments(route),true,route)
  for(const route of ['/','/work','/craft','/craft/[slug]','/craft/playground','/craft/playground/generative','/play'])assert.equal(isolatesEnvironments(route),false,route)
  assert.ok(Object.isFrozen(ISOLATED_ROUTES))
  assert.match(read('pages/_app.tsx'),/const retainInactive = !isolatesEnvironments\(route\)/)

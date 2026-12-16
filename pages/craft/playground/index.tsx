@@ -35,7 +35,7 @@ const Item = styled('li', {
 export default function Playground() {
   return (
     <>
-      <SEO title="Playground" description="A place to experiment with the things Ben Sack has made: a Graphite world, a motion studio, ASCII worlds, a generative lab and a tiny arcade." />
+      <SEO title="Playground" description="A place to experiment with the things Ben Sack has made: a Graphite world, a motion studio, Graphite Control, ASCII worlds, a generative lab, Graphite Garage and a tiny arcade." />
       <Back><Link href="/craft">← craft</Link></Back>
       <Intro>
         <h1>Playground</h1>

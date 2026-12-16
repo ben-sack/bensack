@@ -9,7 +9,7 @@ import type { CraftCollectionId } from './data'
 // of the engine it opens (provenance: docs/handoffs/creative-studio-playground.md);
 // nothing here starts a runtime. The engines behind each `href` differ and own
 // their own lifecycles: this is metadata, not a framework.
-export type ExhibitKind = 'world' | 'motion' | 'ascii' | 'generative' | 'arcade'
+export type ExhibitKind = 'world' | 'motion' | 'control' | 'ascii' | 'generative' | 'garage' | 'arcade'
 
 export interface CreativeExhibit {
   id: string
@@ -35,6 +35,11 @@ export const exhibits: CreativeExhibit[] = [
     preview: { src: '/craft/previews/motion.webp', alt: 'Ben sitting on a hairline ledge, sketching, drawn in graphite.', width: 960, height: 600 },
   },
   {
+    id: 'control', kind: 'control', title: 'Graphite Control', href: `${PLAYGROUND_PATH}/control`,
+    note: 'A hands-on exploration of movement, traversal and character behavior.',
+    preview: { src: '/craft/previews/control.webp', alt: 'Ben hanging by his hands from a thin pencil line above the ground, drawn in graphite.', width: 960, height: 600 },
+  },
+  {
     id: 'ascii', kind: 'ascii', title: 'ASCII worlds', href: `${PLAYGROUND_PATH}/ascii`,
     note: 'The original character-drawn landscapes, with weather and wandering buddies.',
     preview: { src: '/craft/previews/ascii.webp', alt: 'A landscape drawn entirely in text characters, with small buddies walking along the ground.', width: 960, height: 600 },
@@ -43,6 +48,11 @@ export const exhibits: CreativeExhibit[] = [
     id: 'generative', kind: 'generative', title: 'Generative lab', href: `${PLAYGROUND_PATH}/generative`,
     note: 'Choose a family, search for a seed, keep the one you like.',
     preview: { src: '/craft/previews/generative.webp', alt: 'Curl Flow I: fine grey lines swirling into loose eddies.', width: 960, height: 600 },
+  },
+  {
+    id: 'garage', kind: 'garage', title: 'Graphite Garage', href: `${PLAYGROUND_PATH}/garage`,
+    note: 'A study of mechanical motion, featuring a Porsche 911 Turbo and Toyota Tacoma.',
+    preview: { src: '/craft/previews/garage.webp', alt: 'A Porsche 911 Turbo drawn in graphite, parked on a pencil line with its door open.', width: 960, height: 600 },
   },
   {
     id: 'arcade', kind: 'arcade', title: 'Buddy Run', href: '/play',
@@ -62,8 +72,8 @@ export interface ExhibitShelf {
 
 export const craftShelves: ExhibitShelf[] = [
   { id: 'world-building', title: 'World-building', exhibits: ['world'] },
-  { id: 'motion', title: 'Motion studies', exhibits: ['motion'] },
-  { id: 'experiments', title: 'Experiments', exhibits: ['ascii', 'arcade'] },
+  { id: 'motion', title: 'Motion studies', exhibits: ['motion', 'control'] },
+  { id: 'experiments', title: 'Experiments', exhibits: ['ascii', 'garage', 'arcade'] },
 ]
 
 /** Resolve shelves to exhibits; unknown ids are ignored and empty shelves omitted. */

@@ -157,8 +157,9 @@ node scripts/craft-sketchbook-browser.mjs http://127.0.0.1:3000 [--captures]    
 node scripts/creative-studio-browser.mjs http://127.0.0.1:3000 [--captures]        # Craft shelves, playground and exhibits
 node scripts/creative-refinement-browser.mjs http://127.0.0.1:3000              # native contextual takes, game pause, seeded stills
 node scripts/creative-mobile-browser.mjs http://127.0.0.1:3000                  # trusted scenery drag and real touch targets, portrait/landscape
+node scripts/graphite-exhibits-browser.mjs http://127.0.0.1:3000 [--captures]   # Garage & Control: trusted keys/touch, lifecycle, isolation
 # Regenerate the exhibit previews from the real engines (review before committing):
-node scripts/capture-craft-previews.mjs http://127.0.0.1:3000
+node scripts/capture-craft-previews.mjs http://127.0.0.1:3000 [--only=control,garage]
 node scripts/performance-lifecycle-browser.mjs http://127.0.0.1:3000 label [--baseline] [--mobile] [--idle]
 node scripts/runtime-cold-browser.mjs <baseline-url> <candidate-url>               # alternating cold Home controls
 # Repeated startup profiles + page-level metrics + timestamped Chromium frames:

@@ -1,0 +1,1140 @@
+{
+  "frameSize": [
+    362,
+    140
+  ],
+  "facing": "left",
+  "groundAnchor": [
+    181,
+    126
+  ],
+  "baselineSha256": "32706caf590a573926afb2f846d55e0e1cdfb29345f786036f1ea9fc696567f0",
+  "wheelCenters": [
+    [
+      80,
+      98,
+      22.5,
+      23
+    ],
+    [
+      266,
+      98,
+      22.5,
+      23
+    ]
+  ],
+  "animations": {
+    "parked": {
+      "frames": [
+        "parked"
+      ],
+      "fps": 1
+    },
+    "door": {
+      "frames": [
+        "parked",
+        "door_01",
+        "door_02",
+        "door_03",
+        "door_04",
+        "door_05",
+        "door_06",
+        "door_07",
+        "door_08",
+        "door_09",
+        "door_08",
+        "door_07",
+        "door_06",
+        "door_05",
+        "door_04",
+        "door_03",
+        "door_02",
+        "door_01"
+      ],
+      "fps": 12,
+      "durationsMs": [
+        450,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        800,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ]
+    },
+    "drive": {
+      "frames": [
+        "parked",
+        "wheel_01",
+        "wheel_02",
+        "wheel_03",
+        "wheel_04",
+        "wheel_05",
+        "wheel_06",
+        "wheel_07",
+        "wheel_08",
+        "wheel_09",
+        "wheel_10",
+        "wheel_11",
+        "wheel_12",
+        "wheel_13",
+        "wheel_14",
+        "wheel_15",
+        "wheel_16",
+        "wheel_17",
+        "wheel_18",
+        "wheel_19",
+        "wheel_20",
+        "wheel_21",
+        "wheel_22",
+        "wheel_23"
+      ],
+      "fps": 24
+    },
+    "lights": {
+      "frames": [
+        "headlights"
+      ],
+      "fps": 1
+    },
+    "brake": {
+      "frames": [
+        "brake"
+      ],
+      "fps": 1
+    }
+  },
+  "lightingPatches": {
+    "headlights": {
+      "file": "headlights.png",
+      "x": 0,
+      "y": 37,
+      "w": 58,
+      "h": 73,
+      "mode": "replace"
+    },
+    "tail": {
+      "file": "tail.png",
+      "x": 293,
+      "y": 32,
+      "w": 69,
+      "h": 72,
+      "mode": "replace"
+    },
+    "brake": {
+      "file": "brake.png",
+      "x": 292,
+      "y": 29,
+      "w": 70,
+      "h": 75,
+      "mode": "replace"
+    }
+  },
+  "suspension": {
+    "mask": "suspension-mask.png",
+    "maxHeavePx": 2,
+    "maxPitchPx": 1.5,
+    "fixedGroundFromY": 116,
+    "method": "vertical inverse sampling, premultiplied alpha; fixed wheel neighborhoods"
+  },
+  "ignition": {
+    "crankMs": 650,
+    "settleMs": 900,
+    "idleAmplitudePx": 0.22,
+    "shutdownMs": 550
+  },
+  "driving": {
+    "units": "native sprite pixels, seconds",
+    "rollingRadiusPx": 23,
+    "maxSpeedPxPerSec": 300,
+    "fixedStepHz": 120,
+    "wheelPhases": 24,
+    "direction": "left; mirror when facing right",
+    "model": "illustrative, not calibrated vehicle dynamics"
+  },
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "vehicleId": "993-turbo",
+  "displayName": "Porsche 911 Turbo (993)",
+  "modelYears": [
+    1996,
+    1997
+  ],
+  "approval": "approved artwork and reviewed motion; scene integration not authorized",
+  "displayScale": {
+    "samePlane": 0.5,
+    "locked": true,
+    "perspectiveDependent": true
+  },
+  "coordinateSpace": "native pixels; top-left origin; facing left; groundAnchor is root; mirror x around root when facing right",
+  "base": "parked.png",
+  "patchAtlas": "motion-patches.png",
+  "patchMode": "exact RGBA rectangle replacement, not source-over",
+  "patches": {
+    "door_01_0": {
+      "src": [
+        0,
+        0,
+        133,
+        110
+      ],
+      "dst": [
+        108,
+        10
+      ]
+    },
+    "door_04_0": {
+      "src": [
+        135,
+        0,
+        133,
+        110
+      ],
+      "dst": [
+        108,
+        10
+      ]
+    },
+    "door_05_0": {
+      "src": [
+        270,
+        0,
+        133,
+        110
+      ],
+      "dst": [
+        108,
+        10
+      ]
+    },
+    "door_07_0": {
+      "src": [
+        405,
+        0,
+        133,
+        110
+      ],
+      "dst": [
+        108,
+        10
+      ]
+    },
+    "door_08_0": {
+      "src": [
+        540,
+        0,
+        133,
+        110
+      ],
+      "dst": [
+        108,
+        10
+      ]
+    },
+    "door_06_0": {
+      "src": [
+        0,
+        112,
+        133,
+        109
+      ],
+      "dst": [
+        108,
+        10
+      ]
+    },
+    "door_02_0": {
+      "src": [
+        135,
+        112,
+        133,
+        108
+      ],
+      "dst": [
+        108,
+        12
+      ]
+    },
+    "door_09_0": {
+      "src": [
+        270,
+        112,
+        133,
+        108
+      ],
+      "dst": [
+        108,
+        12
+      ]
+    },
+    "door_03_0": {
+      "src": [
+        405,
+        112,
+        133,
+        107
+      ],
+      "dst": [
+        108,
+        12
+      ]
+    },
+    "brake_0": {
+      "src": [
+        540,
+        112,
+        70,
+        75
+      ],
+      "dst": [
+        292,
+        29
+      ]
+    },
+    "headlights_0": {
+      "src": [
+        612,
+        112,
+        68,
+        73
+      ],
+      "dst": [
+        0,
+        37
+      ]
+    },
+    "wheel_01_0": {
+      "src": [
+        682,
+        112,
+        43,
+        45
+      ],
+      "dst": [
+        59,
+        76
+      ]
+    },
+    "wheel_01_1": {
+      "src": [
+        0,
+        223,
+        43,
+        45
+      ],
+      "dst": [
+        245,
+        76
+      ]
+    },
+    "wheel_02_0": {
+      "src": [
+        45,
+        223,
+        44,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_02_1": {
+      "src": [
+        91,
+        223,
+        44,
+        45
+      ],
+      "dst": [
+        245,
+        76
+      ]
+    },
+    "wheel_03_0": {
+      "src": [
+        137,
+        223,
+        44,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_03_1": {
+      "src": [
+        183,
+        223,
+        44,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_04_0": {
+      "src": [
+        229,
+        223,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_04_1": {
+      "src": [
+        276,
+        223,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_05_0": {
+      "src": [
+        323,
+        223,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_05_1": {
+      "src": [
+        370,
+        223,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_06_0": {
+      "src": [
+        417,
+        223,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_06_1": {
+      "src": [
+        464,
+        223,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_07_0": {
+      "src": [
+        511,
+        223,
+        44,
+        45
+      ],
+      "dst": [
+        59,
+        76
+      ]
+    },
+    "wheel_07_1": {
+      "src": [
+        557,
+        223,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_08_0": {
+      "src": [
+        604,
+        223,
+        44,
+        45
+      ],
+      "dst": [
+        59,
+        76
+      ]
+    },
+    "wheel_08_1": {
+      "src": [
+        650,
+        223,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_09_0": {
+      "src": [
+        697,
+        223,
+        44,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_09_1": {
+      "src": [
+        0,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_10_0": {
+      "src": [
+        47,
+        270,
+        44,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_10_1": {
+      "src": [
+        93,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_11_0": {
+      "src": [
+        140,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_11_1": {
+      "src": [
+        187,
+        270,
+        43,
+        45
+      ],
+      "dst": [
+        245,
+        76
+      ]
+    },
+    "wheel_12_0": {
+      "src": [
+        232,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_12_1": {
+      "src": [
+        279,
+        270,
+        43,
+        45
+      ],
+      "dst": [
+        245,
+        76
+      ]
+    },
+    "wheel_13_0": {
+      "src": [
+        324,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_13_1": {
+      "src": [
+        371,
+        270,
+        44,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_14_0": {
+      "src": [
+        417,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_14_1": {
+      "src": [
+        464,
+        270,
+        44,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_15_0": {
+      "src": [
+        510,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_15_1": {
+      "src": [
+        557,
+        270,
+        44,
+        45
+      ],
+      "dst": [
+        245,
+        76
+      ]
+    },
+    "wheel_16_0": {
+      "src": [
+        603,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_16_1": {
+      "src": [
+        650,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_17_0": {
+      "src": [
+        697,
+        270,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_17_1": {
+      "src": [
+        0,
+        317,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_18_0": {
+      "src": [
+        47,
+        317,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_18_1": {
+      "src": [
+        94,
+        317,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_19_0": {
+      "src": [
+        141,
+        317,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_19_1": {
+      "src": [
+        188,
+        317,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_20_0": {
+      "src": [
+        235,
+        317,
+        45,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_20_1": {
+      "src": [
+        282,
+        317,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_21_0": {
+      "src": [
+        329,
+        317,
+        44,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_21_1": {
+      "src": [
+        375,
+        317,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_22_0": {
+      "src": [
+        422,
+        317,
+        44,
+        45
+      ],
+      "dst": [
+        58,
+        76
+      ]
+    },
+    "wheel_22_1": {
+      "src": [
+        468,
+        317,
+        45,
+        45
+      ],
+      "dst": [
+        244,
+        76
+      ]
+    },
+    "wheel_23_0": {
+      "src": [
+        515,
+        317,
+        43,
+        45
+      ],
+      "dst": [
+        59,
+        76
+      ]
+    },
+    "wheel_23_1": {
+      "src": [
+        560,
+        317,
+        44,
+        45
+      ],
+      "dst": [
+        245,
+        76
+      ]
+    }
+  },
+  "frames": {
+    "parked": {
+      "patches": [],
+      "rgbaSha256": "3b31afc4cff0bc4e9364c7204f9ad4a0a74274dcfc4672a486247bd0460a39b2"
+    },
+    "door_01": {
+      "patches": [
+        "door_01_0"
+      ],
+      "rgbaSha256": "ab0082f64cd0bdc904f72811e39f12fe3a58d34da347ca8eff66d3baae3d23af"
+    },
+    "door_02": {
+      "patches": [
+        "door_02_0"
+      ],
+      "rgbaSha256": "5a27c551433c5869a76aa5737d051c43a13e970a16e9c9a233df42c2964c1f09"
+    },
+    "door_03": {
+      "patches": [
+        "door_03_0"
+      ],
+      "rgbaSha256": "43fe757dc81a990a211fb6ac4675b0688a88359174a51041f9b59b3b3e685c97"
+    },
+    "door_04": {
+      "patches": [
+        "door_04_0"
+      ],
+      "rgbaSha256": "fbd6cfc25d8f988f019f0daa865504f7576841845e3288b66ced9149931810b8"
+    },
+    "door_05": {
+      "patches": [
+        "door_05_0"
+      ],
+      "rgbaSha256": "5b62a343d840c7e4d8c289f6709af291b3adb7e94f62afdd4cee828b65c37ec1"
+    },
+    "door_06": {
+      "patches": [
+        "door_06_0"
+      ],
+      "rgbaSha256": "76f267042166820760ac1f269c2bc9d359aa19106e91d45079521c43e97a5421"
+    },
+    "door_07": {
+      "patches": [
+        "door_07_0"
+      ],
+      "rgbaSha256": "bca97983e47daf34a6605ce89150b9a4e6b16f5fbacc6137f9d4ca5d8f649d83"
+    },
+    "door_08": {
+      "patches": [
+        "door_08_0"
+      ],
+      "rgbaSha256": "229008a25900b50b8da32d5aad26c6b8918453520fc4d7e25c1aea4935444072"
+    },
+    "door_09": {
+      "patches": [
+        "door_09_0"
+      ],
+      "rgbaSha256": "06ff0b673adf218ab34b47a366978525f7571400f56bcde3d1a345f394d266db"
+    },
+    "wheel_01": {
+      "patches": [
+        "wheel_01_0",
+        "wheel_01_1"
+      ],
+      "rgbaSha256": "f02fa8b6b88b825b11dea98b644f55a24420482b56457f01e40f9811d08c01d8"
+    },
+    "wheel_02": {
+      "patches": [
+        "wheel_02_0",
+        "wheel_02_1"
+      ],
+      "rgbaSha256": "b4b6016dac0d1771e84c561e75869a9a597f1e3f0a075510edcadc09cbb2e280"
+    },
+    "wheel_03": {
+      "patches": [
+        "wheel_03_0",
+        "wheel_03_1"
+      ],
+      "rgbaSha256": "021e0b361ce44b9aba7c3536b7898679d8f735a8d507679a72fc33d2624ff468"
+    },
+    "wheel_04": {
+      "patches": [
+        "wheel_04_0",
+        "wheel_04_1"
+      ],
+      "rgbaSha256": "70da44c7836295fd15bd8f372b6989ace5caf2b7287a737c6428d383df242d1b"
+    },
+    "wheel_05": {
+      "patches": [
+        "wheel_05_0",
+        "wheel_05_1"
+      ],
+      "rgbaSha256": "26e9eca7137637b19c98421c4a07816814f7d1b56cc4d348cd887b9e699cf1ac"
+    },
+    "wheel_06": {
+      "patches": [
+        "wheel_06_0",
+        "wheel_06_1"
+      ],
+      "rgbaSha256": "1a8073c71a9bb78679435c1440f9dcca74c9d6f6eb9da14a61831661a8ef8a10"
+    },
+    "wheel_07": {
+      "patches": [
+        "wheel_07_0",
+        "wheel_07_1"
+      ],
+      "rgbaSha256": "85b0a08c70e10ba15e69ed6098d8441313aa48204896f2880cfbfd78ed2f77cf"
+    },
+    "wheel_08": {
+      "patches": [
+        "wheel_08_0",
+        "wheel_08_1"
+      ],
+      "rgbaSha256": "19dd0d6d9a0b4e4e9f1d044176f952eba550978391f0e00703eae908365adf3e"
+    },
+    "wheel_09": {
+      "patches": [
+        "wheel_09_0",
+        "wheel_09_1"
+      ],
+      "rgbaSha256": "f8b441ff65699106699fedca35c9a64d3274e753aa76bb78ed64c10e090e0112"
+    },
+    "wheel_10": {
+      "patches": [
+        "wheel_10_0",
+        "wheel_10_1"
+      ],
+      "rgbaSha256": "2392a748fc8c926299aa4b2fa499bb71193b4f83ceafa9d3a34e13e731a1b36a"
+    },
+    "wheel_11": {
+      "patches": [
+        "wheel_11_0",
+        "wheel_11_1"
+      ],
+      "rgbaSha256": "2da7ad0fe4c40dfbde98e0c82993a1dba1b0c1a7e4b18290a20a4e864fa214a5"
+    },
+    "wheel_12": {
+      "patches": [
+        "wheel_12_0",
+        "wheel_12_1"
+      ],
+      "rgbaSha256": "45723a398a83be0f8e97c575d30f9c6f689852a36b869118385c4e172e81a0b1"
+    },
+    "wheel_13": {
+      "patches": [
+        "wheel_13_0",
+        "wheel_13_1"
+      ],
+      "rgbaSha256": "1fc201a762387ab24537e7f486e0f88e4fefce9e6dc0ad1750300bd0458a32e1"
+    },
+    "wheel_14": {
+      "patches": [
+        "wheel_14_0",
+        "wheel_14_1"
+      ],
+      "rgbaSha256": "037a9b8a154a5f20218433ccfc6fa0c8f9e47f43eec2421fb829025e76f89f35"
+    },
+    "wheel_15": {
+      "patches": [
+        "wheel_15_0",
+        "wheel_15_1"
+      ],
+      "rgbaSha256": "d5e5505ab9051c2c7667685ab896109f95a87f95f9e329d8abecbfbb1db47c84"
+    },
+    "wheel_16": {
+      "patches": [
+        "wheel_16_0",
+        "wheel_16_1"
+      ],
+      "rgbaSha256": "d4d0752b1995cb9deef8c16566b064026b238248a60d7df275fd07980aaed8d7"
+    },
+    "wheel_17": {
+      "patches": [
+        "wheel_17_0",
+        "wheel_17_1"
+      ],
+      "rgbaSha256": "6432d254d3d0d5377d82e86f550b2f148a3222395097cb63fc03f58501380489"
+    },
+    "wheel_18": {
+      "patches": [
+        "wheel_18_0",
+        "wheel_18_1"
+      ],
+      "rgbaSha256": "b06a56649c6aceea62a7fd54edde1d9028e5e13158c1cbbad3a02cff553a7185"
+    },
+    "wheel_19": {
+      "patches": [
+        "wheel_19_0",
+        "wheel_19_1"
+      ],
+      "rgbaSha256": "c3fd689f3d4723ab98e8ad97525dfa22ee6f3927db5dbd78038f1586624443fb"
+    },
+    "wheel_20": {
+      "patches": [
+        "wheel_20_0",
+        "wheel_20_1"
+      ],
+      "rgbaSha256": "f9153c9a08d32c3f5dfcd59c79121a7fecbfb09415de441a8e788be5563f6112"
+    },
+    "wheel_21": {
+      "patches": [
+        "wheel_21_0",
+        "wheel_21_1"
+      ],
+      "rgbaSha256": "fac81953ba0382407567d759f3fe59ebafb1b2902483483cb58d774f8609034b"
+    },
+    "wheel_22": {
+      "patches": [
+        "wheel_22_0",
+        "wheel_22_1"
+      ],
+      "rgbaSha256": "940b0f6aea0e7c7c6cc695fcc3043f75530e49b2d85c137e8ce75710b1a7c536"
+    },
+    "wheel_23": {
+      "patches": [
+        "wheel_23_0",
+        "wheel_23_1"
+      ],
+      "rgbaSha256": "70268f732045d1a2f517c30880c7bad69b1777a0dc2e7183937013d723764515"
+    },
+    "headlights": {
+      "patches": [
+        "headlights_0"
+      ],
+      "rgbaSha256": "1ff7d5512af754fa532a7e349020ce311eb3c59b4a4ea12640ad6744d93aa5ab"
+    },
+    "brake": {
+      "patches": [
+        "brake_0"
+      ],
+      "rgbaSha256": "6766ab106d77883bed5fe47313ed3ade3b79e0d353423ce107d827955c559eca"
+    }
+  },
+  "interaction": {
+    "doorExclusionNativeX": [
+      110,
+      245
+    ],
+    "groundLanes": {
+      "back": -12,
+      "same": 0,
+      "front": 14
+    },
+    "note": "Conservative side-view proxy, not a certified 3D collision volume. No car entry/exit or hand-contact animation is approved.",
+    "handleContact": null,
+    "cabinSeat": null
+  },
+  "capabilities": {
+    "door": true,
+    "lighting": true,
+    "driving": true,
+    "suspension": true,
+    "characterEntry": false,
+    "engineLid": false,
+    "turningPerspective": false
+  },
+  "legacyFrames": [
+    "headlights",
+    "brake"
+  ],
+  "sourceCommit": "808b740ebf7c788aeb74a99a15325256e314bc8d",
+  "integrity": {
+    "brake.png": "eeb13bdc1f91db449e10d1f08970a58986773549c20ca9610d2b15d8cd9477f5",
+    "dynamics.js": "05eaee801efa9c21cc5ccc61af53b9fc64d38f9e1b9c8ff77ace3a04509c6f2c",
+    "headlights.png": "1e20238bf4df2f2d5728e866cd918493dba711b4a1c638d66c9dc6524f21ad26",
+    "motion-patches.png": "12ea4f5b0a05aec22eb082cedb6ad4e1c90229acd8bf6d7786d506642544edf9",
+    "parked.png": "32706caf590a573926afb2f846d55e0e1cdfb29345f786036f1ea9fc696567f0",
+    "suspension-mask.png": "6641a94ffd6efbc99db46627b1c3d258290ae522805fed5dc3e98cfe5be3e78d",
+    "tail.png": "bd0ad20007fba8d3467b4dd0048d88771b35a8d7c98995e52015c605b8a16586"
+  }
+}
