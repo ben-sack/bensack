@@ -106,7 +106,8 @@ provisional route and greybox; `camera.mjs` the single camera model.
      stays at 10°. The 0° pack has no contact shadow (edge-on it rendered as a horizon
      line), so a soft pencil band is drawn under the car while the camera is low
      (`contactShadow`), appearing as the hatching takes the drawing's own away and giving
-     way to the packs' shadows by 6°. The 0° pack (`4f3e823`) is merged; 5° to follow.
+     way to the packs' shadows by 6°. The 0° pack (`4f3e823`) is merged; 5° to follow. Ben approved the eye-level change, climb
+     and contact shadow visually (16 Dec, `9a315ec`: "looks perfect").
 5. **Handbrake drift into depth** — 0.5 s after the change completes (J + 6.2 s), Graphite
    City's own vehicle model (`lib/graphite-city/vehicle.mjs`, brought over unchanged; the game's
    handbrake) drives a scripted turn: brake 0.25 s, turn in 0.3 s, handbrake 0.25 s, then a
