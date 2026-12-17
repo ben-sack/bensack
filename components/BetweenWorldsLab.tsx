@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { styled } from '../stitches.config'
 import { Back, Intro } from './CraftExhibits'
 import { PLAYGROUND_PATH } from '../lib/exhibits'
-import { Choices, Items, Note } from './PlaygroundControls'
+import { Choices, Items, Note, Row } from './PlaygroundControls'
 
 // Graphite — Between Worlds (Playground exhibit). The runtime
 // (lib/between-worlds/lab.mjs) owns the canvas, clock and assets and is loaded
@@ -73,14 +73,16 @@ export default function BetweenWorldsLab() {
         {ready && (DEV || status.waiting) && <span data-stage-note="" aria-live="polite">{DEV ? status.phase : ''}{status.waiting ? `${DEV ? ' · ' : ''}preparing the rendered car…` : ''}</span>}
       </Stage>
       {DEV ? <DevControls status={status} lab={l} ready={ready} beat={beat} markers={m} /> : (
+        // One group, so no visible label: the label column read as a third
+        // control beside play/pause and replay on phones.
         <Controls>
-          <Items label="play">{[
-            <button key="play" type="button" disabled={!ready} onClick={() => l()?.toggle()}>{status.playing ? 'pause' : 'play'}</button>,
-            <button key="replay" type="button" disabled={!ready} onClick={() => l()?.replay()}>replay</button>,
-          ]}</Items>
+          <Row role="group" aria-label="play">
+            <span data-item=""><button type="button" disabled={!ready} onClick={() => l()?.toggle()}>{status.playing ? 'pause' : 'play'}</button></span>
+            <span data-item=""><span aria-hidden="true">·</span><button type="button" disabled={!ready} onClick={() => l()?.replay()}>replay</button></span>
+          </Row>
         </Controls>
       )}
-      {!DEV && <Note>Space plays or pauses when the drawing is focused.</Note>}
+      {!DEV && <Note css={{ '@touch': { display: 'none' }, '@media (pointer: coarse)': { display: 'none' } }}>Space plays or pauses when the drawing is focused.</Note>}
     </div>
   )
 }

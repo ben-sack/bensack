@@ -7,7 +7,7 @@
   1997
  ],
  "version": "0.3.0",
- "approval": "development candidate (/dev/graphite-3d only); Graphite look-dev v13 treatment (approved on the 930 proxy) applied to the 993; not approved for production",
+ "approval": "Approved by Ben (2026-12-16) for the public Between Worlds exhibit (/craft/playground/between-worlds); Graphite look-dev v13 treatment (approved on the 930 proxy) applied to the 993",
  "source": {
   "model": "993 Turbo, sack.sh graphite build",
   "pipeline": "graphite-3d: blender/graphite_lookdev.py + build_site_pack.py",

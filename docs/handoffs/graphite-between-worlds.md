@@ -6,8 +6,8 @@ animation. The page is public (no production 404), listed in the Graphite group 
 "Movement & mechanics" shelf after Garage, with a captured preview
 (`public/craft/previews/between-worlds.webp`, the change at `swapAt`). Visitors get play/pause and
 replay (space on the focused canvas); the review controls below, arrow-key stepping and the inspect
-API exist only in development. The absent `993-turbo-el5` pack is no longer requested. Awaiting
-Ben's visual approval of copy, preview and page; not merged. City and the 3D lab stay
+API exist only in development. The absent `993-turbo-el5` pack is no longer requested. Ben approved
+copy, preview and exhibit; the pack manifests' `approval` fields record it. Not merged yet. City and the 3D lab stay
 development only.
 
 **Lab:** `/craft/playground/between-worlds` (`npm run dev`). Development controls: play/pause (space), replay,
