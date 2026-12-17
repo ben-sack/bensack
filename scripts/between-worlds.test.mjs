@@ -228,3 +228,23 @@ test('hand-over: tone matching and pencil contours', async () => {
   }
   assert.equal(ink[5 * W + 3], 0)
 })
+
+test('exhibit: public route without a production gate; City and the 3D lab stay development only', () => {
+  const page = read('pages/craft/playground/between-worlds.tsx').toString()
+  assert.doesNotMatch(page, /notFound|noindex|getStaticProps|· dev/)
+  for (const dev of ['pages/craft/playground/city.tsx', 'pages/dev/graphite-3d.tsx'])
+    assert.match(read(dev).toString(), /process\.env\.NODE_ENV === 'production' \? \{ notFound: true \}/, dev + ' keeps its production 404')
+})
+
+test('exhibit: requests only served packs; review tools are development only', () => {
+  const lab = read('lib/between-worlds/lab.mjs').toString()
+  const urls = [...lab.matchAll(/'\/graphite-3d\/([^/']+)\/'/g)].map(m => m[1])
+  assert.ok(urls.length > 0)
+  for (const id of urls) assert.ok(readdirSync(new URL('public/graphite-3d/', root)).includes(id), id + ' is served')
+  assert.match(lab, /if \(process\.env\.NODE_ENV !== 'production'\) canvas\.__betweenWorlds = api/)
+  const ui = read('components/BetweenWorldsLab.tsx').toString()
+  assert.match(ui, /const DEV = process\.env\.NODE_ENV !== 'production'/)
+  // Anchors, car comparison, beats, rate and scrub live only in the development controls.
+  const publicPart = ui.slice(ui.indexOf('export default function'), ui.indexOf('function DevControls'))
+  for (const tool of ['setDebug', 'setCompare', 'setRate', 'skipIntro', '<Scrub', 'label="beats"', 'label="review"']) assert.ok(!publicPart.includes(tool), tool + ' is development only')
+})

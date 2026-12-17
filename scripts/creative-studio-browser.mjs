@@ -39,7 +39,7 @@ try{
  assert.equal(index[3][1],'/craft/playground')
  const shelf=await page(`({exhibits:[...document.querySelectorAll('[data-craft-exhibit]')].map(e=>e.dataset.craftExhibit),lazy:[...document.querySelectorAll('[data-craft-exhibit] img')].every(i=>i.loading==='lazy'),
   supports:document.querySelectorAll('[data-platform="craft"]').length,top:document.querySelector('nav[aria-label="Craft contents"]').getBoundingClientRect().bottom})`)
- assert.deepEqual(shelf.exhibits,['world','motion','control','garage','ascii','generative','arcade']);assert.equal(shelf.lazy,true);assert.equal(shelf.supports,1)
+ assert.deepEqual(shelf.exhibits,['world','motion','control','garage','between-worlds','ascii','generative','arcade']);assert.equal(shelf.lazy,true);assert.equal(shelf.supports,1)
  assert.ok(shelf.top<300,'the contents line is visible before the first study')
  assert.ok(!since(start).some(u=>/\/sprite-world\/(dog|coastal|nature|expression|bow)\/|\/garage\//.test(u)),'Craft loads no exhibit engine or vehicle assets')
  // The shorter landing deliberately brings shelves into Chromium's native
@@ -77,14 +77,14 @@ try{
  await b.waitFor(`document.querySelector('canvas[data-document-world="craft"]')?.dataset.ready==='true'`,20000);await sleep(800)
  start=b.requests.length
  await page(`document.querySelector('nav[aria-label="Craft contents"] a[data-playground]').click()`)
- await b.waitFor(`location.pathname==='/craft/playground'&&document.querySelectorAll('[data-playground-exhibit]').length===7`,20000)
+ await b.waitFor(`location.pathname==='/craft/playground'&&document.querySelectorAll('[data-playground-exhibit]').length===8`,20000)
  await page(`window.scrollTo(0,document.body.scrollHeight)`);await sleep(900)
  const directory=await page(`({ids:[...document.querySelectorAll('[data-playground-exhibit]')].map(e=>e.dataset.playgroundExhibit),
   links:[...document.querySelectorAll('[data-playground-exhibit] a[aria-describedby]')].map(a=>a.getAttribute('href')),canvases:document.querySelectorAll('canvas').length,
   previews:[...document.querySelectorAll('[data-playground-exhibit] img')].map(i=>i.complete&&i.naturalWidth),
   hiddenPreviewLinks:[...document.querySelectorAll('[data-exhibit-preview]')].every(a=>a.tabIndex===-1&&a.getAttribute('aria-hidden')==='true')})`)
- assert.deepEqual(directory.ids,['world','motion','control','garage','ascii','generative','arcade'])
- assert.deepEqual(directory.links,['/craft/playground/world','/craft/playground/motion','/craft/playground/control','/craft/playground/garage','/craft/playground/ascii','/craft/playground/generative','/play'])
+ assert.deepEqual(directory.ids,['world','motion','control','garage','between-worlds','ascii','generative','arcade'])
+ assert.deepEqual(directory.links,['/craft/playground/world','/craft/playground/motion','/craft/playground/control','/craft/playground/garage','/craft/playground/between-worlds','/craft/playground/ascii','/craft/playground/generative','/play'])
  assert.equal(directory.canvases,0,'no exhibit runtime or canvas on the directory');assert.ok(directory.previews.every(w=>w===960));assert.equal(directory.hiddenPreviewLinks,true)
  const sprites=since(start).filter(u=>u.includes('/sprite-world/'))
  assert.deepEqual(sprites,[],'no sprite atlases or manifests')
@@ -134,7 +134,7 @@ try{
  assert.equal(await page(DRIFTWOOD),before,'reset restores the default arrangement')
  assert.deepEqual(await page(HOME_KEYS),home,'reset never touches Home')
  await capture('sandbox-desktop')
- await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===7`)
+ await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===8`)
  assert.equal(await page(`document.querySelectorAll('canvas').length`),0,'leaving disposes the sandbox world')
  await push('/',`document.querySelector('canvas')?.dataset.sceneryReady==='true'`)
  assert.deepEqual(await page(HOME_KEYS),home,'Home rebuilds from its own saved layout')
@@ -175,17 +175,17 @@ try{
  const backing=await page(`(()=>{const c=document.querySelector('[data-motion-studio] canvas');return c.width*c.height*4})()`)
  result.measures.motionBackingBytes=backing;assert.ok(backing<=720*280*4*4+1,'bounded backing store')
  await b.command('Network.setCacheDisabled',{cacheDisabled:false})
- await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===7`)
+ await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===8`)
  assert.equal(await page(`document.querySelectorAll('canvas').length`),0)
  pass('motion studio: frames advance, pause holds, gestures/Andy/bow packs load only when chosen, bounded canvas released on exit')
 
  // 7. ASCII exhibit and arcade lifecycle.
  await push('/craft/playground/ascii',`document.querySelector('[data-ascii-exhibit]')?.dataset.asciiExhibit==='running'&&!!document.querySelector('canvas')`)
- await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===7`)
+ await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===8`)
  assert.equal(await page(`document.querySelectorAll('canvas').length`),0,'ASCII field unmounted')
  await push('/play',`!!document.querySelector('canvas')`)
  assert.ok(await page(`!document.querySelector('nav[aria-label="Breadcrumb"]').hidden`))
- await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===7`)
+ await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===8`)
  assert.equal(await page(`document.querySelectorAll('canvas').length`),0)
  pass('ASCII and arcade exhibits mount their own engine and release it on return')
 

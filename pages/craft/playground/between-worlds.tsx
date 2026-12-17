@@ -1,16 +1,13 @@
-import Head from 'next/head'
+import SEO from '../../../components/SEO'
 import BetweenWorldsLab from '../../../components/BetweenWorldsLab'
 
-// Graphite — Between Worlds transition lab (Phase 1). Development only:
-// production builds return 404 and nothing on the site links here. The lab's
-// runtime and assets load only after this page mounts.
-export const getStaticProps = async () =>
-  process.env.NODE_ENV === 'production' ? { notFound: true } : { props: {} }
-
-export default function BetweenWorldsDev() {
+// Graphite — Between Worlds, locked at its approved state. The shell is
+// server-rendered; the runtime (lib/between-worlds/lab.mjs) and its artwork
+// load after mount. Review tools exist only in development.
+export default function BetweenWorldsExhibit() {
   return (
     <>
-      <Head><title>Between Worlds · dev</title><meta name="robots" content="noindex" /></Head>
+      <SEO title="Between Worlds" description="Ben drives the drawn Porsche 911 away; at speed it becomes a rendered car and drifts into the street." />
       <BetweenWorldsLab />
     </>
   )

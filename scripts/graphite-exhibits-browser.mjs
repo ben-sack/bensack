@@ -4,7 +4,7 @@ import {join} from 'node:path'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {worldBrowser} from './world-browser-session.mjs'
 
-// Graphite Garage and Graphite Control (production, page-level only; no review
+// Graphite Garage, Graphite Control and Between Worlds (production, page-level only; no review
 // APIs exist there). Trusted CDP keyboard/touch input drives the real runtimes;
 // state is read from the canvases' coarse data attributes and the shells.
 //   node scripts/graphite-exhibits-browser.mjs <base> [--captures]
@@ -43,6 +43,7 @@ const tap=async(code,ms=60)=>{await key('keyDown',code);await sleep(ms);await ke
 const click=(group,text)=>page(`(()=>{const el=[...document.querySelectorAll(${JSON.stringify(`[aria-label="${group}"] button`)})].find(e=>e.textContent.trim()===${JSON.stringify(text)});if(!el||el.disabled)return false;el.click();return true})()`)
 const rafDuring=async ms=>{const a=await page('window.__raf');await sleep(ms);return (await page('window.__raf'))-a}
 const GARAGE=`document.querySelector('[data-garage]')`,GCANVAS=`document.querySelector('[data-garage] canvas')`
+const BW=`document.querySelector('[data-between-worlds]')`
 const CONTROL=`document.querySelector('[data-control]')`,CCANVAS=`document.querySelector('[data-control] canvas')`
 const cstate=()=>page(`[${CCANVAS}.dataset.controlState,${CCANVAS}.dataset.controlSupport,+${CCANVAS}.dataset.controlX]`)
 async function until(expression,timeout=8000){const t=Date.now();while(Date.now()-t<timeout){if(await page(expression))return true;await sleep(30)}return false}
@@ -141,10 +142,39 @@ try{
  pass('garage: Tacoma door/tailgate/lights and driving; rapid switches keep the last vehicle; inspection clears throttle')
 
  // Leaving retires the runtime: no frames from the exhibit afterwards.
- await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===7`)
+ await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===8`)
  assert.equal(await page(`document.querySelectorAll('canvas').length`),0)
  assert.ok(await rafDuring(800)<=4,'no garage frames after leaving')
  pass('garage disposal: no canvas or frame requests on the directory')
+
+ // ── Between Worlds ───────────────────────────────────────────────────────
+ // A public piece: plays itself, play/pause and replay only, no review API,
+ // requests only served packs (failed requests are asserted at the end).
+ start=b.requests.length
+ await push('/craft/playground/between-worlds',`${BW}?.dataset.betweenWorlds==='ready'`)
+ assert.equal(await page(`${BW}.dataset.playing`),'true','plays on arrival')
+ const bw=await page(`({groups:[...document.querySelectorAll('[data-between-worlds] [aria-label]')].map(e=>e.getAttribute('aria-label')).filter(l=>['play','speed','beats','review','Sequence time'].includes(l)),
+  buttons:[...document.querySelectorAll('[data-between-worlds] button')].map(e=>e.textContent.trim()),api:'__betweenWorlds' in document.querySelector('[data-between-worlds] canvas'),
+  title:document.title,robots:!!document.querySelector('meta[name="robots"][content*="noindex"]'),h1:document.querySelector('h1').textContent})`)
+ assert.deepEqual(bw.groups,['play']);assert.deepEqual(bw.buttons,['pause','replay']);assert.equal(bw.api,false,'no review API in production')
+ assert.equal(bw.robots,false);assert.doesNotMatch(bw.title+bw.h1,/dev/)
+ assert.ok(since(start).some(u=>u.includes('/graphite-3d/993-turbo-el0/'))&&!since(start).some(u=>/\/graphite-3d\/993-turbo-el5\//.test(u)),'only served packs are requested')
+ assert.ok(await rafDuring(500)>10,'animating while visible')
+ await page('window.__hidden=true;document.dispatchEvent(new Event("visibilitychange"))');await sleep(100)
+ assert.ok(await rafDuring(600)<=2,'no frames while hidden')
+ await page('window.__hidden=false;document.dispatchEvent(new Event("visibilitychange"))')
+ assert.ok(await rafDuring(400)>5,'resumes when visible')
+ await click('play','pause');await sleep(100);assert.ok(await rafDuring(500)<=2,'paused');assert.equal(await page(`${BW}.dataset.playing`),'false')
+ await click('play','replay');assert.ok(await until(`${BW}.dataset.playing==='true'`,2000),'replay plays')
+ await capture('between-worlds-1280x900')
+ await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===8`)
+ assert.equal(await page(`document.querySelectorAll('canvas').length`),0)
+ assert.ok(await rafDuring(800)<=4,'no frames after leaving')
+ pass('between worlds: public controls only, no review API, served packs only, pause when hidden, disposal on exit')
+
+ // City and the 3D lab stay development only.
+ for(const path of ['/craft/playground/city','/dev/graphite-3d'])assert.equal((await fetch(base+path)).status,404,path+' is 404 in production')
+ pass('graphite city and the 3D lab remain production 404s')
 
  // ── Control ──────────────────────────────────────────────────────────────
  start=b.requests.length
@@ -291,7 +321,7 @@ try{
  // Integrated journeys: Control → Motion studio → Craft; Garage → Control → World sandbox.
  await push('/craft/playground/motion',`!!document.querySelector('[data-motion-studio]')`)
  assert.equal(await page(`!!document.querySelector('[data-control]')`),false)
- await push('/craft',`document.querySelectorAll('[data-craft-exhibit]').length===6`)
+ await push('/craft',`document.querySelectorAll('[data-craft-exhibit]').length===8`)
  await push('/craft/playground/garage',`${GARAGE}?.dataset.garage==='ready'`)
  await push('/craft/playground/control',`${CONTROL}?.dataset.control==='ready'`)
  await push('/craft/playground/world',`!!document.querySelector('[data-world-sandbox]')`)
@@ -306,8 +336,11 @@ try{
  await sleep(300);assert.ok(await rafDuring(600)<=2,'reduced motion: a still actor at rest')
  await page(`document.activeElement?.blur()`);await key('keyDown','ArrowRight');assert.ok(await until(`${CCANVAS}.dataset.controlState==='walk'`,2000),'reduced motion still allows control');await key('keyUp','ArrowRight')
  await until(`${CCANVAS}.dataset.controlState==='idle'`,2000);await sleep(300);assert.ok(await rafDuring(500)<=2,'and settles still again')
+ await go('/craft/playground/between-worlds',`${BW}?.dataset.betweenWorlds==='ready'`)
+ await sleep(300);assert.equal(await page(`${BW}.dataset.playing`),'false','reduced motion: Between Worlds waits for play');assert.ok(await rafDuring(600)<=2)
+ await click('play','play');assert.ok(await until(`${BW}.dataset.playing==='true'`,2000),'and plays on request')
  await b.command('Emulation.setEmulatedMedia',{features:[]})
- pass('reduced motion: no unsolicited movement; control remains available')
+ pass('reduced motion: no unsolicited movement; control remains available; Between Worlds waits for play')
 
  // Gate the first dynamic script and fail one manifest in each fresh document.
  // Requests held by the script gate never reach the network until released.
@@ -346,7 +379,7 @@ try{
  // Leave each exhibit while its asset admission is waiting on a body that has
  // already arrived. Releasing it after SPA navigation cannot restart a loop.
  for(const kind of ['control','garage']){
-  await go('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===7`)
+  await go('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===8`)
   const manifest=kind==='control'?'/sprite-world/manifest.json':'/garage/993-turbo/manifest.json'
   await page(`(()=>{
    const network=window.fetch;
@@ -360,7 +393,7 @@ try{
   })()`)
   await push('/craft/playground/'+kind)
   await b.waitFor(`typeof window.__releaseGraphiteAdmission==='function'`,8000)
-  await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===7`)
+  await push('/craft/playground',`document.querySelectorAll('[data-playground-exhibit]').length===8`)
   await page('window.__releaseGraphiteAdmission()')
   assert.ok(await rafDuring(600)<=4,'late admission cannot schedule a retired exhibit')
   assert.equal(await page('document.querySelectorAll("canvas").length'),0)

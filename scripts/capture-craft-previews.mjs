@@ -79,6 +79,19 @@ try{
  await save('garage.webp',{x:stage.x+(stage.width-cw)/2,y:stage.y,width:cw,height:ch,scale:480/cw})
  }
 
+ if(wanted('between-worlds')){
+ // Between Worlds: the change at speed, the render pencilled in over the drawing.
+ // Seeks through the development inspect API, so capture from `npm run dev`.
+ await viewport(1200,900,2)
+ await visit('/craft/playground/between-worlds',`document.querySelector('canvas')?.__betweenWorlds?.inspect().wheelsReady===true`,{settle:300})
+ const api=`document.querySelector('canvas').__betweenWorlds`
+ await b.evaluate(`(()=>{const a=${api};a.pause();a.seek(a.inspect().swapAt)})()`);await sleep(600)
+ const stage=await rect('[data-between-worlds] canvas')
+ const [cx,cy]=await b.evaluate(`${api}.inspect().carScreen`)
+ const cw=640,ch=cw/1.6
+ await save('between-worlds.webp',{x:stage.x+Math.max(0,Math.min(stage.width-cw,cx-cw/2)),y:stage.y+Math.max(0,Math.min(stage.height-ch,cy-ch*.62)),width:cw,height:ch,scale:480/cw})
+ }
+
  if(wanted('ascii')){
  // ASCII worlds: the original nature scene with its default clouds.
  await viewport(960,600)

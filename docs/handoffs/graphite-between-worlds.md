@@ -1,11 +1,16 @@
 # Graphite — Between Worlds · Phase 0 + Phase 1 transition lab
 
-**Status:** development only, stopped at **Approval Gate A (cinematic continuity)**. Nothing is
-linked from the site; production builds return 404 for the lab. No city, landmarks, content
-overlay, manual driving or audio. Merged to `main`, together with the 3D lab packs it consumes
-(`lib/graphite-3d/pack.mjs` is the shared pack module).
+**Status:** candidate Playground exhibit (branch `codex/between-worlds-exhibit`), locked at the
+transition Ben approved on 2026-12-16; he approved promoting it and will reuse it in a larger
+animation. The page is public (no production 404), listed in the Graphite group and Craft's
+"Movement & mechanics" shelf after Garage, with a captured preview
+(`public/craft/previews/between-worlds.webp`, the change at `swapAt`). Visitors get play/pause and
+replay (space on the focused canvas); the review controls below, arrow-key stepping and the inspect
+API exist only in development. The absent `993-turbo-el5` pack is no longer requested. Awaiting
+Ben's visual approval of copy, preview and page; not merged. City and the 3D lab stay
+development only.
 
-**Lab:** `/craft/playground/between-worlds` (`npm run dev`). Controls: play/pause (space), replay,
+**Lab:** `/craft/playground/between-worlds` (`npm run dev`). Development controls: play/pause (space), replay,
 skip to bridge, ½×/¼×, beat jumps, scrub, ← → step (shift: 1 s), *anchors* (route, car and camera
 target, live pose/speed/camera readout), *compare cars* (ghosts the other car at the swap).
 

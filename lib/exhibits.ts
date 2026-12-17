@@ -9,7 +9,7 @@ import type { CraftCollectionId } from './data'
 // of the engine it opens (provenance: docs/handoffs/creative-studio-playground.md);
 // nothing here starts a runtime. The engines behind each `href` differ and own
 // their own lifecycles: this is metadata, not a framework.
-export type ExhibitKind = 'world' | 'motion' | 'control' | 'ascii' | 'generative' | 'garage' | 'arcade'
+export type ExhibitKind = 'world' | 'motion' | 'control' | 'ascii' | 'generative' | 'garage' | 'between-worlds' | 'arcade'
 
 export interface CreativeExhibit {
   id: string
@@ -55,6 +55,11 @@ export const exhibits: CreativeExhibit[] = [
     preview: { src: '/craft/previews/garage.webp', alt: 'A Porsche 911 Turbo drawn in graphite, parked on a pencil line with its door open.', width: 960, height: 600 },
   },
   {
+    id: 'between-worlds', kind: 'between-worlds', title: 'Between Worlds', href: `${PLAYGROUND_PATH}/between-worlds`,
+    note: 'The drawn 911 drives away and, at speed, becomes a rendered car.',
+    preview: { src: '/craft/previews/between-worlds.webp', alt: 'The Porsche 911 Turbo at speed, halfway between drawing and render: pencil contours and hatching over the graphite car.', width: 960, height: 600 },
+  },
+  {
     id: 'arcade', kind: 'arcade', title: 'Buddy Run', href: '/play',
     note: 'A tiny ASCII arcade. Jump the hazards, duck the birds.',
     preview: { src: '/craft/previews/buddy-run.webp', alt: 'The Buddy Run title screen drawn in text characters.', width: 960, height: 600 },
@@ -72,7 +77,7 @@ export interface ExhibitShelf {
 
 export const craftShelves: ExhibitShelf[] = [
   { id: 'world-building', title: 'World-building', exhibits: ['world'] },
-  { id: 'motion', title: 'Movement & mechanics', exhibits: ['motion', 'control', 'garage'] },
+  { id: 'motion', title: 'Movement & mechanics', exhibits: ['motion', 'control', 'garage', 'between-worlds'] },
   { id: 'experiments', title: 'Experiments', exhibits: ['ascii', 'generative', 'arcade'] },
 ]
 
@@ -92,6 +97,6 @@ export const RESERVED_CRAFT_SEGMENTS = ['playground', 'graphite', 'studies'] as 
 
 /** Editorial groups only: no shared runtime or persisted state. */
 export const exhibitGroups = [
-  { id: 'graphite', title: 'Graphite', note: 'Hand-drawn worlds, shared moments and mechanical motion.', ids: ['world', 'motion', 'control', 'garage'] },
+  { id: 'graphite', title: 'Graphite', note: 'Hand-drawn worlds, shared moments and mechanical motion.', ids: ['world', 'motion', 'control', 'garage', 'between-worlds'] },
   { id: 'experiments', title: 'Other experiments', note: 'Text landscapes, generative drawings and a tiny arcade.', ids: ['ascii', 'generative', 'arcade'] },
 ].map(group => ({ ...group, exhibits: group.ids.map(id => exhibits.find(e => e.id === id)!) }))

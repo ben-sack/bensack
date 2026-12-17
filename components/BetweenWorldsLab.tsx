@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { styled } from '../stitches.config'
 import { Back, Intro } from './CraftExhibits'
+import { PLAYGROUND_PATH } from '../lib/exhibits'
 import { Choices, Items, Note } from './PlaygroundControls'
 
-// Graphite — Between Worlds transition lab (development only). The runtime
+// Graphite — Between Worlds (Playground exhibit). The runtime
 // (lib/between-worlds/lab.mjs) owns the canvas, clock and assets and is loaded
-// only after mount; React holds a coarse status for the controls.
+// only after mount; React holds a coarse status for the controls. Visitors get
+// the piece with play/pause and replay; the review tools (scrub, rate, beats,
+// anchors, car comparison, readouts) exist only in development builds.
 
 type Status = {
   ready?: boolean; loading?: boolean; error?: string; playing?: boolean; waiting?: boolean; rate?: number
@@ -20,6 +23,8 @@ type Lab = {
 
 // The rendered car after the swap (the 3D lab's packs): the 993 Turbo by default; the Carrera S and 930 to compare.
 type Vehicle = '993-turbo'
+
+const DEV = process.env.NODE_ENV !== 'production'
 
 const BEATS: [string, string][] = [['approach', 'approach'], ['enter', 'enter'], ['ignition', 'ignition'], ['drive', 'drive'], ['junction', 'launch'], ['swap', 'change'], ['drift', 'drift'], ['chase', 'chase']]
 
@@ -52,19 +57,39 @@ export default function BetweenWorldsLab() {
   const l = () => lab.current, ready = !!status.ready, m = status.markers ?? {}
   const beat = BEATS.filter(([k]) => Number.isFinite(m[k])).reduce<string | null>((cur, [k]) => (status.t ?? 0) >= m[k] ? k : cur, null)
 
+  const state = ready ? 'ready' : status.error ? 'error' : 'loading'
+
   return (
-    <div>
-      <Back aria-label="Breadcrumb"><Link href="/craft/playground">← playground</Link></Back>
+    <div data-between-worlds={state} data-playing={status.playing ? 'true' : 'false'}>
+      <Back aria-label="Breadcrumb"><Link href={PLAYGROUND_PATH}>← playground</Link></Back>
       <Intro>
-        <h1>Between Worlds · dev</h1>
-        <p>Transition lab: the approved departure turns into the street and becomes the rendered car. Development only.</p>
+        <h1>Between Worlds</h1>
+        <p>Ben drives the drawn Porsche 911 away. At speed the drawing becomes a rendered car, line first, then tone, and drifts into the street.</p>
       </Intro>
-      <Stage data-lab={ready ? 'ready' : status.error ? 'error' : 'loading'}>
-        <canvas ref={canvas} tabIndex={0} role="img" aria-label={`Ben drives the Porsche away; ${status.phase ?? 'loading'}`} />
+      <Stage data-lab={state}>
+        <canvas ref={canvas} tabIndex={0} role="img" aria-label={DEV ? `Ben drives the Porsche away; ${status.phase ?? 'loading'}` : 'Ben drives a drawn Porsche 911 away; it becomes a rendered car and drifts into a street.'} />
         {status.loading && <span data-stage-note="" role="status">loading…</span>}
-        {status.error && <span data-stage-note="" role="status">{status.error}</span>}
-        {ready && <span data-stage-note="" aria-live="polite">{status.phase}{status.waiting ? ' · preparing the rendered car…' : ''}</span>}
+        {status.error && <span data-stage-note="" role="status">{DEV ? status.error : 'This piece could not load.'}</span>}
+        {ready && (DEV || status.waiting) && <span data-stage-note="" aria-live="polite">{DEV ? status.phase : ''}{status.waiting ? `${DEV ? ' · ' : ''}preparing the rendered car…` : ''}</span>}
       </Stage>
+      {DEV ? <DevControls status={status} lab={l} ready={ready} beat={beat} markers={m} /> : (
+        <Controls>
+          <Items label="play">{[
+            <button key="play" type="button" disabled={!ready} onClick={() => l()?.toggle()}>{status.playing ? 'pause' : 'play'}</button>,
+            <button key="replay" type="button" disabled={!ready} onClick={() => l()?.replay()}>replay</button>,
+          ]}</Items>
+        </Controls>
+      )}
+      {!DEV && <Note>Space plays or pauses when the drawing is focused.</Note>}
+    </div>
+  )
+}
+
+// Review tools: development builds only (the inspect API is absent in production too).
+function DevControls({ status, lab, ready, beat, markers: m }: { status: Status; lab: () => Lab | null; ready: boolean; beat: string | null; markers: Record<string, number> }) {
+  const l = lab
+  return (
+    <>
       <Scrub type="range" min={0} max={status.end || 1} step={1} value={status.t ?? 0} disabled={!ready} aria-label="Sequence time"
         onChange={e => { l()?.pause(); l()?.seek(Number(e.target.value)) }} />
       <Controls>
@@ -89,6 +114,6 @@ export default function BetweenWorldsLab() {
         Space plays or pauses, ← → step (shift: one second).
         {status.painted ? ` Painted: ${status.painted}${status.view != null ? ` · view ${status.view}°` : ''} · ${status.speed} m/s.` : ''}
       </Note>
-    </div>
+    </>
   )
 }
