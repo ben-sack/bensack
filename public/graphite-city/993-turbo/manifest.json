@@ -1,0 +1,60 @@
+{
+ "schemaVersion": 1,
+ "kind": "graphite-city-vehicle",
+ "vehicleId": "993-turbo",
+ "displayName": "Porsche 911 Turbo (993)",
+ "source": {
+  "model": "993 Turbo, sack.sh graphite build",
+  "blendSha256": "2ca360ae8cdf3913e2a7a3cb59ea0fb1bbf5703e79cb636a6b7f48f9b2f15676",
+  "exporter": "scripts/graphite-city/export_993_glb.py",
+  "blender": "5.3.1"
+ },
+ "axes": "glTF Y-up, metres; nose toward +Z, car left toward +X; origin = ground under the wheelbase centre",
+ "scaleFromSource": 0.713989,
+ "triangles": 64054,
+ "hubs": {
+  "wheel_FL": [
+   0.7068,
+   0.3213,
+   1.136
+  ],
+  "wheel_FR": [
+   -0.7065,
+   0.3213,
+   1.136
+  ],
+  "wheel_RL": [
+   0.7591,
+   0.3241,
+   -1.1358
+  ],
+  "wheel_RR": [
+   -0.7593,
+   0.3241,
+   -1.136
+  ]
+ },
+ "wheelbase": 2.2718,
+ "trackFront": 1.4133,
+ "trackRear": 1.5184,
+ "tyreRadius": 0.3203,
+ "extents": {
+  "length": 4.228,
+  "width": 1.896,
+  "height": 1.302,
+  "front": 2.05,
+  "rear": 2.178
+ },
+ "materials": [
+  "black",
+  "body",
+  "chrome",
+  "glass",
+  "lens",
+  "lights",
+  "rim",
+  "rubber",
+  "trim"
+ ],
+ "sha256": "75c8bce7b4ec94871e35fc104b9c9f2bbce56149901e931de00e70a298f1c29a"
+}
