@@ -11,12 +11,14 @@ import { setChromeHidden } from '../lib/uiChrome'
 
 type Status = {
   loading?: boolean; ready?: boolean; error?: string | null; paused?: boolean; speed?: number; gear?: string
-  place?: string | null; placeAt?: number; camera?: string; headlights?: boolean; reducedMotion?: boolean; color?: boolean
+  place?: string | null; placeAt?: number; camera?: string; headlights?: boolean; reducedMotion?: boolean; color?: boolean; time?: string
 }
 type Game = {
   press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
-  cycleCamera: () => void; reset: () => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; focus: () => void; dispose: () => void
+  cycleCamera: () => void; reset: () => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; cycleTime: () => void; focus: () => void; dispose: () => void
 }
+
+const TIME_LABEL: Record<string, string> = { day: 'day', golden: 'golden hour', dusk: 'dusk' }
 
 const Stage = styled('div', {
   position: 'relative', width: 'min(1400px, calc(100vw - 24px))', left: '50%', transform: 'translateX(-50%)', my: '$4',
@@ -93,13 +95,14 @@ export default function GraphiteCity() {
       </Stage>
       <Keys id="city-keys">
         <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows to drive (hold brake at rest to reverse) · <kbd>Space</kbd> handbrake ·{' '}
-        <kbd>C</kbd> camera · <kbd>R</kbd> back to the road · <kbd>H</kbd> lamps · <kbd>Esc</kbd> pause · drag to look around. A gamepad works too.
+        <kbd>C</kbd> camera · <kbd>R</kbd> back to the road · <kbd>H</kbd> lamps · <kbd>T</kbd> time of day · <kbd>Esc</kbd> pause · drag to look around. A gamepad works too.
       </Keys>
       <Note css={{ maxWidth: 640 }}>
         The car is the CC0 930 Turbo stand-in, exported from the 3D session&apos;s source scene and drawn live with the approved Graphite tone
         treatment. The district is generated from a fixed seed. Places to find: a plaza, a park, a market, a court, a drawing school, a garage and a pier.
         {' '}<button type="button" onClick={() => { g()?.cycleCamera(); g()?.focus() }} disabled={!ready}>camera</button>
         {' '}<button type="button" onClick={() => { g()?.reset(); g()?.focus() }} disabled={!ready}>reset</button>
+        {' '}<button type="button" onClick={() => { g()?.cycleTime(); g()?.focus() }} disabled={!ready}>{TIME_LABEL[status.time ?? 'day'] ?? 'day'}</button>
         {' '}<button type="button" aria-pressed={!!status.color} onClick={() => { g()?.revealColor({ on: !status.color }); g()?.focus() }} disabled={!ready}>colour preview</button>
       </Note>
     </div>

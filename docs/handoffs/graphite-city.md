@@ -34,11 +34,12 @@ arriving at a named place shows a quiet caption.
 | `architecture.mjs` | Building generators: walk-up (brick/stucco/stone/civic), mid-rise, tower (curtain wall, fins, setbacks; podiums), rowhouses, market shed, arcade, garage. Street faces get real geometry (recessed glass, piers, sills, lintels, shopfronts, awnings, cornices, fire escapes, balconies, porticos, stoops); other faces use shader windows. Stoops/porticos/columns become colliders. Pure and seeded. |
 | `street.mjs` | Street level, pure and seeded: hydrants, bins, benches, news and post boxes, bus shelters, street trees in pits, traffic signals at inner junctions (lit red/green, street-name blades), manholes. Furniture keeps to the 1.5 m kerbside strip, clear of lamps and building extras; everything solid is a collider. Shop signs, blade signs and café tables are part of `architecture.mjs` shopfronts (a second random stream, so they never reshuffle a building). Parked cars were tried and removed by decision: without full detail they cheapened the street; don't reintroduce low-detail cars. |
 | `graphite.mjs` | Lambert/Phong lighting with the output replaced by the approved v13 tone (`base·(lift+(1−lift)·diffuse^γ)+spec·glossy`, form darkening, surface-attached grain, warm tint); per-material drawn detail (brick courses, joints, mullions, ribs, tiles, planks, paving grid, mottle, water strokes, block lettering on signs), shader windows, light hatching in shade, lamp colours; in colour, warm sunlight and cool shade; the colour reveal (below). |
+| `daylight.mjs` | Time of day: `day` (the approved look, unchanged), `golden` (sun 19° from the west down the east–west streets, long shadows, warm sun and cool shade in colour, a faint warmth in graphite, peach horizon), `dusk` (sun just set, exposure .52, toned graphite sky or rose→navy colour sky, lit windows and shopfronts, the nearest 24 street lamps pooling light, headlamps on with beams). Blends smoothly; drives sun, sky light, shared uniforms, fog colour and the composite's sky gradient. In graphite, light is the only colour. |
 | `post.mjs` | Post pass: normals + linear depth in one override render; screen-space ambient occlusion from that buffer (half resolution, 12-sample kernel on a 4×4 rotation pattern, 4×4 depth-aware blur, 1.2 m radius, fading with distance; `uniforms.uAO` is its strength), lines from inverse-depth second differences and normal creases (tone 0.3, alpha 0.7), paper tooth, fog to paper, page vignette; car contact footprint. |
 | `scene.mjs` | Builds the scene with the mesh builder: ground, markings and manholes, kerbs/parks/court/fountain per block, buildings, furniture merged per block (frustum culling), instanced lamps/trees, highway, harbour, pier, lighthouse, far ridge and bridge; sun whose shadows (±100 m, 4096² where supported) follow a point 45 m ahead of the car along the view, texel-snapped. |
 | `game.mjs` | Runtime: fixed-step loop with interpolation, keyboard/touch/gamepad, chase/far/low cameras with building pull-in and drag-to-look, places, adaptive pixel ratio, pause, visibility and context-loss handling, full dispose, dev-only `canvas.__graphiteCity`. |
 
-Controls: WASD/arrows, Space handbrake, C camera, R back to the road, H lamps, Esc pause, drag to look;
+Controls: WASD/arrows, Space handbrake, C camera, R back to the road, H lamps, T time of day, Esc pause, drag to look;
 touch hold pads; gamepad (triggers, stick, A handbrake, Y camera, Back reset, Start pause). The site
 dock hides while driving (shared `setChromeHidden`).
 
@@ -73,4 +74,6 @@ palette, the car's colour (a placeholder red) and the colour grain are unreviewe
 - Geometry: ~325k building + ~45k furniture triangles, culled per block. Ambient occlusion and the
   larger shadow map are unmeasured on real hardware; sustained slow frames drop to 1× and then turn
   AO off. Profile on a real device before any promotion.
-- One fixed time of day. Realism roadmap: life (traffic, people, sound), hills.
+- Time of day is three fixed moods, not a clock; lamp light is shader-only (no shadows from
+  lamps), and only the nearest 24 lamps light the ground. The page's paper vignette stays at dusk.
+- Realism roadmap: life (traffic, people, sound) — at full detail or not at all — then hills.

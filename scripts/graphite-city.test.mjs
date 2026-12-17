@@ -184,3 +184,23 @@ test('street furniture stands on the pavement, clear of buildings and the lanes,
   for (let i = 0; i < d.surf.length; i += 3) if (!ids.has(d.surf[i]) || !(d.surf[i + 1] > 0)) assert.fail(`vertex ${i / 3} surf`)
   assert.deepEqual(createCity().street, city.street)
 })
+
+// Time of day: day keeps the approved look; golden and dusk change only light, sky and exposure.
+import { TIMES, TIME_ORDER } from '../lib/graphite-city/daylight.mjs'
+import { PAPER } from '../lib/graphite-city/graphite.mjs'
+
+test('times of day share one shape, and day is the approved look', () => {
+  const keys = Object.keys(TIMES.day).sort()
+  assert.deepEqual(TIME_ORDER, ['day', 'golden', 'dusk'])
+  for (const name of TIME_ORDER) {
+    const t = TIMES[name]
+    assert.deepEqual(Object.keys(t).sort(), keys, name)
+    assert.ok(Math.abs(Math.hypot(...t.sunDir) - 1) < 1e-9 && t.sunDir[1] > 0, `${name} sun above the horizon`)
+    assert.ok(t.exposure > .4 && t.exposure <= 1 && t.night >= 0 && t.night <= 1, name)
+  }
+  const d = TIMES.day
+  assert.equal(d.exposure, 1); assert.equal(d.night, 0); assert.equal(d.sun, 2.15); assert.equal(d.hemi, 1.5)
+  for (const k of ['skyGTop', 'skyGHor', 'skyCTop', 'skyCHor']) assert.deepEqual(d[k], PAPER, k)
+  assert.deepEqual(d.sunTintG, [1, 1, 1])
+  assert.ok(TIMES.dusk.night === 1 && TIMES.golden.sunDir[1] < d.sunDir[1])
+})
