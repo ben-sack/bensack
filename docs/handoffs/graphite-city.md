@@ -27,7 +27,8 @@ arriving at a named place shows a quiet caption.
 ## Modules (`lib/graphite-city/`)
 | | |
 |---|---|
-| `vehicle.mjs` | Pure handling: dynamic bicycle model at 120 Hz, power-limited rear drive, friction circles, load transfer, locked-rear handbrake slide, reverse from rest, speed-sensitive rate-limited steering with a gentle countersteer assist, kinematic blend at walking pace, visual pitch/roll springs; car as three circles against boxes/posts. |
+| `vehicles.mjs` | The cars the City can drive (930 Turbo, 993 Turbo; default 930 until the 993 is approved): pack path, root node, body width (collision circles, footprint), headlamp origin, body pivot, per-car lamp bands (which lamp buckets light: headlamps ahead of z and above y, brake lamps behind z and outboard of \|x\|, so indicators, fog lamps and reflector strips stay dark), `litLens` (the 993's opaque lenses cover its buckets, so its lenses carry the light) and a handling profile. Hubs, wheelbase, tyre radius and extents always come from the manifest; camera framing scales with the extents (930 = 1). The page has a dev car picker and `?car=<id>`. |
+| `vehicle.mjs` | Pure handling: dynamic bicycle model at 120 Hz, power-limited rear drive (or an AWD front share, `driveFront`), friction circles, load transfer, locked-rear handbrake slide, reverse from rest, speed-sensitive rate-limited steering with a gentle countersteer assist, kinematic blend at walking pace, visual pitch/roll springs; car as three circles against boxes/posts. |
 | `city.mjs` | Seeded 7×7 district (66 m blocks, 14 m streets, kerbs), places, highway, harbour/pier, edge pavements, bounds; assigns each building a type, seed, street-facing faces and a height fitted to whole floors; `heightAt` for kerbs. |
 | `surfaces.mjs` | The surface table: every surface is `{mat, tone, color}`: a material id (brick, stone, glass, asphalt…), its graphite tone and its real colour. Palettes per building type. |
 | `mesh.mjs` | Dependency-free mesh builder (`box` with per-face surfaces, `obox`, `gable`, `cylinder`, `poly`…); every vertex carries `color` and `aSurf` (material, tone, parameter). |
@@ -65,7 +66,7 @@ palette, the car's colour (a placeholder red) and the colour grain are unreviewe
   are not representative; profile on a real device before any promotion.
 
 ## Known gaps
-- 930 stand-in, not the 993; no driver; no engine sound.
+- The 993 Turbo (Ben's own build, `public/graphite-city/993-turbo/`, 64k triangles) is selectable for review; the 930 stays the default until it is approved. 993 handling: 300 kW, 1500 kg, 25 % front AWD, same City governor as the 930. Its rear tyres are a little larger than the fronts; each wheel spins at its own hub radius. No driver; no engine sound.
 - Limit handling has a mild ~1 Hz yaw wobble with full lock held above ~90 km/h.
 - Kerb and marking edges alias at 1× pixel ratio.
 - One fixed time of day; lamps are drawn colour only (no light cast); no ambient occlusion.

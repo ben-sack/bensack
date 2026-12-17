@@ -226,6 +226,9 @@ test('the car list: the 930 is the default and keeps its handling exactly', () =
   // Picking the 930 through the list gives the very spec the City always drove.
   assert.deepEqual(specFor(VEHICLES['930-turbo'], M), spec)
   assert.deepEqual(cameraScale(M), { length: 1, height: 1 })
+  // …and its lamps light exactly as approved: everything ahead of 1.5 m and behind −1.7 m, lenses unlit.
+  assert.deepEqual({ ...VEHICLES['930-turbo'].lampBands }, { headZ: 1.5, headY: -1e3, brakeZ: -1.7, brakeX: 0 })
+  assert.equal(VEHICLES['930-turbo'].litLens, false)
 })
 
 test('the 993 Turbo: heavier, stronger, all-wheel drive, on a 2272 mm wheelbase', () => {
@@ -233,7 +236,10 @@ test('the 993 Turbo: heavier, stronger, all-wheel drive, on a 2272 mm wheelbase'
   assert.ok(spec993.driveFront > .05 && spec993.driveFront <= .4, 'viscous AWD sends 5–40 % forward')
   assert.ok(Math.abs(spec993.wheelbase - 2.272) < .03, 'wheelbase')
   if (M993) {
+    assert.deepEqual(readdirSync(new URL(DIR993, root)).sort(), ['car.glb', 'manifest.json'])
+    assert.equal(createHash('sha256').update(read(DIR993 + 'car.glb')).digest('hex'), M993.sha256, 'served exactly as exported')
     assert.equal(M993.vehicleId, '993-turbo')
+    for (const [k, h] of Object.entries(M993.hubs)) assert.equal(Math.sign(h[0]), k.endsWith('L') ? 1 : -1, k)
     assert.deepEqual(Object.keys(M993.hubs).sort(), ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'])
     assert.equal(spec993.tyreRadius, M993.tyreRadius)
   }
