@@ -99,8 +99,14 @@ provisional route and greybox; `camera.mjs` the single camera model.
      anchors and lights). The camera pitch (`elev`, director) is then level through the
      launch and the change, and climbs to 10° over the drift (`elevFromRel` −0.1 →
      `elevToRel` +2.6 s), opening the stage's ground line into the street; the car is drawn
-     from the elevation packs either side of the pitch, blended through the middle 40% of
-     each step. Without them everything stays at 10°.
+     from the elevation packs either side of the pitch, each tilted to the exact pitch
+     through its body map (`turnView`'s `tilt`: height recovered from row and depth, then
+     reprojected; IoU-tested both ways between 0° and 10°) and blended through the middle
+     40% of each step — an untilted cross-fade doubled the wing. Without them everything
+     stays at 10°. The 0° pack has no contact shadow (edge-on it rendered as a horizon
+     line), so a soft pencil band is drawn under the car while the camera is low
+     (`contactShadow`), appearing as the hatching takes the drawing's own away and giving
+     way to the packs' shadows by 6°. The 0° pack (`4f3e823`) is merged; 5° to follow.
 5. **Handbrake drift into depth** — 0.5 s after the change completes (J + 6.2 s), Graphite
    City's own vehicle model (`lib/graphite-city/vehicle.mjs`, brought over unchanged; the game's
    handbrake) drives a scripted turn: brake 0.25 s, turn in 0.3 s, handbrake 0.25 s, then a

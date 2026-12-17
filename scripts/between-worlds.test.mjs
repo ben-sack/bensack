@@ -178,6 +178,31 @@ test('turn: a rendered view carried to its neighbour\'s heading matches that ren
   assert.ok(same, 'a zero turn reproduces the view')
 })
 
+test('tilt: a view carried to another camera elevation matches that elevation\'s render', () => {
+  // The 993 Turbo at 0° and at 10° (same model, scale and anchors): each view tilted toward the
+  // other elevation overlaps the other's render better than untilted, both ways and at any heading.
+  const load = dir => { const m = JSON.parse(read(dir + 'manifest.json')); return { m, body: decodePNG(read(dir + 'body.png')), views: decodePNG(read(dir + 'views.png')) } }
+  const P0 = load('public/graphite-3d/993-turbo-el0/'), P10 = load('public/graphite-3d/993-turbo/')
+  const cut = (img, [x0, y0, W, H]) => { const o = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) o.set(img.data.subarray(((y0 + y) * img.width + x0) * 4, ((y0 + y) * img.width + x0 + W) * 4), y * W * 4); return o }
+  const ground = v => v.ground ?? v.anchor, rad = Math.PI / 180
+  const iou = (a, ga, b, gb) => {
+    let i = 0, u = 0
+    const on = (im, g, x, y) => { const X = x + Math.round(g[0]), Y = y + Math.round(g[1]); return X >= 0 && Y >= 0 && X < im.w && Y < im.h && im.d[(Y * im.w + X) * 4 + 3] > 127 }
+    for (let y = -170; y < 150; y++) for (let x = -300; x < 300; x++) { const p = on(a, ga, x, y), q = on(b, gb, x, y); if (p && q) i++; if (p || q) u++ }
+    return i / u
+  }
+  for (const h of [180, 220, 270]) for (const [S, D] of [[P0, P10], [P10, P0]]) {
+    const A = S.m.views.list.find(v => v.heading === h), B = D.m.views.list.find(v => v.heading === h), [, , W, H] = A.rect
+    const e1 = S.m.camera.elevationDeg * rad, e2 = D.m.camera.elevationDeg * rad, ppu = S.m.body.nativePxPerUnit, src = cut(S.views, A.rect)
+    const t = turnView(src, cut(S.body, A.rect), W, H, h, h, { kl: S.m.body.longHalf * ppu / 127.5, kt: S.m.body.latHalf * ppu / 127.5, sinEl: Math.sin(e1), pad: 14,
+      tilt: { gy: ground(A)[1], cosEl: Math.cos(e1), sinTo: Math.sin(e2), cosTo: Math.cos(e2) } })
+    const target = { d: cut(D.views, B.rect), w: B.rect[2], h: B.rect[3] }
+    const before = iou({ d: src, w: W, h: H }, ground(A), target, ground(B))
+    const after = iou({ d: t.data, w: t.width, h: t.height }, ground(A).map(c => c + t.pad), target, ground(B))
+    assert.ok(after > before + .01, `${h}° ${S.m.camera.elevationDeg}° -> ${D.m.camera.elevationDeg}°: IoU ${before.toFixed(3)} untouched, ${after.toFixed(3)} tilted`)
+  }
+})
+
 test('hand-over: tone matching and pencil contours', async () => {
   const { lumaHistogram, matchLut, applyLut, inkLines } = await import('../lib/between-worlds/handover.mjs')
   const grey = (vals, a = 255) => { const d = new Uint8ClampedArray(vals.length * 4); vals.forEach((v, i) => { d.set([v, v, v, a], i * 4) }); return d }
