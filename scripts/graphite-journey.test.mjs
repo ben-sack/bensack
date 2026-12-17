@@ -61,9 +61,16 @@ test('the City camera at the cut sees the car exactly where the lab drew it', ()
       const P = [s.x + dx * PX_PER_M, dy * PX_PER_M, s.z + dz * PX_PER_M], a = lab.project(...P), b = three(...P)
       worst = Math.max(worst, Math.hypot(a.x - b[0], a.y - b[1]))
     }
-    assert.ok(worst < .75, `car within ¾ px of the lab's projection (${worst.toFixed(3)} px at ${view.width}×${view.height})`)
-    const T = three(s.tx, 0, s.tz)
-    assert.ok(Math.abs(T[0] - view.width / 2) < 1e-6 && Math.abs(T[1] - view.height * s.frameY) < 1e-6, 'the target lands on the lab\'s pixel')
+    // A tilt stands in for the lab's lens shift: exact at the aimed point, and off by a perspective
+    // residue elsewhere on the car's box (largest at the rear bumper's lower corners, ~0.5 px across).
+    // Re-specified from ¾ px when the cut moved to the settled chase (round 4), where the car sits
+    // lower in the frame: no aim brings it under 0.75 px there (measured 0.76–0.94 px).
+    assert.ok(worst < 1, `car within 1 px of the lab's projection (${worst.toFixed(3)} px at ${view.width}×${view.height})`)
+    // The car's body centre lands on the lab's pixel exactly (the aim is chosen for it); the lab's
+    // target, 3 m ahead, within a pixel or two (a tilt stands in for the lab's lens shift).
+    const cc = lab.project(s.x, .6 * PX_PER_M, s.z), c3 = three(s.x, .6 * PX_PER_M, s.z), T = three(s.tx, 0, s.tz)
+    assert.ok(Math.hypot(cc.x - c3[0], cc.y - c3[1]) < 1e-3, `the car lands on the lab's pixel (${(cc.x - c3[0]).toFixed(4)}, ${(cc.y - c3[1]).toFixed(4)})`)
+    assert.ok(Math.abs(T[0] - view.width / 2) < 1e-6 && Math.abs(T[1] - view.height * s.frameY) < 2, `the target within 2 px (${(T[1] - view.height * s.frameY).toFixed(2)})`)
     // Far away the tilt (vs the lab's lens shift) shows a little: a point on the horizon-ward street.
     const far = [s.x, 0, s.z - 150 * PX_PER_M], fa = lab.project(...far), fb = three(...far)
     assert.ok(Math.hypot(fa.x - fb[0], fa.y - fb[1]) < 2.5, `150 m down the street within 2.5 px (${Math.hypot(fa.x - fb[0], fa.y - fb[1]).toFixed(2)})`)
@@ -73,10 +80,11 @@ test('the City camera at the cut sees the car exactly where the lab drew it', ()
     const cb = new THREE.PerspectiveCamera(mb.fov, view.width / view.height, .1, 4000)
     cb.position.set(...mb.pos); cb.lookAt(new THREE.Vector3(...mb.look)); cb.updateMatrixWorld(); cb.updateProjectionMatrix()
     const pb = (x, y, z) => { const v = new THREE.Vector3(...toCity(o, x, y, z)).project(cb); return [(v.x + 1) / 2 * view.width, (1 - v.y) / 2 * view.height] }
-    const Tb = pb(s.tx, 0, s.tz)
-    assert.ok(Math.abs(Tb[0] - view.width / 2) < 1e-6 && Math.abs(Tb[1] - view.height * s.frameY) < 1e-6, 'backed off: the target keeps its pixel')
-    const g0 = lab.project(s.x, 0, s.z), g1 = pb(s.x, 0, s.z)
-    assert.ok(Math.hypot(g0.x - g1[0], g0.y - g1[1]) < 2, 'backed off: the car\'s ground point within 2 px')
+
+    // ...and the centre of that rear section lands where the pack's orthographic sprite draws it.
+    const g0 = lab.project(s.x, 0, s.z), rc = pb(s.x, .6 * PX_PER_M, s.z + REAR_FACE * PX_PER_M)
+    const el = s.elev * Math.PI / 180, spriteY = g0.y + (REAR_FACE * Math.sin(el) - .6 * Math.cos(el)) * PX_PER_M * g0.k
+    assert.ok(Math.abs(rc[0] - g0.x) < 1e-3 && Math.abs(rc[1] - spriteY) < 1e-3, 'backed off: the rear section centred on the drawn car')
     const w = (P, z) => { const a = P(s.x - .9 * PX_PER_M, 0, z), b = P(s.x + .9 * PX_PER_M, 0, z); return Math.hypot(a[0] - b[0], a[1] - b[1]) }
     const labW = w((x, y, z) => { const q = lab.project(x, y, z); return [q.x, q.y] }, s.z), rearW = w(pb, s.z + REAR_FACE * PX_PER_M)
     assert.ok(Math.abs(rearW / labW - 1) < .01, `the rear section at the drawn size (${(rearW / labW).toFixed(3)})`)
@@ -156,5 +164,18 @@ test('the progression pace: 1× is the City demo exactly, the 3× candidate is 7
       const at = tl.at(mid); assert.equal(at.amount, 0); assert.equal(at.from, tl.stages[s])
     }
     if (k > 1) assert.ok(d(k) < d(k - 1), 'faster is shorter')
+  }
+})
+
+test('the cut is where the lab camera has settled: the car does not move on screen through the hand-over', () => {
+  for (const view of VIEWS) {
+    const tl = timeline(view)
+    for (const handover of Object.keys(HANDOVERS)) {
+      const j = journeyTimeline(tl.markers, { handover, labEnd: tl.end })
+      assert.ok(j.handed < tl.end, 'the hand-over ends inside the lab')
+      const at = ms => { const s = tl.at(ms), c = createCamera({ tx: s.tx, tz: s.tz, dist: s.dist, scale: s.scale, cx: view.width / 2, cy: view.height * s.frameY, pitch: s.elev }); return c.project(s.x, 0, s.z) }
+      const a = at(j.cut), b = at(j.handed + 1000 / 120)
+      assert.ok(Math.hypot(b.x - a.x, b.y - a.y) < 1.5 && Math.abs(b.k / a.k - 1) < .005, `${view.width}, ${handover}: ${Math.hypot(b.x - a.x, b.y - a.y).toFixed(2)} px, ${((b.k / a.k - 1) * 100).toFixed(2)}%`)
+    }
   }
 })

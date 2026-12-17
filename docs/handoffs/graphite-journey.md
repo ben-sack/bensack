@@ -10,8 +10,12 @@ seams for them are named below.
 
 ## How the hand-over works
 
-**Where it cuts.** At the lab's settled rear chase (`chase` + 0.6 s): the car is straight, at the
-lab's cruise (16 m/s), the camera at the pack's 10° and no longer moving relative to the car. Cutting
+**Where it cuts.** In the lab's rear chase once its camera has settled (`chase` + 2.6 s, round 4): the
+car is straight, at the lab's cruise (~17 m/s), the camera at the pack's 10°. The `chase` marker is
+where the dolly ends, but the camera keeps catching up for ~2.5 s more (the car slid ~23 px down the
+frame and grew ~8%); cutting at +0.6 s left that motion inside the hand-over, and the City camera,
+which took the pose captured at the cut when the lab was released, jumped the car 15.8 px and 5.5%
+in one frame at the end of the hand-over (every run). Now the camera is still to < 1.5 px (tested). Cutting
 during the drift was considered and rejected: the car is turning, the camera is dollying from
 orthographic, the pack is being turned between its 10° views, and three things would have to match
 at once. At the settled chase only the world has to change, and the car can hold its pixel.
@@ -94,6 +98,18 @@ last 1.5 s of camera at 60 Hz: scrubbed and played frames agree (luma 67.82 vs 6
 view, headless). In manual mode a resize (City's adaptive resolution) redraws at once; a pause right
 after one used to leave the stage blank.
 
+**The car locked through the switch (round 4).** City takes the rig in the car's own frame and
+resolves it against the pose it draws (the journey had positioned the camera from the car before
+stepping it to the frame's time: a one-frame lag, 1→6 px); during the hand-over it is the lab camera
+relative to the lab car at that instant, and the last one carries on after the release. The matched
+camera aims the centre of the car's rear section at the pixel where the pack's orthographic sprite
+draws it. The car layer is painted ~100 ms before the cut and the City drawn once at the cut's pose
+~50 ms before, so the cut's own frame no longer drops (it did, 33 ms, every run). Real GPU, from a
+real start, 2 cold + 2 warm runs, identical: 0 frames > 20 ms from 1 s before the cut to 1.6 s after
+the hand-over; no step > 0.54 px per frame (the drive away); the two layers hold together to 0.1 px
+(scale 1%). Left: mid-fade the pack's and the GLB's outlines differ by ~2 px at the roof and mirrors
+(a faint double edge; neither car is reshaped).
+
 **Progression without stalls (round 3).** On Ben's M2 each morph opened with one blocked frame
 (measured cold, real GPU: 283–667 ms, 4 frames > 34 ms over the 21.4 s progression). Cause: the post
 pass makes each style's composite, the blend's mix and the real style's passes on first use, and
@@ -142,5 +158,7 @@ Billboards/signs would be City geometry along the autopilot's route; nothing is 
   faster progression with a dev speed control (3× candidate default, 1× kept).
 - Known, not the journey's: the approved Between Worlds drawing itself has a few 33–50 ms frames in
   its change (around J + 3 s to J + 5 s, lab render 20–50 ms on an M2); the public exhibit shows the same.
+- Round 3 (Ben, live): the progression is smooth; the remaining lag at the 2D→3D car switch is fixed
+  in round 4 (above).
 - Open: a junction enters the frame during the camera move (see Street): accept, slow the cruise
   after the cut, or give the avenue a longer block; the faint mid-fade double roofline.
