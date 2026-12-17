@@ -216,7 +216,7 @@ the same scale; and a drive mode (ground-plane bicycle steering; speed, pitch an
 `DYNAMICS.advance`, unchanged; body roll from lateral acceleration in the lab). Packs are built outside this
 repo by the graphite-3d pipeline; `scripts/graphite-3d-pack.test.mjs` verifies them. `/craft/playground/between-worlds` (development only; production 404) is the
 Between Worlds transition lab: the approved departure v0.6 (`public/graphite-between-worlds/`) bridged into that pack
-and a greybox street (`lib/between-worlds/`); `scripts/between-worlds.test.mjs` pins its assets and continuity. Review UI/internal APIs are absent in production. Run the relevant focused scripts
+and a greybox street (`lib/between-worlds/`); `scripts/between-worlds.test.mjs` pins its assets and continuity. `/craft/playground/city` (development only) is Graphite City: three.js is imported only by `lib/graphite-city/game.mjs` after that page mounts; `scripts/graphite-city.test.mjs` pins the exported 930 GLB (`scripts/graphite-city/export_930_glb.py`) and the handling. Review UI/internal APIs are absent in production. Run the relevant focused scripts
 when a subsystem changes; smoke checks alone do not validate every action, edited
 layout, audible transition or physical device. Preserve the expected checks rather
 than weakening them for new tooling. Integrity inventories and frozen vendor hashes
