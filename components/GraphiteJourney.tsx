@@ -46,7 +46,7 @@ const Scrub = styled('input', { width: '100%', accentColor: '#6d756a', mt: 6 })
 const Controls = styled('div', { display: 'flex', flexWrap: 'wrap', gap: '6px 28px', mt: 14 })
 
 export default function GraphiteJourney() {
-  const bwCanvas = useRef<HTMLCanvasElement>(null), cityCanvas = useRef<HTMLCanvasElement>(null)
+  const bwCanvas = useRef<HTMLCanvasElement>(null), cityCanvas = useRef<HTMLCanvasElement>(null), carCanvas = useRef<HTMLCanvasElement>(null)
   const journey = useRef<Journey | null>(null)
   const [status, setStatus] = useState<Status>({ loading: true })
   const [handover, setHandover] = useState<Handover>('reveal')
@@ -62,7 +62,7 @@ export default function GraphiteJourney() {
     setStatus({ loading: true })
     import('../lib/graphite-journey/journey.mjs').then(({ createJourney }) => {
       if (cancelled || !bwCanvas.current || !cityCanvas.current) return
-      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, handover, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
+      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, carCanvas: carCanvas.current, handover, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'The journey could not load (WebGL 2 is required).' }) })
     return () => { cancelled = true; journey.current?.dispose(); journey.current = null }
   }, [handover])
@@ -87,6 +87,7 @@ export default function GraphiteJourney() {
       <Stage data-stage="">
         <canvas ref={cityCanvas} data-city="" tabIndex={0} role="application" aria-label="Graphite City: drive with the arrow keys or W A S D" style={{ visibility: 'hidden' }} />
         <canvas ref={bwCanvas} data-lab="" role="img" aria-label="Ben drives the drawn Porsche away; it becomes a rendered car and drives into Graphite City." />
+        <canvas ref={carCanvas} data-car="" aria-hidden="true" width={0} height={0} style={{ display: 'none', pointerEvents: 'none' }} />
         {status.loading && <Hud at="note" role="status">drawing the city…</Hud>}
         {status.error && <Hud at="note" role="status">{status.error}</Hud>}
         {ready && !status.control && <Hud at="note" aria-live="polite">{status.phase}{status.waiting ? ' · preparing…' : ''}</Hud>}

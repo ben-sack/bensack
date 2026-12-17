@@ -27,9 +27,12 @@ the car never moves on screen; only the street behind the opening slides by that
 is not visible from the rear chase, so it is not carried.
 
 **Street.** The greybox street into depth becomes the avenue the City already starts on (roadLine(4),
-right-hand lane, heading −z toward the highway); the greybox corner (street A) lands on the City's
-southern road, so the car is 47 m into the avenue with ~500 m of straight ahead. The City is not
-regenerated or edited for this: it is the same seeded district.
+right-hand lane, heading −z toward the highway), the car 14 m past the southern junction: the
+crossing behind is below the frame at desktop and phone framings and the next one is 49 m ahead, so
+the opening lands on an empty stretch (round 2, Ben). The City is the same seeded district, unedited.
+Its grid crosses a junction every 80 m and the car covers ~95 m during the camera move at the lab's
+16–17 m/s, so the next junction comes into frame during the move; keeping it out until after would
+need a slower cruise or a longer block (open, below).
 
 **Camera.** The lab's pinhole camera (target T, distance, 10° pitch, focal length in CSS px, T at
 70% of the height via a lens shift) becomes a three.js camera at the same position with the same
@@ -43,10 +46,14 @@ matched long lens into the City's own chase, as one dolly: position and aim inte
 of view follows so the car's apparent size changes steadily (log-interpolated). Then the City camera
 is the City's again.
 
-**Paper and tone.** Not matched in this round, deliberately: the opening is drawn (a ragged edge with
-a pencil line, the 2D twin of the City's own progression edge), so the change of tone reads as the
-City being drawn in, not as an error. The City car (v13 graphite, Arctic Silver) reads brighter and
-glossier than the pack's grainy render; see decisions.
+**Paper and tone.** The world's tone is not matched: the opening is drawn (a ragged edge with a pencil
+line, the 2D twin of the City's own progression edge), so the change reads as the City being drawn in.
+The car's is (round 2, Ben): the lab paints its pack car once more, exactly as in its frame and with the
+paper tooth over it (`paintCar`, opt-in), onto a canvas above everything; it covers the live 993 (same
+pixel, same size) from the cut and fades out over 0.1–1.1 s. The cut frame is the lab's frame, so the
+car does not pop; mid-fade the two outlines differ by ~1–2 px at the roof (no reshaping, by rule). The
+City renders with FXAA in the journey (`createGraphiteCity({ aa })`, off by default), so the 993's
+silhouette and pencil lines are not stepped at the long lens's small size.
 
 ### Hand-over options (all built; `?handover=` or the dev control)
 | | |
@@ -74,9 +81,17 @@ glossier than the pack's grainy render; see decisions.
   ArrayBuffer backing store 236 → 85 MB headless) and re-created if a seek or replay goes back into it;
   pauses when hidden; no autoplay under reduced motion (the first drawn frame holds; "skip to the
   wheel" is the cut path); dispose releases both (City WebGL context lost on purpose, as in City).
-- City additions (`game.mjs`, defaults unchanged): `manual`, `autofocus`, `onTakeover`; `frame`,
+- City additions (`game.mjs`, defaults unchanged): `manual`, `autofocus`, `onTakeover`, `aa`; `frame`,
   `setManual`, `place`, `advance`, `simTime`, `setAutopilot(fn, {takeover})`, `allowTakeover`,
-  `setCameraRig`, `preloadStyles`, `car`. The lab gained `autoplay` (default true).
+  `setCameraRig`, `setAA`, `preloadStyles`, `car`; `post.setAA` (FXAA, off by default). The lab gained
+  `autoplay` (default true) and `paintCar(g)` (never called by the exhibit).
+
+**Seeks match play.** The chase camera lags the car and widens its view with speed; seeks used to snap
+it to rest (narrow, close), so a scrubbed real-style frame looked brighter than the same moment at the
+wheel (the real style's exposure is fixed per sky; there is no adaptation). `advance` now replays the
+last 1.5 s of camera at 60 Hz: scrubbed and played frames agree (luma 67.82 vs 67.79, same field of
+view, headless). In manual mode a resize (City's adaptive resolution) redraws at once; a pause right
+after one used to leave the stage blank.
 
 **Seams.** The autopilot is a function `(car, t) → input` evaluated every fixed step
 (`setAutopilot`); a navigating autopilot replaces `createAutopilot` without touching the runtime. The
@@ -85,7 +100,8 @@ drive input, then `driver: 'visitor'`; if nobody takes over it stops before the 
 Billboards/signs would be City geometry along the autopilot's route; nothing is reserved yet.
 
 ## Checks
-- `node --test scripts/graphite-journey.test.mjs` (5): cut placement, camera match (car within ¾ px,
+- `node --test scripts/graphite-journey.test.mjs` (5): cut placement (the crossing behind below the
+  frame, the next ≥ 45 m ahead), camera match (car within ¾ px,
   target exact, back-off keeps the target pixel and sizes the rear), car continuity through the
   window, autopilot (lane < 5 cm, no contacts, stops before the far junction, room left at the control
   beat), timeline order for all three hand-overs.
@@ -95,11 +111,10 @@ Billboards/signs would be City geometry along the autopilot's route; nothing is 
   City alone 350 ms (no stall beyond the City's own frame cost once the warm-up moved before play).
   Profile on a real device before any promotion.
 
-## Decisions for Ben
-1. Hand-over style: `reveal` (built as default) vs `dissolve` vs `cut`.
-2. Car tone at the switch: the live 993 is brighter/glossier than the pack render. Leave it (the
-   world changes anyway), or ease the City car's graphite reading from the pack's for the first second.
-3. Pacing: hold 0.6 s in the chase before the cut; 4 s camera move; progression at +5.2 s, 21.4 s
-   long; cruise 17 → 13 m/s.
-4. The City's first impression at the cut is a junction with crosswalks just ahead of the car (the
-   lab's street is empty there). Fine, or start further up the avenue.
+## Decisions
+- Round 1 (Ben, 2026-12-17): `reveal` is the default; `dissolve` and `cut` stay as dev options. Ease
+  the car from the pack's reading to the live 993 over ~1 s; fix stepped car edges; start on a calm
+  stretch; fix mirrored sign lettering (done in City, every style: `READING_U`, tested); explain the
+  darker frame at the wheel (done: seek framing, above). Pacing unchanged; Ben judges live.
+- Open: a junction enters the frame during the camera move (see Street): accept, slow the cruise
+  after the cut, or give the avenue a longer block; the faint mid-fade double roofline.

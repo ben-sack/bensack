@@ -7,7 +7,7 @@ import { createCamera } from '../lib/between-worlds/camera.mjs'
 import { buildTimeline } from '../lib/between-worlds/director.mjs'
 import { STEP, createVehicleState, stepVehicle, createCollisionWorld } from '../lib/graphite-city/vehicle.mjs'
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
-import { createCity, cityObstacles, heightAt, roadLine, ROAD } from '../lib/graphite-city/city.mjs'
+import { createCity, cityObstacles, heightAt, roadLine, ROAD, N } from '../lib/graphite-city/city.mjs'
 import { progressionTimeline } from '../lib/graphite-city/progression.mjs'
 import { AVENUE, cityOffset, toCity, carState, matchCamera, REAR_FACE, toCarFrame, fromCarFrame, createAutopilot, journeyTimeline, HANDOVERS, JOURNEY } from '../lib/graphite-journey/match.mjs'
 
@@ -32,7 +32,15 @@ test('the cut lands on the City avenue the City starts on, straight and at speed
     assert.ok(j.cut > tl.markers.chase && j.cut + j.H < tl.end, 'the cut and its hand-over fall inside the lab\'s settled chase')
     const s = tl.at(j.cut), o = cityOffset(s), c = carState(s, tl.at(j.cut + 1000 / 120), o)
     assert.ok(Math.abs(c.x - AVENUE.laneX) < 1e-9, 'on the avenue\'s right-hand lane')
-    assert.ok(c.z < AVENUE.junctionZ - ROAD && c.z > AVENUE.junctionZ - 80, 'just north of the southern road')
+    assert.ok(Math.abs(c.z - AVENUE.startZ) < 1e-9 && c.z < AVENUE.junctionZ - ROAD / 2 - 4, 'just past the southern junction')
+    // The opening lands on an empty stretch: the crossing behind (zebra and stop line, to 3.7 m inside
+    // the block) is below the frame's bottom edge, and the next crossing is well ahead.
+    const m = matchCamera(s, view.height, o, REAR_FACE), cam = new THREE.PerspectiveCamera(m.fov, view.width / view.height, .1, 4000)
+    cam.position.set(...m.pos); cam.lookAt(new THREE.Vector3(...m.look)); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
+    const ray = new THREE.Vector3(0, -1, .5).unproject(cam).sub(cam.position).normalize(), bottom = cam.position.clone().addScaledVector(ray, -cam.position.y / ray.y)
+    const stopLine = AVENUE.junctionZ - ROAD / 2 - 3.7, nextCrossing = roadLine(N - 1) + ROAD / 2 + 2.9
+    assert.ok(bottom.z < stopLine - 1, `the frame's bottom edge meets the road ${(stopLine - bottom.z).toFixed(1)} m past the stop line behind`)
+    assert.ok(c.z - nextCrossing > 45, `the next crossing is ${(c.z - nextCrossing).toFixed(0)} m ahead`)
     assert.ok(Math.abs(Math.abs(c.yaw) - Math.PI) < 1e-3, 'heading −z, toward the highway')
     assert.ok(c.vx > 15 && c.vx < 17.5 && Math.abs(c.vy) < .01 && Math.abs(c.r) < .01, 'settled, at the lab\'s cruise')
     assert.ok(Math.abs(s.elev - 10) < 1e-9 && s.dist / PX_PER_M > 15, 'the lab camera is at the pack\'s 10° chase')
