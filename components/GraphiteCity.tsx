@@ -20,8 +20,8 @@ type Game = {
 }
 
 const TIME_LABEL: Record<string, string> = { day: 'day', golden: 'golden hour', dusk: 'dusk' }
-// Development comparison only: the 930 stays the default until Ben approves the 993.
-const CARS: [string, string][] = [['930-turbo', '930'], ['993-turbo', '993']]
+// The cars in lib/graphite-city/vehicles.mjs; a picker shows only when there is a choice.
+const CARS: [string, string][] = [['993-turbo', '993']]
 
 const Stage = styled('div', {
   position: 'relative', width: 'min(1400px, calc(100vw - 24px))', left: '50%', transform: 'translateX(-50%)', my: '$4',
@@ -103,14 +103,13 @@ export default function GraphiteCity() {
         <kbd>C</kbd> camera · <kbd>R</kbd> back to the road · <kbd>H</kbd> lamps · <kbd>T</kbd> time of day · <kbd>Esc</kbd> pause · drag to look around. A gamepad works too.
       </Keys>
       <Note css={{ maxWidth: 640 }}>
-        The 930 Turbo is the CC0 stand-in from the 3D session&apos;s source scene; the 993 Turbo is Ben&apos;s own build. Both are drawn live with the
-        approved Graphite tone treatment. The district is generated from a fixed seed. Places to find: a plaza, a park, a market, a court, a drawing school, a garage and a pier.
+        The car is a 993 Turbo, Ben&apos;s own build, drawn live with the approved Graphite tone treatment. The district is generated from a fixed seed. Places to find: a plaza, a park, a market, a court, a drawing school, a garage and a pier.
         {' '}<button type="button" onClick={() => { g()?.cycleCamera(); g()?.focus() }} disabled={!ready}>camera</button>
         {' '}<button type="button" onClick={() => { g()?.reset(); g()?.focus() }} disabled={!ready}>reset</button>
         {' '}<button type="button" onClick={() => { g()?.cycleTime(); g()?.focus() }} disabled={!ready}>{TIME_LABEL[status.time ?? 'day'] ?? 'day'}</button>
-        {' '}car:{CARS.map(([id, label]) => (
+        {CARS.length > 1 && <>{' '}car:{CARS.map(([id, label]) => (
           <span key={id}>{' '}<button type="button" aria-pressed={status.vehicle === id} onClick={() => { g()?.setVehicle(id); g()?.focus() }} disabled={!ready || !!status.vehicleLoading}>
-            {status.vehicleLoading === id ? `${label}…` : label}</button></span>))}
+            {status.vehicleLoading === id ? `${label}…` : label}</button></span>))}</>}
         {status.vehicleError && <> · {status.vehicleError}</>}
         {' '}<button type="button" aria-pressed={!!status.color} onClick={() => { g()?.revealColor({ on: !status.color }); g()?.focus() }} disabled={!ready}>colour preview</button>
       </Note>

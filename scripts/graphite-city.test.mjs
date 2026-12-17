@@ -3,31 +3,33 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { STEP, vehicleSpec, createVehicleState, stepVehicle, createCollisionWorld, bodyCircles } from '../lib/graphite-city/vehicle.mjs'
+import { VEHICLES, VEHICLE_ORDER, DEFAULT_VEHICLE, specFor, cameraScale } from '../lib/graphite-city/vehicles.mjs'
 import { createCity, cityObstacles, heightAt, placeAt, roadLine, KERB } from '../lib/graphite-city/city.mjs'
 
-// Graphite City (development only): a real-time drive with the CC0 930 stand-in. The car mesh is
+// Graphite City (development only): a real-time drive with the 993 Turbo. The car mesh is
 // served exactly as exported, the handling is deterministic and calm at the limit, and the
 // district never traps or swallows the car.
 const root = new URL('../', import.meta.url)
 const read = p => readFileSync(new URL(p, root))
-const DIR = 'public/graphite-city/930-turbo/'
+const DIR = 'public/graphite-city/993-turbo/'
 const M = JSON.parse(read(DIR + 'manifest.json'))
-const spec = vehicleSpec(M)
+const spec = specFor(VEHICLES['993-turbo'], M)
 const run = (s, seconds, input, world) => { for (let i = 0; i < Math.round(seconds / STEP); i++) stepVehicle(s, spec, input, world); return s }
 const beta = s => Math.atan2(s.vy, Math.abs(s.vx))
 
-test('the 930 mesh is the recorded CC0 export', () => {
+test('the 993 mesh is the recorded export of Ben\'s build', () => {
+  assert.deepEqual(readdirSync(new URL('public/graphite-city/', root)), ['993-turbo'], 'the City serves one car')
   assert.deepEqual(readdirSync(new URL(DIR, root)).sort(), ['car.glb', 'manifest.json'])
   const glb = read(DIR + 'car.glb')
   assert.equal(glb.toString('ascii', 0, 4), 'glTF')
   assert.equal(createHash('sha256').update(glb).digest('hex'), M.sha256)
-  assert.match(M.source.model, /CC0/)
-  assert.equal(M.vehicleId, '930-turbo')
+  assert.equal(M.vehicleId, '993-turbo')
   // Car-space geometry the runtime relies on: four hubs, a real 911 footprint.
   assert.deepEqual(Object.keys(M.hubs).sort(), ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'])
   assert.ok(Math.abs(M.wheelbase - 2.272) < .03, 'wheelbase')
   assert.ok(M.extents.width < 2 && M.extents.length > 4 && M.extents.length < 4.4, 'extents')
   for (const [k, h] of Object.entries(M.hubs)) assert.equal(Math.sign(h[0]), k.endsWith('L') ? 1 : -1, k) // car left is +x
+  assert.equal(spec.tyreRadius, M.tyreRadius)
 })
 
 test('driving straight stays straight; power, governor and brakes are in a calm range', () => {
@@ -205,87 +207,42 @@ test('times of day share one shape, and day is the approved look', () => {
   assert.ok(TIMES.dusk.night === 1 && TIMES.golden.sunDir[1] < d.sunDir[1])
 })
 
-// The car list and the 993 Turbo's handling. The City drives whichever car is picked; car
-// geometry comes from its manifest (or the entry's nominal stand-in until the pack lands).
-import { existsSync } from 'node:fs'
-import { VEHICLES, VEHICLE_ORDER, DEFAULT_VEHICLE, specFor, cameraScale } from '../lib/graphite-city/vehicles.mjs'
-
-const DIR993 = 'public/graphite-city/993-turbo/'
-const M993 = existsSync(new URL(DIR993 + 'manifest.json', root)) ? JSON.parse(read(DIR993 + 'manifest.json')) : null
-const spec993 = specFor(VEHICLES['993-turbo'], M993)
-const run993 = (s, seconds, input, world) => { for (let i = 0; i < Math.round(seconds / STEP); i++) stepVehicle(s, spec993, input, world); return s }
-
-test('the car list: the 930 is the default and keeps its handling exactly', () => {
-  assert.equal(DEFAULT_VEHICLE, '930-turbo')
+// The car list and what makes the 993 a 993.
+test('the car list: one car, the 993 Turbo, with its measurements in range', () => {
+  assert.equal(DEFAULT_VEHICLE, '993-turbo')
   assert.deepEqual(VEHICLE_ORDER, Object.keys(VEHICLES))
   for (const [id, v] of Object.entries(VEHICLES)) {
     assert.equal(v.id, id); assert.equal(v.asset, `/graphite-city/${id}/`)
     for (const k of Object.keys(v.tuning)) assert.ok(k in vehicleSpec(), `${id}: unknown tuning key ${k}`)
-    assert.ok(v.bodyWidth > 1.6 && v.bodyWidth < 1.9 && v.headlamp[0] > 1.8 && v.headlamp[0] < v.nominal.extents.front + .3, id)
+    const [hx, hy, hz, hr] = v.headlamp
+    assert.ok(v.bodyWidth > 1.6 && v.bodyWidth < 1.9, id)
+    assert.ok(hx > .3 && hx < v.bodyWidth / 2 && hy > .4 && hy < 1 && hz > 1.4 && hz < v.nominal.extents.front && hr > .05 && hr < .2, `${id} headlamp`)
   }
-  // Picking the 930 through the list gives the very spec the City always drove.
-  assert.deepEqual(specFor(VEHICLES['930-turbo'], M), spec)
-  assert.deepEqual(cameraScale(M), { length: 1, height: 1 })
-  // …and its lamps light exactly as approved: everything ahead of 1.5 m and behind −1.7 m, lenses unlit.
-  assert.deepEqual({ ...VEHICLES['930-turbo'].lampBands }, { headZ: 1.5, headY: -1e3, brakeZ: -1.7, brakeX: 0 })
-  assert.equal(VEHICLES['930-turbo'].litLens, false)
+  const c = cameraScale(M)
+  assert.ok(Math.abs(c.length - 1) < .05 && Math.abs(c.height - 1) < .06, 'framing stays close to the tuned 911')
 })
 
-test('the 993 Turbo: heavier, stronger, all-wheel drive, on a 2272 mm wheelbase', () => {
-  assert.equal(spec993.mass, 1500); assert.equal(spec993.power, 300000)
-  assert.ok(spec993.driveFront > .05 && spec993.driveFront <= .4, 'viscous AWD sends 5–40 % forward')
-  assert.ok(Math.abs(spec993.wheelbase - 2.272) < .03, 'wheelbase')
-  if (M993) {
-    assert.deepEqual(readdirSync(new URL(DIR993, root)).sort(), ['car.glb', 'manifest.json'])
-    assert.equal(createHash('sha256').update(read(DIR993 + 'car.glb')).digest('hex'), M993.sha256, 'served exactly as exported')
-    assert.equal(M993.vehicleId, '993-turbo')
-    for (const [k, h] of Object.entries(M993.hubs)) assert.equal(Math.sign(h[0]), k.endsWith('L') ? 1 : -1, k)
-    assert.deepEqual(Object.keys(M993.hubs).sort(), ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'])
-    assert.equal(spec993.tyreRadius, M993.tyreRadius)
-  }
+test('the 993 lights like the real car: headlamps and tail lamps, not indicators, fog lamps or the centre strip', () => {
+  const v = VEHICLES['993-turbo'], b = v.lampBands, [hx, hy, hz] = v.headlamp
+  assert.ok(v.litLens)
+  assert.ok(hz > b.headZ && hy > b.headY, 'the headlamp lens is in the head band')
+  assert.ok(b.headY > .44, 'bumper indicators and fog lamps (y ≤ .44) stay dark')
+  assert.ok(b.brakeX >= .45 && b.brakeX < .6, 'the centre strip (|x| < .46) stays dark; the tail lamps (|x| .45–.74) light')
 })
 
-test('the 993 accelerates harder than the 930 to the same calm governor, and brakes in range', () => {
-  const t100 = sp => { const s = createVehicleState(); let t = 0; while (s.speed < 100 / 3.6 && t < 20) { stepVehicle(s, sp, { throttle: 1 }); t += STEP } return t }
-  const a = t100(spec993), b = t100(spec)
-  assert.ok(a > 4.5 && a < 7 && a < b - 1, `0–100 km/h: 993 ${a.toFixed(2)} s, 930 ${b.toFixed(2)} s`)
-  const s = run993(createVehicleState(), 30, { throttle: 1 })
-  assert.equal(s.x, 0); assert.ok(s.speed < spec993.governor + .1, 'governor')
-  const v0 = s.speed; let t = 0; while (s.vx > .3) { stepVehicle(s, spec993, { brake: 1 }); t += STEP }
-  assert.ok(v0 / t > 7 && v0 / t < 11, `braking ${(v0 / t).toFixed(1)} m/s²`)
+test('the 993: 300 kW, 1500 kg, all-wheel drive; 0–100 km/h in under 7 s to the City governor', () => {
+  assert.equal(spec.mass, 1500); assert.equal(spec.power, 300000)
+  assert.ok(spec.driveFront > .05 && spec.driveFront <= .4, 'viscous AWD sends 5–40 % forward')
+  const s = createVehicleState(); let t = 0
+  while (s.speed < 100 / 3.6 && t < 20) { stepVehicle(s, spec, { throttle: 1 }); t += STEP }
+  assert.ok(t > 4.5 && t < 7, `0–100 km/h: ${t.toFixed(2)} s`)
 })
 
-test('the 993 at the limit: full lock, with and without power, stays calm', () => {
-  for (const throttle of [0, 1]) for (const v of [12, 18, 25]) {
+test('full lock under full power stays calm', () => {
+  for (const v of [12, 18, 25]) {
     const c = createVehicleState(); c.vx = v
     let worst = 0
-    for (let i = 0; i < 3 / STEP; i++) { stepVehicle(c, spec993, { steer: 1, throttle }); worst = Math.max(worst, Math.abs(beta(c))) }
-    assert.ok(worst < .25, `full lock at ${v} m/s, throttle ${throttle}: sideslip ${worst.toFixed(2)} rad`)
-  }
-  const s = createVehicleState(); s.vx = 10
-  run993(s, 1, { steer: .5, throttle: .3 }); assert.ok(s.yaw > .3 && s.x > 0, 'left is toward +x')
-  run993(s, 3, { throttle: .3 }); assert.ok(Math.abs(s.r) < .01 && Math.abs(s.vy) < .05, 'returns to straight')
-})
-
-test('the 993: handbrake rotates it, reverse engages, and it is deterministic', () => {
-  const a = createVehicleState(), b = createVehicleState(); a.vx = b.vx = 15
-  run993(a, .7, { steer: .6, handbrake: 1 }); run993(b, .7, { steer: .6 })
-  assert.ok(a.yaw > b.yaw + .3, `handbrake ${a.yaw.toFixed(2)} vs ${b.yaw.toFixed(2)} rad`)
-  const r = run993(createVehicleState(), 3, { brake: 1 })
-  assert.ok(r.reversing && r.vx < -3 && r.vx >= -spec993.reverseMax - .1)
-  run993(r, 2, { throttle: 1 }); assert.ok(!r.reversing)
-  const script = s => { run993(s, 2, { throttle: 1 }); run993(s, 1, { steer: .7, throttle: .5 }); run993(s, .5, { steer: -1, handbrake: 1 }); return s }
-  assert.deepEqual(script(createVehicleState({ x: 3, z: 4, yaw: 1 })), script(createVehicleState({ x: 3, z: 4, yaw: 1 })))
-})
-
-test('the 993 drives the district for 90 s without leaving it', () => {
-  const city = createCity(), obstacles = cityObstacles(city), world = createCollisionWorld(obstacles), { bounds } = obstacles
-  const s = createVehicleState(city.spawn)
-  for (const c of bodyCircles(s, spec993)) assert.equal(world.contact(c), null)
-  for (let i = 0; i < 90 / STEP; i++) {
-    const t = i * STEP
-    stepVehicle(s, spec993, { throttle: .8, steer: Math.sin(t * .7) * .8, handbrake: t % 13 < .4 ? 1 : 0 }, world)
-    assert.ok(s.x > bounds.x0 - .01 && s.x < bounds.x1 + .01 && s.z > bounds.z0 - .01 && s.z < bounds.z1 + .01, `t ${t.toFixed(1)}`)
-    assert.ok(Number.isFinite(s.x + s.z + s.yaw + s.vx + s.vy + s.r))
+    for (let i = 0; i < 3 / STEP; i++) { stepVehicle(c, spec, { steer: 1, throttle: 1 }); worst = Math.max(worst, Math.abs(beta(c))) }
+    assert.ok(worst < .25, `full lock and throttle at ${v} m/s: sideslip ${worst.toFixed(2)} rad`)
   }
 })
