@@ -15,7 +15,8 @@ target, live pose/speed/camera readout), *compare cars* (ghosts the other car at
 |---|---|---|
 | Departure v0.6 (`graphite-departure-v0.6.zip`, sha256 `b48009b2…70bc35`) | `public/graphite-between-worlds/departure-v0.6/` — `manifest.json` + 91 `assets/*.png`, copied unchanged; `source/`, `lab.html`, `review.png` not served | All 91 manifest hashes and the manifest's own hash (`bf8cf32c…79dc`) are pinned in `scripts/between-worlds.test.mjs`. `parked.png` and `suspension-mask.png` are byte-identical to the Garage 993's |
 | v0.6 lab (`graphite-departure-lab-v0.6.html`) | reference only | identical to the zip's `lab.html`; its playback is reproduced by `lib/between-worlds/departure.mjs` |
-| Graphite 3D pack 0.3.0 (930 Turbo stand-in) | `public/graphite-3d/930-turbo/` on the 3D lab branch, read-only | CC0 model (Lionsharp Studios), per the 3D workstream's `PROVENANCE.md`; only pre-rendered PNGs are served, no mesh |
+| Graphite 3D pack 0.3.0, 993 Carrera S (default) | `public/graphite-3d/993-carrera-s/` from the 3D lab branch (`1163a0b`, merged), read-only | CC BY-NC-SA 4.0 model by Ddiaz Design (credit in its manifest). Ben chose no credit line in the dev lab (2026-12-16); CC BY requires it if these renders are ever published, and the 3D session flags provenance to resolve before any non-dev use. Pre-rendered PNGs only, no mesh |
+| Graphite 3D pack 0.3.0, 930 Turbo stand-in (selectable) | `public/graphite-3d/930-turbo/` on the 3D lab branch, read-only | CC0 model (Lionsharp Studios), per the 3D workstream's `PROVENANCE.md`; only pre-rendered PNGs are served, no mesh |
 
 Ben's approval of v0.6 (2026-12-16) supersedes the manifest's `0.6-review` label; the bytes are
 unchanged.
@@ -77,9 +78,10 @@ provisional route and greybox; `camera.mjs` the single camera model.
 
 ## Unresolved visual discrepancies (for Gate A)
 
-- **Provisional vehicle:** the pack is a 1975 930 (whale tail, impact bumpers, Fuchs wheels,
-  round lamps). The swap shows a model change; continuity cannot pass until a 993 pack exists
-  (mesh not acquired — Ben's call).
+- **Vehicle:** the default pack is now a 993 (Carrera S): roofline, glasshouse, arches and
+  wheels carry through the swap. The approved 2D car is a 993 Turbo, so its fixed rear wing
+  disappears at the swap; Ben is making a 993 Turbo variant, which closes this. The lab's *car*
+  choice keeps the 930 stand-in for comparison.
 - **Ben disappears at the swap:** the pack has no driver; the cabin is empty from 190° on.
 - **Fixed chase elevation:** the chase is necessarily 10° (pack elevation), a long-lens, low
   chase. Any other camera height needs renders or a mesh path.
