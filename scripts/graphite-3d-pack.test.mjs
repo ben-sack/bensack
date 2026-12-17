@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync,readdirSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
-import {nearestView,nearestSteer,driveStep,VEHICLES} from '../lib/graphite-3d/lab.mjs'
+import {driveStep} from '../lib/graphite-3d/lab.mjs'
+import {nearestView,nearestSteer,VEHICLES} from '../lib/graphite-3d/pack.mjs'
 import {writeChanged,writeOpaque,displacement,suspend} from '../lib/graphite-3d/compose.mjs'
 
 // Graphite 3D lab (development only): each Blender-rendered pack is served
