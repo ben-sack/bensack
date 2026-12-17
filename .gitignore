@@ -29,9 +29,5 @@ PERSPECTIVE_GRID.md
 SHADER_THOUGHTS.md
 GRID_ANIMATIONS.md
 
-# Validation/compiler output and local OpenCode runtime files
+# Validation/compiler output
 *.tsbuildinfo
-.opencode/node_modules/
-.opencode/package.json
-.opencode/bun.lock*
-.opencode/package-lock.json

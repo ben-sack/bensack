@@ -222,66 +222,6 @@ layout, audible transition or physical device. Preserve the expected checks rath
 than weakening them for new tooling. Integrity inventories and frozen vendor hashes
 are part of `npm run check`; never auto-refresh them.
 
-## OpenCode and switching providers
-
-No OpenCode executable was preinstalled in the readiness environment. Configuration
-and command discovery are checked with **opencode-ai 1.19.6 (V1)** in a temporary
-installation. To use exactly that validated CLI without a global installation:
-
-```sh
-cd /path/to/bensack
-npx --yes --package opencode-ai@1.19.6 opencode
-```
-
-Or install that version yourself with `npm install -g opencode-ai@1.19.6`, then run
-`opencode` in the repository. Check `opencode --version` before changing versions.
-The project uses V1 `permission` rules. Current V2 documentation uses a different
-`permissions` format and the `opencode2` executable; do not mix the formats or
-upgrade blindly. The moving public JSON schema describes V2. This project uses a
-small local schema for its V1 permission subset, not a copy of the complete upstream
-schema. Validate configuration and command loading with the actual V1 CLI:
-
-```sh
-opencode debug config --pure
-```
-
-This reads resolved configuration and discovers project commands without a model
-request. It can include personal global settings; do not paste its full output
-into Git or a public report. The readiness check uses isolated empty XDG directories.
-No model/provider, credential, custom agent, plugin or MCP server is pinned in the
-project. `AGENTS.md` is the shared persistent entry point for OpenCode and Codex.
-
-Inside OpenCode:
-
-```text
-/connect        # connect OpenAI using your own permitted authentication
-/models         # select an available OpenAI model
-/connect        # connect Anthropic using your own permitted authentication
-/models         # switch to an available Anthropic model in the same session
-/verify         # classify L0–L3, run only matching checks, report evidence
-/review         # read-only review scoped to the diff and touched boundaries
-/handoff        # short resume note in docs/handoffs/; durable docs only if needed
-```
-
-Use the provider/model IDs shown by your installed CLI; availability/authentication
-depends on your account. No live model call or account login is needed for repository
-configuration validation. Before changing provider, run `/handoff` and keep the same
-worktree. A new session/model reads `AGENTS.md`, the handoff and the diff, then only
-the references the task needs; chat history is not durable project memory.
-
-Routine project reads/edits and known local verification commands are allowed.
-Unknown shell commands, destructive Git operations, remote pushes, GitHub release
-actions, deployments and external-directory access prompt for approval. These are
-tool-level checks, not a security sandbox: shell execution can have broader effects,
-and global/user configuration can override project defaults. Inspect resolved
-permissions, do not use `--auto` for releases, and apply the human approval rules in
-`AGENTS.md` with every agent/provider.
-
-Official versioned references: [V1 configuration](https://opencode.ai/v1/docs/config/),
-[permissions](https://opencode.ai/v1/docs/permissions/),
-[commands](https://opencode.ai/v1/docs/commands/),
-[model selection](https://opencode.ai/v1/docs/models/).
-
 ## Release gates
 
 Add a temporary `*_PRODUCTION` gate only when an unapproved candidate must coexist

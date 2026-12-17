@@ -15,7 +15,7 @@ trees. Consult a reference only when the task touches its area:
 | [PROJECT_STATE](docs/PROJECT_STATE.md) | Changing shipped/experimental status, gates or approvals |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Shared runtime, routing, lifecycle, retention or module boundaries |
 | [DESIGN](docs/DESIGN.md) | Visible appearance, movement, sprites or contact geometry |
-| [DEVELOPMENT](docs/DEVELOPMENT.md) | Setup, browser suites/scripts, OpenCode config, release gates |
+| [DEVELOPMENT](docs/DEVELOPMENT.md) | Setup, browser suites/scripts, release gates |
 
 `docs/world-preview/` and `docs/handoffs/` are historical; open them only for a
 specific question. Code and current docs win over old branch/deployment claims.
@@ -129,7 +129,7 @@ validation must leave no new tracked files.
 Human authorization is required for visual design decisions, experimental
 promotion, destructive operations, remote pushes/merges and production deploys
 (main pushes trigger Netlify). Routine scoped implementation and local checks need
-no extra approval. OpenCode permissions are guardrails, not a sandbox; never
+no extra approval. Agent permission settings are guardrails, not a sandbox; never
 bypass a prompt or auto-approve releases.
 
 Done = scoped outcome implemented, diff reviewed, level-appropriate checks pass

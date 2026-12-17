@@ -1,6 +1,5 @@
 ---
 description: Read-only review of the diff and its affected boundaries
-agent: plan
 ---
 
 Review $ARGUMENTS or the current diff from a fresh reviewer's perspective. Read

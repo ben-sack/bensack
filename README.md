@@ -6,7 +6,7 @@ The homepage and `/dev` share one implementation. Coastal is the default, saved 
 
 For all coding agents, start with [AGENTS.md](AGENTS.md). Current reference docs:
 [architecture](docs/ARCHITECTURE.md), [design](docs/DESIGN.md),
-[project state](docs/PROJECT_STATE.md), and [development/OpenCode](docs/DEVELOPMENT.md).
+[project state](docs/PROJECT_STATE.md), and [development](docs/DEVELOPMENT.md).
 
 Living Engine v2 runs on Home by default. Seeded review uses
 `/world-preview?autonomy=1&seed=7`; internal inspectors remain development-only.
