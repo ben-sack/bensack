@@ -7,7 +7,17 @@ arriving at a named place shows a quiet caption.
 ## Where it sits
 - Merged to `main` with the Between Worlds lab (tag `between-worlds-transition-ref-v0.1` marks the lab it grew from).
 - The City drives one car, the 993 Turbo. The 930 stand-in was removed by decision (Dec 2026); the vehicle list stays
-  data-driven so cars can come back. Next: the 2D→3D hand-over resumes from the tag.
+  data-driven so cars can come back.
+
+## Direction (Ben, 2026-12-17)
+One continuous piece, built in iterations:
+1. **Next:** tie the Between Worlds animation into the 3D world, so the drawn 2D car becomes the 3D 993 in
+   the City (resume the hand-over from the tag; Between Worlds stays the approved public exhibit meanwhile).
+2. The world then develops through the style progression (graphite → blueprint → clay → watercolour → real),
+   using the existing blendable styles and `?progression` demo.
+3. "Take control": the visitor can drive.
+4. Goal: an autopilot drive that navigates the world, where billboards, signs and other real-world artefacts
+   represent parts of Ben's life and career (content and design not started).
 
 ## Car mesh
 - `public/graphite-city/993-turbo/car.glb` (+ `manifest.json`): Ben's own 993 Turbo build, exported by
