@@ -12,7 +12,7 @@ import { setChromeHidden } from '../lib/uiChrome'
 
 type Status = {
   ready?: boolean; loading?: boolean; error?: string; playing?: boolean; waiting?: boolean; t?: number; end?: number; phase?: string
-  control?: boolean; driver?: string; handover?: string; markers?: Record<string, number>; speed?: number; style?: string; styleLoading?: string | null
+  control?: boolean; driver?: string; handover?: string; progressionSpeed?: number; markers?: Record<string, number>; speed?: number; style?: string; styleLoading?: string | null
 }
 type Journey = {
   play: () => void; pause: () => void; toggle: () => void; seek: (ms: number) => void; replay: () => void; toHandover: () => void; toControl: () => void
@@ -20,6 +20,9 @@ type Journey = {
 }
 type Handover = 'reveal' | 'dissolve' | 'cut'
 const HANDOVERS: readonly Handover[] = ['reveal', 'dissolve', 'cut']
+// The progression's pace (× the City demo's 21.4 s; lib/graphite-journey/match.mjs JOURNEY): 3× is the candidate.
+type Speed = 1 | 2 | 3 | 4
+const SPEEDS: readonly Speed[] = [1, 2, 3, 4], DEFAULT_SPEED: Speed = 3
 const BEATS: [string, string][] = [['drive', 'drive'], ['swap', 'change'], ['drift', 'drift'], ['handover', 'hand-over'], ['city', 'city'], ['progression', 'progression'], ['control', 'wheel']]
 
 // The Between Worlds stage (the drawing keeps its approved framing); the City draws in the same box, beneath.
@@ -28,6 +31,9 @@ const Stage = styled('div', {
   height: 'min(62vh, 620px)', minHeight: 320, '@mobile': { height: 420, minHeight: 0 },
   '& canvas': { position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%', borderRadius: 2, outline: 'none' },
   '& canvas[data-city]': { touchAction: 'none', background: '#f0ede6' },
+  // The drawing covers the City from the first moment (the lab's paper, rgb 240 237 230), so the City
+  // canvas can be presented under it while it warms during loading.
+  '& canvas[data-lab]': { background: '#f0ede6' },
   '& canvas:focus-visible': { boxShadow: '0 0 0 1px $colors$gray8' },
 })
 const Hud = styled('div', {
@@ -50,10 +56,14 @@ export default function GraphiteJourney() {
   const journey = useRef<Journey | null>(null)
   const [status, setStatus] = useState<Status>({ loading: true })
   const [handover, setHandover] = useState<Handover>('reveal')
+  const [speed, setSpeed] = useState<Speed>(DEFAULT_SPEED)
 
   useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('handover') as Handover | null
+    const params = new URLSearchParams(window.location.search)
+    const q = params.get('handover') as Handover | null
     if (q && HANDOVERS.includes(q)) setHandover(q)
+    const sp = Number(params.get('progression-speed')) as Speed
+    if (SPEEDS.includes(sp)) setSpeed(sp)
   }, [])
 
   useEffect(() => {
@@ -62,10 +72,10 @@ export default function GraphiteJourney() {
     setStatus({ loading: true })
     import('../lib/graphite-journey/journey.mjs').then(({ createJourney }) => {
       if (cancelled || !bwCanvas.current || !cityCanvas.current) return
-      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, carCanvas: carCanvas.current, handover, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
+      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, carCanvas: carCanvas.current, handover, speed, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'The journey could not load (WebGL 2 is required).' }) })
     return () => { cancelled = true; journey.current?.dispose(); journey.current = null }
-  }, [handover])
+  }, [handover, speed])
 
   // Once the wheel is offered the City's keys act on its canvas: focus it.
   useEffect(() => { if (status.control) journey.current?.focusCity() }, [status.control])
@@ -85,7 +95,7 @@ export default function GraphiteJourney() {
         <p>Between Worlds hands over to Graphite City: the drawn car becomes the rendered one, then the live 993 in the City; the world turns from graphite to real, and the wheel is yours. Development only.</p>
       </Intro>
       <Stage data-stage="">
-        <canvas ref={cityCanvas} data-city="" tabIndex={0} role="application" aria-label="Graphite City: drive with the arrow keys or W A S D" style={{ visibility: 'hidden' }} />
+        <canvas ref={cityCanvas} data-city="" tabIndex={0} role="application" aria-label="Graphite City: drive with the arrow keys or W A S D" />
         <canvas ref={bwCanvas} data-lab="" role="img" aria-label="Ben drives the drawn Porsche away; it becomes a rendered car and drives into Graphite City." />
         <canvas ref={carCanvas} data-car="" aria-hidden="true" width={0} height={0} style={{ display: 'none', pointerEvents: 'none' }} />
         {status.loading && <Hud at="note" role="status">drawing the city…</Hud>}
@@ -115,10 +125,11 @@ export default function GraphiteJourney() {
           <button key={k} type="button" aria-pressed={beat === k} disabled={!ready} onClick={() => { j()?.pause(); j()?.seek(m[k]) }}>{label}</button>
         ))}</Items>
         <Choices label="hand-over" items={HANDOVERS} value={handover} onChange={v => setHandover(v)} />
+        <Choices label="progression" items={SPEEDS} value={speed} onChange={v => setSpeed(v)} format={v => `${v}×`} />
       </Controls>
       <Note css={{ maxWidth: 640 }}>
         The approved Between Worlds plays unchanged up to its rear chase. There the live City takes the car&apos;s exact state (Graphite City&apos;s vehicle model drives both) and the camera&apos;s exact pose,
-        on the avenue the City starts on; the drawing gives way ({handover}), the camera eases from the long 10° lens into the City&apos;s chase, the progression plays from graphite to real, and the wheel is offered.
+        on the avenue the City starts on; the drawing gives way ({handover}), the camera eases from the long 10° lens into the City&apos;s chase, the progression plays from graphite to real ({speed}× the City demothe progression plays from graphite to real, and the wheel is offered.apos;s pace), and the wheel is offered.
         {ready && ` ${((status.t ?? 0) / 1000).toFixed(1)} / ${((status.end ?? 0) / 1000).toFixed(1)} s · ${status.style ?? ''}${status.styleLoading ? ` (loading ${status.styleLoading})` : ''}.`}
       </Note>
     </div>

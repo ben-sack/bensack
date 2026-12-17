@@ -83,7 +83,8 @@ silhouette and pencil lines are not stepped at the long lens's small size.
   wheel" is the cut path); dispose releases both (City WebGL context lost on purpose, as in City).
 - City additions (`game.mjs`, defaults unchanged): `manual`, `autofocus`, `onTakeover`, `aa`; `frame`,
   `setManual`, `place`, `advance`, `simTime`, `setAutopilot(fn, {takeover})`, `allowTakeover`,
-  `setCameraRig`, `setAA`, `preloadStyles`, `car`; `post.setAA` (FXAA, off by default). The lab gained
+  `setCameraRig`, `setAA`, `preloadStyles`, `warmStyles`, `finishGpu`, `car`; `seekProgression` takes a
+  pace; `post.setAA` (FXAA, off by default) and `post.compileAsync`. The lab gained
   `autoplay` (default true) and `paintCar(g)` (never called by the exhibit).
 
 **Seeks match play.** The chase camera lags the car and widens its view with speed; seeks used to snap
@@ -92,6 +93,27 @@ wheel (the real style's exposure is fixed per sky; there is no adaptation). `adv
 last 1.5 s of camera at 60 Hz: scrubbed and played frames agree (luma 67.82 vs 67.79, same field of
 view, headless). In manual mode a resize (City's adaptive resolution) redraws at once; a pause right
 after one used to leave the stage blank.
+
+**Progression without stalls (round 3).** On Ben's M2 each morph opened with one blocked frame
+(measured cold, real GPU: 283–667 ms, 4 frames > 34 ms over the 21.4 s progression). Cause: the post
+pass makes each style's composite, the blend's mix and the real style's passes on first use, and
+three.js with ANGLE on Metal finishes linking a program (and Metal builds its pipeline) only at its
+first draw; compiling scene programs ahead (`renderer.compile`) was not enough. Fix: `warmStyles`
+(City) loads the real style's sky, compiles every style's scene and post programs in parallel
+(`compileAsync`) and draws each style and each consecutive blend once; the journey runs it as soon as
+the City is built, overlapping the lab's asset loading, and holds at the cut if it is unfinished.
+After (cold, real GPU): 0 frames > 20 ms in the progression at 1×, 2×, 3×, 4×; the program count
+no longer grows. Warming while the drawing played was tried and rejected: compiles still land on
+the main thread and blocked the approved drawing for 0.2–1.8 s. Cost: ready ~5.3 s from navigation
+with cold shader caches (the warm-up ~2.7 s of it), ~1.6 s with warm caches. Also: the car overlay
+is painted once, cropped to the car, and moved by the compositor (repainting it every frame at device
+resolution made 33–67 ms frames through the fade); the blend path allocates nothing per frame.
+Measuring cold needs a shader salt that survives ANGLE's translation (a renamed `main`), since the
+Metal compiler caches by translated source across processes and comments are stripped.
+
+**Pace (round 3).** `?progression-speed=1|2|3|4` (and the dev control): × the City demo's pace; holds
+shrink with √speed, morphs with speed (`progressionPace`), so every style stays readable. 1× is the
+21.4 s timing; 3×, the default candidate, is 8.8 s (holds 0.81 s, morphs 1.2 s); 2× 12.1 s; 4× 7.1 s.
 
 **Seams.** The autopilot is a function `(car, t) → input` evaluated every fixed step
 (`setAutopilot`); a navigating autopilot replaces `createAutopilot` without touching the runtime. The
@@ -116,5 +138,9 @@ Billboards/signs would be City geometry along the autopilot's route; nothing is 
   the car from the pack's reading to the live 993 over ~1 s; fix stepped car edges; start on a calm
   stretch; fix mirrored sign lettering (done in City, every style: `READING_U`, tested); explain the
   darker frame at the wheel (done: seek framing, above). Pacing unchanged; Ben judges live.
+- Round 2 (Ben watched live, 2026-12-17): fix the stalls at each style change (done, above); a
+  faster progression with a dev speed control (3× candidate default, 1× kept).
+- Known, not the journey's: the approved Between Worlds drawing itself has a few 33–50 ms frames in
+  its change (around J + 3 s to J + 5 s, lab render 20–50 ms on an M2); the public exhibit shows the same.
 - Open: a junction enters the frame during the camera move (see Street): accept, slow the cruise
   after the cut, or give the avenue a longer block; the faint mid-fade double roofline.

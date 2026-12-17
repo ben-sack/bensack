@@ -94,7 +94,10 @@ confined to the car's box), and `paint=guards-red` still reproduces the previous
 - **Progression demo** (`progression.mjs`, dev controls under the stage, `?progression=blueprint|graphite`):
   blueprint → clay → watercolour → real (optionally from graphite), 1.4 s holds and 3.6 s morphs, the
   sphere growing exponentially from the car (car, then street, then district); `at(t)` is pure, so play,
-  replay and scrub are exact. Shaders are compiled when it starts (one pause up front, none mid-morph).
+  replay and scrub are exact. Shaders are compiled when it starts (one pause up front). On ANGLE/Metal
+  that alone still left a 0.3–0.7 s stall at each morph (programs linked and post passes made at first
+  draw); `warmStyles(stages)` warms by drawing every style and blend once, as the journey does at load.
+  `progressionPace(speed)` gives other paces (holds ÷ √speed, morphs ÷ speed).
 - **Real** (`real.mjs`, loaded by `import()` only when chosen; its own 26 KB chunk): physically based
   counterparts for every surface class (real colours, the treatment's own surface reading reused verbatim
   for courses, panes, lettering, lit rooms; roughness/metalness per material id; procedural relief:

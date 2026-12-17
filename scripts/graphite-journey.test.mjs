@@ -8,7 +8,7 @@ import { buildTimeline } from '../lib/between-worlds/director.mjs'
 import { STEP, createVehicleState, stepVehicle, createCollisionWorld } from '../lib/graphite-city/vehicle.mjs'
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
 import { createCity, cityObstacles, heightAt, roadLine, ROAD, N } from '../lib/graphite-city/city.mjs'
-import { progressionTimeline } from '../lib/graphite-city/progression.mjs'
+import { progressionTimeline, progressionPace } from '../lib/graphite-city/progression.mjs'
 import { AVENUE, cityOffset, toCity, carState, matchCamera, REAR_FACE, toCarFrame, fromCarFrame, createAutopilot, journeyTimeline, HANDOVERS, JOURNEY } from '../lib/graphite-journey/match.mjs'
 
 // The Graphite journey (development only): Between Worlds hands over to Graphite City. The
@@ -138,5 +138,23 @@ test('the journey beats are ordered and the hand-over styles differ only in leng
     assert.equal(j.rigK(j.rigFrom), 0); assert.equal(j.rigK(j.rigTo), 1)
     assert.ok(j.progressionAt >= j.rigTo - 1000, 'the progression starts as the camera arrives')
     assert.equal(j.end, j.progressionAt + prog * 1000)
+  }
+})
+
+test('the progression pace: 1× is the City demo exactly, the 3× candidate is 7–9 s, every style held long enough to read', () => {
+  assert.deepEqual(progressionPace(1), { hold: 1.4, morph: 3.6 })
+  assert.equal(progressionTimeline({ start: 'graphite', ...progressionPace(1) }).duration, progressionTimeline({ start: 'graphite' }).duration)
+  const d = k => progressionTimeline({ start: JOURNEY.progressionStart, ...progressionPace(k) }).duration
+  assert.equal(JOURNEY.progressionSpeed, 3)
+  assert.ok(d(3) >= 7 && d(3) <= 9, `3×: ${d(3).toFixed(1)} s`)
+  for (const k of JOURNEY.progressionSpeeds) {
+    const p = progressionPace(k), tl = progressionTimeline({ start: 'graphite', ...p })
+    assert.ok(p.hold >= .7, `${k}×: each style holds ${p.hold.toFixed(2)} s`)
+    // Every style is on screen alone, unblended, for its hold.
+    for (let s = 0; s < tl.stages.length; s++) {
+      const mid = s === 0 ? p.hold / 2 : p.hold + (s - 1) * (p.hold + p.morph) + p.morph + p.hold / 2
+      const at = tl.at(mid); assert.equal(at.amount, 0); assert.equal(at.from, tl.stages[s])
+    }
+    if (k > 1) assert.ok(d(k) < d(k - 1), 'faster is shorter')
   }
 })
