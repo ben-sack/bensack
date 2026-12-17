@@ -18,7 +18,7 @@ const run = (s, seconds, input, world) => { for (let i = 0; i < Math.round(secon
 const beta = s => Math.atan2(s.vy, Math.abs(s.vx))
 
 test('the 993 mesh is the recorded export of Ben\'s build', () => {
-  assert.deepEqual(readdirSync(new URL('public/graphite-city/', root)), ['993-turbo'], 'the City serves one car')
+  assert.deepEqual(readdirSync(new URL('public/graphite-city/', root)).sort(), ['993-turbo', 'env'], 'the City serves one car (and the real style\'s skies)')
   assert.deepEqual(readdirSync(new URL(DIR, root)).sort(), ['car.glb', 'manifest.json'])
   const glb = read(DIR + 'car.glb')
   assert.equal(glb.toString('ascii', 0, 4), 'glTF')
@@ -302,4 +302,103 @@ test('the paint and style pickers are development-only; the page stays a product
   assert.ok(pickers.some(p => p.includes('setPaint')) && pickers.some(p => p.includes('setStyle')))
   assert.equal(src.match(/setPaint\(|setStyle\(/g).length, 2, 'no other way in from the page')
   assert.match(page, /process\.env\.NODE_ENV === 'production' \? \{ notFound: true \}/)
+})
+
+// Style blending, the progression demo and the real style (development explorations). Blends are
+// a pure function of their parameters (the progression of time alone); the real style and its
+// skies load only when chosen; the approved drawing stays untouched (pinned above).
+import { progressionTimeline, morphRadius, PROGRESSION } from '../lib/graphite-city/progression.mjs'
+import { restyle, surfaceMaterial } from '../lib/graphite-city/graphite.mjs'
+import { prepareSky, meterExposure, REAL_TIMES, DETAIL, ENV_BASE } from '../lib/graphite-city/real.mjs'
+
+test('style variants share the original\'s uniforms and leave the approved material as it was', () => {
+  const stub = () => ({ uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>',
+    fragmentShader: '#include <common>\n#include <color_fragment>\n#include <opaque_fragment>\n#include <fog_fragment>\n#include <tonemapping_fragment>\n#include <colorspace_fragment>' })
+  const shared = createShared(), world = surfaceMaterial(shared), body = graphiteMaterial(shared, 'body')
+  for (const [base, key] of [[world, 'graphite-v2-surf'], [body, 'graphite-v2']]) {
+    const clay = restyle(base, 'clay'), b = stub(), c = stub()
+    base.onBeforeCompile(b); clay.onBeforeCompile(c)
+    assert.equal(base.customProgramCacheKey(), key); assert.equal(clay.customProgramCacheKey(), key + '-clay')
+    assert.ok(b.fragmentShader.includes(SOURCES.FRAG_MAIN) && !c.fragmentShader.includes(SOURCES.FRAG_MAIN))
+    assert.equal(clay.userData.gBase, base)
+    for (const k of Object.keys(base.userData.graphite)) assert.equal(c.uniforms[k], b.uniforms[k], `${k} is the same uniform object`)
+    assert.equal(c.uniforms.uColor, shared.uColor)
+  }
+  assert.equal(body.userData.gClass, 'body')
+  assert.equal(shared.look.style, 'graphite', 'variants never move the shared look')
+})
+
+test('the progression is a pure function of time: blueprint → clay → watercolour → real', () => {
+  assert.deepEqual([...PROGRESSION], ['blueprint', 'clay', 'watercolour', 'real'])
+  for (const start of ['blueprint', 'graphite']) {
+    const tl = progressionTimeline({ start }), again = progressionTimeline({ start })
+    assert.deepEqual([...tl.stages], start === 'graphite' ? ['graphite', ...PROGRESSION] : [...PROGRESSION])
+    assert.deepEqual(tl.at(0), { from: tl.stages[0], to: tl.stages[0], amount: 0, radius: 0, stage: 0, step: null })
+    const end = tl.at(tl.duration), last = tl.stages.at(-1)
+    assert.equal(end.from, last); assert.equal(end.amount, 0); assert.deepEqual(tl.at(tl.duration + 5), end)
+    let prev = null, seen = []
+    for (let t = 0; t <= tl.duration; t += 1 / 120) {
+      const s = tl.at(t)
+      assert.deepEqual(s, again.at(t), 'same time, same blend'); assert.deepEqual(s, tl.at(t))
+      if (s.amount > 0) {
+        assert.equal(tl.stages.indexOf(s.to), tl.stages.indexOf(s.from) + 1, 'only neighbours blend')
+        if (prev?.amount > 0 && prev.step === s.step) assert.ok(s.radius >= prev.radius && s.radius - prev.radius < 25, 'the sphere grows smoothly')
+      }
+      const shown = s.amount > 0 && s.radius > 1e3 ? s.to : s.from
+      if (seen.at(-1) !== shown) seen.push(shown)
+      prev = s
+    }
+    assert.deepEqual(seen, [...tl.stages], 'every stage shows, in order')
+  }
+  assert.equal(morphRadius(0), 0); assert.equal(morphRadius(1), 1600)
+  for (let p = 0; p < 1; p += .01) assert.ok(morphRadius(p + .01) > morphRadius(p))
+  assert.ok(morphRadius(.25) < 12 && morphRadius(.5) > 30 && morphRadius(.5) < 120, 'the car first, then the street, then the district')
+})
+
+test('the real style loads only when chosen, and its skies are small CC0 images', () => {
+  const game = read('lib/graphite-city/game.mjs').toString()
+  assert.ok(!/^import .*real\.mjs/m.test(game), 'no static import of the real style')
+  assert.equal(game.match(/import\('\.\/real\.mjs'\)/g)?.length, 1)
+  assert.match(game, /function ensureReal\(\) \{[^]*?import\('\.\/real\.mjs'\)/)
+  assert.match(game, /const needs = \(\.\.\.names\) => \{ if \(names\.includes\('real'\)\) ensureReal\(\) \}/)
+  assert.equal(game.match(/ensureReal\(\)/g).length, 2, 'declared once, called only from needs()')
+  for (const f of ['graphite.mjs', 'post.mjs', 'scene.mjs', 'daylight.mjs']) assert.ok(!/import[^\n]*real\.mjs/.test(read('lib/graphite-city/' + f).toString()), f)
+  assert.ok(!read('components/GraphiteCity.tsx').toString().includes('.hdr'))
+  const files = readdirSync(new URL('public/' + ENV_BASE.slice(1), root)).sort()
+  assert.deepEqual(files, Object.values(REAL_TIMES).map(t => t.sky).sort())
+  let total = 0
+  for (const f of files) {
+    const b = read('public' + ENV_BASE + f); total += b.length
+    const head = b.toString('ascii', 0, 200), dim = head.match(/-Y (\d+) \+X (\d+)/)
+    assert.ok(head.startsWith('#?RADIANCE') && dim && +dim[2] <= 2048 && +dim[2] === 2 * +dim[1], f)
+  }
+  assert.ok(total < 5e6, `skies ${total} bytes`)
+  // The surface reading is the approved treatment's own, verbatim.
+  assert.ok(SOURCES.FRAG_MAIN.includes(DETAIL) && DETAIL.length > 4000)
+})
+
+test('a sky is prepared deterministically: sun clipped and measured, turned to the scene\'s sun, ground below', () => {
+  const W = 64, H = 32, data = new Float32Array(W * H * 4)
+  for (let i = 0; i < W * H; i++) data.set([.4, .5, .7, 1], i * 4)
+  const sx = 10, sy = 8; data.set([5000, 4800, 4200, 1], (sy * W + sx) * 4)
+  const sunDir = [-.55, .78, .32].map((v, _, a) => v / Math.hypot(...a))
+  const a = prepareSky(data, W, H, { sunDir }), b = prepareSky(data, W, H, { sunDir })
+  assert.deepEqual(a, b); assert.equal(data[(sy * W + sx) * 4], 5000, 'input untouched')
+  assert.deepEqual(a.sunAt, { x: sx, y: sy, elevation: 90 - (sy + .5) / H * 180 })
+  const u = Math.atan2(sunDir[2], sunDir[0]) / (2 * Math.PI) + .5, col = (sx + a.shift) % W
+  assert.ok(Math.abs((col + .5) / W - u) <= 1 / W, 'the sun now stands at the scene sun\'s azimuth')
+  let peak = 0; for (let i = 0; i < W * H / 2; i++) peak = Math.max(peak, a.data[i * 4 + 1])
+  assert.ok(peak < 50 && a.sunE > 0, 'the sun is out of the image and its energy measured')
+  const th = (sy + .5) / H * Math.PI, dO = Math.sin(th) * Math.PI / H * 2 * Math.PI / W
+  assert.ok(Math.abs(a.sunE / dO - (.2126 * 5000 + .7152 * 4800 + .0722 * 4200 - 20)) < 1, 'irradiance = excess radiance × solid angle')
+  const g = a.data[((H - 1) * W) * 4]; assert.ok(Math.abs(g - a.groundL) < 1e-6, 'the lower hemisphere is the ground\'s bounce')
+  assert.ok(meterExposure(a.skyE, a.sunE, sunDir[1], 0) > meterExposure(a.skyE, a.sunE, sunDir[1], -1), 'EV bias darkens')
+})
+
+test('blending and the progression are development-only controls', () => {
+  const src = read('components/GraphiteCity.tsx').toString()
+  assert.match(src, /const progression = DEV \? q\.get\('progression'\) : null/)
+  assert.match(src, /\{DEV && ready && <Progression /)
+  assert.equal(src.match(/<Progression /g).length, 1)
+  assert.equal(src.match(/playProgression\(|seekProgression\(|stopProgression\(/g).length, 4, 'the demo controls and ?progression, nothing else')
 })

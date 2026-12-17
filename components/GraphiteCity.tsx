@@ -14,10 +14,13 @@ type Status = {
   place?: string | null; placeAt?: number; camera?: string; color?: boolean; time?: string
   vehicle?: string | null; vehicleLoading?: string | null; vehicleError?: string | null
   paint?: string | null; paints?: { id: string; name: string }[]; style?: string; styles?: string[]
+  styleLoading?: string | null; styleError?: string | null
+  progression?: { t: number; duration: number; playing: boolean; stages: string[]; from: string; to: string; amount: number } | null
 }
 type Game = {
   press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
   cycleCamera: () => void; reset: () => void; setVehicle: (id: string) => void; setPaint: (id: string) => void; setStyle: (name: string) => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; cycleTime: () => void; focus: () => void; dispose: () => void
+  playProgression: (o?: { start?: string; t?: number }) => void; seekProgression: (t: number, o?: { start?: string }) => void; stopProgression: () => void
 }
 
 const TIME_LABEL: Record<string, string> = { day: 'day', golden: 'golden hour', dusk: 'dusk' }
@@ -50,6 +53,25 @@ const Hud = styled('div', {
 const Pads = styled('div', { position: 'absolute', left: 10, right: 10, bottom: 10, '& > div': { mt: 0 } })
 const Keys = styled('p', { fontFamily: '$body', fontSize: 13, lineHeight: '22px', color: '$gray10', maxWidth: 640, '& kbd': { fontFamily: '$body', border: '1px solid $gray5', borderRadius: 4, px: 5, fontSize: 12 } })
 
+// The progression demo (development only): blueprint → clay → watercolour → real around the car,
+// optionally from graphite; play, replay, scrub.
+function Progression({ p, g, start, setStart }: { p: Status['progression']; g: () => Game | null; start: string; setStart: (s: string) => void }) {
+  return (
+    <span data-progression="">
+      {' '}· progression from <select value={start} onChange={e => setStart(e.target.value)} aria-label="progression starts from">
+        <option value="blueprint">blueprint</option><option value="graphite">graphite</option>
+      </select>
+      {' '}<button type="button" onClick={() => { g()?.playProgression({ start }); g()?.focus() }}>{p ? 'replay' : 'play'}</button>
+      {p && <>
+        {' '}<input type="range" min={0} max={p.duration} step={0.02} value={p.t} aria-label="progression time"
+          onChange={e => g()?.seekProgression(+e.target.value, { start })} style={{ verticalAlign: 'middle', width: 180 }} />
+        {' '}{p.amount > 0 ? `${p.from} → ${p.to}` : p.from} · {p.t.toFixed(1)} / {p.duration.toFixed(1)} s
+        {' '}<button type="button" onClick={() => { g()?.stopProgression(); g()?.focus() }}>stop</button>
+      </>}
+    </span>
+  )
+}
+
 export default function GraphiteCity() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const game = useRef<Game | null>(null)
@@ -64,9 +86,16 @@ export default function GraphiteCity() {
     const vehicle = q.get('car') ?? undefined
     const paint = DEV ? q.get('paint') ?? recall(KEY.paint) ?? undefined : undefined
     const style = DEV ? q.get('style') ?? recall(KEY.style) ?? undefined : undefined
+    // `?progression=blueprint|graphite` plays the progression demo once the car is in.
+    const progression = DEV ? q.get('progression') : null
     import('../lib/graphite-city/game.mjs').then(({ createGraphiteCity }) => {
       if (cancelled || !canvas.current) return
-      game.current = createGraphiteCity({ canvas: canvas.current, reducedMotion, vehicle, paint, style, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
+      let started = !progression
+      game.current = createGraphiteCity({ canvas: canvas.current, reducedMotion, vehicle, paint, style, onStatus: (s: Status) => {
+        if (cancelled) return
+        setStatus(s)
+        if (!started && s.ready) { started = true; game.current?.playProgression({ start: progression === 'graphite' ? 'graphite' : 'blueprint' }) }
+      } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'Graphite City could not start (WebGL 2 is required).' }) })
     return () => { cancelled = true; game.current?.dispose(); game.current = null }
   }, [])
@@ -84,6 +113,7 @@ export default function GraphiteCity() {
   }, [status.place, status.placeAt])
 
   const g = () => game.current, ready = !!status.ready
+  const [start, setStart] = useState('blueprint')
   const pad = (intent: string, label: string) => <button type="button" disabled={!ready} aria-label={intent} {...holdHandlers(intent, g)}>{label}</button>
 
   return (
@@ -129,8 +159,9 @@ export default function GraphiteCity() {
         {DEV && ready && !!status.styles?.length && (
           <> · <label>style <select value={status.style ?? 'graphite'} onChange={e => { remember(KEY.style, e.target.value); g()?.setStyle(e.target.value); g()?.focus() }}>
             {status.styles.map(n => <option key={n} value={n}>{n}</option>)}
-          </select></label></>
+          </select></label>{status.styleLoading && <> (loading {status.styleLoading}…)</>}{status.styleError && <> · {status.styleError}</>}</>
         )}
+        {DEV && ready && <Progression p={status.progression ?? null} g={g} start={start} setStart={setStart} />}
         {' '}<button type="button" aria-pressed={!!status.color} onClick={() => { g()?.revealColor({ on: !status.color }); g()?.focus() }} disabled={!ready}>colour preview</button>
       </Note>
     </div>
