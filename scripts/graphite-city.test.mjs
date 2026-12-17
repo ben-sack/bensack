@@ -246,3 +246,60 @@ test('full lock under full power stays calm', () => {
     assert.ok(worst < .25, `full lock and throttle at ${v} m/s: sideslip ${worst.toFixed(2)} rad`)
   }
 })
+
+// Looks (development exploration): paints and render styles. The approved graphite drawing is the
+// default and must not drift: its shader sources are pinned (hashes taken from the approved
+// commit), and the default paint is the approved body treatment.
+import { SOURCES, STYLES, classTone, graphiteMaterial, createShared } from '../lib/graphite-city/graphite.mjs'
+import { COMPOSITE_SOURCE, POST_STYLES } from '../lib/graphite-city/post.mjs'
+import { paintFor } from '../lib/graphite-city/vehicles.mjs'
+const sha = x => createHash('sha256').update(x).digest('hex')
+
+test('the graphite look is the default and its shaders are the approved ones', () => {
+  assert.equal(sha(SOURCES.VERT_PARS + SOURCES.VERT_MAIN + SOURCES.FRAG_PARS + SOURCES.FRAG_MAIN), '501c43d11a0e734e8ef2bb61279d82fc1cf658b814c6b03648a46e8a7cb87477')
+  assert.equal(sha(COMPOSITE_SOURCE), 'ff1d5e040d781886d84b2d2e101365ad5b86dbda7d690d59afeb7a66d20feedb')
+  assert.equal(STYLES[0], 'graphite'); assert.deepEqual(POST_STYLES, STYLES)
+  // Compiling for graphite injects the treatment verbatim, keeps three.js fog and the old cache key.
+  const stub = () => ({ uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>',
+    fragmentShader: '#include <common>\n#include <color_fragment>\n#include <opaque_fragment>\n#include <fog_fragment>\n#include <tonemapping_fragment>\n#include <colorspace_fragment>' })
+  const shared = createShared(), m = graphiteMaterial(shared, 'body'), sh = stub()
+  assert.equal(shared.look.style, 'graphite'); assert.ok(!Object.keys(shared).includes('look'), 'the look holder never becomes a uniform')
+  m.onBeforeCompile(sh)
+  assert.ok(sh.fragmentShader.includes(SOURCES.FRAG_MAIN) && sh.fragmentShader.includes('#include <fog_fragment>'))
+  assert.equal(m.customProgramCacheKey(), 'graphite-v2')
+  // Another style compiles its own program and leaves the treatment's last line to the style.
+  shared.look.style = 'ink'; const si = stub(); m.onBeforeCompile(si)
+  assert.equal(m.customProgramCacheKey(), 'graphite-v2-ink')
+  assert.ok(!si.fragmentShader.includes('gl_FragColor = vec4(gCol, diffuseColor.a);') && !si.fragmentShader.includes('#include <fog_fragment>'))
+})
+
+test('every paint has a real colour and a graphite reading; the default is the approved body', () => {
+  const v = VEHICLES['993-turbo'], body = classTone('body')
+  assert.equal(v.paint, 'guards-red'); assert.deepEqual({ ...paintFor(v, 'guards-red').tone }, {})
+  assert.equal(paintFor(v, 'nope').id, 'guards-red')
+  assert.equal(new Set(v.paints.map(p => p.id)).size, v.paints.length)
+  for (const id of ['arctic-silver', 'polar-silver', 'guards-red', 'black', 'midnight-blue', 'speed-yellow', 'grand-prix-white']) assert.ok(paintFor(v, id).id === id, id)
+  const tone = id => ({ ...body, ...paintFor(v, id).tone })
+  for (const p of v.paints) {
+    assert.equal(p.color.length, 3); for (const c of p.color) assert.ok(c >= 0 && c <= 1, p.id)
+    for (const k of Object.keys(p.tone)) assert.ok(k in body, `${p.id}: unknown tone key ${k}`)
+    const t = tone(p.id)
+    assert.ok(t.base > 0 && t.base <= 1 && t.spec > 0 && t.shininess >= 20, p.id)
+  }
+  // Read correctly through the drawing: silver lighter than red with a tighter, stronger highlight;
+  // black the darkest and glossiest; white the lightest.
+  const s = tone('arctic-silver'), r = tone('guards-red'), k = tone('black'), w = tone('grand-prix-white')
+  assert.ok(s.base > r.base && s.spec > r.spec && s.shininess > r.shininess && s.form > r.form)
+  assert.ok(v.paints.every(p => tone(p.id).base >= k.base && tone(p.id).base <= w.base) && k.spec >= Math.max(...v.paints.map(p => tone(p.id).spec)))
+})
+
+test('the paint and style pickers are development-only; the page stays a production 404', () => {
+  const src = read('components/GraphiteCity.tsx').toString(), page = read('pages/craft/playground/city.tsx').toString()
+  assert.match(src, /const DEV = process\.env\.NODE_ENV !== 'production'/)
+  assert.match(src, /const paint = DEV \?/); assert.match(src, /const style = DEV \?/)
+  const pickers = src.match(/\{DEV && ready && [^\n]+\n[^]*?<\/select>/g) ?? []
+  assert.equal(pickers.length, 2, 'two pickers, each behind DEV')
+  assert.ok(pickers.some(p => p.includes('setPaint')) && pickers.some(p => p.includes('setStyle')))
+  assert.equal(src.match(/setPaint\(|setStyle\(/g).length, 2, 'no other way in from the page')
+  assert.match(page, /process\.env\.NODE_ENV === 'production' \? \{ notFound: true \}/)
+})

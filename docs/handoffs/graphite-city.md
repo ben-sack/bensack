@@ -53,6 +53,22 @@ it to the car. The page's "colour preview" button and dev `setColor(amount, radi
 review the capability: how and when the colour moment happens is an open design decision, and the
 palette, the car's colour (a placeholder red) and the colour grain are unreviewed.
 
+## Looks (development exploration, Dec 2026)
+Dev-only pickers on the page (also `?paint=` and `?style=`; the last choice is remembered in the browser).
+Defaults are unchanged: graphite with Guards Red, the approved v13 drawing (tests pin its shader sources; a
+frame comparison against the previous commit is byte-identical).
+- **Paints** (`vehicles.mjs` `paints`, per car): real 993 factory colours, each with its display colour (shown
+  in the colour reveal) and its graphite reading as overrides on the body class (`classTone('body')`): base
+  tone, gloss and shininess, lift, form (metallic flop), grain. Silver reads lighter with a tight highlight;
+  black dark and glossy. Guards Red (the old placeholder red) has no overrides: the approved body exactly.
+- **Styles** (`graphite.mjs` `STYLES`, `post.mjs` style composites): each replaces only the treatment's last
+  line (it reuses the lighting with shadows, gloss, material ids, colours, night light) and the composite;
+  geometry, world and handling are untouched; materials recompile on a switch (`look.style` on the shared
+  uniforms, non-enumerable). Styles skip three.js fog and fog in their composite. Candidates: `ink` (pen
+  hatching, weighted contours, no tone), `blueprint`, `poster` (flat bands, print palette), `watercolour`
+  (washes, pooling, bleed, pencil underdrawing), `clay` (matte model, heavy AO). Render cost is at or below
+  graphite (relative, headless). Which, if any, ships is Ben's decision.
+
 ## Checks
 - `node --test scripts/graphite-city.test.mjs`: GLB hash/manifest, handling ranges, limit stability,
   handbrake and reverse, determinism, walls, district layout, a 90 s scripted drive staying in bounds,

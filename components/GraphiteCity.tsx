@@ -13,15 +13,22 @@ type Status = {
   loading?: boolean; ready?: boolean; error?: string | null; paused?: boolean; speed?: number; gear?: string
   place?: string | null; placeAt?: number; camera?: string; color?: boolean; time?: string
   vehicle?: string | null; vehicleLoading?: string | null; vehicleError?: string | null
+  paint?: string | null; paints?: { id: string; name: string }[]; style?: string; styles?: string[]
 }
 type Game = {
   press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
-  cycleCamera: () => void; reset: () => void; setVehicle: (id: string) => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; cycleTime: () => void; focus: () => void; dispose: () => void
+  cycleCamera: () => void; reset: () => void; setVehicle: (id: string) => void; setPaint: (id: string) => void; setStyle: (name: string) => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; cycleTime: () => void; focus: () => void; dispose: () => void
 }
 
 const TIME_LABEL: Record<string, string> = { day: 'day', golden: 'golden hour', dusk: 'dusk' }
 // The cars in lib/graphite-city/vehicles.mjs; a picker shows only when there is a choice.
 const CARS: [string, string][] = [['993-turbo', '993']]
+// Paint and render-style pickers are development explorations (?paint=, ?style=; the last choice
+// is remembered in this browser). The defaults are the approved look.
+const DEV = process.env.NODE_ENV !== 'production'
+const KEY = { paint: 'graphite-city:paint', style: 'graphite-city:style' }
+const remember = (k: string, v: string) => { try { window.localStorage.setItem(k, v) } catch {} }
+const recall = (k: string) => { try { return window.localStorage.getItem(k) } catch { return null } }
 
 const Stage = styled('div', {
   position: 'relative', width: 'min(1400px, calc(100vw - 24px))', left: '50%', transform: 'translateX(-50%)', my: '$4',
@@ -53,10 +60,13 @@ export default function GraphiteCity() {
     let cancelled = false
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
     // `?car=993-turbo` picks the starting car (captures); otherwise the default.
-    const vehicle = new URLSearchParams(window.location.search).get('car') ?? undefined
+    const q = new URLSearchParams(window.location.search)
+    const vehicle = q.get('car') ?? undefined
+    const paint = DEV ? q.get('paint') ?? recall(KEY.paint) ?? undefined : undefined
+    const style = DEV ? q.get('style') ?? recall(KEY.style) ?? undefined : undefined
     import('../lib/graphite-city/game.mjs').then(({ createGraphiteCity }) => {
       if (cancelled || !canvas.current) return
-      game.current = createGraphiteCity({ canvas: canvas.current, reducedMotion, vehicle, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
+      game.current = createGraphiteCity({ canvas: canvas.current, reducedMotion, vehicle, paint, style, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'Graphite City could not start (WebGL 2 is required).' }) })
     return () => { cancelled = true; game.current?.dispose(); game.current = null }
   }, [])
@@ -111,6 +121,16 @@ export default function GraphiteCity() {
           <span key={id}>{' '}<button type="button" aria-pressed={status.vehicle === id} onClick={() => { g()?.setVehicle(id); g()?.focus() }} disabled={!ready || !!status.vehicleLoading}>
             {status.vehicleLoading === id ? `${label}…` : label}</button></span>))}</>}
         {status.vehicleError && <> · {status.vehicleError}</>}
+        {DEV && ready && !!status.paints?.length && (
+          <> · <label>paint <select value={status.paint ?? ''} onChange={e => { remember(KEY.paint, e.target.value); g()?.setPaint(e.target.value); g()?.focus() }}>
+            {status.paints.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select></label></>
+        )}
+        {DEV && ready && !!status.styles?.length && (
+          <> · <label>style <select value={status.style ?? 'graphite'} onChange={e => { remember(KEY.style, e.target.value); g()?.setStyle(e.target.value); g()?.focus() }}>
+            {status.styles.map(n => <option key={n} value={n}>{n}</option>)}
+          </select></label></>
+        )}
         {' '}<button type="button" aria-pressed={!!status.color} onClick={() => { g()?.revealColor({ on: !status.color }); g()?.focus() }} disabled={!ready}>colour preview</button>
       </Note>
     </div>
