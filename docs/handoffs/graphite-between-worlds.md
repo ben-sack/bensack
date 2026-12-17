@@ -64,30 +64,34 @@ provisional route and greybox; `camera.mjs` the single camera model.
    (≈1.2 m/s; the Garage 993 model is a side-stage model). The engine keeps running in the
    dynamics for the body's shake; pitch follows acceleration with the 993's own response.
 3. **Launch (Ben's direction, 16 Dec)** — dead straight along the approved street, speed grows
-   exponentially (e^(1.9·t), a logistic levelling at 15 m/s ≈ 54 km/h, acceleration eased in;
-   ~1.2 g at its peak). The camera tracks with velocity feed-forward, so the car pulls ahead under
+   exponentially for several seconds (e^(1.1·t), a logistic levelling at 16 m/s ≈ 58 km/h,
+   acceleration eased in; Ben asked to *see* it speed up, 16 Dec, so it is >12 m/s before the change
+   begins). The camera tracks with velocity feed-forward, so the car pulls ahead under
    acceleration, then re-centres. Speed effects (`lab.mjs`, *speed*): pencil speed lines trailing
    the body, redrawn every 1/12 s like drawn animation; the stage's ground ticks streak into a
    1/40 s motion blur; spokes blur between 5 and 11 m/s (the approved wheel frames averaged over
    the current one; the pack's roll phases likewise, side-on views only, six views cached).
 4. **The change: line first, then tone** — centred on an explicit instant on the straight, at
-   speed (`swap`, J + 2.1 s, ≈15 m/s), side-on throughout (heading exactly 180), over 1.6 s
+   speed (`swap`, J + 4.6 s), side-on throughout (heading exactly 180), over 2.8 s
    (`HAND` in `lab.mjs`, ms from the swap):
-   - *match* (−1150 → −550): the drawing leans 85% toward the render's tones (luminance
+   - *match* (−1700 → −900): the drawing leans 85% toward the render's tones (luminance
      histogram match, `handover.mjs`; the approved files are untouched).
-   - *lines* (−800 → −300): the render's own contours (Sobel, thinned to 1 px) are pencilled in
+   - *lines* (−1500 → −400): the render's own contours (Sobel, thinned to 1 px) are pencilled in
      nose to tail over the drawing, like construction lines.
-   - *shade* (−450 → +250): short diagonal hatch strokes (40°, tapered, growing from their
+   - *shade* (−600 → +700): short diagonal hatch strokes (40°, tapered, growing from their
      middles) replace the drawing with the render, nose to tail.
-   - *back* (−450 → +350): the render starts matched to the drawing (tones toward the drawing,
-     and compressed above the near axle to the drawing's height: the 10° render shows the roof
-     and far side, so it stands ~10% taller than the flat side drawing) and lets go, rising
-     into its own volume. Wheels stay round.
-   - *line fade* (−50 → +450): the pencil lines dissolve into the render's own edges.
+   - *line fade* (+300 → +1100): the pencil lines dissolve into the render's own edges.
+   - *shape hold*: the render (and so its pencil lines) takes the drawing's outline and tones
+     until the drift — each column above the near axle squeezed until its top meets the
+     drawing's (the 10° render shows roof, bonnet and far side, so it stands up to 30% taller;
+     only ever squeezed, smoothed over 15 px), the Carrera's longer tail drawn in behind the
+     rear wheel. It relaxes into its own volume as the car turns in (`RELAX`, −150 → +850 ms
+     from the drift), where the change of view hides it. Ben flagged the render appearing
+     above the drawing (16 Dec); this replaced a single height ratio. Wheels never move.
 
    Every field is fixed to the car, so nothing swims. The lab holds before *match* if the wheel
    atlas is still decoding. Ben approved line-first + matching (16 Dec).
-5. **Handbrake drift into depth** — 0.4 s after the change completes (J + 2.95 s), Graphite
+5. **Handbrake drift into depth** — 0.5 s after the change completes (J + 6.2 s), Graphite
    City's own vehicle model (`lib/graphite-city/vehicle.mjs`, brought over unchanged; the game's
    handbrake) drives a scripted turn: brake 0.25 s, turn in 0.3 s, handbrake 0.25 s, then a
    countersteer controller and throttle out, cruising at 17 m/s. Simulated once in the

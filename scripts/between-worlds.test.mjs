@@ -115,12 +115,14 @@ test('bridge: hand-over at the junction, an exponential launch, the change side-
   assert.ok(Math.abs(afterJ.speed - atJ.speed) < 1, 'the launch eases in from the approved drive')
   for (const k of ['junction', 'swap', 'drift', 'chase']) assert.ok(m[k] > T.driveStart, k)
   assert.ok(m.junction < m.swap && m.swap < m.drift && m.drift < m.chase, 'junction → change → drift → chase')
-  // Exponential: speed at least quadruples in the first second and a half of the launch.
-  assert.ok(tl.at(tl.J + 1500).speed > 4 * atJ.speed, 'the launch builds exponentially')
-  // The change happens side-on, on the straight, at speed (the lab's hand-over spans −1150 … +450 ms).
-  for (let ms = m.swap - 1150; ms <= m.swap + 450; ms += 1000 / 120) { const s = tl.at(ms); assert.ok(s.heading === 180 && s.z === 0, 'side-on at ' + ms) }
+  // Exponential: speed grows by a similar factor over each half second of the launch, ×5 or more in 2 s.
+  const v = t => tl.at(tl.J + t).speed, g1 = v(1000) / v(500), g2 = v(1500) / v(1000)
+  assert.ok(v(2000) > 5 * atJ.speed && g1 > 1.3 && g2 > 1.3 && Math.abs(g1 - g2) < .25, `the launch builds exponentially (${g1.toFixed(2)}, ${g2.toFixed(2)})`)
+  // The change happens side-on, on the straight, at speed (the lab's hand-over spans −1700 … +1100 ms).
+  for (let ms = m.swap - 1700; ms <= m.swap + 1100; ms += 1000 / 120) { const s = tl.at(ms); assert.ok(s.heading === 180 && s.z === 0, 'side-on at ' + ms) }
   assert.ok(tl.at(m.swap).speed / PX_PER_M > 13, 'at speed for the change')
-  assert.ok(m.drift > m.swap + 450, 'fully transitioned before the drift')
+  assert.ok(m.drift > m.swap + 1100, 'fully transitioned before the drift')
+  assert.ok(tl.at(m.swap - 1700).speed / PX_PER_M > 12, 'the launch is seen for seconds before the change begins')
   // The drift: a real slide (body well out of line with its travel), caught without spinning.
   let maxSlide = 0, maxHeading = 0
   for (let ms = m.drift; ms < tl.end; ms += 1000 / 120) { const s = tl.at(ms); maxSlide = Math.max(maxSlide, Math.abs(((s.heading - s.course + 540) % 360) - 180)); maxHeading = Math.max(maxHeading, s.heading) }
