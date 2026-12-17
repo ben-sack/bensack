@@ -12,8 +12,9 @@ type Status = {
   turning?: boolean; rolling?: boolean; compare?: boolean; rollAvailable?: boolean; reducedMotion?: boolean
   mode?: 'inspect' | 'drive'; lights?: boolean; brake?: boolean; steer?: number; steerAngles?: number[]; lampsAvailable?: boolean
   engine?: string; gear?: number; paused?: boolean; speed?: number; body?: string; bodyPresets?: string[]; handling?: string; handlings?: string[]
-  displayName?: string; version?: string
+  displayName?: string; version?: string; vehicleId?: string; credit?: string
 }
+type Vehicle = { id: string; label: string; pack: string }
 type Control = 'throttle' | 'brake' | 'left' | 'right'
 type Lab = {
   step: (dir: number) => void; face: (heading: number) => void; setTurning: (on: boolean) => void
@@ -23,6 +24,7 @@ type Lab = {
   setBody: (preset: string) => void; ignition: () => void; toggleGear: () => void; reset: () => void; setPaused: (on: boolean) => void
   setHandling: (name: string) => void
 }
+const VEHICLE_KEY = 'graphite-3d-lab:vehicle'
 const ENGINE: Record<string, string> = { off: 'off', cranking: 'cranking', settling: 'settling', running: 'running', stopping: 'stopping' }
 
 const FACING: Record<number, string> = { 0: 'facing right', 90: 'facing the viewer', 180: 'facing left', 270: 'facing away' }
@@ -41,15 +43,24 @@ export default function Graphite3DLab() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const lab = useRef<Lab | null>(null)
   const [status, setStatus] = useState<Status>({ loading: true })
+  const [vehicles, setVehicles] = useState<readonly Vehicle[]>([])
+  // The car choice persists for the tab, like the other /dev review choices.
+  const [vehicle, setVehicle] = useState<string | null>(null)
+  useEffect(() => { setVehicle(sessionStorage.getItem(VEHICLE_KEY) ?? '') }, [])
 
   useEffect(() => {
+    if (vehicle === null) return
     let cancelled = false
-    import('../lib/graphite-3d/lab.mjs').then(({ createGraphite3DLab }) => {
+    setStatus({ loading: true })
+    import('../lib/graphite-3d/lab.mjs').then(({ createGraphite3DLab, VEHICLES }) => {
       if (cancelled || !canvas.current) return
-      lab.current = createGraphite3DLab({ canvas: canvas.current, onStatus: (next: Status) => { if (!cancelled) setStatus(next) } })
+      setVehicles(VEHICLES)
+      const pack = (VEHICLES.find((v: Vehicle) => v.id === vehicle) ?? VEHICLES[0]).pack
+      lab.current = createGraphite3DLab({ canvas: canvas.current, pack, onStatus: (next: Status) => { if (!cancelled) setStatus(next) } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'The lab could not load.' }) })
     return () => { cancelled = true; lab.current?.dispose(); lab.current = null }
-  }, [])
+  }, [vehicle])
+  const chooseVehicle = (id: string) => { sessionStorage.setItem(VEHICLE_KEY, id); setVehicle(id) }
 
   const l = () => lab.current, ready = !!status.ready
   const heading = status.heading ?? 180
@@ -74,6 +85,8 @@ export default function Graphite3DLab() {
         {ready && driving && <span data-stage-note="" aria-live="polite">engine {ENGINE[status.engine ?? 'off']} · {status.gear === -1 ? 'reverse' : 'drive'} · {status.speed} px/s{status.paused ? ' · paused' : ''}</span>}
       </Stage>
       <Controls>
+        {vehicles.length > 1 && <Choices label="car" items={vehicles.map(v => v.id)} value={status.vehicleId || vehicles[0].id} disabled={!ready && !status.error}
+          onChange={chooseVehicle} format={id => vehicles.find(v => v.id === id)?.label ?? id} />}
         <Choices label="mode" items={['inspect', 'drive'] as const} value={status.mode ?? 'inspect'} disabled={!ready} onChange={m => l()?.setMode(m)} />
         {!driving && <Items label="view">{[
           <span key="step" style={{ display: 'inline-flex', gap: 10 }}>
@@ -122,6 +135,7 @@ export default function Graphite3DLab() {
           : <>Drag the stage or use ← → to turn through {status.headings || 'the'} rendered headings; the nearest render is shown, never warped.
             Wheels roll and steer at every heading. Lamp, wheel and body states are rendered in Blender; the body moves on its suspension, the wheels stay planted. The overlay draws the approved 993 side sprite at the same scale and ground line.</>}
         {status.version ? ` Pack ${status.version}.` : ''}
+        {status.credit ? <> Model: {status.credit}</> : null}
       </Note>
     </div>
   )

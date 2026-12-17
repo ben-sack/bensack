@@ -3,17 +3,16 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync,readdirSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
-import {nearestView,nearestSteer,driveStep} from '../lib/graphite-3d/lab.mjs'
+import {nearestView,nearestSteer,driveStep,VEHICLES} from '../lib/graphite-3d/lab.mjs'
 import {writeChanged,writeOpaque,displacement,suspend} from '../lib/graphite-3d/compose.mjs'
 
-// Graphite 3D lab (development only): the Blender-rendered pack is served
+// Graphite 3D lab (development only): each Blender-rendered pack is served
 // exactly as its manifest records, and every wheel-roll frame recomposes to its
 // recorded RGBA, and the suspension warp moves only the sprung body.
 const root=new URL('../',import.meta.url)
 const read=p=>readFileSync(new URL(p,root))
 const sha=b=>createHash('sha256').update(b).digest('hex')
-const DIR='public/graphite-3d/930-turbo/'
-const m=JSON.parse(read(DIR+'manifest.json'))
+const PACKS=readdirSync(new URL('public/graphite-3d/',root)).filter(d=>!d.startsWith('.')).sort()
 
 // Minimal decoder for 8-bit, non-interlaced RGBA PNGs (as in garage.test.mjs).
 function png(buffer){
@@ -32,13 +31,17 @@ function png(buffer){
 }
 const crop=(img,[x,y,w,h])=>{const o=new Uint8Array(w*h*4);for(let r=0;r<h;r++)o.set(img.data.subarray(((y+r)*img.width+x)*4,((y+r)*img.width+x+w)*4),r*w*4);return o}
 
-test('pack serves only manifest-listed files, byte-for-byte',()=>{
+// Every pack in public/graphite-3d/ is checked; the lab's vehicle list names exactly these.
+for(const id of PACKS){
+const DIR=`public/graphite-3d/${id}/`,m=JSON.parse(read(DIR+'manifest.json'))
+
+test(id+': pack serves only manifest-listed files, byte-for-byte',()=>{
  assert.deepEqual(readdirSync(new URL(DIR,root)).sort(),['manifest.json',...Object.keys(m.integrity)].sort())
  for(const [f,h] of Object.entries(m.integrity))assert.equal(sha(read(DIR+f)),h,f)
  assert.equal(m.kind,'graphite-3d-pack');assert.match(m.approval,/development/)
 })
 
-test('views cover the circle in the Garage heading convention, inside the atlas',()=>{
+test(id+': views cover the circle in the Garage heading convention, inside the atlas',()=>{
  const atlas=png(read(DIR+m.views.atlas)),list=m.views.list,headings=list.map(v=>v.heading)
  assert.deepEqual(headings,[...new Set(headings)].sort((a,b)=>a-b))
  for(const h of [0,90,180,270])assert.ok(headings.includes(h),'cardinal '+h)
@@ -49,7 +52,7 @@ test('views cover the circle in the Garage heading convention, inside the atlas'
  assert.equal(nearestView(list,184).heading,180);assert.equal(nearestView(list,356).heading,0)
 })
 
-test('wheel tiles roll and steer at every heading, recomposing to their recorded RGBA',()=>{
+test(id+': wheel tiles roll and steer at every heading, recomposing to their recorded RGBA',()=>{
  const atlas=png(read(DIR+m.views.atlas)),wheels=png(read(DIR+m.wheels.atlas)),Wh=m.wheels
  assert.equal(Wh.periodDeg,72);assert.ok(Wh.phases>=6&&Wh.steers.includes(0))
  assert.equal(Object.keys(Wh.views).length,m.views.list.length,'every heading has wheels')
@@ -68,7 +71,7 @@ test('wheel tiles roll and steer at every heading, recomposing to their recorded
  assert.ok(checked>m.views.list.length*Wh.phases*Wh.steers.length,'tiles '+checked)
 })
 
-test('lamp tiles recompose to their recorded RGBA',()=>{
+test(id+': lamp tiles recompose to their recorded RGBA',()=>{
  const atlas=png(read(DIR+m.views.atlas)),lamps=png(read(DIR+m.lamps.atlas))
  let checked=0
  for(const v of m.views.list){
@@ -88,7 +91,7 @@ test('lamp tiles recompose to their recorded RGBA',()=>{
  for(const h of [0,270])assert.ok(m.lamps.states.brake[String(h)],'brake lights visible at '+h)
 })
 
-test('suspension: the body map moves the sprung body and leaves the wheels planted',()=>{
+test(id+': suspension: the body map moves the sprung body and leaves the wheels planted',()=>{
  const views=png(read(DIR+m.views.atlas)),body=png(read(DIR+m.body.atlas)),b=m.body
  assert.equal(body.width,views.width);assert.equal(body.height,views.height)
  const opts={longHalf:b.longHalf,latHalf:b.latHalf,ppu:b.nativePxPerUnit}
@@ -110,6 +113,12 @@ test('suspension: the body map moves the sprung body and leaves the wheels plant
  const one=new Float32Array(W*H).fill(1);suspend(base,dst,one,W,H)
  for(let y=1;y<H;y+=17)for(let x=0;x<W;x+=13)for(let c=0;c<4;c++)assert.equal(dst[(y*W+x)*4+c],base[((y-1)*W+x)*4+c])
  assert.ok(hub)
+})
+}
+
+test('the lab offers exactly the packs that are served',()=>{
+ assert.deepEqual(VEHICLES.map(v=>v.id).sort(),PACKS)
+ for(const v of VEHICLES){assert.equal(v.pack,`/graphite-3d/${v.id}/`);assert.equal(JSON.parse(read(`public/graphite-3d/${v.id}/manifest.json`)).vehicleId,v.id)}
 })
 
 test('drive geometry: bicycle model in the Garage heading convention',()=>{
