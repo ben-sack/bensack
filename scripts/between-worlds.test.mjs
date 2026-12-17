@@ -144,3 +144,29 @@ test('turn: a rendered view carried to its neighbour\'s heading matches that ren
   for (let y = 0; y < H && same; y++) for (let x = 0; x < W; x++) { const a = (y * W + x) * 4, b = ((y + t.pad) * t.width + x + t.pad) * 4; if (src[a + 3] !== t.data[b + 3] || (src[a + 3] && Math.abs(src[a] - t.data[b]) > 1)) { same = false; break } }
   assert.ok(same, 'a zero turn reproduces the view')
 })
+
+test('hand-over: tone matching and pencil contours', async () => {
+  const { lumaHistogram, matchLut, applyLut, inkLines } = await import('../lib/between-worlds/handover.mjs')
+  const grey = (vals, a = 255) => { const d = new Uint8ClampedArray(vals.length * 4); vals.forEach((v, i) => { d.set([v, v, v, a], i * 4) }); return d }
+  // Same distribution: identity. A distribution shifted by +20 maps each value onto its partner.
+  const base = Array.from({ length: 200 }, (_, i) => 40 + i % 150)
+  const id = matchLut(lumaHistogram(grey(base)), lumaHistogram(grey(base)))
+  for (const v of [40, 100, 189]) assert.equal(id[v], v)
+  const up = matchLut(lumaHistogram(grey(base)), lumaHistogram(grey(base.map(v => v + 20))))
+  for (const v of [40, 100, 189]) assert.ok(Math.abs(up[v] - (v + 20)) <= 1, `${v} -> ${up[v]}`)
+  for (let i = 1; i < 256; i++) assert.ok(up[i] >= up[i - 1], 'monotone')
+  // Partial application moves part of the way; clear pixels and alpha are untouched.
+  const px = grey([100, 100]); px[7] = 0
+  applyLut(px, up, .5)
+  assert.deepEqual([...px.slice(0, 4)], [110, 110, 110, 255]); assert.equal(px[4], 100)
+  assert.deepEqual([...applyLut(grey([100]), up, 0)], [100, 100, 100, 255])
+  // A vertical step edge becomes a single one-pixel line; flat areas stay clear.
+  const W = 20, H = 10, d = new Uint8ClampedArray(W * H * 4)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) d.set(x < 10 ? [60, 60, 60, 255] : [200, 200, 200, 255], (y * W + x) * 4)
+  const ink = inkLines(d, W, H)
+  for (let y = 2; y < H - 2; y++) {
+    const row = [...ink.subarray(y * W, y * W + W)], on = row.map((v, x) => v > .5 ? x : -1).filter(x => x >= 0)
+    assert.ok(on.length >= 1 && on.length <= 2 && on.every(x => x === 9 || x === 10), `row ${y}: ${on}`)
+  }
+  assert.equal(ink[5 * W + 3], 0)
+})

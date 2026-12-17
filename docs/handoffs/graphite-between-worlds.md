@@ -70,13 +70,25 @@ provisional route and greybox; `camera.mjs` the single camera model.
    tone, outward from the corner; the stage hairline fades. The parked street stays open: at true
    scale any building or fence behind the car becomes a wall over the flat stage. Density
    (two greybox building rows, utility poles and wires, a faint far ridge) arrives with the turn.
-4. **Swap** — around the first instant the nearest rendered view is no longer the side view
-   (heading ≈185°), the 2D car is *shaded over* by the render: short diagonal pencil strokes
-   (40°, tapered, each growing from its middle) laid nose to tail over 0.7 s (swap −520 to
-   +180 ms), each replacing the drawing beneath it. The stroke field is fixed to the car, so it
-   travels with it. Same ground point and scale; one car, part drawing, part render. The lab
-   holds before the dissolve if the wheel atlas is still decoding. **Needs Ben's visual
-   approval** (a hard cut before; the stroke angle, width and duration are the knobs).
+4. **Swap: line first, then tone** — around the first instant the nearest rendered view is no
+   longer the side view (heading ≈185°, "the swap"), over 1.6 s (`HAND` in `lab.mjs`, ms):
+   - *match* (−1150 → −550, car still straight): the drawing leans 85% toward the render's
+     tones (luminance histogram match, `handover.mjs`; the approved files are untouched).
+   - *lines* (−800 → −300): the render's own contours (Sobel, thinned to 1 px) are pencilled in
+     nose to tail over the drawing, like construction lines.
+   - *shade* (−450 → +250): short diagonal hatch strokes (40°, tapered, growing from their
+     middles) replace the drawing with the render, nose to tail.
+   - *back* (−450 → +350): the render starts matched to the drawing (tones toward the drawing,
+     and compressed above the near axle to the drawing's height: the 10° render shows the roof
+     and far side, so it stands ~10% taller than the flat side drawing) and lets go, rising
+     into its own volume. Wheels stay round.
+   - *line fade* (−50 → +450): the pencil lines dissolve into the render's own edges.
+
+   Every field is fixed to the car, so nothing swims. Same ground point and scale; one car.
+   The lab holds before *match* if the wheel atlas is still decoding. Cost: ~5 ms of script per
+   frame during the hand-over (headless software raster measured 12–14 ms at 1×, 24 ms at 2×,
+   mostly canvas flushes). **Visual approval pending** (Ben approved the hatch for now;
+   line-first + matching is under test).
 5. **Into depth → chase** — camera yaw stays 270 and pitch stays at the pack's 10°; the target
    follows x briskly and z with a lag, so the car recedes (1.0 → ~0.55× apparent scale), then
    catches up. Distance eases from orthographic (250 000 px) to the chase distance at constant
