@@ -86,8 +86,8 @@ export default function BetweenWorldsLab() {
       </Controls>
       <Note css={{ maxWidth: 620 }}>
         The approved v0.6 departure plays unchanged until the bridge. From there the car follows an authored route into the street and the camera
-        eases from the stage&apos;s flat view into a rear chase at the rendered car&apos;s 10° elevation. At the swap the 2D car gives way to the nearest
-        Blender render: {status.pack || 'the vehicle pack'}{vehicle === '930-turbo' ? ', a 930 stand-in, so its silhouette differs' : ', a Carrera S; the Turbo variant is in progress'}. The street is greybox.
+        eases from the stage&apos;s flat view into a rear chase at the rendered car&apos;s 10° elevation. At the swap the render is shaded in over the 2D car,
+        then turns continuously between its 10° Blender views: {status.pack || 'the vehicle pack'}{vehicle === '930-turbo' ? ', a 930 stand-in, so its silhouette differs' : ', a Carrera S; the Turbo variant is in progress'}. The street is greybox.
         Space plays or pauses, ← → step (shift: one second).
         {status.painted ? ` Painted: ${status.painted}${status.view != null ? ` · view ${status.view}°` : ''} · ${status.speed} m/s.` : ''}
       </Note>

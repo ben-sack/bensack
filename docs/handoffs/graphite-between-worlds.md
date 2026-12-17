@@ -41,6 +41,12 @@ unchanged.
 - **Composition** (pack): base → wheel tiles (rear, front[steer]) → lamps → body suspension,
   via the 3D branch's pure `compose.mjs`; the lab uses `nearestView`/`nearestSteer` from its
   `lab.mjs`. Nothing in `lib/graphite-3d/` was modified.
+- **Continuous turn** (`turn.mjs`): painting only the nearest 10° render stepped the car round
+  in nine visible jumps (~380 ms apart). The two bracketing renders are each carried to the
+  car's exact heading through the pack's body map (per-pixel car-space long/lat; an
+  orthographic turn about the vertical moves each footprint analytically), forward-splatted,
+  then summed by nearness. Unit-tested on the real pack: a turned view overlaps its 10°
+  neighbour at IoU 0.94–0.99 (0.82–0.93 unturned), so the blend shows no doubled wheels.
 - **Pose ownership:** a single writer at a time — departure dynamics until the junction, then the
   route; transfer once, carrying position, speed, acceleration and pitch.
 
@@ -64,10 +70,13 @@ provisional route and greybox; `camera.mjs` the single camera model.
    tone, outward from the corner; the stage hairline fades. The parked street stays open: at true
    scale any building or fence behind the car becomes a wall over the flat stage. Density
    (two greybox building rows, utility poles and wires, a faint far ridge) arrives with the turn.
-4. **Swap** — at the first instant the nearest rendered view is no longer the side view (heading
-   ≈185°), the 2D car gives way to the pack. Same ground point and scale; the change is hidden in
-   the start of the turn. One car is ever painted. The lab holds just before the swap if the
-   wheel atlas is still decoding.
+4. **Swap** — around the first instant the nearest rendered view is no longer the side view
+   (heading ≈185°), the 2D car is *shaded over* by the render: short diagonal pencil strokes
+   (40°, tapered, each growing from its middle) laid nose to tail over 0.7 s (swap −520 to
+   +180 ms), each replacing the drawing beneath it. The stroke field is fixed to the car, so it
+   travels with it. Same ground point and scale; one car, part drawing, part render. The lab
+   holds before the dissolve if the wheel atlas is still decoding. **Needs Ben's visual
+   approval** (a hard cut before; the stroke angle, width and duration are the knobs).
 5. **Into depth → chase** — camera yaw stays 270 and pitch stays at the pack's 10°; the target
    follows x briskly and z with a lag, so the car recedes (1.0 → ~0.55× apparent scale), then
    catches up. Distance eases from orthographic (250 000 px) to the chase distance at constant

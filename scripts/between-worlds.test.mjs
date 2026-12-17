@@ -7,6 +7,8 @@ import { departureTimeline, departureFrame, departureFiles, driveTrace, driveInd
 import { createRoute, createWorld, PX_PER_M } from '../lib/between-worlds/world.mjs'
 import { createCamera, relativeHeading } from '../lib/between-worlds/camera.mjs'
 import { buildTimeline } from '../lib/between-worlds/director.mjs'
+import { turnView } from '../lib/between-worlds/turn.mjs'
+import { decodePNG } from './browser/png.mjs'
 
 // Graphite — Between Worlds transition lab (development only): the approved
 // v0.6 departure is served byte-for-byte and replayed on its own timeline, and
@@ -113,4 +115,32 @@ test('bridge: one hand-over at the junction, continuous pose and speed, settled 
   // Camera distance only ever closes in: orthographic → chase, no pop back out.
   for (let i = 1; i < tl.n; i++) assert.ok(d.dist[i] <= d.dist[i - 1] + 1e-6)
   assert.equal(pack.camera.elevationDeg, 10, 'the chase pitch is the pack render elevation')
+})
+
+test('turn: a rendered view carried to its neighbour\'s heading matches that render', () => {
+  // Validates the heading/sign convention on the real 993 pack: each view turned
+  // by +/-10 deg overlaps the actual neighbouring render far better than unturned.
+  const dir = 'public/graphite-3d/993-carrera-s/', m = JSON.parse(read(dir + 'manifest.json'))
+  const body = decodePNG(read(dir + 'body.png')), views = decodePNG(read(dir + 'views.png'))
+  const cut = (img, [x0, y0, W, H]) => { const o = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) o.set(img.data.subarray(((y0 + y) * img.width + x0) * 4, ((y0 + y) * img.width + x0 + W) * 4), y * W * 4); return o }
+  const view = h => m.views.list.find(v => v.heading === h), ground = v => v.ground ?? v.anchor
+  const ppu = m.body.nativePxPerUnit, opt = { kl: m.body.longHalf * ppu / 127.5, kt: m.body.latHalf * ppu / 127.5, sinEl: Math.sin(m.camera.elevationDeg * Math.PI / 180), pad: 14 }
+  const iou = (a, ga, b, gb) => {
+    let i = 0, u = 0
+    const on = (im, g, x, y) => { const X = x + Math.round(g[0]), Y = y + Math.round(g[1]); return X >= 0 && Y >= 0 && X < im.w && Y < im.h && im.d[(Y * im.w + X) * 4 + 3] > 127 }
+    for (let y = -150; y < 150; y++) for (let x = -300; x < 300; x++) { const p = on(a, ga, x, y), q = on(b, gb, x, y); if (p && q) i++; if (p || q) u++ }
+    return i / u
+  }
+  for (const [h0, dh] of [[180, 10], [220, 10], [260, 10], [210, -10]]) {
+    const A = view(h0), B = view(h0 + dh), [, , W, H] = A.rect, src = cut(views, A.rect)
+    const t = turnView(src, cut(body, A.rect), W, H, h0, h0 + dh, opt), target = { d: cut(views, B.rect), w: B.rect[2], h: B.rect[3] }
+    const before = iou({ d: src, w: W, h: H }, ground(A), target, ground(B))
+    const after = iou({ d: t.data, w: t.width, h: t.height }, ground(A).map(c => c + t.pad), target, ground(B))
+    assert.ok(after > .93 && after > before + .03, `${h0} -> ${h0 + dh}: IoU ${before.toFixed(3)} untouched, ${after.toFixed(3)} turned`)
+  }
+  // No turn is the identity, padded.
+  const A = view(200), [, , W, H] = A.rect, src = cut(views, A.rect), t = turnView(src, cut(body, A.rect), W, H, 200, 200, opt)
+  let same = true
+  for (let y = 0; y < H && same; y++) for (let x = 0; x < W; x++) { const a = (y * W + x) * 4, b = ((y + t.pad) * t.width + x + t.pad) * 4; if (src[a + 3] !== t.data[b + 3] || (src[a + 3] && Math.abs(src[a] - t.data[b]) > 1)) { same = false; break } }
+  assert.ok(same, 'a zero turn reproduces the view')
 })
