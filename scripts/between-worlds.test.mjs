@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { DYNAMICS, FIXED_STEP, initialDrive } from '../lib/garage/vehicle-dynamics.mjs'
 import { departureTimeline, departureFrame, departureFiles, driveTrace, driveIndex } from '../lib/between-worlds/departure.mjs'
-import { createRoute, createWorld, PX_PER_M } from '../lib/between-worlds/world.mjs'
+import { createWorld, PX_PER_M } from '../lib/between-worlds/world.mjs'
 import { createCamera, relativeHeading } from '../lib/between-worlds/camera.mjs'
 import { buildTimeline } from '../lib/between-worlds/director.mjs'
 import { turnView } from '../lib/between-worlds/turn.mjs'
@@ -62,20 +62,26 @@ test('the drive trace is the Garage 993 dynamics under the approved throttle sch
   assert.equal(trace[driveIndex(T.driveStart, T.ignitionStart)].phase, 'running')
 })
 
-test('route: approved straight, one right-hand bend, then straight away from the viewer', () => {
-  const r = createRoute()
-  assert.deepEqual(r.poseAt(0), { x: 0, z: 0, heading: 180, curvature: 0 })
-  const mid = r.poseAt(r.sB + r.arc / 2), end = r.poseAt(r.sB + r.arc), far = r.poseAt(r.sB + r.arc + 1000)
-  assert.ok(Math.abs(mid.heading - 225) < 1e-9 && mid.z < 0 && mid.x < -r.sB)
-  assert.ok(Math.abs(end.heading - 270) < 1e-9 && Math.abs(end.x - r.laneX) < 1e-6)
-  assert.ok(Math.abs(far.x - r.laneX) < 1e-6 && far.z < end.z)
-  // Position is continuous along the route (no gaps at segment joins).
-  for (let s = 0; s < r.sB + r.arc + 500; s += 7) { const a = r.poseAt(s), b = r.poseAt(s + 7); assert.ok(Math.hypot(b.x - a.x, b.z - a.z) <= 7 + 1e-6) }
+const zA = (134 - 121.93) / Math.sin(10 * Math.PI / 180)
+const bridge = () => buildTimeline(M, { width: 1180, height: 558, stageScale: 1 }, { anchorOffset: zA })
+
+test('route: the approved straight, the handbrake turn, then straight away from the viewer; the drift stays on the road', () => {
+  const tl = bridge(), r = tl.route
+  const start = r.poseAt(0), end = r.poseAt(r.total)
+  assert.ok(start.z === 0 && Math.abs(start.heading - 180) < 1e-9, 'leaves along the approved street')
+  assert.ok(Math.abs(end.x - r.laneX) < 1e-6 && Math.abs(end.heading - 270) < .5, 'ends straight up the street into depth')
+  for (let s = 0; s < r.total; s += 7) { const a = r.poseAt(s), b = r.poseAt(s + 7); assert.ok(Math.hypot(b.x - a.x, b.z - a.z) <= 7 + 1e-6, 'continuous') }
   assert.ok(Math.abs(PX_PER_M - 186 / 2.272) < 1e-12)
   const w = createWorld(r)
   assert.ok(w.boxes.length > 10 && w.ground.length >= 4 && w.marks.length > 10)
   // Nothing stands behind the parked car on its own street (the flat stage view stays open).
   assert.ok(!w.boxes.some(b => b.x0 > r.laneX && b.z1 > -20 * PX_PER_M), 'street A behind the car is open')
+  // Every corner of the car (4.3 × 1.8 m) stays on the road surface through the launch and the drift.
+  for (let ms = tl.J; ms <= tl.end; ms += 1000 / 60) {
+    const s = tl.at(ms), h = s.heading * Math.PI / 180, fx = Math.cos(h), fz = Math.sin(h)
+    for (const [a, b] of [[2.1, .9], [2.1, -.9], [-2.2, .9], [-2.2, -.9]])
+      assert.ok(w.onRoad(s.x + (fx * a - fz * b) * PX_PER_M, s.z + (fz * a + fx * b) * PX_PER_M), `car corner off the road at ${Math.round(ms - tl.J)} ms after J`)
+  }
 })
 
 test('camera: very distant is orthographic at the stage scale; relative heading picks the side view', () => {
@@ -89,10 +95,8 @@ test('camera: very distant is orthographic at the stage scale; relative heading 
   assert.equal(cam.polygon([[0, 0, 1e6], [1, 0, 1e6], [1, 0, 1e6 + 1]]), null, 'behind the camera is clipped')
 })
 
-test('bridge: one hand-over at the junction, continuous pose and speed, settled rear chase', () => {
-  const r = createRoute(), zA = (134 - 121.93) / Math.sin(10 * Math.PI / 180)
-  const tl = buildTimeline(M, r, { width: 1180, height: 558, stageScale: 1 }, { anchorOffset: zA })
-  const T = tl.T, d = tl.data
+test('bridge: hand-over at the junction, an exponential launch, the change side-on at speed, a handbrake drift, settled rear chase', () => {
+  const tl = bridge(), T = tl.T, d = tl.data, m = tl.markers
   assert.ok(tl.J > T.driveStart && tl.J < T.end, 'junction inside the approved drive')
   const trace = driveTrace(M, (tl.J - T.ignitionStart) / 1000 + .1, T.idleS)
   let maxStep = 0, maxDv = 0
@@ -105,13 +109,30 @@ test('bridge: one hand-over at the junction, continuous pose and speed, settled 
     if (ms > T.ignitionStart) maxDv = Math.max(maxDv, Math.abs(d.speed[i] - d.speed[i - 1]))
   }
   assert.ok(maxStep < .5, 'no positional jump: ' + maxStep)
-  assert.ok(maxDv < 2.5, 'no speed jump (px/s per step): ' + maxDv)
+  // Hard, but physical: under 1.5 g per step anywhere (12 px/s per 1/120 s step ≈ 1.2 g).
+  assert.ok(maxDv < 15, 'no speed jump (px/s per step): ' + maxDv)
+  const atJ = tl.at(tl.J), afterJ = tl.at(tl.J + 1000 / 120)
+  assert.ok(Math.abs(afterJ.speed - atJ.speed) < 1, 'the launch eases in from the approved drive')
+  for (const k of ['junction', 'swap', 'drift', 'chase']) assert.ok(m[k] > T.driveStart, k)
+  assert.ok(m.junction < m.swap && m.swap < m.drift && m.drift < m.chase, 'junction → change → drift → chase')
+  // Exponential: speed at least quadruples in the first second and a half of the launch.
+  assert.ok(tl.at(tl.J + 1500).speed > 4 * atJ.speed, 'the launch builds exponentially')
+  // The change happens side-on, on the straight, at speed (the lab's hand-over spans −1150 … +450 ms).
+  for (let ms = m.swap - 1150; ms <= m.swap + 450; ms += 1000 / 120) { const s = tl.at(ms); assert.ok(s.heading === 180 && s.z === 0, 'side-on at ' + ms) }
+  assert.ok(tl.at(m.swap).speed / PX_PER_M > 13, 'at speed for the change')
+  assert.ok(m.drift > m.swap + 450, 'fully transitioned before the drift')
+  // The drift: a real slide (body well out of line with its travel), caught without spinning.
+  let maxSlide = 0, maxHeading = 0
+  for (let ms = m.drift; ms < tl.end; ms += 1000 / 120) { const s = tl.at(ms); maxSlide = Math.max(maxSlide, Math.abs(((s.heading - s.course + 540) % 360) - 180)); maxHeading = Math.max(maxHeading, s.heading) }
+  assert.ok(maxSlide > 25 && maxSlide < 50, 'slide angle ' + maxSlide)
+  assert.ok(maxHeading < 270 + 12, 'over-rotation caught: ' + maxHeading)
   const end = tl.at(tl.end)
-  assert.equal(end.heading, 270)
-  assert.ok(end.speed / PX_PER_M > 8.5, 'cruising into the street')
+  assert.ok(Math.abs(end.heading - 270) < .5 && Math.abs(end.course - 270) < .5)
+  assert.ok(end.speed / PX_PER_M > 12, 'driving away up the street')
   assert.ok(Math.abs(end.dist - tl.chaseDist) < 1e-6 && end.scale < 1)
-  for (const k of ['junction', 'turn', 'chase']) assert.ok(tl.markers[k] > T.driveStart, k)
-  assert.ok(tl.markers.turn > tl.J && tl.markers.chase > tl.markers.turn)
+  // Deterministic: the drift is simulated identically every time.
+  const again = bridge()
+  for (const f of ['x', 'z', 'heading', 'speed']) assert.deepEqual(again.data[f], d[f], f)
   // Camera distance only ever closes in: orthographic → chase, no pop back out.
   for (let i = 1; i < tl.n; i++) assert.ok(d.dist[i] <= d.dist[i - 1] + 1e-6)
   assert.equal(pack.camera.elevationDeg, 10, 'the chase pitch is the pack render elevation')

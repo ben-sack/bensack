@@ -22,7 +22,7 @@ type Lab = {
 type Vehicle = '993-carrera-s' | '930-turbo'
 const VEHICLE_ITEMS = ['993-carrera-s', '930-turbo'] as const
 
-const BEATS: [string, string][] = [['approach', 'approach'], ['enter', 'enter'], ['ignition', 'ignition'], ['drive', 'drive'], ['junction', 'bridge'], ['swap', 'swap'], ['chase', 'chase']]
+const BEATS: [string, string][] = [['approach', 'approach'], ['enter', 'enter'], ['ignition', 'ignition'], ['drive', 'drive'], ['junction', 'launch'], ['swap', 'change'], ['drift', 'drift'], ['chase', 'chase']]
 
 // The stage breaks out of the text column: the transition needs width.
 const Stage = styled('div', {
@@ -85,9 +85,9 @@ export default function BetweenWorldsLab() {
         ]}</Items>
       </Controls>
       <Note css={{ maxWidth: 620 }}>
-        The approved v0.6 departure plays unchanged until the bridge. From there the car follows an authored route into the street and the camera
-        eases from the stage&apos;s flat view into a rear chase at the rendered car&apos;s 10° elevation. At the swap the render is pencilled in over the 2D car, line first, then tone,
-        then turns continuously between its 10° Blender views: {status.pack || 'the vehicle pack'}{vehicle === '930-turbo' ? ', a 930 stand-in, so its silhouette differs' : ', a Carrera S; the Turbo variant is in progress'}. The street is greybox.
+        The approved v0.6 departure plays unchanged until the bridge. From there the car launches down the straight, and at speed the render is
+        pencilled in over the 2D car, line first, then tone. Then it handbrake-drifts (Graphite City&apos;s vehicle model) into the street as the camera
+        eases from the stage&apos;s flat view into a rear chase at the rendered car&apos;s 10° elevation, turning continuously between its 10° Blender views: {status.pack || 'the vehicle pack'}{vehicle === '930-turbo' ? ', a 930 stand-in, so its silhouette differs' : ', a Carrera S; the Turbo variant is in progress'}. The street is greybox.
         Space plays or pauses, ← → step (shift: one second).
         {status.painted ? ` Painted: ${status.painted}${status.view != null ? ` · view ${status.view}°` : ''} · ${status.speed} m/s.` : ''}
       </Note>

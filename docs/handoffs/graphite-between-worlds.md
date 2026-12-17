@@ -47,8 +47,8 @@ unchanged.
   orthographic turn about the vertical moves each footprint analytically), forward-splatted,
   then summed by nearness. Unit-tested on the real pack: a turned view overlaps its 10°
   neighbour at IoU 0.94–0.99 (0.82–0.93 unturned), so the blend shows no doubled wheels.
-- **Pose ownership:** a single writer at a time — departure dynamics until the junction, then the
-  route; transfer once, carrying position, speed, acceleration and pitch.
+- **Pose ownership:** a single writer at a time — departure dynamics until the junction, the launch
+  envelope until the drift, then the City vehicle model; each transfer carries position and speed.
 
 ## What the lab does
 
@@ -60,20 +60,21 @@ provisional route and greybox; `camera.mjs` the single camera model.
    3.2 s of the drive. Pixel comparison against the original lab at source scale over 133 sampled
    frames (approach → junction): car, Ben, door masks and wheel phases identical; residual ±1-level
    anti-aliasing on the stage's ground-mark caps only.
-2. **Junction (J = drive + 3.2 s)** — the route takes the car at its exact position/speed. The
-   Garage 993 model is a side-stage model (tops out ≈130 px/s ≈ 1.6 m/s at the calibrated
-   scale), so after J an authored speed envelope (≈4.6 m/s through the bend, 9 m/s cruise,
-   ≤1.7 m/s², jerk-limited) is **bridge staging, not a vehicle simulation**. The engine keeps
-   running in the dynamics for the body's shake; pitch follows acceleration with the 993's own
-   response. Steering and body roll follow the path (3D-lab constants).
-3. **Drawn into existence** — curbs, centre dashes and sidewalks draw in as pencil lines, then
-   tone, outward from the corner; the stage hairline fades. The parked street stays open: at true
-   scale any building or fence behind the car becomes a wall over the flat stage. Density
-   (two greybox building rows, utility poles and wires, a faint far ridge) arrives with the turn.
-4. **Swap: line first, then tone** — around the first instant the nearest rendered view is no
-   longer the side view (heading ≈185°, "the swap"), over 1.6 s (`HAND` in `lab.mjs`, ms):
-   - *match* (−1150 → −550, car still straight): the drawing leans 85% toward the render's
-     tones (luminance histogram match, `handover.mjs`; the approved files are untouched).
+2. **Junction (J = drive + 3.2 s)** — the bridge takes the car at its exact position/speed
+   (≈1.2 m/s; the Garage 993 model is a side-stage model). The engine keeps running in the
+   dynamics for the body's shake; pitch follows acceleration with the 993's own response.
+3. **Launch (Ben's direction, 16 Dec)** — dead straight along the approved street, speed grows
+   exponentially (e^(1.9·t), a logistic levelling at 15 m/s ≈ 54 km/h, acceleration eased in;
+   ~1.2 g at its peak). The camera tracks with velocity feed-forward, so the car pulls ahead under
+   acceleration, then re-centres. Speed effects (`lab.mjs`, *speed*): pencil speed lines trailing
+   the body, redrawn every 1/12 s like drawn animation; the stage's ground ticks streak into a
+   1/40 s motion blur; spokes blur between 5 and 11 m/s (the approved wheel frames averaged over
+   the current one; the pack's roll phases likewise, side-on views only, six views cached).
+4. **The change: line first, then tone** — centred on an explicit instant on the straight, at
+   speed (`swap`, J + 2.1 s, ≈15 m/s), side-on throughout (heading exactly 180), over 1.6 s
+   (`HAND` in `lab.mjs`, ms from the swap):
+   - *match* (−1150 → −550): the drawing leans 85% toward the render's tones (luminance
+     histogram match, `handover.mjs`; the approved files are untouched).
    - *lines* (−800 → −300): the render's own contours (Sobel, thinned to 1 px) are pencilled in
      nose to tail over the drawing, like construction lines.
    - *shade* (−450 → +250): short diagonal hatch strokes (40°, tapered, growing from their
@@ -84,18 +85,29 @@ provisional route and greybox; `camera.mjs` the single camera model.
      into its own volume. Wheels stay round.
    - *line fade* (−50 → +450): the pencil lines dissolve into the render's own edges.
 
-   Every field is fixed to the car, so nothing swims. Same ground point and scale; one car.
-   The lab holds before *match* if the wheel atlas is still decoding. Cost: ~5 ms of script per
-   frame during the hand-over (headless software raster measured 12–14 ms at 1×, 24 ms at 2×,
-   mostly canvas flushes). **Visual approval pending** (Ben approved the hatch for now;
-   line-first + matching is under test).
-5. **Into depth → chase** — camera yaw stays 270 and pitch stays at the pack's 10°; the target
-   follows x briskly and z with a lag, so the car recedes (1.0 → ~0.55× apparent scale), then
-   catches up. Distance eases from orthographic (250 000 px) to the chase distance at constant
-   scale (a dolly-zoom without focal pop); the horizon descends into frame. Chase framing uses a
-   21.6° vertical FOV so phones and desktops frame alike; a framing constraint keeps the whole
-   side-view car on narrow screens. Max frame-to-frame screen-velocity change: 0.8 px (desktop),
-   1.4 px (390 px wide).
+   Every field is fixed to the car, so nothing swims. The lab holds before *match* if the wheel
+   atlas is still decoding. Ben approved line-first + matching (16 Dec).
+5. **Handbrake drift into depth** — 0.4 s after the change completes (J + 2.95 s), Graphite
+   City's own vehicle model (`lib/graphite-city/vehicle.mjs`, brought over unchanged; the game's
+   handbrake) drives a scripted turn: brake 0.25 s, turn in 0.3 s, handbrake 0.25 s, then a
+   countersteer controller and throttle out, cruising at 17 m/s. Simulated once in the
+   director at the same 120 Hz step (deterministic, tested). It slides to ~35° of body angle,
+   over-rotates ~6° and is caught; the street into depth is laid where it settles, with a 13 m
+   corner radius on the side it sweeps across (the tests keep all four car corners on the road).
+   The rear tyres leave pencil skid marks and graphite dust puffs while the body slides (by its
+   angle to its travel, so straight braking leaves nothing). The turn is continuous through the
+   10° renders (`turn.mjs`, above).
+6. **Drawn into existence** — the street draws in around the drift (from 0.35 s before it,
+   1.5× the clock): curbs, dashes and sidewalks as pencil lines, then tone, outward from the
+   corner; the stage hairline fades. The parked street stays open.
+7. **Chase** — camera yaw stays 270 and pitch stays at the pack's 10°. Distance eases from
+   orthographic (250 000 px) to the chase distance at constant scale (−0.2 → +4.2 s around the
+   drift); z lags out of the drift so the car recedes, then catches up with feed-forward.
+   Chase framing uses a 21.6° vertical FOV so phones and desktops frame alike; a framing
+   constraint keeps the whole side-view car on narrow screens.
+
+Cost: ~5 ms of script per frame during the change; headless software raster measured 12–14 ms
+(1×) / 24 ms (2×) during the change and ~10 ms (2×) through the drift, mostly canvas flushes.
 
 ## Unresolved visual discrepancies (for Gate A)
 
@@ -103,11 +115,11 @@ provisional route and greybox; `camera.mjs` the single camera model.
   wheels carry through the swap. The approved 2D car is a 993 Turbo, so its fixed rear wing
   disappears at the swap; Ben is making a 993 Turbo variant, which closes this. The lab's *car*
   choice keeps the 930 stand-in for comparison.
-- **Ben disappears at the swap:** the pack has no driver; the cabin is empty from 190° on.
+- **Ben disappears at the change:** the pack has no driver; the cabin empties as it shades in.
 - **Fixed chase elevation:** the chase is necessarily 10° (pack elevation), a long-lens, low
   chase. Any other camera height needs renders or a mesh path.
-- **Speed scale:** the side-stage dynamics are ~7× slower than a city cruise; the bridge stages
-  speed. Real driving physics at city scale belong to the vehicle workstream (Phase 3).
+- **Speed scale:** the side-stage dynamics are ~7× slower than a city cruise; the launch is
+  staged (an envelope), the drift is the City vehicle model.
 - **Environment:** greybox, CAD-clean lines with light hatching and paper tooth; not the art
   direction for the city (that is Gate B). No road-surface texture, no ambient life.
 - **Rear-view tone:** the pack's rear views are lit like every heading; the drawn art's rear
