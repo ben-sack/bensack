@@ -153,12 +153,14 @@
     },
     {
       "path": "atlas-dark.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 342616,
       "sha256": "79d6bbda0d30d60e1c679046c1b93abaffdc337f4b27bdca33f9e949ba842b6e",
       "required": true
     },
     {
       "path": "atlas.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 343366,
       "sha256": "d0276a3a6caba306d743f8a87b7580b15ddc8aba48109e7382f911a6fce33914",
       "required": true
@@ -827,96 +829,112 @@
     },
     {
       "path": "style/human/balanced-dark 2.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 350090,
       "sha256": "ec1c638e5dffd1867cb7ab49b2d9208e15c12c11e9c8fe8c6a820881f916ad27",
       "required": false
     },
     {
       "path": "style/human/balanced-dark.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 350090,
       "sha256": "ec1c638e5dffd1867cb7ab49b2d9208e15c12c11e9c8fe8c6a820881f916ad27",
       "required": true
     },
     {
       "path": "style/human/balanced-light 2.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 350144,
       "sha256": "e535948a1afefa5afafb59392fc038b814322a9ad77f6e09d4b0963be6ed7619",
       "required": false
     },
     {
       "path": "style/human/balanced-light.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 350144,
       "sha256": "e535948a1afefa5afafb59392fc038b814322a9ad77f6e09d4b0963be6ed7619",
       "required": true
     },
     {
       "path": "style/human/soft-dark 2.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 342324,
       "sha256": "f7ca6acb583725ffd2dc0d2ffb775b41cf79979a73adc68f37dd14c9078f4a07",
       "required": false
     },
     {
       "path": "style/human/soft-dark.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 342324,
       "sha256": "f7ca6acb583725ffd2dc0d2ffb775b41cf79979a73adc68f37dd14c9078f4a07",
       "required": true
     },
     {
       "path": "style/human/soft-light 2.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 342646,
       "sha256": "884991c42887f41ed35980fa97e33eca9ec515758670bffa092f1524852a484c",
       "required": false
     },
     {
       "path": "style/human/soft-light.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 342646,
       "sha256": "884991c42887f41ed35980fa97e33eca9ec515758670bffa092f1524852a484c",
       "required": true
     },
     {
       "path": "style/relaxation/balanced-dark 2.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 62178,
       "sha256": "0ea250ce9d9cea44886c09641451bfd4cb6bf9a7df450748d33574a55e5b380a",
       "required": false
     },
     {
       "path": "style/relaxation/balanced-dark.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 62178,
       "sha256": "0ea250ce9d9cea44886c09641451bfd4cb6bf9a7df450748d33574a55e5b380a",
       "required": true
     },
     {
       "path": "style/relaxation/balanced-light 2.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 62356,
       "sha256": "827fd56e89a0437a99ace83490adf2fc971e5b832e1ba48f4750ca2f1e1fd670",
       "required": false
     },
     {
       "path": "style/relaxation/balanced-light.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 62356,
       "sha256": "827fd56e89a0437a99ace83490adf2fc971e5b832e1ba48f4750ca2f1e1fd670",
       "required": true
     },
     {
       "path": "style/relaxation/soft-dark 2.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 61388,
       "sha256": "ecfc47bb5c23e89ecd88fcfcf87a26eb793fdcf023e8f532da4822aecfc2f52d",
       "required": false
     },
     {
       "path": "style/relaxation/soft-dark.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 61388,
       "sha256": "ecfc47bb5c23e89ecd88fcfcf87a26eb793fdcf023e8f532da4822aecfc2f52d",
       "required": true
     },
     {
       "path": "style/relaxation/soft-light 2.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 61426,
       "sha256": "506b7886b5a9e4c0007ebf94f4790e794c0c1c4d2307e30aaae9f8c576ce0f35",
       "required": false
     },
     {
       "path": "style/relaxation/soft-light.webp",
+      "retired": "2026-12-17: pre-graphite v1 art nothing loaded; archived outside the repo, must stay absent",
       "bytes": 61426,
       "sha256": "506b7886b5a9e4c0007ebf94f4790e794c0c1c4d2307e30aaae9f8c576ce0f35",
       "required": true
