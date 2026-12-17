@@ -9,7 +9,7 @@ import { Choices, HoldPad, Items, Note, holdHandlers } from './PlaygroundControl
 
 type Status = {
   ready?: boolean; loading?: boolean; error?: string; heading?: number | null; headings?: number
-  turning?: boolean; rolling?: boolean; compare?: boolean; rollAvailable?: boolean; reducedMotion?: boolean
+  turning?: boolean; rolling?: boolean; compare?: boolean; rollAvailable?: boolean
   mode?: 'inspect' | 'drive'; lights?: boolean; brake?: boolean; steer?: number; steerAngles?: number[]; lampsAvailable?: boolean
   engine?: string; gear?: number; paused?: boolean; speed?: number; body?: string; bodyPresets?: string[]; handling?: string; handlings?: string[]
   displayName?: string; version?: string; vehicleId?: string; credit?: string
@@ -25,7 +25,6 @@ type Lab = {
   setHandling: (name: string) => void
 }
 const VEHICLE_KEY = 'graphite-3d-lab:vehicle'
-const ENGINE: Record<string, string> = { off: 'off', cranking: 'cranking', settling: 'settling', running: 'running', stopping: 'stopping' }
 
 const FACING: Record<number, string> = { 0: 'facing right', 90: 'facing the viewer', 180: 'facing left', 270: 'facing away' }
 
@@ -82,7 +81,7 @@ export default function Graphite3DLab() {
         {status.loading && <span data-stage-note="" role="status">loading…</span>}
         {status.error && <span data-stage-note="" role="status">{status.error}</span>}
         {ready && !driving && <span data-stage-note="" aria-live="polite">{heading}° · {FACING[heading] ?? 'turning'}</span>}
-        {ready && driving && <span data-stage-note="" aria-live="polite">engine {ENGINE[status.engine ?? 'off']} · {status.gear === -1 ? 'reverse' : 'drive'} · {status.speed} px/s{status.paused ? ' · paused' : ''}</span>}
+        {ready && driving && <span data-stage-note="" aria-live="polite">engine {status.engine ?? 'off'} · {status.gear === -1 ? 'reverse' : 'drive'} · {status.speed} px/s{status.paused ? ' · paused' : ''}</span>}
       </Stage>
       <Controls>
         {vehicles.length > 1 && <Choices label="car" items={vehicles.map(v => v.id)} value={status.vehicleId || vehicles[0].id} disabled={!ready && !status.error}

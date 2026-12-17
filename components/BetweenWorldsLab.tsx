@@ -11,7 +11,7 @@ import { Choices, Items, Note } from './PlaygroundControls'
 type Status = {
   ready?: boolean; loading?: boolean; error?: string; playing?: boolean; waiting?: boolean; rate?: number
   debug?: boolean; compare?: boolean; t?: number; end?: number; phase?: string; painted?: string; view?: number | null
-  speed?: number; wheelsReady?: boolean; reducedMotion?: boolean; markers?: Record<string, number>; pack?: string
+  speed?: number; markers?: Record<string, number>; pack?: string
 }
 type Lab = {
   play: () => void; pause: () => void; toggle: () => void; seek: (ms: number) => void; replay: () => void; skipIntro: () => void

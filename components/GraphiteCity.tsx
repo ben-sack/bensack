@@ -11,7 +11,7 @@ import { setChromeHidden } from '../lib/uiChrome'
 
 type Status = {
   loading?: boolean; ready?: boolean; error?: string | null; paused?: boolean; speed?: number; gear?: string
-  place?: string | null; placeAt?: number; camera?: string; headlights?: boolean; reducedMotion?: boolean; color?: boolean; time?: string
+  place?: string | null; placeAt?: number; camera?: string; color?: boolean; time?: string
 }
 type Game = {
   press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync,readdirSync} from 'node:fs'
 import {inflateSync} from 'node:zlib'
-import {driveStep} from '../lib/graphite-3d/lab.mjs'
+import {driveStep,bicycleTurn} from '../lib/graphite-3d/lab.mjs'
 import {nearestView,nearestSteer,VEHICLES} from '../lib/graphite-3d/pack.mjs'
 import {writeChanged,writeOpaque,displacement,suspend} from '../lib/graphite-3d/compose.mjs'
 
@@ -129,6 +129,8 @@ test('drive geometry: bicycle model in the Garage heading convention',()=>{
  // Facing screen-right, steering left turns the nose away from the viewer (toward 270).
  const left=driveStep({x:0,z:0,heading:0},10,30,186)
  assert.ok(left.heading>350&&left.z<0)
+ // The lab steers with bicycleTurn; driveStep is the same arc, so this pins the drive path.
+ assert.ok(Math.abs(left.heading-360-bicycleTurn(10,30,186)*180/Math.PI)<1e-9)
  let p={x:0,z:0,heading:90};for(let i=0;i<1000;i++)p=driveStep(p,1,15,186)
  assert.ok(Math.abs(Math.hypot(p.x,p.z)-2*186/Math.tan(Math.PI/12)*Math.abs(Math.sin(1000/(186/Math.tan(Math.PI/12))/2)))<1,'constant-steer circle')
 })
