@@ -140,6 +140,16 @@ test('bridge: hand-over at the junction, an exponential launch, the change side-
   assert.equal(pack.camera.elevationDeg, 10, 'the chase pitch is the pack render elevation')
 })
 
+test('camera pitch: level with the drawing through the change, climbing to the pack\'s 10° in the drift', () => {
+  const flat = bridge()
+  for (let i = 0; i < flat.n; i += 10) assert.equal(flat.at(i * 1000 * flat.step).elev, 10, 'without an eye-level pack the camera stays at 10°')
+  const tl = buildTimeline(M, { width: 1180, height: 558, stageScale: 1 }, { anchorOffset: zA, elevLow: 0, elevHigh: 10 }), m = tl.markers
+  for (let ms = tl.J; ms <= m.drift - 150; ms += 50) assert.equal(tl.at(ms).elev, 0, 'level through the launch and the change')
+  let prev = 0
+  for (let ms = m.drift; ms <= tl.end; ms += 10) { const e = tl.at(ms).elev; assert.ok(e >= prev - 1e-9 && e <= 10, 'climbs monotonically'); prev = e }
+  assert.ok(Math.abs(tl.at(m.chase).elev - 10) < 1e-6, 'at 10° by the chase')
+})
+
 test('turn: a rendered view carried to its neighbour\'s heading matches that render', () => {
   // Validates the heading/sign convention on the real 993 pack: each view turned
   // by +/-10 deg overlaps the actual neighbouring render far better than unturned.

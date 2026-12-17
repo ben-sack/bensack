@@ -92,6 +92,15 @@ provisional route and greybox; `camera.mjs` the single camera model.
 
    Every field is fixed to the car, so nothing swims. The lab holds before *match* if the wheel
    atlas is still decoding. Ben approved line-first + matching (16 Dec).
+   - *camera height*: the approved drawing is a level side view; the 10° pack is seen from
+     above (roof, bonnet, ground under it), so the two cars stood on different grounds (Ben,
+     16 Dec). The car may have eye-level companions of its pack (`ELEVATION_PACKS` in
+     `lab.mjs`: 993 Turbo at 0° and 5°, requested from the Graphite 3D session; same scale,
+     anchors and lights). The camera pitch (`elev`, director) is then level through the
+     launch and the change, and climbs to 10° over the drift (`elevFromRel` −0.1 →
+     `elevToRel` +2.6 s), opening the stage's ground line into the street; the car is drawn
+     from the elevation packs either side of the pitch, blended through the middle 40% of
+     each step. Without them everything stays at 10°.
 5. **Handbrake drift into depth** — 0.5 s after the change completes (J + 6.2 s), Graphite
    City's own vehicle model (`lib/graphite-city/vehicle.mjs`, brought over unchanged; the game's
    handbrake) drives a scripted turn: brake 0.25 s, turn in 0.3 s, handbrake 0.25 s, then a
