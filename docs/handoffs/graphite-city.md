@@ -55,18 +55,23 @@ palette, the car's colour (a placeholder red) and the colour grain are unreviewe
 
 ## Looks (development exploration, Dec 2026)
 Dev-only pickers on the page (also `?paint=` and `?style=`; the last choice is remembered in the browser).
-Defaults are unchanged: graphite with Guards Red, the approved v13 drawing (tests pin its shader sources; a
-frame comparison against the previous commit is byte-identical).
+Defaults: graphite (the approved v13 drawing; tests pin its shader sources) with **Arctic Silver**, the default
+paint by Ben's decision of 2026-12-17 (was Guards Red). Identity baseline re-taken that day for that reason
+only, still byte-exact: graphite + Arctic Silver day/dusk chase frames (gitignored
+`.screenshots/city-993/baseline-silver-a/`) are byte-identical across independent runs and with or without
+`?style=graphite&paint=arctic-silver`; against the previous baseline only the car changed (differing pixels
+confined to the car's box), and `paint=guards-red` still reproduces the previous baseline byte for byte.
 - **Paints** (`vehicles.mjs` `paints`, per car): real 993 factory colours, each with its display colour (shown
   in the colour reveal) and its graphite reading as overrides on the body class (`classTone('body')`): base
   tone, gloss and shininess, lift, form (metallic flop), grain. Silver reads lighter with a tight highlight;
-  black dark and glossy. Guards Red (the old placeholder red) has no overrides: the approved body exactly.
+  black dark and glossy. Guards Red (the old placeholder red) has no overrides: the approved v13 body exactly.
 - **Styles** (`graphite.mjs` `STYLES`, `post.mjs` style composites): each replaces only the treatment's last
   line (it reuses the lighting with shadows, gloss, material ids, colours, night light) and the composite;
   geometry, world and handling are untouched. Meshes wear per-style copies of their materials
   (`restyle(base, style)`, sharing the original's uniforms); the approved materials are never recompiled.
   Styles skip three.js fog and fog in their composite. Candidates: `ink`, `blueprint`, `poster` (kept as they
-  are, by decision), `watercolour` (v2: three washes with wandering borders, transparent pigment over the
+  are, by decision), `watercolour` (the first version, 69fdc0d, restored verbatim and pinned: Ben preferred it
+  to v2 on 2026-12-17; the progression uses it), `watercolour-v2` (kept for comparison: three washes with wandering borders, transparent pigment over the
   paper, ultramarine shadow glaze, paper left in highlights, wet-in-wet bleeding, wet-edge darkening,
   granulation, cold-press tooth, a loose doubled pencil underdrawing, a painted sky that turns with the view,
   a ragged unfinished sheet edge), `clay`, and `real` (below). Which, if any, ships is Ben's decision; Ben

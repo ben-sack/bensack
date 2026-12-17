@@ -273,10 +273,10 @@ test('the graphite look is the default and its shaders are the approved ones', (
   assert.ok(!si.fragmentShader.includes('gl_FragColor = vec4(gCol, diffuseColor.a);') && !si.fragmentShader.includes('#include <fog_fragment>'))
 })
 
-test('every paint has a real colour and a graphite reading; the default is the approved body', () => {
+test('every paint has a real colour and a graphite reading; Arctic Silver is the default (Ben, 2026-12-17)', () => {
   const v = VEHICLES['993-turbo'], body = classTone('body')
-  assert.equal(v.paint, 'guards-red'); assert.deepEqual({ ...paintFor(v, 'guards-red').tone }, {})
-  assert.equal(paintFor(v, 'nope').id, 'guards-red')
+  assert.equal(v.paint, 'arctic-silver'); assert.deepEqual({ ...paintFor(v, 'guards-red').tone }, {}, 'Guards Red is still the approved v13 body exactly')
+  assert.equal(paintFor(v, 'nope').id, 'arctic-silver')
   assert.equal(new Set(v.paints.map(p => p.id)).size, v.paints.length)
   for (const id of ['arctic-silver', 'polar-silver', 'guards-red', 'black', 'midnight-blue', 'speed-yellow', 'grand-prix-white']) assert.ok(paintFor(v, id).id === id, id)
   const tone = id => ({ ...body, ...paintFor(v, id).tone })
@@ -401,4 +401,14 @@ test('blending and the progression are development-only controls', () => {
   assert.match(src, /\{DEV && ready && <Progression /)
   assert.equal(src.match(/<Progression /g).length, 1)
   assert.equal(src.match(/playProgression\(|seekProgression\(|stopProgression\(/g).length, 4, 'the demo controls and ?progression, nothing else')
+})
+
+test('watercolour is the first one, verbatim (Ben preferred it, 2026-12-17); v2 is kept beside it', () => {
+  const block = (s, a, z) => s.slice(s.indexOf(a), s.indexOf(z))
+  const g = read('lib/graphite-city/graphite.mjs').toString(), p = read('lib/graphite-city/post.mjs').toString()
+  // Hashes of the watercolour material and composite as committed in 69fdc0d.
+  assert.equal(sha(block(g, '  // Watercolour: transparent washes over the paper', '  // Watercolour v2')), 'd130db1002f6ea14b3de69fd96979fe58e8903516f1e5e5d9b720995763c990c')
+  assert.equal(sha(block(p, '  // Watercolour: washes bleed past a faint pencil underdrawing', '  // Watercolour v2')), '595ad762c51b86b6942ea300b364d2c9342684afb68f10f1f970d6fdd3759024')
+  assert.ok(STYLES.includes('watercolour') && STYLES.includes('watercolour-v2') && POST_STYLES.includes('watercolour-v2'))
+  assert.ok(PROGRESSION.includes('watercolour') && !PROGRESSION.includes('watercolour-v2'))
 })
