@@ -65,6 +65,8 @@ test('all baseline sprite pixels and animation manifests remain byte-identical',
     const path=new URL('../public/sprite-world/'+file.path,import.meta.url)
     // Existing untracked backup copies are audited when present, not required
     // in a fresh checkout. Every canonical baseline file remains mandatory.
+    // Retired art (archived outside the repo) must stay absent; its hashes remain on record.
+    if(file.retired){assert.ok(!existsSync(path),'retired asset reappeared: '+file.path);continue}
     if(file.required===false&&!existsSync(path))continue
     const data=readFileSync(path);assert.equal(data.length,file.bytes,file.path);assert.equal(createHash('sha256').update(data).digest('hex'),file.sha256,file.path)
   }

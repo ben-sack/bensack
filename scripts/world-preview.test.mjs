@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { projection, canvasSize, groundGeometry } from '../lib/world/projection.mjs'
 import { claimEntrance, INTRO_KEY, safePerch, createEntrance } from '../lib/world/entrance.mjs'
@@ -344,7 +344,10 @@ test('every original approved asset matches its inventory byte-for-byte', () => 
   const inventory = JSON.parse(readFileSync(new URL('../docs/world-preview/ASSET-INVENTORY.json', import.meta.url)))
   assert.equal(new Set(inventory.files.map(f=>f.path)).size,inventory.files.length)
   for (const file of inventory.files) {
-    const data = readFileSync(new URL('../public/sprite-world/' + file.path.replace(/^public\//, ''), import.meta.url))
+    const url = new URL('../public/sprite-world/' + file.path.replace(/^public\//, ''), import.meta.url)
+    // Retired art (archived outside the repo) must stay absent; its hashes remain on record.
+    if (file.retired) { assert.ok(!existsSync(url), 'retired asset reappeared: ' + file.path); continue }
+    const data = readFileSync(url)
     assert.equal(data.length, file.bytes, file.path)
     assert.equal(createHash('sha256').update(data).digest('hex'), file.sha256, file.path)
   }

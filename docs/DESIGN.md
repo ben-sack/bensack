@@ -37,6 +37,12 @@ Approved art revisions are the only exception: update the affected entries with
 `previousSha256` and `revision` provenance after a decoded-pixel audit, as for the
 [seated v2.0.6 alpha cleanup](handoffs/graphite-seated-v2.0.6.md).
 
+Ben's current art is the graphite atlas in `public/sprite-world/graphite/`. The pre-graphite
+v1 atlas and its balanced/soft style variants were removed on 2026-12-17 because nothing
+loaded them (copies kept outside the repo). The root `public/sprite-world/manifest.json`
+stays: the physics reads Ben's frame geometry from it. Entries for those files in
+`docs/world-preview/ARTWORK-INTEGRITY.json` are historical.
+
 The three tracked `.screenshots/menu-*.png` files are retained visual references.
 New validation captures belong in ignored `.screenshots/world-preview/`; scout
 outputs belong in ignored `out/attractor-scout/`. Keep approved references unless
