@@ -17,7 +17,7 @@ const root = new URL('../', import.meta.url)
 const read = p => readFileSync(new URL(p, root))
 const DIR = 'public/graphite-between-worlds/departure-v0.6/'
 const M = JSON.parse(read(DIR + 'manifest.json'))
-const pack = JSON.parse(read('public/graphite-3d/930-turbo/manifest.json'))
+const pack = JSON.parse(read('public/graphite-3d/993-turbo/manifest.json'))
 
 test('departure v0.6 assets are served exactly as the approved manifest records', () => {
   assert.deepEqual(readdirSync(new URL(DIR, root)).sort(), ['assets', 'manifest.json'])
@@ -153,7 +153,7 @@ test('camera pitch: level with the drawing through the change, climbing to the p
 test('turn: a rendered view carried to its neighbour\'s heading matches that render', () => {
   // Validates the heading/sign convention on the real 993 pack: each view turned
   // by +/-10 deg overlaps the actual neighbouring render far better than unturned.
-  const dir = 'public/graphite-3d/993-carrera-s/', m = JSON.parse(read(dir + 'manifest.json'))
+  const dir = 'public/graphite-3d/993-turbo/', m = JSON.parse(read(dir + 'manifest.json'))
   const body = decodePNG(read(dir + 'body.png')), views = decodePNG(read(dir + 'views.png'))
   const cut = (img, [x0, y0, W, H]) => { const o = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) o.set(img.data.subarray(((y0 + y) * img.width + x0) * 4, ((y0 + y) * img.width + x0 + W) * 4), y * W * 4); return o }
   const view = h => m.views.list.find(v => v.heading === h), ground = v => v.ground ?? v.anchor

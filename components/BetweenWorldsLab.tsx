@@ -19,9 +19,7 @@ type Lab = {
 }
 
 // The rendered car after the swap (the 3D lab's packs): the 993 Turbo by default; the Carrera S and 930 to compare.
-type Vehicle = '993-turbo' | '993-carrera-s' | '930-turbo'
-const VEHICLE_ITEMS = ['993-turbo', '993-carrera-s', '930-turbo'] as const
-const VEHICLE_LABEL: Record<Vehicle, string> = { '993-turbo': '993 Turbo', '993-carrera-s': '993 C2S', '930-turbo': '930' }
+type Vehicle = '993-turbo'
 
 const BEATS: [string, string][] = [['approach', 'approach'], ['enter', 'enter'], ['ignition', 'ignition'], ['drive', 'drive'], ['junction', 'launch'], ['swap', 'change'], ['drift', 'drift'], ['chase', 'chase']]
 
@@ -39,7 +37,7 @@ export default function BetweenWorldsLab() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const lab = useRef<Lab | null>(null)
   const [status, setStatus] = useState<Status>({ loading: true })
-  const [vehicle, setVehicle] = useState<Vehicle>('993-turbo')
+  const vehicle: Vehicle = '993-turbo'
 
   useEffect(() => {
     let cancelled = false
@@ -75,7 +73,6 @@ export default function BetweenWorldsLab() {
           <button key="replay" type="button" disabled={!ready} onClick={() => l()?.replay()}>replay</button>,
           <button key="skip" type="button" disabled={!ready} onClick={() => l()?.skipIntro()}>skip to bridge</button>,
         ]}</Items>
-        <Choices label="car" items={VEHICLE_ITEMS} value={vehicle} disabled={!ready} onChange={v => setVehicle(v)} format={v => VEHICLE_LABEL[v]} />
         <Choices label="speed" items={[1, .5, .25] as const} value={(status.rate ?? 1) as 1 | .5 | .25} disabled={!ready} onChange={r => l()?.setRate(r)} format={r => r === 1 ? '1×' : r === .5 ? '½×' : '¼×'} />
         <Items label="beats">{BEATS.filter(([k]) => Number.isFinite(m[k])).map(([k, label]) => (
           <button key={k} type="button" aria-pressed={beat === k} disabled={!ready} onClick={() => { l()?.pause(); l()?.seek(m[k]) }}>{label}</button>
@@ -88,7 +85,7 @@ export default function BetweenWorldsLab() {
       <Note css={{ maxWidth: 620 }}>
         The approved v0.6 departure plays unchanged until the bridge. From there the car launches down the straight, and at speed the render is
         pencilled in over the 2D car, line first, then tone. Then it handbrake-drifts (Graphite City&apos;s vehicle model) into the street as the camera
-        eases from the stage&apos;s flat view into a rear chase at the rendered car&apos;s 10° elevation, turning continuously between its 10° Blender views: {status.pack || 'the vehicle pack'}{vehicle === '930-turbo' ? ', a 930 stand-in, so its silhouette differs' : vehicle === '993-carrera-s' ? ', a Carrera S (no wing), to compare' : ''}. The street is greybox.
+        eases from the stage&apos;s flat view into a rear chase at the rendered car&apos;s 10° elevation, turning continuously between its 10° Blender views: {status.pack || 'the vehicle pack'}. The street is greybox.
         Space plays or pauses, ← → step (shift: one second).
         {status.painted ? ` Painted: ${status.painted}${status.view != null ? ` · view ${status.view}°` : ''} · ${status.speed} m/s.` : ''}
       </Note>
