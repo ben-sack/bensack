@@ -32,6 +32,8 @@ function png(buffer){
 }
 const crop=(img,[x,y,w,h])=>{const o=new Uint8Array(w*h*4);for(let r=0;r<h;r++)o.set(img.data.subarray(((y+r)*img.width+x)*4,((y+r)*img.width+x+w)*4),r*w*4);return o}
 
+// Packs the public Between Worlds exhibit serves carry Ben's approval; the rest are development candidates.
+const PUBLIC_PACKS=new Set(['993-turbo','993-turbo-el0'])
 // Every pack in public/graphite-3d/ is checked; the lab's vehicle list names exactly these.
 for(const id of PACKS){
 const DIR=`public/graphite-3d/${id}/`,m=JSON.parse(read(DIR+'manifest.json'))
@@ -39,7 +41,7 @@ const DIR=`public/graphite-3d/${id}/`,m=JSON.parse(read(DIR+'manifest.json'))
 test(id+': pack serves only manifest-listed files, byte-for-byte',()=>{
  assert.deepEqual(readdirSync(new URL(DIR,root)).sort(),['manifest.json',...Object.keys(m.integrity)].sort())
  for(const [f,h] of Object.entries(m.integrity))assert.equal(sha(read(DIR+f)),h,f)
- assert.equal(m.kind,'graphite-3d-pack');assert.match(m.approval,/^Approved by Ben \(2026-12-16\) for the public Between Worlds exhibit \(\/craft\/playground\/between-worlds\)/)
+ assert.equal(m.kind,'graphite-3d-pack');assert.match(m.approval,PUBLIC_PACKS.has(id)?/^Approved by Ben \(2026-12-16\) for the public Between Worlds exhibit \(\/craft\/playground\/between-worlds\)/:/^development candidate/)
 })
 
 test(id+': views cover the circle in the Garage heading convention, inside the atlas',()=>{

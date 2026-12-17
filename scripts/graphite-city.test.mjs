@@ -3,31 +3,33 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { STEP, vehicleSpec, createVehicleState, stepVehicle, createCollisionWorld, bodyCircles } from '../lib/graphite-city/vehicle.mjs'
+import { VEHICLES, VEHICLE_ORDER, DEFAULT_VEHICLE, specFor, cameraScale } from '../lib/graphite-city/vehicles.mjs'
 import { createCity, cityObstacles, heightAt, placeAt, roadLine, KERB } from '../lib/graphite-city/city.mjs'
 
-// Graphite City (development only): a real-time drive with the CC0 930 stand-in. The car mesh is
+// Graphite City (development only): a real-time drive with the 993 Turbo. The car mesh is
 // served exactly as exported, the handling is deterministic and calm at the limit, and the
 // district never traps or swallows the car.
 const root = new URL('../', import.meta.url)
 const read = p => readFileSync(new URL(p, root))
-const DIR = 'public/graphite-city/930-turbo/'
+const DIR = 'public/graphite-city/993-turbo/'
 const M = JSON.parse(read(DIR + 'manifest.json'))
-const spec = vehicleSpec(M)
+const spec = specFor(VEHICLES['993-turbo'], M)
 const run = (s, seconds, input, world) => { for (let i = 0; i < Math.round(seconds / STEP); i++) stepVehicle(s, spec, input, world); return s }
 const beta = s => Math.atan2(s.vy, Math.abs(s.vx))
 
-test('the 930 mesh is the recorded CC0 export', () => {
+test('the 993 mesh is the recorded export of Ben\'s build', () => {
+  assert.deepEqual(readdirSync(new URL('public/graphite-city/', root)).sort(), ['993-turbo', 'env'], 'the City serves one car (and the real style\'s skies)')
   assert.deepEqual(readdirSync(new URL(DIR, root)).sort(), ['car.glb', 'manifest.json'])
   const glb = read(DIR + 'car.glb')
   assert.equal(glb.toString('ascii', 0, 4), 'glTF')
   assert.equal(createHash('sha256').update(glb).digest('hex'), M.sha256)
-  assert.match(M.source.model, /CC0/)
-  assert.equal(M.vehicleId, '930-turbo')
+  assert.equal(M.vehicleId, '993-turbo')
   // Car-space geometry the runtime relies on: four hubs, a real 911 footprint.
   assert.deepEqual(Object.keys(M.hubs).sort(), ['wheel_FL', 'wheel_FR', 'wheel_RL', 'wheel_RR'])
   assert.ok(Math.abs(M.wheelbase - 2.272) < .03, 'wheelbase')
   assert.ok(M.extents.width < 2 && M.extents.length > 4 && M.extents.length < 4.4, 'extents')
   for (const [k, h] of Object.entries(M.hubs)) assert.equal(Math.sign(h[0]), k.endsWith('L') ? 1 : -1, k) // car left is +x
+  assert.equal(spec.tyreRadius, M.tyreRadius)
 })
 
 test('driving straight stays straight; power, governor and brakes are in a calm range', () => {
@@ -203,4 +205,210 @@ test('times of day share one shape, and day is the approved look', () => {
   for (const k of ['skyGTop', 'skyGHor', 'skyCTop', 'skyCHor']) assert.deepEqual(d[k], PAPER, k)
   assert.deepEqual(d.sunTintG, [1, 1, 1])
   assert.ok(TIMES.dusk.night === 1 && TIMES.golden.sunDir[1] < d.sunDir[1])
+})
+
+// The car list and what makes the 993 a 993.
+test('the car list: one car, the 993 Turbo, with its measurements in range', () => {
+  assert.equal(DEFAULT_VEHICLE, '993-turbo')
+  assert.deepEqual(VEHICLE_ORDER, Object.keys(VEHICLES))
+  for (const [id, v] of Object.entries(VEHICLES)) {
+    assert.equal(v.id, id); assert.equal(v.asset, `/graphite-city/${id}/`)
+    for (const k of Object.keys(v.tuning)) assert.ok(k in vehicleSpec(), `${id}: unknown tuning key ${k}`)
+    const [hx, hy, hz, hr] = v.headlamp
+    assert.ok(v.bodyWidth > 1.6 && v.bodyWidth < 1.9, id)
+    assert.ok(hx > .3 && hx < v.bodyWidth / 2 && hy > .4 && hy < 1 && hz > 1.4 && hz < v.nominal.extents.front && hr > .05 && hr < .2, `${id} headlamp`)
+  }
+  const c = cameraScale(M)
+  assert.ok(Math.abs(c.length - 1) < .05 && Math.abs(c.height - 1) < .06, 'framing stays close to the tuned 911')
+})
+
+test('the 993 lights like the real car: headlamps and tail lamps, not indicators, fog lamps or the centre strip', () => {
+  const v = VEHICLES['993-turbo'], b = v.lampBands, [hx, hy, hz] = v.headlamp
+  assert.ok(v.litLens)
+  assert.ok(hz > b.headZ && hy > b.headY, 'the headlamp lens is in the head band')
+  assert.ok(b.headY > .44, 'bumper indicators and fog lamps (y ≤ .44) stay dark')
+  assert.ok(b.brakeX >= .45 && b.brakeX < .6, 'the centre strip (|x| < .46) stays dark; the tail lamps (|x| .45–.74) light')
+})
+
+test('the 993: 300 kW, 1500 kg, all-wheel drive; 0–100 km/h in under 7 s to the City governor', () => {
+  assert.equal(spec.mass, 1500); assert.equal(spec.power, 300000)
+  assert.ok(spec.driveFront > .05 && spec.driveFront <= .4, 'viscous AWD sends 5–40 % forward')
+  const s = createVehicleState(); let t = 0
+  while (s.speed < 100 / 3.6 && t < 20) { stepVehicle(s, spec, { throttle: 1 }); t += STEP }
+  assert.ok(t > 4.5 && t < 7, `0–100 km/h: ${t.toFixed(2)} s`)
+})
+
+test('full lock under full power stays calm', () => {
+  for (const v of [12, 18, 25]) {
+    const c = createVehicleState(); c.vx = v
+    let worst = 0
+    for (let i = 0; i < 3 / STEP; i++) { stepVehicle(c, spec, { steer: 1, throttle: 1 }); worst = Math.max(worst, Math.abs(beta(c))) }
+    assert.ok(worst < .25, `full lock and throttle at ${v} m/s: sideslip ${worst.toFixed(2)} rad`)
+  }
+})
+
+// Looks (development exploration): paints and render styles. The approved graphite drawing is the
+// default and must not drift: its shader sources are pinned (hashes taken from the approved
+// commit), and the default paint is the approved body treatment.
+import { SOURCES, STYLES, classTone, graphiteMaterial, createShared } from '../lib/graphite-city/graphite.mjs'
+import { COMPOSITE_SOURCE, POST_STYLES } from '../lib/graphite-city/post.mjs'
+import { paintFor } from '../lib/graphite-city/vehicles.mjs'
+const sha = x => createHash('sha256').update(x).digest('hex')
+
+test('the graphite look is the default and its shaders are the approved ones', () => {
+  assert.equal(sha(SOURCES.VERT_PARS + SOURCES.VERT_MAIN + SOURCES.FRAG_PARS + SOURCES.FRAG_MAIN), '501c43d11a0e734e8ef2bb61279d82fc1cf658b814c6b03648a46e8a7cb87477')
+  assert.equal(sha(COMPOSITE_SOURCE), 'ff1d5e040d781886d84b2d2e101365ad5b86dbda7d690d59afeb7a66d20feedb')
+  assert.equal(STYLES[0], 'graphite'); assert.deepEqual(POST_STYLES, STYLES)
+  // Compiling for graphite injects the treatment verbatim, keeps three.js fog and the old cache key.
+  const stub = () => ({ uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>',
+    fragmentShader: '#include <common>\n#include <color_fragment>\n#include <opaque_fragment>\n#include <fog_fragment>\n#include <tonemapping_fragment>\n#include <colorspace_fragment>' })
+  const shared = createShared(), m = graphiteMaterial(shared, 'body'), sh = stub()
+  assert.equal(shared.look.style, 'graphite'); assert.ok(!Object.keys(shared).includes('look'), 'the look holder never becomes a uniform')
+  m.onBeforeCompile(sh)
+  assert.ok(sh.fragmentShader.includes(SOURCES.FRAG_MAIN) && sh.fragmentShader.includes('#include <fog_fragment>'))
+  assert.equal(m.customProgramCacheKey(), 'graphite-v2')
+  // Another style compiles its own program and leaves the treatment's last line to the style.
+  shared.look.style = 'ink'; const si = stub(); m.onBeforeCompile(si)
+  assert.equal(m.customProgramCacheKey(), 'graphite-v2-ink')
+  assert.ok(!si.fragmentShader.includes('gl_FragColor = vec4(gCol, diffuseColor.a);') && !si.fragmentShader.includes('#include <fog_fragment>'))
+})
+
+test('every paint has a real colour and a graphite reading; Arctic Silver is the default (Ben, 2026-12-17)', () => {
+  const v = VEHICLES['993-turbo'], body = classTone('body')
+  assert.equal(v.paint, 'arctic-silver'); assert.deepEqual({ ...paintFor(v, 'guards-red').tone }, {}, 'Guards Red is still the approved v13 body exactly')
+  assert.equal(paintFor(v, 'nope').id, 'arctic-silver')
+  assert.equal(new Set(v.paints.map(p => p.id)).size, v.paints.length)
+  for (const id of ['arctic-silver', 'polar-silver', 'guards-red', 'black', 'midnight-blue', 'speed-yellow', 'grand-prix-white']) assert.ok(paintFor(v, id).id === id, id)
+  const tone = id => ({ ...body, ...paintFor(v, id).tone })
+  for (const p of v.paints) {
+    assert.equal(p.color.length, 3); for (const c of p.color) assert.ok(c >= 0 && c <= 1, p.id)
+    for (const k of Object.keys(p.tone)) assert.ok(k in body, `${p.id}: unknown tone key ${k}`)
+    const t = tone(p.id)
+    assert.ok(t.base > 0 && t.base <= 1 && t.spec > 0 && t.shininess >= 20, p.id)
+  }
+  // Read correctly through the drawing: silver lighter than red with a tighter, stronger highlight;
+  // black the darkest and glossiest; white the lightest.
+  const s = tone('arctic-silver'), r = tone('guards-red'), k = tone('black'), w = tone('grand-prix-white')
+  assert.ok(s.base > r.base && s.spec > r.spec && s.shininess > r.shininess && s.form > r.form)
+  assert.ok(v.paints.every(p => tone(p.id).base >= k.base && tone(p.id).base <= w.base) && k.spec >= Math.max(...v.paints.map(p => tone(p.id).spec)))
+})
+
+test('the paint and style pickers are development-only; the page stays a production 404', () => {
+  const src = read('components/GraphiteCity.tsx').toString(), page = read('pages/craft/playground/city.tsx').toString()
+  assert.match(src, /const DEV = process\.env\.NODE_ENV !== 'production'/)
+  assert.match(src, /const paint = DEV \?/); assert.match(src, /const style = DEV \?/)
+  const pickers = src.match(/\{DEV && ready && [^\n]+\n[^]*?<\/select>/g) ?? []
+  assert.equal(pickers.length, 2, 'two pickers, each behind DEV')
+  assert.ok(pickers.some(p => p.includes('setPaint')) && pickers.some(p => p.includes('setStyle')))
+  assert.equal(src.match(/setPaint\(|setStyle\(/g).length, 2, 'no other way in from the page')
+  assert.match(page, /process\.env\.NODE_ENV === 'production' \? \{ notFound: true \}/)
+})
+
+// Style blending, the progression demo and the real style (development explorations). Blends are
+// a pure function of their parameters (the progression of time alone); the real style and its
+// skies load only when chosen; the approved drawing stays untouched (pinned above).
+import { progressionTimeline, morphRadius, PROGRESSION } from '../lib/graphite-city/progression.mjs'
+import { restyle, surfaceMaterial } from '../lib/graphite-city/graphite.mjs'
+import { prepareSky, meterExposure, REAL_TIMES, DETAIL, ENV_BASE } from '../lib/graphite-city/real.mjs'
+
+test('style variants share the original\'s uniforms and leave the approved material as it was', () => {
+  const stub = () => ({ uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>',
+    fragmentShader: '#include <common>\n#include <color_fragment>\n#include <opaque_fragment>\n#include <fog_fragment>\n#include <tonemapping_fragment>\n#include <colorspace_fragment>' })
+  const shared = createShared(), world = surfaceMaterial(shared), body = graphiteMaterial(shared, 'body')
+  for (const [base, key] of [[world, 'graphite-v2-surf'], [body, 'graphite-v2']]) {
+    const clay = restyle(base, 'clay'), b = stub(), c = stub()
+    base.onBeforeCompile(b); clay.onBeforeCompile(c)
+    assert.equal(base.customProgramCacheKey(), key); assert.equal(clay.customProgramCacheKey(), key + '-clay')
+    assert.ok(b.fragmentShader.includes(SOURCES.FRAG_MAIN) && !c.fragmentShader.includes(SOURCES.FRAG_MAIN))
+    assert.equal(clay.userData.gBase, base)
+    for (const k of Object.keys(base.userData.graphite)) assert.equal(c.uniforms[k], b.uniforms[k], `${k} is the same uniform object`)
+    assert.equal(c.uniforms.uColor, shared.uColor)
+  }
+  assert.equal(body.userData.gClass, 'body')
+  assert.equal(shared.look.style, 'graphite', 'variants never move the shared look')
+})
+
+test('the progression is a pure function of time: blueprint → clay → watercolour → real', () => {
+  assert.deepEqual([...PROGRESSION], ['blueprint', 'clay', 'watercolour', 'real'])
+  for (const start of ['blueprint', 'graphite']) {
+    const tl = progressionTimeline({ start }), again = progressionTimeline({ start })
+    assert.deepEqual([...tl.stages], start === 'graphite' ? ['graphite', ...PROGRESSION] : [...PROGRESSION])
+    assert.deepEqual(tl.at(0), { from: tl.stages[0], to: tl.stages[0], amount: 0, radius: 0, stage: 0, step: null })
+    const end = tl.at(tl.duration), last = tl.stages.at(-1)
+    assert.equal(end.from, last); assert.equal(end.amount, 0); assert.deepEqual(tl.at(tl.duration + 5), end)
+    let prev = null, seen = []
+    for (let t = 0; t <= tl.duration; t += 1 / 120) {
+      const s = tl.at(t)
+      assert.deepEqual(s, again.at(t), 'same time, same blend'); assert.deepEqual(s, tl.at(t))
+      if (s.amount > 0) {
+        assert.equal(tl.stages.indexOf(s.to), tl.stages.indexOf(s.from) + 1, 'only neighbours blend')
+        if (prev?.amount > 0 && prev.step === s.step) assert.ok(s.radius >= prev.radius && s.radius - prev.radius < 25, 'the sphere grows smoothly')
+      }
+      const shown = s.amount > 0 && s.radius > 1e3 ? s.to : s.from
+      if (seen.at(-1) !== shown) seen.push(shown)
+      prev = s
+    }
+    assert.deepEqual(seen, [...tl.stages], 'every stage shows, in order')
+  }
+  assert.equal(morphRadius(0), 0); assert.equal(morphRadius(1), 1600)
+  for (let p = 0; p < 1; p += .01) assert.ok(morphRadius(p + .01) > morphRadius(p))
+  assert.ok(morphRadius(.25) < 12 && morphRadius(.5) > 30 && morphRadius(.5) < 120, 'the car first, then the street, then the district')
+})
+
+test('the real style loads only when chosen, and its skies are small CC0 images', () => {
+  const game = read('lib/graphite-city/game.mjs').toString()
+  assert.ok(!/^import .*real\.mjs/m.test(game), 'no static import of the real style')
+  assert.equal(game.match(/import\('\.\/real\.mjs'\)/g)?.length, 1)
+  assert.match(game, /function ensureReal\(\) \{[^]*?import\('\.\/real\.mjs'\)/)
+  assert.match(game, /const needs = \(\.\.\.names\) => \{ if \(names\.includes\('real'\)\) ensureReal\(\) \}/)
+  assert.equal(game.match(/ensureReal\(\)/g).length, 2, 'declared once, called only from needs()')
+  for (const f of ['graphite.mjs', 'post.mjs', 'scene.mjs', 'daylight.mjs']) assert.ok(!/import[^\n]*real\.mjs/.test(read('lib/graphite-city/' + f).toString()), f)
+  assert.ok(!read('components/GraphiteCity.tsx').toString().includes('.hdr'))
+  const files = readdirSync(new URL('public/' + ENV_BASE.slice(1), root)).sort()
+  assert.deepEqual(files, Object.values(REAL_TIMES).map(t => t.sky).sort())
+  let total = 0
+  for (const f of files) {
+    const b = read('public' + ENV_BASE + f); total += b.length
+    const head = b.toString('ascii', 0, 200), dim = head.match(/-Y (\d+) \+X (\d+)/)
+    assert.ok(head.startsWith('#?RADIANCE') && dim && +dim[2] <= 2048 && +dim[2] === 2 * +dim[1], f)
+  }
+  assert.ok(total < 5e6, `skies ${total} bytes`)
+  // The surface reading is the approved treatment's own, verbatim.
+  assert.ok(SOURCES.FRAG_MAIN.includes(DETAIL) && DETAIL.length > 4000)
+})
+
+test('a sky is prepared deterministically: sun clipped and measured, turned to the scene\'s sun, ground below', () => {
+  const W = 64, H = 32, data = new Float32Array(W * H * 4)
+  for (let i = 0; i < W * H; i++) data.set([.4, .5, .7, 1], i * 4)
+  const sx = 10, sy = 8; data.set([5000, 4800, 4200, 1], (sy * W + sx) * 4)
+  const sunDir = [-.55, .78, .32].map((v, _, a) => v / Math.hypot(...a))
+  const a = prepareSky(data, W, H, { sunDir }), b = prepareSky(data, W, H, { sunDir })
+  assert.deepEqual(a, b); assert.equal(data[(sy * W + sx) * 4], 5000, 'input untouched')
+  assert.deepEqual(a.sunAt, { x: sx, y: sy, elevation: 90 - (sy + .5) / H * 180 })
+  const u = Math.atan2(sunDir[2], sunDir[0]) / (2 * Math.PI) + .5, col = (sx + a.shift) % W
+  assert.ok(Math.abs((col + .5) / W - u) <= 1 / W, 'the sun now stands at the scene sun\'s azimuth')
+  let peak = 0; for (let i = 0; i < W * H / 2; i++) peak = Math.max(peak, a.data[i * 4 + 1])
+  assert.ok(peak < 50 && a.sunE > 0, 'the sun is out of the image and its energy measured')
+  const th = (sy + .5) / H * Math.PI, dO = Math.sin(th) * Math.PI / H * 2 * Math.PI / W
+  assert.ok(Math.abs(a.sunE / dO - (.2126 * 5000 + .7152 * 4800 + .0722 * 4200 - 20)) < 1, 'irradiance = excess radiance × solid angle')
+  const g = a.data[((H - 1) * W) * 4]; assert.ok(Math.abs(g - a.groundL) < 1e-6, 'the lower hemisphere is the ground\'s bounce')
+  assert.ok(meterExposure(a.skyE, a.sunE, sunDir[1], 0) > meterExposure(a.skyE, a.sunE, sunDir[1], -1), 'EV bias darkens')
+})
+
+test('blending and the progression are development-only controls', () => {
+  const src = read('components/GraphiteCity.tsx').toString()
+  assert.match(src, /const progression = DEV \? q\.get\('progression'\) : null/)
+  assert.match(src, /\{DEV && ready && <Progression /)
+  assert.equal(src.match(/<Progression /g).length, 1)
+  assert.equal(src.match(/playProgression\(|seekProgression\(|stopProgression\(/g).length, 4, 'the demo controls and ?progression, nothing else')
+})
+
+test('watercolour is the first one, verbatim (Ben preferred it, 2026-12-17); v2 is kept beside it', () => {
+  const block = (s, a, z) => s.slice(s.indexOf(a), s.indexOf(z))
+  const g = read('lib/graphite-city/graphite.mjs').toString(), p = read('lib/graphite-city/post.mjs').toString()
+  // Hashes of the watercolour material and composite as committed in 69fdc0d.
+  assert.equal(sha(block(g, '  // Watercolour: transparent washes over the paper', '  // Watercolour v2')), 'd130db1002f6ea14b3de69fd96979fe58e8903516f1e5e5d9b720995763c990c')
+  assert.equal(sha(block(p, '  // Watercolour: washes bleed past a faint pencil underdrawing', '  // Watercolour v2')), '595ad762c51b86b6942ea300b364d2c9342684afb68f10f1f970d6fdd3759024')
+  assert.ok(STYLES.includes('watercolour') && STYLES.includes('watercolour-v2') && POST_STYLES.includes('watercolour-v2'))
+  assert.ok(PROGRESSION.includes('watercolour') && !PROGRESSION.includes('watercolour-v2'))
 })
