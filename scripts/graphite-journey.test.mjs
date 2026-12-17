@@ -1,0 +1,134 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import * as THREE from 'three'
+import { PX_PER_M } from '../lib/between-worlds/world.mjs'
+import { createCamera } from '../lib/between-worlds/camera.mjs'
+import { buildTimeline } from '../lib/between-worlds/director.mjs'
+import { STEP, createVehicleState, stepVehicle, createCollisionWorld } from '../lib/graphite-city/vehicle.mjs'
+import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
+import { createCity, cityObstacles, heightAt, roadLine, ROAD } from '../lib/graphite-city/city.mjs'
+import { progressionTimeline } from '../lib/graphite-city/progression.mjs'
+import { AVENUE, cityOffset, toCity, carState, matchCamera, REAR_FACE, toCarFrame, fromCarFrame, createAutopilot, journeyTimeline, HANDOVERS, JOURNEY } from '../lib/graphite-journey/match.mjs'
+
+// The Graphite journey (development only): Between Worlds hands over to Graphite City. The
+// hand-over is exact where it can be (car state, camera pose, the pixel the car stands on) and
+// the City drive that follows is deterministic, stays in its lane and stops before the far end.
+const root = new URL('../', import.meta.url)
+const read = p => readFileSync(new URL(p, root))
+const M = JSON.parse(read('public/graphite-between-worlds/departure-v0.6/manifest.json'))
+const pack = JSON.parse(read('public/graphite-3d/993-turbo/manifest.json'))
+const glb = JSON.parse(read('public/graphite-city/993-turbo/manifest.json'))
+const spec = specFor(VEHICLES['993-turbo'], glb)
+const side = pack.views.list.find(v => v.heading === 180)
+const anchorOffset = (side.anchor[1] - side.ground[1]) / Math.sin(pack.camera.elevationDeg * Math.PI / 180)
+// The lab's stage at the two review viewports (BetweenWorldsLab: 1180×558 desktop, phones 390×420).
+const VIEWS = [[1180, 558], [366, 420]].map(([width, height]) => ({ width, height, stageScale: Math.min(1, width * .84 / 432) }))
+const timeline = view => buildTimeline(M, view, { anchorOffset, elevLow: 0, elevHigh: 10 })
+
+test('the cut lands on the City avenue the City starts on, straight and at speed', () => {
+  for (const view of VIEWS) {
+    const tl = timeline(view), j = journeyTimeline(tl.markers)
+    assert.ok(j.cut > tl.markers.chase && j.cut + j.H < tl.end, 'the cut and its hand-over fall inside the lab\'s settled chase')
+    const s = tl.at(j.cut), o = cityOffset(s), c = carState(s, tl.at(j.cut + 1000 / 120), o)
+    assert.ok(Math.abs(c.x - AVENUE.laneX) < 1e-9, 'on the avenue\'s right-hand lane')
+    assert.ok(c.z < AVENUE.junctionZ - ROAD && c.z > AVENUE.junctionZ - 80, 'just north of the southern road')
+    assert.ok(Math.abs(Math.abs(c.yaw) - Math.PI) < 1e-3, 'heading −z, toward the highway')
+    assert.ok(c.vx > 15 && c.vx < 17.5 && Math.abs(c.vy) < .01 && Math.abs(c.r) < .01, 'settled, at the lab\'s cruise')
+    assert.ok(Math.abs(s.elev - 10) < 1e-9 && s.dist / PX_PER_M > 15, 'the lab camera is at the pack\'s 10° chase')
+  }
+})
+
+test('the City camera at the cut sees the car exactly where the lab drew it', () => {
+  for (const view of VIEWS) {
+    const tl = timeline(view), j = journeyTimeline(tl.markers), s = tl.at(j.cut), o = cityOffset(s)
+    const lab = createCamera({ tx: s.tx, tz: s.tz, dist: s.dist, scale: s.scale, cx: view.width / 2, cy: view.height * s.frameY, pitch: s.elev })
+    const m = matchCamera(s, view.height, o)
+    const cam = new THREE.PerspectiveCamera(m.fov, view.width / view.height, .1, 4000)
+    cam.position.set(...m.pos); cam.lookAt(new THREE.Vector3(...m.look)); cam.updateMatrixWorld(); cam.updateProjectionMatrix()
+    const three = (x, y, z) => { const v = new THREE.Vector3(...toCity(o, x, y, z)).project(cam); return [(v.x + 1) / 2 * view.width, (1 - v.y) / 2 * view.height] }
+    // The car's footprint and roof (a 4.3 × 1.8 × 1.3 m box around its ground point) and the lab's target.
+    let worst = 0
+    for (const [dx, dy, dz] of [[0, 0, 0], [-.9, 0, -2.15], [.9, 0, -2.15], [-.9, 0, 2.15], [.9, 0, 2.15], [-.8, 1.3, 1], [.8, 1.3, 1], [0, 0, -3]]) {
+      const P = [s.x + dx * PX_PER_M, dy * PX_PER_M, s.z + dz * PX_PER_M], a = lab.project(...P), b = three(...P)
+      worst = Math.max(worst, Math.hypot(a.x - b[0], a.y - b[1]))
+    }
+    assert.ok(worst < .75, `car within ¾ px of the lab's projection (${worst.toFixed(3)} px at ${view.width}×${view.height})`)
+    const T = three(s.tx, 0, s.tz)
+    assert.ok(Math.abs(T[0] - view.width / 2) < 1e-6 && Math.abs(T[1] - view.height * s.frameY) < 1e-6, 'the target lands on the lab\'s pixel')
+    // Far away the tilt (vs the lab's lens shift) shows a little: a point on the horizon-ward street.
+    const far = [s.x, 0, s.z - 150 * PX_PER_M], fa = lab.project(...far), fb = three(...far)
+    assert.ok(Math.hypot(fa.x - fb[0], fa.y - fb[1]) < 2.5, `150 m down the street within 2.5 px (${Math.hypot(fa.x - fb[0], fa.y - fb[1]).toFixed(2)})`)
+    // Backed off along its ray to size the car's rear like the render: the target keeps its pixel,
+    // the car its place, and the car's rear section reads at the size the lab drew it at the centre.
+    const mb = matchCamera(s, view.height, o, REAR_FACE)
+    const cb = new THREE.PerspectiveCamera(mb.fov, view.width / view.height, .1, 4000)
+    cb.position.set(...mb.pos); cb.lookAt(new THREE.Vector3(...mb.look)); cb.updateMatrixWorld(); cb.updateProjectionMatrix()
+    const pb = (x, y, z) => { const v = new THREE.Vector3(...toCity(o, x, y, z)).project(cb); return [(v.x + 1) / 2 * view.width, (1 - v.y) / 2 * view.height] }
+    const Tb = pb(s.tx, 0, s.tz)
+    assert.ok(Math.abs(Tb[0] - view.width / 2) < 1e-6 && Math.abs(Tb[1] - view.height * s.frameY) < 1e-6, 'backed off: the target keeps its pixel')
+    const g0 = lab.project(s.x, 0, s.z), g1 = pb(s.x, 0, s.z)
+    assert.ok(Math.hypot(g0.x - g1[0], g0.y - g1[1]) < 2, 'backed off: the car\'s ground point within 2 px')
+    const w = (P, z) => { const a = P(s.x - .9 * PX_PER_M, 0, z), b = P(s.x + .9 * PX_PER_M, 0, z); return Math.hypot(a[0] - b[0], a[1] - b[1]) }
+    const labW = w((x, y, z) => { const q = lab.project(x, y, z); return [q.x, q.y] }, s.z), rearW = w(pb, s.z + REAR_FACE * PX_PER_M)
+    assert.ok(Math.abs(rearW / labW - 1) < .01, `the rear section at the drawn size (${(rearW / labW).toFixed(3)})`)
+    // The rig in the car's frame and back is the same pose.
+    const c = carState(s, null, o), back = fromCarFrame(toCarFrame(m, c), c)
+    for (const k of ['pos', 'look']) for (let i = 0; i < 3; i++) assert.ok(Math.abs(back[k][i] - m[k][i]) < 1e-9)
+  }
+})
+
+test('the City car continues the lab car\'s path through the hand-over', () => {
+  // The lab's drift runs Graphite City's vehicle model (its default spec); the City drives the 993's
+  // spec under the autopilot. Over the hand-over window the two cars may not part visibly.
+  const view = VIEWS[0], tl = timeline(view), j = journeyTimeline(tl.markers), s = tl.at(j.cut), o = cityOffset(s)
+  const car = Object.assign(createVehicleState(carState(s, tl.at(j.cut + 1000 / 120), o)), (({ vx, vy, r }) => ({ vx, vy, r }))(carState(s, tl.at(j.cut + 1000 / 120), o)))
+  car.speed = Math.hypot(car.vx, car.vy)
+  const ap = createAutopilot()
+  // The journey's camera follows the City car through the window (the car never moves on screen), so
+  // the parting shows only as the street behind the opening sliding by that much.
+  let early = 0, worst = 0
+  for (let i = 1; i * STEP * 1000 <= Math.max(...Object.values(HANDOVERS)); i++) {
+    stepVehicle(car, spec, ap(car, (i - 1) * STEP), null)
+    const lab = tl.at(j.cut + i * STEP * 1000), [x, , z] = toCity(o, lab.x, 0, lab.z), d = Math.hypot(car.x - x, car.z - z)
+    worst = Math.max(worst, d); if (i * STEP <= .3) early = Math.max(early, d)
+    assert.ok(Math.abs(car.x - x) < .005, 'side by side in the lane')
+  }
+  // Screen px per metre at the car's distance from the lab camera (focal length over depth).
+  const pxPerM = s.scale * s.dist / (s.dist - 3 * PX_PER_M) * PX_PER_M
+  assert.ok(early * pxPerM < 1, `under 1 px of the street at the car while the opening passes over it (${(early * pxPerM).toFixed(2)} px)`)
+  assert.ok(worst < .15, `within 15 cm by the end of the longest hand-over (${(worst * 100).toFixed(2)} cm)`)
+})
+
+test('the autopilot keeps its lane, calms, and stops before the far junction', () => {
+  const city = createCity(), world = createCollisionWorld(cityObstacles(city))
+  const view = VIEWS[0], tl = timeline(view), j = journeyTimeline(tl.markers), s = tl.at(j.cut), o = cityOffset(s)
+  const c = carState(s, null, o), car = Object.assign(createVehicleState(c), { vx: c.vx, vy: c.vy, r: c.r })
+  car.speed = car.vx
+  const ap = createAutopilot()
+  let lane = 0, t = 0
+  for (; t < 60; t += STEP) { stepVehicle(car, spec, ap(car, t), world); lane = Math.max(lane, Math.abs(car.x - AVENUE.laneX)); assert.equal(car.contact > 0, false, 'never touches anything') }
+  assert.ok(lane < .05, `holds the lane (${lane.toFixed(3)} m)`)
+  assert.ok(car.speed < .05 && car.z > AVENUE.stopZ - 1 && car.z < AVENUE.stopZ + 8, `stopped before the far junction (z ${car.z.toFixed(1)}, ${car.speed.toFixed(2)} m/s)`)
+  assert.ok(Math.abs(heightAt(city, car.x, car.z)) < 1e-9, 'on the road')
+  // At the control beat it is still driving down the avenue, calmly.
+  const car2 = Object.assign(createVehicleState(c), { vx: c.vx, vy: c.vy, r: c.r }); car2.speed = car2.vx
+  const prog = progressionTimeline({ start: JOURNEY.progressionStart }).duration, jt = journeyTimeline(tl.markers, { progression: prog })
+  for (let tt = 0; tt < (jt.control - jt.cut) / 1000; tt += STEP) stepVehicle(car2, spec, ap(car2, tt), world)
+  assert.ok(car2.speed > 12 && car2.speed < 14 && car2.z - AVENUE.stopZ > 80, `cruising with room to take over (${car2.speed.toFixed(1)} m/s, ${(car2.z - AVENUE.stopZ).toFixed(0)} m left)`)
+  assert.ok(roadLine(0) < AVENUE.stopZ)
+})
+
+test('the journey beats are ordered and the hand-over styles differ only in length', () => {
+  const tl = timeline(VIEWS[0]), prog = progressionTimeline({ start: 'graphite' }).duration
+  for (const handover of Object.keys(HANDOVERS)) {
+    const j = journeyTimeline(tl.markers, { handover, progression: prog }), m = j.markers
+    assert.ok(m.handover < m.cut, 'the review jump lands before the cut')
+    const order = ['drive', 'swap', 'drift', 'chase', 'cut', 'city', 'progression', 'control']
+    for (let i = 1; i < order.length; i++) assert.ok(m[order[i]] >= m[order[i - 1]], `${order[i - 1]} ≤ ${order[i]} (${handover})`)
+    assert.equal(j.handed - j.cut, HANDOVERS[handover])
+    assert.equal(j.rigK(j.rigFrom), 0); assert.equal(j.rigK(j.rigTo), 1)
+    assert.ok(j.progressionAt >= j.rigTo - 1000, 'the progression starts as the camera arrives')
+    assert.equal(j.end, j.progressionAt + prog * 1000)
+  }
+})
