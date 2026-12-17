@@ -50,6 +50,84 @@ def drop_material_faces(o, hidden):
     bm.to_mesh(o.data); bm.free()
 
 
+def loose_parts(bm):
+    """Face lists of each connected component of a bmesh."""
+    seen, out = set(), []
+    for f0 in bm.faces:
+        if f0.index in seen: continue
+        stack, comp = [f0], []; seen.add(f0.index)
+        while stack:
+            f = stack.pop(); comp.append(f)
+            for v in f.verts:
+                for g in v.link_faces:
+                    if g.index not in seen: seen.add(g.index); stack.append(g)
+        out.append(comp)
+    return out
+
+
+def trim_parts(o, keep_materials, keep_below_z, clip_in_front_of=None, clip_parts_in=None, view_dir=(0, -1, -.15), clip_depth=.1, clip_edge=.006, clip_seam=.004):
+    """Keep only loose parts that use keep_materials and reach below keep_below_z. Then, if clip_in_front_of (an object)
+    is given, delete faces that hide it: faces whose centre, looking along view_dir (from the viewer into the car), has
+    that object directly behind within clip_depth. clip_parts_in {x|y|z: (lo, hi)} narrows the target to the object's
+    loose parts lying wholly inside that box, so only exterior surfaces that will show through count; removing such a
+    face can then only reveal them."""
+    from mathutils.bvhtree import BVHTree
+    names = [m.name if m else '' for m in o.data.materials]
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    drop = [f for comp in loose_parts(bm)
+            if min(v.co.z for f in comp for v in f.verts) >= keep_below_z or any(names[f.material_index] not in keep_materials for f in comp)
+            for f in comp]
+    bmesh.ops.delete(bm, geom=drop, context='FACES')
+    clip = []
+    if clip_in_front_of is not None:
+        tb = bmesh.new(); tb.from_mesh(clip_in_front_of.data)
+        if clip_parts_in:
+            box = clip_parts_in
+            ins = lambda comp: all(box[k][0] <= v.co[i] <= box[k][1] for f in comp for v in f.verts for i, k in enumerate('xyz') if k in box)
+            keep = {f for comp in loose_parts(tb) if ins(comp) for f in comp}
+            bmesh.ops.delete(tb, geom=[f for f in tb.faces if f not in keep], context='FACES')
+        assert tb.faces, 'clip target is empty'
+        tree = BVHTree.FromBMesh(tb); tb.free()
+        d = Vector(view_dir).normalized()
+        # A point hides the target if the target lies behind it within clip_depth, or is too close to call: the target
+        # lies just in front of it (within clip_seam), where the two surfaces cross and would show slivers/z-fighting.
+        hides = lambda p: (tree.ray_cast(p - d * 1e-4, d, clip_depth)[0] is not None
+                           or tree.ray_cast(p + d * 1e-4, -d, clip_seam)[0] is not None)
+        # Large faces that straddle the target's outline are split until they are under clip_edge, so the clip follows
+        # the outline instead of removing whole triangles (whose corners would uncover what lies behind the target).
+        for _ in range(12):
+            samples = lambda f: [f.calc_center_median(), *(v.co for v in f.verts), *((e.verts[0].co + e.verts[1].co) / 2 for e in f.edges)]
+            mixed = [f for f in bm.faces if len({hides(p) for p in samples(f)}) > 1
+                     and max(e.calc_length() for e in f.edges) > clip_edge]
+            if not mixed: break
+            edges = list({e for f in mixed for e in f.edges})
+            bmesh.ops.subdivide_edges(bm, edges=edges, cuts=1, use_grid_fill=True)
+            bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        clip = [f for f in bm.faces if hides(f.calc_center_median())]
+        bmesh.ops.delete(bm, geom=clip, context='FACES')
+    kept = len(bm.faces); bm.to_mesh(o.data); bm.free()
+    return {'dropped': len(drop), 'clipped': len(clip), 'kept': kept}
+
+
+def first_hits(objs, origins, targets):
+    """Cast a ray from each origin through each target against all objs; return (origin, target, material name) of first hits."""
+    from mathutils.bvhtree import BVHTree
+    bm = bmesh.new(); mats = []
+    for o in objs:
+        names = [m.name if m else '' for m in o.data.materials]
+        n0 = len(bm.faces); bm.from_mesh(o.data)
+        bm.faces.ensure_lookup_table()
+        for f in bm.faces[n0:]: mats.append(names[f.material_index] if names else '')
+    tree = BVHTree.FromBMesh(bm); bm.free()
+    out = []
+    for p in origins:
+        for t in targets:
+            d = (Vector(t) - Vector(p)).normalized()
+            _, _, i, _ = tree.ray_cast(Vector(p), d, 50)
+            out.append((p, t, mats[i] if i is not None else None))
+    return out
+
+
 def mesh_hub(o):
     vs = [v.co for v in o.data.vertices]
     lo = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))

@@ -6,9 +6,13 @@ Run with Blender 5.x (the source .blend is never modified; everything happens in
         --source <path>/993_turbo_scene.blend --out public/graphite-city/993-turbo
 
 Source: the Graphite 3D workstream's 993 Turbo scene (993 Carrera S with the grafted Turbo wing and
-engine lid; graft_993_turbo_wing.json). Model prep follows its look-dev config (lookdev_993_turbo.json):
-the Carrera S engine lid ("Boot") is hidden in favour of the grafted TurboWing, and the roof antenna
-mast is stripped above z 1.85 (source units). The source wheels are already straight.
+engine lid; graft_993_turbo_wing.json). Model prep follows its look-dev config (lookdev_993_turbo.json)
+except for the engine lid: the look-dev config hides the Carrera lid ("Boot") whole, but the grafted
+Turbo lid is narrower and shorter than the Chassis aperture Boot closes, which left an open band into
+the engine bay at the sides and bottom. Here Boot keeps its painted lid skin (its retractable spoiler,
+badge and engine parts are dropped) and is clipped under the Turbo pedestal so the "Turbo" script sits
+fully on it; an assertion checks the aperture is closed from the City's rear viewpoints. The roof
+antenna mast is stripped above z 1.85 (source units). The source wheels are already straight.
 
 Output (same contract as export_930_glb.py): glTF Y-up, metres, nose toward +Z, car left +X, origin on
 the ground under the wheelbase centre; node "body" plus "wheel_FL/FR/RL/RR" (origins at the hubs);
@@ -30,7 +34,13 @@ a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
 out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
 
 MODEL = {
-    'hide': ['Boot'],                              # Carrera S lid + retractable spoiler, replaced by TurboWing
+    'hide': [],
+    # Carrera S engine lid: keep the paint skin that closes the aperture; drop the retractable spoiler (all above
+    # z 1.0), the badge and engine bits; clip the skin where it hides the grafted Turbo pedestal (it covered the
+    # foot of the pedestal and the lower ~13 mm of the "Turbo" script), following the pedestal's shape.
+    'trim': {'Boot': {'keep_materials': {'M_CarPaint_Max1'}, 'keep_below_z': 1.0, 'clip_in_front_of': 'TurboWing',
+                      # the pedestal's rear face (x +-0.581, y 2.643..2.797, z 0.996..1.225) and the script on it
+                      'clip_parts_in': {'x': (-0.6, 0.6), 'y': (2.6, 2.81), 'z': (0.99, 1.23)}}},
     'strip_verts_above': {'Chassis': 1.85},        # roof antenna mast; the roof crown reaches 1.85
     'wheels': ['WheelFL', 'WheelFR', 'WheelRL', 'WheelRR'],
     'inside': ['Interior', 'SteeringWheel', 'CalliperFL', 'CalliperFR', 'CalliperRL', 'CalliperRR', 'FendersChassisF', 'FendersChassisR'],
@@ -60,6 +70,21 @@ missing = [n for n in [*MODEL['wheels'], *MODEL['strip_verts_above'], *MODEL['in
 assert not missing, missing
 for name, zmax in MODEL['strip_verts_above'].items(): print('stripped', name, C.strip_verts_above(objs[name], zmax), 'verts')
 for o in objs.values(): C.drop_material_faces(o, HIDDEN)
+for name, rule in MODEL['trim'].items():
+    rule = {**rule, 'clip_in_front_of': objs[rule['clip_in_front_of']]} if 'clip_in_front_of' in rule else rule
+    print('trimmed', name, C.trim_parts(objs[name], **rule))
+
+# The engine-lid aperture must be closed: from the chase camera, the rear 3/4 (both sides) and a level rear view,
+# every ray across the aperture (Chassis opening x +-0.70, z 0.93..1.25 at y 2.75) must first hit paint
+# (or pass over the car into the sky: a hole would show the engine bay).
+def assert_lid_closed(objs):
+    m = 1 / C.WHEELBASE_M * 3.182  # metres -> source units (wheelbase 3.182)
+    origins = [(0, 6.4 * m, 2.0 * m), (6.4 * m * .574, 6.4 * m * .819, 2.0 * m), (-6.4 * m * .574, 6.4 * m * .819, 2.0 * m), (0, 9.0, 1.05)]
+    targets = [(-0.66 + 1.32 * i / 22, 2.75, 0.95 + 0.27 * j / 9) for i in range(23) for j in range(10)]
+    bad = [h for h in C.first_hits(objs, origins, targets) if h[2] not in ('M_CarPaint_Max1', None)]
+    assert not bad, f'engine-lid aperture open: {len(bad)} rays first hit {sorted({str(h[2]) for h in bad})}, e.g. {bad[:3]}'
+    print('lid aperture closed:', len(origins) * len(targets), 'rays hit paint or sky')
+assert_lid_closed([o for n, o in objs.items() if n not in MODEL['wheels']])
 
 # Car space: wheelbase centre on the tyre-contact ground at the origin, metres (scale from the wheelbase).
 hubs = {w: C.mesh_hub(objs[w]) for w in MODEL['wheels']}

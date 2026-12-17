@@ -11,7 +11,7 @@
  },
  "axes": "glTF Y-up, metres; nose toward +Z, car left toward +X; origin = ground under the wheelbase centre",
  "scaleFromSource": 0.713989,
- "triangles": 64054,
+ "triangles": 67983,
  "hubs": {
   "wheel_FL": [
    0.7068,
@@ -56,5 +56,5 @@
   "rubber",
   "trim"
  ],
- "sha256": "75c8bce7b4ec94871e35fc104b9c9f2bbce56149901e931de00e70a298f1c29a"
+ "sha256": "06e174e9b69ad9b9076335bf57bc9188c9d484d22ad48db9023b86947994a683"
 }
