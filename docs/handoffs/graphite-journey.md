@@ -1,0 +1,105 @@
+# Graphite journey (development only)
+
+One continuous piece: the approved Between Worlds animation hands over to the live Graphite City,
+the world turns through the style progression, and the visitor may take the wheel. Route
+`/craft/playground/journey`: production 404, `noindex`, unlinked. The public Between Worlds exhibit is
+unchanged (its frames are byte-identical before and after this work); City stays development only.
+
+Round 1 (Dec 2026). The navigating autopilot and the life/career billboards are not started; the
+seams for them are named below.
+
+## How the hand-over works
+
+**Where it cuts.** At the lab's settled rear chase (`chase` + 0.6 s): the car is straight, at the
+lab's cruise (16 m/s), the camera at the pack's 10° and no longer moving relative to the car. Cutting
+during the drift was considered and rejected: the car is turning, the camera is dollying from
+orthographic, the pack is being turned between its 10° views, and three things would have to match
+at once. At the settled chase only the world has to change, and the car can hold its pixel.
+
+**Car.** The lab already drives the drift and the chase with Graphite City's own vehicle model
+(`lib/graphite-city/vehicle.mjs`), in the same axes (x right, z toward the viewer, yaw = 90° −
+heading). The City car takes the lab sample's position, heading, speed, slip and yaw rate
+(`match.mjs` `carState`), and the autopilot continues the lab's own exit controller (heading hold +
+cruise throttle) with lane keeping, so the two cars run side by side: within 1 cm while the opening
+passes over the car, ≤ 15 cm by the end of the longest hand-over (the lab uses the model's default
+spec, the City the 993's; tested). Through the hand-over the City camera follows the City car, so
+the car never moves on screen; only the street behind the opening slides by that much. Wheel phase
+is not visible from the rear chase, so it is not carried.
+
+**Street.** The greybox street into depth becomes the avenue the City already starts on (roadLine(4),
+right-hand lane, heading −z toward the highway); the greybox corner (street A) lands on the City's
+southern road, so the car is 47 m into the avenue with ~500 m of straight ahead. The City is not
+regenerated or edited for this: it is the same seeded district.
+
+**Camera.** The lab's pinhole camera (target T, distance, 10° pitch, focal length in CSS px, T at
+70% of the height via a lens shift) becomes a three.js camera at the same position with the same
+vertical field of view (21.6°), tilted so T lands on the same pixel (the City's post pass assumes a
+centred frustum, so no lens shift). At this long lens the tilt differs from the shift by < 1 px on the
+car and < 2.5 px 150 m down the street (tested). Because the pack is an orthographic render scaled at
+the wheelbase centre and the City car is true perspective, the live car's rear would read ~8% larger;
+the matched camera backs off 1.4 m along its own ray (the target keeps its pixel) so the rear section
+reads at the drawn size. Neither car is reshaped. After the hand-over the camera eases (4 s) from the
+matched long lens into the City's own chase, as one dolly: position and aim interpolate and the field
+of view follows so the car's apparent size changes steadily (log-interpolated). Then the City camera
+is the City's again.
+
+**Paper and tone.** Not matched in this round, deliberately: the opening is drawn (a ragged edge with
+a pencil line, the 2D twin of the City's own progression edge), so the change of tone reads as the
+City being drawn in, not as an error. The City car (v13 graphite, Arctic Silver) reads brighter and
+glossier than the pack's grainy render; see decisions.
+
+### Hand-over options (all built; `?handover=` or the dev control)
+| | |
+|---|---|
+| `reveal` (default, recommended) | The drawing opens from the car outward: the car turns in ~250 ms, then the street and the frame over ~1 s (1.3 s in all). A ragged edge with a pencil line, eased out, growing exponentially. Reuses the series' language (line first, the City's progression sphere). |
+| `dissolve` | 0.7 s cross-dissolve of the whole frame; the car holds its pixel so only the world ghosts. Shows two different streets at once mid-way. |
+| `cut` | Hard match-cut on the matched frame. Clean, but the jump in density (greybox → furnished street) reads as a jump. |
+
+## Runtime (`lib/graphite-journey/`)
+- `match.mjs` (pure, tested): avenue and offset, car state, camera match (+ the rear-face back-off),
+  car-frame rig transfer, the autopilot, the timeline (`journeyTimeline`: `handover` = cut − 1 s (a
+  review jump), `cut`, `city` (hand-over done), `progression`, `control`).
+- `journey.mjs`: one scheduler. It seeks the Between Worlds lab (created with `autoplay: false`, so
+  its own clock never starts) and draws the City in manual mode (`createGraphiteCity({ manual: true })`,
+  `frame(now, sync)`: the City's fixed-step simulation is advanced exactly to the journey's clock). At
+  the control beat it stops and hands the clock to the City's own loop (`setManual(false)`): one owner
+  at a time, never two loops.
+- Loading: three.js, the City and the car load in parallel with the lab's assets; the City is built,
+  every progression style compiled (the real style's sky loaded), and the hand-over pose drawn twice
+  under the opaque drawing *before* the drawing starts. Building the City is one long task (~4 s
+  headless) and loading the real style re-keys the graphite programs, so both have to happen before,
+  not during, the animation. The City canvas stays presented under the drawing: making it visible
+  only at the cut cost a 4–5 s first frame headless.
+- Lifecycle: the lab is disposed when the hand-over ends (its canvases zeroed, atlases released:
+  ArrayBuffer backing store 236 → 85 MB headless) and re-created if a seek or replay goes back into it;
+  pauses when hidden; no autoplay under reduced motion (the first drawn frame holds; "skip to the
+  wheel" is the cut path); dispose releases both (City WebGL context lost on purpose, as in City).
+- City additions (`game.mjs`, defaults unchanged): `manual`, `autofocus`, `onTakeover`; `frame`,
+  `setManual`, `place`, `advance`, `simTime`, `setAutopilot(fn, {takeover})`, `allowTakeover`,
+  `setCameraRig`, `preloadStyles`, `car`. The lab gained `autoplay` (default true).
+
+**Seams.** The autopilot is a function `(car, t) → input` evaluated every fixed step
+(`setAutopilot`); a navigating autopilot replaces `createAutopilot` without touching the runtime. The
+end state is explicit (`control`: the City's loop, the autopilot driving on until the visitor's first
+drive input, then `driver: 'visitor'`; if nobody takes over it stops before the far junction).
+Billboards/signs would be City geometry along the autopilot's route; nothing is reserved yet.
+
+## Checks
+- `node --test scripts/graphite-journey.test.mjs` (5): cut placement, camera match (car within ¾ px,
+  target exact, back-off keeps the target pixel and sizes the rear), car continuity through the
+  window, autopilot (lane < 5 cm, no contacts, stops before the far junction, room left at the control
+  beat), timeline order for all three hand-overs.
+- Between Worlds byte identity: 19 seeked frames at 1280×900 and 390×844 hashed before the change
+  and after; identical (and deterministic across runs).
+- Headless (SwiftShader, pessimistic, relative): lab frames 16.7 ms; hand-over frames max 400 ms vs
+  City alone 350 ms (no stall beyond the City's own frame cost once the warm-up moved before play).
+  Profile on a real device before any promotion.
+
+## Decisions for Ben
+1. Hand-over style: `reveal` (built as default) vs `dissolve` vs `cut`.
+2. Car tone at the switch: the live 993 is brighter/glossier than the pack render. Leave it (the
+   world changes anyway), or ease the City car's graphite reading from the pack's for the first second.
+3. Pacing: hold 0.6 s in the chase before the cut; 4 s camera move; progression at +5.2 s, 21.4 s
+   long; cruise 17 → 13 m/s.
+4. The City's first impression at the cut is a junction with crosswalks just ahead of the car (the
+   lab's street is empty there). Fine, or start further up the avenue.
