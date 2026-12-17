@@ -12,13 +12,16 @@ import { setChromeHidden } from '../lib/uiChrome'
 type Status = {
   loading?: boolean; ready?: boolean; error?: string | null; paused?: boolean; speed?: number; gear?: string
   place?: string | null; placeAt?: number; camera?: string; color?: boolean; time?: string
+  vehicle?: string | null; vehicleLoading?: string | null; vehicleError?: string | null
 }
 type Game = {
   press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
-  cycleCamera: () => void; reset: () => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; cycleTime: () => void; focus: () => void; dispose: () => void
+  cycleCamera: () => void; reset: () => void; setVehicle: (id: string) => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; cycleTime: () => void; focus: () => void; dispose: () => void
 }
 
 const TIME_LABEL: Record<string, string> = { day: 'day', golden: 'golden hour', dusk: 'dusk' }
+// Development comparison only: the 930 stays the default until Ben approves the 993.
+const CARS: [string, string][] = [['930-turbo', '930'], ['993-turbo', '993']]
 
 const Stage = styled('div', {
   position: 'relative', width: 'min(1400px, calc(100vw - 24px))', left: '50%', transform: 'translateX(-50%)', my: '$4',
@@ -49,9 +52,11 @@ export default function GraphiteCity() {
   useEffect(() => {
     let cancelled = false
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    // `?car=993-turbo` picks the starting car (captures); otherwise the default.
+    const vehicle = new URLSearchParams(window.location.search).get('car') ?? undefined
     import('../lib/graphite-city/game.mjs').then(({ createGraphiteCity }) => {
       if (cancelled || !canvas.current) return
-      game.current = createGraphiteCity({ canvas: canvas.current, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
+      game.current = createGraphiteCity({ canvas: canvas.current, reducedMotion, vehicle, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'Graphite City could not start (WebGL 2 is required).' }) })
     return () => { cancelled = true; game.current?.dispose(); game.current = null }
   }, [])
@@ -98,11 +103,15 @@ export default function GraphiteCity() {
         <kbd>C</kbd> camera · <kbd>R</kbd> back to the road · <kbd>H</kbd> lamps · <kbd>T</kbd> time of day · <kbd>Esc</kbd> pause · drag to look around. A gamepad works too.
       </Keys>
       <Note css={{ maxWidth: 640 }}>
-        The car is the CC0 930 Turbo stand-in, exported from the 3D session&apos;s source scene and drawn live with the approved Graphite tone
-        treatment. The district is generated from a fixed seed. Places to find: a plaza, a park, a market, a court, a drawing school, a garage and a pier.
+        The 930 Turbo is the CC0 stand-in from the 3D session&apos;s source scene; the 993 Turbo is Ben&apos;s own build. Both are drawn live with the
+        approved Graphite tone treatment. The district is generated from a fixed seed. Places to find: a plaza, a park, a market, a court, a drawing school, a garage and a pier.
         {' '}<button type="button" onClick={() => { g()?.cycleCamera(); g()?.focus() }} disabled={!ready}>camera</button>
         {' '}<button type="button" onClick={() => { g()?.reset(); g()?.focus() }} disabled={!ready}>reset</button>
         {' '}<button type="button" onClick={() => { g()?.cycleTime(); g()?.focus() }} disabled={!ready}>{TIME_LABEL[status.time ?? 'day'] ?? 'day'}</button>
+        {' '}car:{CARS.map(([id, label]) => (
+          <span key={id}>{' '}<button type="button" aria-pressed={status.vehicle === id} onClick={() => { g()?.setVehicle(id); g()?.focus() }} disabled={!ready || !!status.vehicleLoading}>
+            {status.vehicleLoading === id ? `${label}…` : label}</button></span>))}
+        {status.vehicleError && <> · {status.vehicleError}</>}
         {' '}<button type="button" aria-pressed={!!status.color} onClick={() => { g()?.revealColor({ on: !status.color }); g()?.focus() }} disabled={!ready}>colour preview</button>
       </Note>
     </div>
