@@ -207,7 +207,8 @@ and a diagnostics overlay. `/craft` has a collapsed **Craft entrance · dev** pa
 the instant seated fallback or the unchosen B (*drawn into existence*):
 replay (bypassing the proposed once-per-session claim), pause, step, 1/½/¼ speed,
 inspection and claim reset. The choice persists for the tab. `/dev/graphite-3d` (development only; production builds return 404) reviews
-Blender-rendered Graphite vehicle packs from `public/graphite-3d/` on the Garage's stage geometry: rendered
+Blender-rendered Graphite vehicle packs from `public/graphite-3d/<vehicle>/` (a car picker switches between the 930 Turbo
+and 993 Carrera S packs; `VEHICLES` in `lib/graphite-3d/lab.mjs` must name exactly the served packs) on the Garage's stage geometry: rendered
 headings; wheel patches that roll and steer at every heading (6 phases over the 72° Fuchs period × 5 steer angles);
 lamp (head, tail, brake) patches; a Blender body map (sprung weight and car-space position per pixel) that moves the
 body on its suspension while the wheels stay planted (`lib/graphite-3d/compose.mjs`); an approved-993 overlay at
