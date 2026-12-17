@@ -82,13 +82,15 @@ provisional route and greybox; `camera.mjs` the single camera model.
    - *shade* (−600 → +700): short diagonal hatch strokes (40°, tapered, growing from their
      middles) replace the drawing with the render, nose to tail.
    - *line fade* (+300 → +1100): the pencil lines dissolve into the render's own edges.
-   - *shape hold*: the render (and so its pencil lines) takes the drawing's outline and tones
-     until the drift — each column above the near axle squeezed until its top meets the
-     drawing's (the 10° render shows roof, bonnet and far side, so it stands up to 30% taller;
-     only ever squeezed, smoothed over 15 px), the Carrera's longer tail drawn in behind the
-     rear wheel. It relaxes into its own volume as the car turns in (`RELAX`, −150 → +850 ms
-     from the drift), where the change of view hides it. Ben flagged the render appearing
-     above the drawing (16 Dec); this replaced a single height ratio. Wheels never move.
+   - *form* (−1900 → −1000): the drawing grows into the render's proportions before the
+     render's lines land on it — each column above the near axle raised until its top meets
+     the render's outline (the 10° render shows roof, bonnet and far side, so it stands up to
+     30% taller; only ever raised, smoothed over 15 px) and the tail drawn out to the
+     Carrera body's length. Below the axle nothing moves. The render itself is never
+     deformed: squeezing it into the drawing's outline instead (tried 16 Dec, after Ben saw
+     it appear above the drawing) looked squashed until the drift. The render keeps the
+     drawing's tones until the drift and lets them go as the car turns in (`RELAX`,
+     −150 → +850 ms from the drift).
 
    Every field is fixed to the car, so nothing swims. The lab holds before *match* if the wheel
    atlas is still decoding. Ben approved line-first + matching (16 Dec).
