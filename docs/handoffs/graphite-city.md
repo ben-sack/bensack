@@ -5,8 +5,8 @@ A calm free-roam drive through a drawn district, rendered live with three.js. Th
 arriving at a named place shows a quiet caption.
 
 ## Where it sits
-- Branch `codex/graphite-city`, from the Between Worlds transition lab (`codex/graphite-between-worlds`,
-  tag `between-worlds-transition-ref-v0.1`), which is based on the 3D session's `codex/graphite-3d-lab`.
+- Merged to `main` with the Between Worlds lab (tag `between-worlds-transition-ref-v0.1` marks the lab it grew from).
+  The City's 930 car is its own asset, unaffected by the retired 3D-lab 930/Carrera S packs.
 - Next: a licensed 993 mesh replaces the 930 stand-in, then the 2D→3D hand-over resumes from the tag.
 
 ## Car mesh and licensing

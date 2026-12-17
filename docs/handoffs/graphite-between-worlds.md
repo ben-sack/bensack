@@ -2,8 +2,8 @@
 
 **Status:** development only, stopped at **Approval Gate A (cinematic continuity)**. Nothing is
 linked from the site; production builds return 404 for the lab. No city, landmarks, content
-overlay, manual driving or audio. Branch `codex/graphite-between-worlds`, based on
-`codex/graphite-3d-lab` @ `291a918` (the vehicle pack it consumes is not on `main`).
+overlay, manual driving or audio. Merged to `main`, together with the 3D lab packs it consumes
+(`lib/graphite-3d/pack.mjs` is the shared pack module).
 
 **Lab:** `/craft/playground/between-worlds` (`npm run dev`). Controls: play/pause (space), replay,
 skip to bridge, ½×/¼×, beat jumps, scrub, ← → step (shift: 1 s), *anchors* (route, car and camera
@@ -15,9 +15,7 @@ target, live pose/speed/camera readout), *compare cars* (ghosts the other car at
 |---|---|---|
 | Departure v0.6 (`graphite-departure-v0.6.zip`, sha256 `b48009b2…70bc35`) | `public/graphite-between-worlds/departure-v0.6/` — `manifest.json` + 91 `assets/*.png`, copied unchanged; `source/`, `lab.html`, `review.png` not served | All 91 manifest hashes and the manifest's own hash (`bf8cf32c…79dc`) are pinned in `scripts/between-worlds.test.mjs`. `parked.png` and `suspension-mask.png` are byte-identical to the Garage 993's |
 | v0.6 lab (`graphite-departure-lab-v0.6.html`) | reference only | identical to the zip's `lab.html`; its playback is reproduced by `lib/between-worlds/departure.mjs` |
-| Graphite 3D pack 0.3.0, 993 Turbo (default) | `public/graphite-3d/993-turbo/` from the 3D lab branch (`c89c5e5`, merged), read-only | The Carrera S below with a 993 Turbo wing grafted from niev's Sketchfab model (labelled CC BY 4.0; the 3D session flags it as a likely re-posted commercial asset). Same terms and provenance caveats as the Carrera S; dev lab only. Pre-rendered PNGs only, no mesh |
-| Graphite 3D pack 0.3.0, 993 Carrera S (selectable) | `public/graphite-3d/993-carrera-s/` from the 3D lab branch (`1163a0b`, merged), read-only | CC BY-NC-SA 4.0 model by Ddiaz Design (credit in its manifest). Ben chose no credit line in the dev lab (2026-12-16); CC BY requires it if these renders are ever published, and the 3D session flags provenance to resolve before any non-dev use. Pre-rendered PNGs only, no mesh |
-| Graphite 3D pack 0.3.0, 930 Turbo stand-in (selectable) | `public/graphite-3d/930-turbo/` on the 3D lab branch, read-only | CC0 model (Lionsharp Studios), per the 3D workstream's `PROVENANCE.md`; only pre-rendered PNGs are served, no mesh |
+| Graphite 3D pack 0.3.0, 993 Turbo (default) and `993-turbo-el0` | `public/graphite-3d/993-turbo/`, `…/993-turbo-el0/` (merged from the 3D lab), read-only | Pre-rendered PNGs only, no mesh. The 930 Turbo and Carrera S packs are retired. A `993-turbo-el5` companion is requested from the modeler; the lab asks for it optionally and runs without it |
 
 Ben's approval of v0.6 (2026-12-16) supersedes the manifest's `0.6-review` label; the bytes are
 unchanged.
@@ -40,8 +38,8 @@ unchanged.
   view's `anchor − ground` (12.07 px at 10°, i.e. 69.5 px toward the viewer). Read from the
   manifest, not hard-coded; atlas URLs resolve beside the manifest.
 - **Composition** (pack): base → wheel tiles (rear, front[steer]) → lamps → body suspension,
-  via the 3D branch's pure `compose.mjs`; the lab uses `nearestView`/`nearestSteer` from its
-  `lab.mjs`. Nothing in `lib/graphite-3d/` was modified.
+  via the pure `compose.mjs`; `nearestView`/`nearestSteer`, image loading and the shared
+  compositing steps come from `lib/graphite-3d/pack.mjs` (not the 3D lab runtime).
 - **Continuous turn** (`turn.mjs`): painting only the nearest 10° render stepped the car round
   in nine visible jumps (~380 ms apart). The two bracketing renders are each carried to the
   car's exact heading through the pack's body map (per-pixel car-space long/lat; an
@@ -135,7 +133,7 @@ Cost: ~5 ms of script per frame during the change; headless software raster meas
 - **Vehicle:** the default pack is the 993 Turbo (16 Dec): roofline, glasshouse, arches,
   wheels and now the fixed rear wing carry through the swap. The rendered body is still the
   Carrera S's, a little longer in the tail than the drawing (drawn in during the change). The
-  lab's *car* choice keeps the Carrera S and the 930 stand-in for comparison.
+  lab's *car* choice is the 993 Turbo (the Carrera S and 930 stand-ins are retired).
 - **Ben disappears at the change:** the pack has no driver; the cabin empties as it shades in.
 - **Fixed chase elevation:** the chase is necessarily 10° (pack elevation), a long-lens, low
   chase. Any other camera height needs renders or a mesh path.
