@@ -63,11 +63,48 @@ frame comparison against the previous commit is byte-identical).
   black dark and glossy. Guards Red (the old placeholder red) has no overrides: the approved body exactly.
 - **Styles** (`graphite.mjs` `STYLES`, `post.mjs` style composites): each replaces only the treatment's last
   line (it reuses the lighting with shadows, gloss, material ids, colours, night light) and the composite;
-  geometry, world and handling are untouched; materials recompile on a switch (`look.style` on the shared
-  uniforms, non-enumerable). Styles skip three.js fog and fog in their composite. Candidates: `ink` (pen
-  hatching, weighted contours, no tone), `blueprint`, `poster` (flat bands, print palette), `watercolour`
-  (washes, pooling, bleed, pencil underdrawing), `clay` (matte model, heavy AO). Render cost is at or below
-  graphite (relative, headless). Which, if any, ships is Ben's decision.
+  geometry, world and handling are untouched. Meshes wear per-style copies of their materials
+  (`restyle(base, style)`, sharing the original's uniforms); the approved materials are never recompiled.
+  Styles skip three.js fog and fog in their composite. Candidates: `ink`, `blueprint`, `poster` (kept as they
+  are, by decision), `watercolour` (v2: three washes with wandering borders, transparent pigment over the
+  paper, ultramarine shadow glaze, paper left in highlights, wet-in-wet bleeding, wet-edge darkening,
+  granulation, cold-press tooth, a loose doubled pencil underdrawing, a painted sky that turns with the view,
+  a ragged unfinished sheet edge), `clay`, and `real` (below). Which, if any, ships is Ben's decision; Ben
+  likes graphite, clay and watercolour (2026-12-17).
+- **Blending** (`post.renderBlend`, `game.mjs` `setStyleBlend(from, to, amount, radius[, origin])`): each
+  style renders and composites whole, then a mix pass combines them through a sphere around the car with a
+  ragged edge and a thin pencil stroke along the front (world position from the normal + depth buffer); the
+  sky turns as the sphere passes ~300–1200 m. Amount 0 renders exactly the single style; the same
+  parameters give the same frame. A blend costs both styles.
+- **Progression demo** (`progression.mjs`, dev controls under the stage, `?progression=blueprint|graphite`):
+  blueprint → clay → watercolour → real (optionally from graphite), 1.4 s holds and 3.6 s morphs, the
+  sphere growing exponentially from the car (car, then street, then district); `at(t)` is pure, so play,
+  replay and scrub are exact. Shaders are compiled when it starts (one pause up front, none mid-morph).
+- **Real** (`real.mjs`, loaded by `import()` only when chosen; its own 26 KB chunk): physically based
+  counterparts for every surface class (real colours, the treatment's own surface reading reused verbatim
+  for courses, panes, lettering, lit rooms; roughness/metalness per material id; procedural relief:
+  aggregate, tar snakes and patches on asphalt, mortar, joints, pane tilt, ribs, water) and car part
+  (clear-coated paint, metallic flake for metallic paints, dark glass, chrome, rubber, red rear lenses,
+  lit head and brake lamps). Light: image-based from a CC0 sky per hour, turned so its sun stands at the
+  scene's sun; the sky's sun is clipped out and returned as the shadow-casting directional light with the
+  energy it carried; the lower hemisphere is the ground's bounce; exposure is metered from the sky's
+  horizontal illuminance plus an EV bias per hour (dusk −2). Composite: the sky image behind the city,
+  aerial haze, AO, quarter-res bloom (lamps, sun), ACES filmic, sRGB. Reflections that would show the city
+  (not in the sky image) are dimmed by a horizon occlusion; no screen-space reflections.
+  - Skies (`public/graphite-city/env/`, 1k RGBE, 3.98 MB together, fetched only by the real style; GPU
+    ~10 MB each with the prefiltered map, all three kept once seen): day `kloofendal_48d_partly_cloudy_puresky`,
+    golden `table_mountain_1_puresky`, dusk `qwantani_dusk_2_puresky`; Greg Zaal and Jarod Guest,
+    [Poly Haven](https://polyhaven.com/hdris), CC0 (no attribution required). Textures: none downloaded; all
+    surface detail is procedural in the shader (0 bytes, no memory).
+  - Ceiling: lighting, materials and the car read as real; the city's geometry is the procedural boxes and
+    blobs (no window reveals, cornices, kerb bevels, leaves, interiors), so close-ups of buildings and trees
+    read as a clean architectural render, not a photo. Further: detail meshes (window reveals, mullion depth,
+    cornices, street furniture), scanned tree assets, PBR texture sets for façades, baked GI/lightmaps or
+    probes, screen-space reflections, a lower golden sun (19° reads late afternoon), temporal AA.
+- **Cost** (Apple M2, Chrome/Metal, 1280×800 at device pixel ratio 2): every single style holds 60 fps at
+  pixel ratio 1.5 with AO (no adaptive fallback); the progression averages ~48 fps (morphs render two
+  styles). Synced per-render ms (relative): graphite 31/60 (day/dusk), clay 34, watercolour 60/86, real
+  57/82 (golden 65), a watercolour→real blend 88.
 
 ## Checks
 - `node --test scripts/graphite-city.test.mjs`: GLB hash/manifest, handling ranges, limit stability,

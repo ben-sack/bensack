@@ -94,7 +94,7 @@ export default function GraphiteCity() {
       game.current = createGraphiteCity({ canvas: canvas.current, reducedMotion, vehicle, paint, style, onStatus: (s: Status) => {
         if (cancelled) return
         setStatus(s)
-        if (!started && s.ready) { started = true; game.current?.playProgression({ start: progression === 'graphite' ? 'graphite' : 'blueprint' }) }
+        if (DEV && !started && s.ready) { started = true; game.current?.playProgression({ start: progression === 'graphite' ? 'graphite' : 'blueprint' }) }
       } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'Graphite City could not start (WebGL 2 is required).' }) })
     return () => { cancelled = true; game.current?.dispose(); game.current = null }
