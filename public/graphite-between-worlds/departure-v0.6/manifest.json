@@ -1,0 +1,788 @@
+{
+  "version": "0.6-review",
+  "status": "departure choreography candidate; previous assets approved",
+  "interactionFrames": [
+    {
+      "name": "stand",
+      "file": "stand.png",
+      "durationMs": 420,
+      "handEstimate": null,
+      "sha256": "10a64f23357747302b09654213692b38ec88d3c840c4b286de6569154e34086f",
+      "car": "parked.png",
+      "origin": [
+        93,
+        -86
+      ],
+      "handle": [
+        206,
+        64
+      ],
+      "phase": "Reach",
+      "contact": false
+    },
+    {
+      "name": "lift",
+      "file": "lift.png",
+      "durationMs": 95,
+      "handEstimate": null,
+      "sha256": "e7cb67ffb01772b997794be2ac150d6bd314d583816ab2078309c13093efa26b",
+      "car": "parked.png",
+      "origin": [
+        93,
+        -86
+      ],
+      "handle": [
+        206,
+        64
+      ],
+      "phase": "Reach",
+      "contact": false
+    },
+    {
+      "name": "extend",
+      "file": "extend.png",
+      "durationMs": 95,
+      "handEstimate": null,
+      "sha256": "73ae8bb71d685ca669cb677a731059a23c98e8a6b22794bd9b90780391e9fbdd",
+      "car": "parked.png",
+      "origin": [
+        93,
+        -86
+      ],
+      "handle": [
+        206,
+        64
+      ],
+      "phase": "Reach",
+      "contact": false
+    },
+    {
+      "name": "reach",
+      "file": "reach.png",
+      "durationMs": 125,
+      "handEstimate": [
+        114,
+        151
+      ],
+      "sha256": "844971fec72d423fd6e9cc9c10917aadc06c28e97a45c3ce32bb6549ae259ad4",
+      "car": "parked.png",
+      "origin": [
+        93,
+        -86
+      ],
+      "handle": [
+        206,
+        64
+      ],
+      "phase": "Reach",
+      "contact": false
+    },
+    {
+      "name": "contact",
+      "file": "contact.png",
+      "durationMs": 150,
+      "handEstimate": [
+        113,
+        150
+      ],
+      "sha256": "31ddbf0398ac561b5a33376dea8b2fd3f27b4855731e76ec6a6b907bb723e378",
+      "car": "parked.png",
+      "origin": [
+        93,
+        -86
+      ],
+      "handle": [
+        206,
+        64
+      ],
+      "phase": "Reach",
+      "contact": true
+    },
+    {
+      "name": "grip",
+      "file": "grip.png",
+      "durationMs": 170,
+      "handEstimate": [
+        113,
+        150
+      ],
+      "sha256": "3ae8229ff9044b84c0b8a63e72107ddde58172c7ffa31ffb9da2375b4caa4764",
+      "car": "parked.png",
+      "origin": [
+        93,
+        -86
+      ],
+      "handle": [
+        206,
+        64
+      ],
+      "phase": "Reach",
+      "contact": true
+    },
+    {
+      "name": "pull",
+      "file": "pull.png",
+      "durationMs": 240,
+      "handEstimate": [
+        115,
+        151
+      ],
+      "sha256": "70685e30f2f8f214113aa598a6ba2cbc5c889684c923d1e1ae77a14ca1b37438",
+      "car": "parked.png",
+      "origin": [
+        93,
+        -86
+      ],
+      "handle": [
+        206,
+        64
+      ],
+      "phase": "Reach",
+      "contact": true
+    },
+    {
+      "name": "open_01",
+      "file": "open_01.png",
+      "durationMs": 90,
+      "handEstimate": [
+        112,
+        150
+      ],
+      "sha256": "b93ad12dd3bafaa1a0128f9f46a37c5c98a93d1585c2452ca49a823f84ceb55a",
+      "car": "door_01.png",
+      "origin": [
+        93,
+        -86
+      ],
+      "handle": [
+        205,
+        64
+      ],
+      "phase": "Latch / step",
+      "contact": true,
+      "legDonor": null
+    },
+    {
+      "name": "open_02",
+      "file": "open_02.png",
+      "durationMs": 85,
+      "handEstimate": [
+        112,
+        150
+      ],
+      "sha256": "b93ad12dd3bafaa1a0128f9f46a37c5c98a93d1585c2452ca49a823f84ceb55a",
+      "car": "door_02.png",
+      "origin": [
+        92,
+        -86
+      ],
+      "handle": [
+        204,
+        64
+      ],
+      "phase": "Latch / step",
+      "contact": true,
+      "legDonor": null
+    },
+    {
+      "name": "open_03",
+      "file": "open_03.png",
+      "durationMs": 80,
+      "handEstimate": [
+        112,
+        150
+      ],
+      "sha256": "b93ad12dd3bafaa1a0128f9f46a37c5c98a93d1585c2452ca49a823f84ceb55a",
+      "car": "door_03.png",
+      "origin": [
+        91,
+        -86
+      ],
+      "handle": [
+        203,
+        64
+      ],
+      "phase": "Latch / step",
+      "contact": true,
+      "legDonor": null
+    },
+    {
+      "name": "open_04",
+      "file": "open_04.png",
+      "durationMs": 90,
+      "handEstimate": [
+        111,
+        150
+      ],
+      "sha256": "76f5babf75a8ad77a14652e00a6b0d58b9e3fa309ca855dec24762f4b53104dd",
+      "car": "door_04.png",
+      "origin": [
+        88,
+        -86
+      ],
+      "handle": [
+        199,
+        64
+      ],
+      "phase": "Latch / step",
+      "contact": true,
+      "legDonor": "walk2"
+    },
+    {
+      "name": "open_05",
+      "file": "open_05.png",
+      "durationMs": 100,
+      "handEstimate": [
+        107,
+        145
+      ],
+      "sha256": "b2b717ffec7eb26d2ee6c4453dad66a67f73d47ac942648fbb8805d092f396cb",
+      "car": "door_05.png",
+      "origin": [
+        83,
+        -86
+      ],
+      "handle": [
+        182,
+        64
+      ],
+      "phase": "Swing / release",
+      "contact": false,
+      "legDonor": "walk1"
+    },
+    {
+      "name": "open_06",
+      "file": "open_06.png",
+      "durationMs": 100,
+      "handEstimate": [
+        109,
+        152
+      ],
+      "sha256": "bd6aef4033d846fef68d5434820c1f19c08f0039a1cd360aad7696e17e2573a7",
+      "car": "door_06.png",
+      "origin": [
+        80,
+        -86
+      ],
+      "handle": [
+        179,
+        64
+      ],
+      "phase": "Swing / release",
+      "contact": false,
+      "legDonor": null
+    },
+    {
+      "name": "open_07",
+      "file": "open_07.png",
+      "durationMs": 95,
+      "handEstimate": [
+        118,
+        162
+      ],
+      "sha256": "177b7dfe19e840f367fcfefb2b9515edd7c1075f152f6b4c8c87d7ca9b62d60f",
+      "car": "door_07.png",
+      "origin": [
+        80,
+        -86
+      ],
+      "handle": [
+        162,
+        64
+      ],
+      "phase": "Swing / release",
+      "contact": false,
+      "legDonor": null
+    },
+    {
+      "name": "open_08",
+      "file": "open_08.png",
+      "durationMs": 110,
+      "handEstimate": [
+        127,
+        168
+      ],
+      "sha256": "25091c3f411fb02ab3e0af3158c8a9cdb91b710a4654ac48cf6ca610e8d5fad4",
+      "car": "door_08.png",
+      "origin": [
+        80,
+        -86
+      ],
+      "handle": [
+        151,
+        64
+      ],
+      "phase": "Swing / release",
+      "contact": false,
+      "legDonor": null
+    },
+    {
+      "name": "open_09",
+      "file": "open_09.png",
+      "durationMs": 210,
+      "handEstimate": [
+        134,
+        171
+      ],
+      "sha256": "84f6f55222f7eb8cb2498b095c03c0123b29f73b31274a70da1a68aa0e34657c",
+      "car": "door_09.png",
+      "origin": [
+        80,
+        -86
+      ],
+      "handle": [
+        147,
+        64
+      ],
+      "phase": "Swing / release",
+      "contact": false,
+      "legDonor": null
+    },
+    {
+      "name": "open_settle",
+      "file": "open_settle.png",
+      "durationMs": 650,
+      "handEstimate": null,
+      "sha256": "10a64f23357747302b09654213692b38ec88d3c840c4b286de6569154e34086f",
+      "car": "door_09.png",
+      "origin": [
+        80,
+        -86
+      ],
+      "handle": [
+        147,
+        64
+      ],
+      "phase": "Settle",
+      "contact": false,
+      "legDonor": null
+    },
+    {
+      "name": "key_lower",
+      "file": "key_lower.png",
+      "durationMs": 220,
+      "origin": [
+        71,
+        -108
+      ],
+      "car": "door_09.png",
+      "phase": "Lower hips / leading foot lifts",
+      "depth": "lower",
+      "source": "ben_lowering_into_the_seat.png",
+      "sourceScale": 0.132,
+      "hip": [
+        216,
+        82
+      ],
+      "sha256": "d5359e290c281adbf7b679ec1858a07149bf10dfb6dc7f0f734aca1a44d572e9",
+      "visibleFile": "visible_key_lower.png",
+      "maskFile": "mask_key_lower.png",
+      "refinement": {
+        "headDonor": "stand.png",
+        "donorCrop": [
+          122,
+          94,
+          166,
+          131
+        ],
+        "headPosition": [
+          97,
+          118
+        ],
+        "bodyTone": "+5\u201310 RGB levels; original body alpha outside head cut preserved"
+      }
+    },
+    {
+      "name": "key_side",
+      "file": "key_side.png",
+      "durationMs": 270,
+      "origin": [
+        49,
+        -97
+      ],
+      "car": "door_09.png",
+      "phase": "Sit sideways / outside foot",
+      "depth": "side",
+      "source": "graphite_ben_entering_a_sports_car.png",
+      "sourceScale": 0.145,
+      "hip": [
+        194,
+        93
+      ],
+      "sha256": "c42f8e9278c6a5ee7cd78d7d12e9ff9da30ab582aa34054894d28e27bf4f9d66",
+      "visibleFile": "visible_key_side.png",
+      "maskFile": "mask_key_side.png",
+      "refinement": {
+        "headDonor": "stand.png",
+        "donorCrop": [
+          122,
+          94,
+          166,
+          131
+        ],
+        "headPosition": [
+          126,
+          114
+        ],
+        "bodyTone": "+5\u201310 RGB levels; original body alpha outside head cut preserved"
+      }
+    },
+    {
+      "name": "key_swivel",
+      "file": "key_swivel.png",
+      "durationMs": 240,
+      "origin": [
+        49,
+        -97
+      ],
+      "car": "door_09.png",
+      "phase": "Swivel legs into footwell",
+      "depth": "swivel",
+      "source": "ben_swiveling_into_the_driver_s_seat.png",
+      "sourceScale": 0.117,
+      "hip": [
+        194,
+        93
+      ],
+      "sha256": "f57c60b15ba31344a2d20a6b29af0a7d8ee5dddb4bf99259efe9c7de8fab8c84",
+      "visibleFile": "visible_key_swivel.png",
+      "maskFile": "mask_key_swivel.png",
+      "refinement": {
+        "headDonor": "stand.png",
+        "donorCrop": [
+          122,
+          94,
+          166,
+          131
+        ],
+        "headPosition": [
+          131,
+          119
+        ],
+        "bodyTone": "+5\u201310 RGB levels; original body alpha outside head cut preserved"
+      }
+    },
+    {
+      "name": "key_driver",
+      "file": "key_driver.png",
+      "durationMs": 850,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_09.png",
+      "phase": "Settle / approved driver",
+      "depth": "cabin",
+      "hip": [
+        194,
+        93
+      ],
+      "sha256": "1adfff4d49f188c1ec3e116e6c11c8694d558775bdde6b69f7a69bd257902fa7",
+      "visibleFile": "visible_key_driver.png",
+      "maskFile": "mask_key_driver.png"
+    },
+    {
+      "name": "close_reach",
+      "file": "close_reach.png",
+      "durationMs": 220,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_09.png",
+      "phase": "Reach for inside edge",
+      "visibleFile": "visible_close_reach_d09.png",
+      "maskFile": "mask_close_reach_d09.png",
+      "handEstimate": null,
+      "doorIndex": 9
+    },
+    {
+      "name": "close_reach",
+      "file": "close_reach.png",
+      "durationMs": 95,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_08.png",
+      "phase": "Begin pull",
+      "visibleFile": "visible_close_reach_d08.png",
+      "maskFile": "mask_close_reach_d08.png",
+      "handEstimate": null,
+      "doorIndex": 8
+    },
+    {
+      "name": "close_pull",
+      "file": "close_pull.png",
+      "durationMs": 100,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_07.png",
+      "phase": "Pull door inward",
+      "visibleFile": "visible_close_pull_d07.png",
+      "maskFile": "mask_close_pull_d07.png",
+      "handEstimate": null,
+      "doorIndex": 7
+    },
+    {
+      "name": "close_pull",
+      "file": "close_pull.png",
+      "durationMs": 100,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_06.png",
+      "phase": "Pull / door swings inward",
+      "visibleFile": "visible_close_pull_d06.png",
+      "maskFile": "mask_close_pull_d06.png",
+      "handEstimate": null,
+      "doorIndex": 6
+    },
+    {
+      "name": "close_pull",
+      "file": "close_pull.png",
+      "durationMs": 90,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_05.png",
+      "phase": "Pull / door swings inward",
+      "visibleFile": "visible_close_pull_d05.png",
+      "maskFile": "mask_close_pull_d05.png",
+      "handEstimate": null,
+      "doorIndex": 5
+    },
+    {
+      "name": "key_driver",
+      "file": "key_driver.png",
+      "durationMs": 80,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_04.png",
+      "phase": "Door settles / hands return",
+      "visibleFile": "visible_key_driver_d04.png",
+      "maskFile": "mask_key_driver_d04.png",
+      "handEstimate": null,
+      "doorIndex": 4
+    },
+    {
+      "name": "key_driver",
+      "file": "key_driver.png",
+      "durationMs": 75,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_03.png",
+      "phase": "Door settles / hands return",
+      "visibleFile": "visible_key_driver_d03.png",
+      "maskFile": "mask_key_driver_d03.png",
+      "handEstimate": null,
+      "doorIndex": 3
+    },
+    {
+      "name": "key_driver",
+      "file": "key_driver.png",
+      "durationMs": 65,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_02.png",
+      "phase": "Door settles / hands return",
+      "visibleFile": "visible_key_driver_d02.png",
+      "maskFile": "mask_key_driver_d02.png",
+      "handEstimate": null,
+      "doorIndex": 2
+    },
+    {
+      "name": "key_driver",
+      "file": "key_driver.png",
+      "durationMs": 65,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "door_01.png",
+      "phase": "Door settles / hands return",
+      "visibleFile": "visible_key_driver_d01.png",
+      "maskFile": "mask_key_driver_d01.png",
+      "handEstimate": null,
+      "doorIndex": 1
+    },
+    {
+      "name": "key_driver",
+      "file": "key_driver.png",
+      "durationMs": 750,
+      "origin": [
+        50,
+        -100
+      ],
+      "car": "parked.png",
+      "phase": "Driving posture / door shut",
+      "visibleFile": "visible_key_driver_d00.png",
+      "maskFile": "mask_key_driver_d00.png",
+      "handEstimate": null,
+      "doorIndex": 0
+    }
+  ],
+  "walk": {
+    "frames": [
+      "approach_walk0.png",
+      "approach_walk1.png",
+      "approach_walk2.png",
+      "approach_walk4.png",
+      "approach_walk3.png",
+      "approach_walk5.png"
+    ],
+    "stride": 67.84,
+    "fps": 8,
+    "distance": 135.68,
+    "facing": "left",
+    "groundAnchor": [
+      144,
+      212
+    ]
+  },
+  "mechanical": {
+    "wheelFrames": [
+      "parked",
+      "wheel_01",
+      "wheel_02",
+      "wheel_03",
+      "wheel_04",
+      "wheel_05",
+      "wheel_06",
+      "wheel_07",
+      "wheel_08",
+      "wheel_09",
+      "wheel_10",
+      "wheel_11",
+      "wheel_12",
+      "wheel_13",
+      "wheel_14",
+      "wheel_15",
+      "wheel_16",
+      "wheel_17",
+      "wheel_18",
+      "wheel_19",
+      "wheel_20",
+      "wheel_21",
+      "wheel_22",
+      "wheel_23"
+    ],
+    "radiusPx": 23,
+    "simulationHz": 120,
+    "crankMs": 650,
+    "settleMs": 900,
+    "idleBeforeThrottleMs": 350,
+    "throttleRampSeconds": 1.0,
+    "throttleMax": 0.9,
+    "driveSeconds": 6.4,
+    "suspension": "original mask and inverse-sampling method applied to occupied car composite"
+  },
+  "groundAnchor": [
+    181,
+    126
+  ],
+  "siteScale": 0.5,
+  "sha256": {
+    "open_06.png": "bd6aef4033d846fef68d5434820c1f19c08f0039a1cd360aad7696e17e2573a7",
+    "wheel_16.png": "55c1ffec49e8481bf6e1d8b6732fca65de715a523067f8318007200a912e00ba",
+    "wheel_04.png": "ea4c56ec07444a3f6403baeeb1c835c84f165144f090d404f10acc41a136d0cc",
+    "approach_walk1.png": "3ac81844bcc17452228d8ae72ce6c3537f34701f63b4f0bb86c75ed37778668d",
+    "wheel_12.png": "67a565d595fc030ee78896aaa19b779331692ba3a3901c385733e4a7aa6eea58",
+    "wheel_07.png": "3b5deda65d12bcf3f9c72b6df7af7d2ff5cfbcdac87e1ab0a7b1fac0c90658c9",
+    "wheel_15.png": "1d408ca9fd0810a9a9ba974ae405b89fd2fd30523644c2172db5b61ba9673123",
+    "visible_close_reach_d08.png": "511366970ff5a850c6c5801201e76370ce435d00fc7eee03c94fb03aeab96fbd",
+    "visible_close_pull_d06.png": "622fafe9c74b7b2fab0796565fce2335a782dabaf37707226ae8a0355ab2571e",
+    "approach_walk2.png": "f3b749db4863c8d9ba7bb8e5eb7ca4df39bbafc844f9b7d3cab509bdb69f9fd5",
+    "open_08.png": "25091c3f411fb02ab3e0af3158c8a9cdb91b710a4654ac48cf6ca610e8d5fad4",
+    "wheel_23.png": "4542e61ca3237eb0c71469e0627cf36ae405cb054d8f42ae97bdace2f99887df",
+    "visible_key_driver_d04.png": "a0b5863f34ad4432f1d7608790c1121f22411d3163f2036f91e694bbdfcf3b4f",
+    "wheel_03.png": "b2a79c83de64a4d165db8dc1b765a8caeb6f401fcfe7c41bb06e52f6f3f9d64c",
+    "key_lower.png": "d5359e290c281adbf7b679ec1858a07149bf10dfb6dc7f0f734aca1a44d572e9",
+    "visible_key_driver_d03.png": "990a0f630456ade6efa7f842f28d24a0e1109bf491470a71cd3cf5414698f3be",
+    "wheel_19.png": "85553a31707e5968f671f3b8f34a13feebb7f3b459629c034d22d916fcddfd36",
+    "door_03.png": "35a6b0ff2a5aedaeed10da0daf259998550f86fe612ecbdb6ceffd3ac5683f5c",
+    "wheel_17.png": "6e252193eb84bb1777691c0d47f11734f806aa4b3004a64f03207b125daaa953",
+    "wheel_01.png": "e6f987c59a5d5458c728575978a330e6446b5cfaa2ca4ac6ab07406191dce051",
+    "wheel_18.png": "c0a618e5f8e4c84b3b935648c5a700d898eb9685c6d3dae4fbd090073c1f484c",
+    "door_05.png": "3372b27a62ccab4b04d32eab543b0f4789238d425d80108554801ebfdb1616af",
+    "open_07.png": "177b7dfe19e840f367fcfefb2b9515edd7c1075f152f6b4c8c87d7ca9b62d60f",
+    "approach_walk5.png": "05a23513b3c9536c85e6b85743f7b3eea685fea108ed6ce77400452bc4f1caf9",
+    "open_05.png": "b2b717ffec7eb26d2ee6c4453dad66a67f73d47ac942648fbb8805d092f396cb",
+    "key_swivel.png": "f57c60b15ba31344a2d20a6b29af0a7d8ee5dddb4bf99259efe9c7de8fab8c84",
+    "key_side.png": "c42f8e9278c6a5ee7cd78d7d12e9ff9da30ab582aa34054894d28e27bf4f9d66",
+    "wheel_11.png": "3654d65fb0f33ec0c71e12c3d9ba5ee23bf09a95474ddf0505ca5b9fdcd2fcd6",
+    "approach_walk3.png": "0f65a52ac832fe2cd286acf7e3762879831883d4a3db986595953122952cf330",
+    "visible_key_driver_d01.png": "5a82f0a133c022510197ce6ba7dfc0fcbe547eb5ba35c047e0e57fac71c64a86",
+    "door_04.png": "5e8c0f9b4202de999815dd7ebfcd1dcc8a69a43ff11496a7fae8bb9343eacbf1",
+    "parked.png": "32706caf590a573926afb2f846d55e0e1cdfb29345f786036f1ea9fc696567f0",
+    "door_07.png": "942327264b51e239a697bea3a851dbc7d9eec8e28b5611cc0628e960909d68ae",
+    "wheel_10.png": "dac3cb2d392d83503b685d1711538e073a528b017c58c7ee330e65306dd4a469",
+    "mask_key_driver_d04.png": "8ce1c8ffa8140d7e68902926f7404a66236f459826fb1983cf69bd48802e9516",
+    "visible_close_pull_d07.png": "a999bfc738fea349231b7cae2318b17709033da786f08544ca241cbd4660ff5d",
+    "wheel_21.png": "03d279f4622feed18a82f6f515efde9f280c2a2f4b6f5d521681de89bcb1a859",
+    "visible_key_side.png": "a48bf5846b50b4162b03b26018c8b3514c0e585ab7070eaebc5a95d87d269011",
+    "contact.png": "31ddbf0398ac561b5a33376dea8b2fd3f27b4855731e76ec6a6b907bb723e378",
+    "wheel_22.png": "f987c6a366861a55f4ee6c721bf8486558a4eaa5e2af1f39d413f80f5b71ee6f",
+    "visible_key_lower.png": "d5359e290c281adbf7b679ec1858a07149bf10dfb6dc7f0f734aca1a44d572e9",
+    "mask_close_reach_d09.png": "7712ff837d7b42de527c0a3d2e837a929c1fc8a8d6762687dc6658f94e9f046e",
+    "open_03.png": "b93ad12dd3bafaa1a0128f9f46a37c5c98a93d1585c2452ca49a823f84ceb55a",
+    "mask_close_pull_d07.png": "485d0766e343764882dcc5d7f298dc3d65658c7e8d1e747faa0e358e6d258953",
+    "pull.png": "70685e30f2f8f214113aa598a6ba2cbc5c889684c923d1e1ae77a14ca1b37438",
+    "wheel_14.png": "79fad3c88aa613fff0f663a120e6ae151b4d42f8f12e9eda6a5a1c26e94bc4d0",
+    "wheel_09.png": "93f0b4f1f4dca7a069bf58f43df5b908cf56fae42954fd28d58d5540663f167b",
+    "door_08.png": "4f437969eba9f9c23929df14f7a0fbf74f74b83b34ff8e0cb30d1298cd10f2c9",
+    "visible_key_driver_d02.png": "ced1289581c6a1b4118d18cb99882699b73caa84500b34077742f2a9b4735eee",
+    "extend.png": "73ae8bb71d685ca669cb677a731059a23c98e8a6b22794bd9b90780391e9fbdd",
+    "close_pull.png": "86748d32257303962912b414825e126b169b884bd7701b26046eb67d08420c77",
+    "key_driver.png": "1adfff4d49f188c1ec3e116e6c11c8694d558775bdde6b69f7a69bd257902fa7",
+    "mask_close_pull_d06.png": "3df68b61091f0e635efcb0b70678ff7f0a63683c7d8f758f07496e094557e126",
+    "visible_key_swivel.png": "4557e03c07754845f034b7a30326a671788f457ee6e3a326b7768521bfe2c49b",
+    "visible_close_pull_d05.png": "d11fcd63e47a06984be430bc2293ff2b9681c8ab025201db35c444388b64c5d6",
+    "mask_key_driver_d01.png": "17800760cdf11625f450d9f7f721d7e06ddf00ad6e23916cc9bc3251d235f9fa",
+    "open_04.png": "76f5babf75a8ad77a14652e00a6b0d58b9e3fa309ca855dec24762f4b53104dd",
+    "door_01.png": "0e872b15a1c277b3f53d400254fdc1af088f828f77519516142d9d70433391b5",
+    "grip.png": "3ae8229ff9044b84c0b8a63e72107ddde58172c7ffa31ffb9da2375b4caa4764",
+    "visible_key_driver_d00.png": "5a82f0a133c022510197ce6ba7dfc0fcbe547eb5ba35c047e0e57fac71c64a86",
+    "stand.png": "10a64f23357747302b09654213692b38ec88d3c840c4b286de6569154e34086f",
+    "wheel_08.png": "d779fd27901c1da18801aee178d35c189fa27496f9346068309bb99d6d8ecd69",
+    "mask_key_driver_d00.png": "17800760cdf11625f450d9f7f721d7e06ddf00ad6e23916cc9bc3251d235f9fa",
+    "door_02.png": "2bfafa1d99fb22e20ce255a512605e12db0c363eaced26ef086ec256db39688e",
+    "wheel_02.png": "2c74a05df47881f9fc6fa1830816d8327e2dd925f5c56f446913f52cc67efffc",
+    "approach_walk4.png": "d5f33e2f37b190733182fd3d6e112eabb9ee9327eb9d65bfe9317446dab994fb",
+    "wheel_20.png": "42b608ea2d757be6485c8670939076d0f75e21f0cf1c72e02350053fb0fb9109",
+    "lift.png": "e7cb67ffb01772b997794be2ac150d6bd314d583816ab2078309c13093efa26b",
+    "open_01.png": "b93ad12dd3bafaa1a0128f9f46a37c5c98a93d1585c2452ca49a823f84ceb55a",
+    "open_09.png": "84f6f55222f7eb8cb2498b095c03c0123b29f73b31274a70da1a68aa0e34657c",
+    "mask_key_driver.png": "a0f7d2630845a217ec704d8acebb8f99d52d5063416590591f58007695fab418",
+    "mask_close_reach_d08.png": "ed3c49baaef32c44b2ceffbd165c74a799c12e5f6c945f976de8f2f070e4be0f",
+    "door_09.png": "71fde2cd0c816125f7d114afb9cc8b060a6bb6626d31908d15b1ad81e4d76c93",
+    "wheel_13.png": "55d2e5d8043a32ebf7eb6118fb214255a0fc981cbdf5c014e9dfc17e4dce3d6b",
+    "visible_key_driver.png": "4e39f5a68131f4390671d17f08e41cb19541e0090ec7c3efd7e27168a227d4d1",
+    "mask_key_swivel.png": "c1d1a478957a0debd71a1410f5ccb0115599f8b715dfea7bb62f1449f6a19c3a",
+    "suspension-mask.png": "6641a94ffd6efbc99db46627b1c3d258290ae522805fed5dc3e98cfe5be3e78d",
+    "door_06.png": "b4b7f5e29481b20c01d0b385b2d39698c5fb415053fe85337197f4d15ca7a481",
+    "close_reach.png": "8006fe956aa2e319162ae9e93bf4348726949878a95a4a7ad77a71c3f956fe07",
+    "mask_key_side.png": "461fba6bf4e9b29d6dfa9f2e82ec435fd390485bd861c3a79d65fe8995944428",
+    "open_settle.png": "10a64f23357747302b09654213692b38ec88d3c840c4b286de6569154e34086f",
+    "visible_close_reach_d09.png": "636d78efedaae7eec58fc02941940a98e2b48c47280eb513b3f80f323647cb58",
+    "mask_key_driver_d03.png": "0255d016d9ebc4b9792ff478179f834f68add0d2c12d8eb1bbd92008cba07ac7",
+    "approach_walk0.png": "d15ba9020cc95589c5a5d563380d7ce98fc2ee1e06bcb510227dfff62ea44555",
+    "wheel_06.png": "6d8e0c98882e748d1a6d605a2d5ae19371a20d07cfc223484fd7a4f3fb46ed2c",
+    "mask_key_driver_d02.png": "a433cbfb68a3f5dbe0b998b0cc49f123fa83fa390ef02b39e45bdbcd42391a4e",
+    "mask_close_pull_d05.png": "bce7757b69b43e58b5fe461849cdce508e04cf473e9ab4843f61e4bee17159c1",
+    "reach.png": "844971fec72d423fd6e9cc9c10917aadc06c28e97a45c3ce32bb6549ae259ad4",
+    "mask_key_lower.png": "76c0008950992f529963ff9dc01c882416c82ae29524b7af72f335aeb2c33278",
+    "wheel_05.png": "fd0c679beceacd6d137496e76e3f4a1d3e70511681990f18f90ac04906b889a9",
+    "open_02.png": "b93ad12dd3bafaa1a0128f9f46a37c5c98a93d1585c2452ca49a823f84ceb55a"
+  }
+}
