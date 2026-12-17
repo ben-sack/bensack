@@ -139,7 +139,9 @@ confined to the car's box), and `paint=guards-red` still reproduces the previous
 - Kerb and marking edges alias at 1× pixel ratio.
 - One fixed time of day; lamps are drawn colour only (no light cast); no ambient occlusion.
 - Signals are static (red one way, green the other); lettering is pseudo-text by design (no
-  words to localise or misread).
+  words to localise or misread). It runs to the reader's right on every face (`READING_U`; it read
+  mirrored on faces looking +x or −z until 2026-12-17, when the pinned graphite shader hash was
+  re-taken for that change only; graphite frames differ from the baseline on sign pixels only).
 - Geometry: ~325k building + ~45k furniture triangles, culled per block. Ambient occlusion and the
   larger shadow map are unmeasured on real hardware; sustained slow frames drop to 1× and then turn
   AO off. Profile on a real device before any promotion.

@@ -250,13 +250,15 @@ test('full lock under full power stays calm', () => {
 // Looks (development exploration): paints and render styles. The approved graphite drawing is the
 // default and must not drift: its shader sources are pinned (hashes taken from the approved
 // commit), and the default paint is the approved body treatment.
-import { SOURCES, STYLES, classTone, graphiteMaterial, createShared } from '../lib/graphite-city/graphite.mjs'
+import { SOURCES, STYLES, classTone, graphiteMaterial, createShared, READING_U } from '../lib/graphite-city/graphite.mjs'
 import { COMPOSITE_SOURCE, POST_STYLES } from '../lib/graphite-city/post.mjs'
 import { paintFor } from '../lib/graphite-city/vehicles.mjs'
 const sha = x => createHash('sha256').update(x).digest('hex')
 
 test('the graphite look is the default and its shaders are the approved ones', () => {
-  assert.equal(sha(SOURCES.VERT_PARS + SOURCES.VERT_MAIN + SOURCES.FRAG_PARS + SOURCES.FRAG_MAIN), '501c43d11a0e734e8ef2bb61279d82fc1cf658b814c6b03648a46e8a7cb87477')
+  // Re-pinned once, 2026-12-17, at Ben's request: sign lettering reads to the reader's right on every
+  // face (READING_U; it read mirrored on faces looking +x or −z). Only signs changed (frames compared).
+  assert.equal(sha(SOURCES.VERT_PARS + SOURCES.VERT_MAIN + SOURCES.FRAG_PARS + SOURCES.FRAG_MAIN), 'b02cd4cfdae62cdec4f01a5dc5fdc864f20e16c009f3bfd9980674f7a027d5ff')
   assert.equal(sha(COMPOSITE_SOURCE), 'ff1d5e040d781886d84b2d2e101365ad5b86dbda7d690d59afeb7a66d20feedb')
   assert.equal(STYLES[0], 'graphite'); assert.deepEqual(POST_STYLES, STYLES)
   // Compiling for graphite injects the treatment verbatim, keeps three.js fog and the old cache key.
@@ -411,4 +413,22 @@ test('watercolour is the first one, verbatim (Ben preferred it, 2026-12-17); v2 
   assert.equal(sha(block(p, '  // Watercolour: washes bleed past a faint pencil underdrawing', '  // Watercolour v2')), '595ad762c51b86b6942ea300b364d2c9342684afb68f10f1f970d6fdd3759024')
   assert.ok(STYLES.includes('watercolour') && STYLES.includes('watercolour-v2') && POST_STYLES.includes('watercolour-v2'))
   assert.ok(PROGRESSION.includes('watercolour') && !PROGRESSION.includes('watercolour-v2'))
+})
+
+test('sign lettering reads to the right of whoever faces the sign, on every facing and in every style', () => {
+  // Evaluate the shader's own reading coordinate (READING_U, GLSL) for a wall facing each way: a
+  // reader standing in front of it, looking at it, must see the coordinate grow to their right.
+  const js = READING_U.replace('float gRead =', 'return').replace(/sign\(/g, 'Math.sign(')
+  const gRead = new Function('gAbs', 'gN', 'vGWorld', js)
+  for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [.8, .2], [-.3, -.9]]) {
+    const n = { x: nx, y: 0, z: nz }, abs = { x: Math.abs(nx), y: 0, z: Math.abs(nz) }
+    // Looking at the wall (along −n), the reader's right is look × up = (−n) × (0, 1, 0) = (n.z, 0, −n.x).
+    // Snap to the face's dominant axis, as the shader does (it reads the major component only).
+    const major = abs.x > abs.z ? { x: Math.sign(nx), z: 0 } : { x: 0, z: Math.sign(nz) }, r = { x: major.z, z: -major.x }
+    const step = gRead(abs, n, { x: 10 + r.x, y: 2, z: 20 + r.z }) - gRead(abs, n, { x: 10, y: 2, z: 20 })
+    assert.ok(step > .99, `facing (${nx}, ${nz}): the reading coordinate grows to the reader's right (${step})`)
+  }
+  // Lettering is drawn along it in the treatment, which every style (and the real style's verbatim copy) shares.
+  assert.ok(SOURCES.FRAG_MAIN.includes(READING_U) && /cu = gRead \/ 0\.27/.test(SOURCES.FRAG_MAIN), 'the lettering runs along gRead')
+  assert.ok(!/cu = gU \//.test(SOURCES.FRAG_MAIN), 'nothing letters along the raw wall coordinate')
 })
