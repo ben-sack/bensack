@@ -59,7 +59,9 @@ clouds, wind, weather). Meanwhile the lazily imported `ExploreStage` loads the
 coast and city (`lib/anime-city`) and continues from that snapshot; once it
 paints, Home `suspend()`s, so only one loop runs. Leaving (home control, Back
 via a same-URL history entry, Esc) disposes three.js, audio, workers and
-canvases and `resume()`s Home. The city is never retained. The gate is a
+canvases and `resume()`s Home. The city is never retained. Card cues share the
+city's one AudioContext; a card closed by leaving is silent by design (leaving is
+its own transition). The gate is a
 build-time literal (`EXPLORE_BUILD`, from `lib/explore/gate.mjs`) so a gate-off
 build contains no Explore chunk or adapter.
 
