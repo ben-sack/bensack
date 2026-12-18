@@ -21,9 +21,6 @@ type Lab = {
   setRate: (r: number) => void; setDebug: (on: boolean) => void; setCompare: (on: boolean) => void; dispose: () => void
 }
 
-// The rendered car after the swap (the 3D lab's packs): the 993 Turbo by default; the Carrera S and 930 to compare.
-type Vehicle = '993-turbo'
-
 const DEV = process.env.NODE_ENV !== 'production'
 
 const BEATS: [string, string][] = [['approach', 'approach'], ['enter', 'enter'], ['ignition', 'ignition'], ['drive', 'drive'], ['junction', 'launch'], ['swap', 'change'], ['drift', 'drift'], ['chase', 'chase']]
@@ -42,17 +39,17 @@ export default function BetweenWorldsLab() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const lab = useRef<Lab | null>(null)
   const [status, setStatus] = useState<Status>({ loading: true })
-  const vehicle: Vehicle = '993-turbo'
 
   useEffect(() => {
     let cancelled = false
     setStatus({ loading: true })
-    import('../lib/between-worlds/lab.mjs').then(({ createBetweenWorldsLab }) => {
+    // v0.1 loads its pinned artwork (lib/between-worlds/v01.mjs), never the lab's default vehicle.
+    Promise.all([import('../lib/between-worlds/lab.mjs'), import('../lib/between-worlds/v01.mjs')]).then(([{ createBetweenWorldsLab }, { BETWEEN_WORLDS_V01 }]) => {
       if (cancelled || !canvas.current) return
-      lab.current = createBetweenWorldsLab({ canvas: canvas.current, vehicle, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
+      lab.current = createBetweenWorldsLab({ canvas: canvas.current, assets: BETWEEN_WORLDS_V01, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'The lab could not load.' }) })
     return () => { cancelled = true; lab.current?.dispose(); lab.current = null }
-  }, [vehicle])
+  }, [])
 
   const l = () => lab.current, ready = !!status.ready, m = status.markers ?? {}
   const beat = BEATS.filter(([k]) => Number.isFinite(m[k])).reduce<string | null>((cur, [k]) => (status.t ?? 0) >= m[k] ? k : cur, null)
@@ -63,7 +60,8 @@ export default function BetweenWorldsLab() {
     <div data-between-worlds={state} data-playing={status.playing ? 'true' : 'false'}>
       <Back aria-label="Breadcrumb"><Link href={PLAYGROUND_PATH}>← playground</Link></Back>
       <Intro>
-        <h1>Between Worlds</h1>
+        <h1>Between Worlds v0.1</h1>
+        <p>The first 2D→3D study, December 2026.</p>
         <p>Ben drives the drawn Porsche 911 away. At speed the drawing becomes a rendered car, line first, then tone, and drifts into the street.</p>
       </Intro>
       <Stage data-lab={state}>

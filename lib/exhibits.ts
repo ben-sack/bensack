@@ -55,8 +55,8 @@ export const exhibits: CreativeExhibit[] = [
     preview: { src: '/craft/previews/garage.webp', alt: 'A Porsche 911 Turbo drawn in graphite, parked on a pencil line with its door open.', width: 960, height: 600 },
   },
   {
-    id: 'between-worlds', kind: 'between-worlds', title: 'Between Worlds', href: `${PLAYGROUND_PATH}/between-worlds`,
-    note: 'The drawn 911 drives away and, at speed, becomes a rendered car.',
+    id: 'between-worlds', kind: 'between-worlds', title: 'Between Worlds v0.1', href: `${PLAYGROUND_PATH}/between-worlds`,
+    note: 'The first 2D→3D study, December 2026: the drawn 911 drives away and, at speed, becomes a rendered car.',
     preview: { src: '/craft/previews/between-worlds.webp', alt: 'The Porsche 911 Turbo at speed, halfway between drawing and render: pencil contours and hatching over the graphite car.', width: 960, height: 600 },
   },
   {
