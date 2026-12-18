@@ -87,6 +87,7 @@ audio is authorized.
 
 | Output | Source (Freesound) | Author | Licence | Cut |
 | --- | --- | --- | --- | --- |
+| Anime City air (procedural) | Existing synthesized wind voice, modulated by street position in `lib/anime-city/audio.mjs` | Original synthesis | No samples | No new asset |
 | idle.mp3 (loop) | [S07-11 1972 Porsche in fast; idle; stop.wav](https://freesound.org/people/craigsmith/sounds/675268/) | craigsmith | CC0 1.0 | 8.6–13.1 s, 4.0 s cycle |
 | skid.mp3 (loop) | [AE0090 Volvo 740 GLE handbrake turn 01.flac](https://freesound.org/people/audible-edge/sounds/76804/) | audible-edge | CC0 1.0 | 8.15–9.35 s, 1.0 s cycle |
 | crank.mp3 | [ignition turn car start.wav](https://freesound.org/people/greatsoundstube/sounds/629313/) | greatsoundstube | CC0 1.0 | 6.55–7.20 s (cranking, before it catches) |
