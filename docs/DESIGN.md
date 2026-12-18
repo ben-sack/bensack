@@ -98,7 +98,7 @@ that interaction before it is implemented. See
 
 ## Approved first-visit welcome and retained Home
 
-Candidate (with `EXPLORE_PRODUCTION`, not yet approved): a shorter welcome made
+With `EXPLORE_PRODUCTION` (enabled 2026-12-18; Ben kept the dock's own waits): a shorter welcome made
 of the same approved clips and speeds. Andy's run overlaps Ben's dock climb and
 greet (the dock plans against her destination), the holds are 0.3 s, and her
 spot sits a little nearer the dock: about 13.8 s at 1440 instead of 22–24 s. It is
