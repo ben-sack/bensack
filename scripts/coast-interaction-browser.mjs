@@ -51,6 +51,7 @@ async function run(width,height,touch){
     return true
   }
   async function home(){
+    log.presses=await b.evaluate('window.__presses?.slice(-6)')
     await b.waitFor(`!document.querySelector('[data-explore]')&&document.querySelector('canvas[data-world-audio-interaction]').dataset.suspended==='false'`,20000)
   }
   // 1. The opening: both controls hit-test at every stage; skip and home act.

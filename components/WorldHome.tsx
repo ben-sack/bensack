@@ -105,7 +105,9 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   useEffect(()=>{if(process.env.NODE_ENV==='production'&&preview){const q=new URLSearchParams(window.location.search);setLegacyReview({behavior:q.get('behaviors')==='1',traversal:q.get('traversal')==='1'||q.get('supported')==='1',supported:q.get('supported')==='1'})}},[preview])
   const [reviewRestart,setReviewRestart]=useState<{seed?:number;revision:number}>({revision:0})
   const [explore, setExplore] = useState<{ handover: Promise<ExploreHandover>; alpine: boolean; reduced: boolean } | null>(null)
-  const exploreHeld = useRef(false), exploreTicket = useRef(0), exploreLive = useRef(false)
+  // Tickets key Explore's history entries; random per page load, so an entry
+  // left by an earlier load (same URL) is never mistaken for the live one.
+  const exploreHeld = useRef(false), exploreTicket = useRef(1 + Math.floor(Math.random() * 1e9)), exploreLive = useRef(false)
   // Explore: Home winds Ben down with its own transitions, the coast loads
   // meanwhile, then Home suspends (one loop) until the visitor comes back.
   function startExplore() {
