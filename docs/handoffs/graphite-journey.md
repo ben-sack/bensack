@@ -131,12 +131,16 @@ Metal compiler caches by translated source across processes and comments are str
 shrink with √speed, morphs with speed (`progressionPace`), so every style stays readable. 1× is the
 21.4 s timing; 3×, the default candidate, is 8.8 s (holds 0.81 s, morphs 1.2 s); 2× 12.1 s; 4× 7.1 s.
 
-**Chain (round 6, the default).** The morphs back to back: each starts the moment the last ends, no
-holds, no overlap (`progressionTimeline({ mode: 'chain' })`, hold 0), each at `chainSpeed` × the demo's
-3.6 s morph. `?progression=chain` (the default), `?chain-speed=1.25|1.5|2` and dev controls; 1.5× is the
-default: 2.4 s morphs, 9.6 s in all (1.25×: 11.52 s, 2×: 7.2 s). `?progression=steps` (with
-`?progression-speed=1..4`, 3× 8.8 s) and `?progression=cascade` stay as development options. Real GPU,
-cold shaders: 0 frames > 20 ms in every mode and speed (max 16.8 ms).
+**Chain (rounds 6–7, the default).** The morphs back to back: each starts the moment the last ends, no
+holds, no overlap (`progressionTimeline({ mode: 'chain' })`), each at `chainSpeed` × the demo's 3.6 s
+morph, except the last (to real), which runs `CHAIN_LAST` = 1.35× longer: its sphere sweeps the sky
+late in the morph, which at 2.5× took 0.29 s and arrived abruptly (now 0.40 s). `?progression=chain`
+(the default), `?chain-speed=1.25|1.5|2|2.5|3|4` and dev controls; 2.5× is the default (round 7).
+Totals: 1.25× 12.53 s, 1.5× 10.44 s, 2× 7.83 s, 2.5× 6.26 s, 3× 5.22 s, 4× 3.92 s. Each style still
+holds the street on its own (its sphere past 100 m while the next has not left the car) for 1.05 s
+at 2.5× and 0.88 s at 3× (tested ≥ 0.75 s). `?progression=steps` (3×) and `?progression=cascade` stay
+as development options. Real GPU, cold shaders: 0 frames > 20 ms at every chain speed (one 33 ms frame
+in one of four 2.5× runs, 3 ms of script, not reproduced in three more).
 
 **Cascade (round 5, development experiment).** `?progression=cascade` (or `?progression-mode=cascade`)
 and the dev "mode" control; `?cascade=0.4|0.7|1` (default 0.7 s). After graphite's hold, blueprint,
@@ -180,5 +184,6 @@ Billboards/signs would be City geometry along the autopilot's route; nothing is 
   in round 4 (above).
 - Round 4 (Ben): liked the locked switch. Round 5: the cascade, as a dev option beside the 3× default.
 - Round 5 (Ben): the cascade was a bit too quick. Round 6: the chain, at 1.5×, is the default.
+- Round 6 (Ben): 1.5× still a bit slow. Round 7: 2.5× default, knob 1.25–4×, the last morph eased out.
 - Open: a junction enters the frame during the camera move (see Street): accept, slow the cruise
   after the cut, or give the avenue a longer block; the faint mid-fade double roofline.

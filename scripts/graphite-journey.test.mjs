@@ -200,21 +200,27 @@ test('the cascade: every later style races out at once, nested, staggered, landi
   }
 })
 
-test('the chain: the morphs back to back, no holds, no overlap; 1.5× is the default', async () => {
-  const { progressionChain, CHAIN_SPEEDS } = await import('../lib/graphite-city/progression.mjs')
-  assert.equal(JOURNEY.progressionMode, 'chain'); assert.equal(JOURNEY.chainSpeed, 1.5)
-  const want = { 1.25: 11.52, 1.5: 9.6, 2: 7.2 }
+test('the chain: the morphs back to back, no holds, no overlap; 2.5× is the default; every style registers', async () => {
+  const { progressionChain, CHAIN_SPEEDS, CHAIN_LAST } = await import('../lib/graphite-city/progression.mjs')
+  assert.equal(JOURNEY.progressionMode, 'chain'); assert.equal(JOURNEY.chainSpeed, 2.5)
+  assert.deepEqual([...CHAIN_SPEEDS], [1.25, 1.5, 2, 2.5, 3, 4])
   for (const k of CHAIN_SPEEDS) {
     const c = progressionChain(k), tl = progressionTimeline({ start: 'graphite', ...c })
-    assert.ok(Math.abs(tl.duration - want[k]) < 1e-9, `${k}×: ${tl.duration} s`)
-    assert.ok(Math.abs(c.morph - 3.6 / k) < 1e-12)
+    assert.ok(Math.abs(tl.duration - (3 + CHAIN_LAST) * 3.6 / k) < 1e-9, `${k}×: ${tl.duration} s (three morphs and the eased last)`)
     // Always morphing (no holds), one pair at a time (no overlap), each morph starting where the last ended.
-    let prev = null
-    for (let t = 1e-4; t < tl.duration; t += 1 / 240) {
+    let prev = null; const holds = {}, dt = 1 / 1000
+    for (let t = 1e-4; t < tl.duration; t += dt) {
       const s = tl.at(t); assert.equal(s.amount, 1, `morphing at ${t.toFixed(3)}`); assert.ok(!s.stack)
       if (prev && s.step !== prev.step) { assert.equal(s.step, prev.step + 1); assert.equal(s.from, prev.to) }
+      // A style holds the street while its sphere is past 100 m and the next has not left the car (6 m).
+      if (s.radius < 6) holds[s.from] = (holds[s.from] || 0) + dt; else if (s.radius >= 100) holds[s.to] = (holds[s.to] || 0) + dt
       prev = s
     }
     assert.equal(tl.at(tl.duration).from, 'real'); assert.equal(tl.at(tl.duration).amount, 0)
+    if (k === 2.5 || k === 3) for (const st of ['blueprint', 'clay', 'watercolour']) assert.ok(holds[st] >= .75, `${k}×: ${st} holds the street ${holds[st].toFixed(2)} s`)
+    // Only the last morph (to real) is eased out: it spans morph × CHAIN_LAST, the others morph.
+    const lastStart = tl.duration - c.morph * CHAIN_LAST
+    assert.equal(tl.at(lastStart + 1e-6).step, 3); assert.equal(tl.at(lastStart - 1e-6).step, 2)
+    assert.equal(tl.at(c.morph - 1e-6).step, 0); assert.equal(tl.at(c.morph + 1e-6).step, 1)
   }
 })

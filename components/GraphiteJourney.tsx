@@ -23,12 +23,12 @@ const HANDOVERS: readonly Handover[] = ['reveal', 'dissolve', 'cut']
 // The progression's pace (× the City demo's 21.4 s; lib/graphite-journey/match.mjs JOURNEY): 3× is the candidate.
 type Speed = 1 | 2 | 3 | 4
 const SPEEDS: readonly Speed[] = [1, 2, 3, 4], DEFAULT_SPEED: Speed = 3
-// The progression: 'chain' (default: the morphs back to back, 1.25 / 1.5 / 2 × the demo's morph speed),
+// The progression: 'chain' (default: the morphs back to back, 1.25–4 × the demo's morph speed, 2.5× default),
 // 'steps' (with holds, 1–4 ×) or the 'cascade' experiment (every change after graphite in 0.4 / 0.7 / 1 s).
 type Mode = 'chain' | 'steps' | 'cascade'
 const MODES: readonly Mode[] = ['chain', 'steps', 'cascade']
-type ChainSpeed = 1.25 | 1.5 | 2
-const CHAIN_SPEEDS: readonly ChainSpeed[] = [1.25, 1.5, 2]
+type ChainSpeed = 1.25 | 1.5 | 2 | 2.5 | 3 | 4
+const CHAIN_SPEEDS: readonly ChainSpeed[] = [1.25, 1.5, 2, 2.5, 3, 4]
 type Cascade = 0.4 | 0.7 | 1
 const CASCADES: readonly Cascade[] = [0.4, 0.7, 1]
 const BEATS: [string, string][] = [['drive', 'drive'], ['swap', 'change'], ['drift', 'drift'], ['handover', 'hand-over'], ['city', 'city'], ['progression', 'progression'], ['control', 'wheel']]
@@ -66,7 +66,7 @@ export default function GraphiteJourney() {
   const [handover, setHandover] = useState<Handover>('reveal')
   const [speed, setSpeed] = useState<Speed>(DEFAULT_SPEED)
   const [mode, setMode] = useState<Mode>('chain')
-  const [chainSpeed, setChainSpeed] = useState<ChainSpeed>(1.5)
+  const [chainSpeed, setChainSpeed] = useState<ChainSpeed>(2.5)
   const [cascade, setCascade] = useState<Cascade>(0.7)
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export default function GraphiteJourney() {
     if (q && HANDOVERS.includes(q)) setHandover(q)
     const sp = Number(params.get('progression-speed')) as Speed
     if (SPEEDS.includes(sp)) setSpeed(sp)
-    // ?progression=chain|steps|cascade (or ?progression-mode=); ?chain-speed=1.25|1.5|2; ?cascade=0.4|0.7|1
+    // ?progression=chain|steps|cascade (or ?progression-mode=); ?chain-speed=1.25|1.5|2|2.5|3|4; ?cascade=0.4|0.7|1
     const md = (params.get('progression-mode') ?? params.get('progression')) as Mode | null
     if (md && MODES.includes(md)) setMode(md)
     const cd = Number(params.get('cascade')) as Cascade
