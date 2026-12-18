@@ -5,6 +5,7 @@ import { buildCorner, road, parking } from '../lib/anime-city/corner.mjs'
 import { SURFACES, CAR_COLORS, MAT } from '../lib/graphite-city/surfaces.mjs'
 import { VEHICLES, paintFor } from '../lib/graphite-city/vehicles.mjs'
 
+import { buildLife } from '../lib/anime-city/life.mjs'
 import { anchors, buildMap } from '../lib/anime-city/map.mjs'
 import { flyView, loopLength, loopPoint, high, low } from '../lib/anime-city/route.mjs'
 import { lightingAt, palettes, presets } from '../lib/anime-city/sky.mjs'
@@ -84,7 +85,7 @@ test('all three light keys are exact, with continuous transitions through dusk',
 })
 
 const map = buildMap()
-test('bounded district batches, including a reserved panel for every district', () => {
+test('bounded city and ambient kit, with a printed panel for every stop', () => {
   const ids = map.map(b=>b.id)
   assert.deepEqual(ids, ['hill','waterfront','lane','downtown','bay'])
   let bytes = 0, triangles = 0
@@ -93,21 +94,40 @@ test('bounded district batches, including a reserved panel for every district', 
     bytes += Object.values(data).reduce((sum,a)=>sum+a.byteLength,0)
     triangles += data.index.length/3
     if (id==='bay') continue
-    const [slot] = anchors.filter(a=>a.district===id)
-    assert.ok(slot.width>0 && slot.height>0 && slot.centre.every(Number.isFinite))
-    // A blank sign inset, ready for content at the declared world transform.
-    const [x,y,z] = slot.centre
-    let corners = 0
-    for (let k=0;k<data.position.length;k+=3) {
-      const u = data.position[k]-x, v = data.position[k+1]-y, w = data.position[k+2]-z
-      if (data.normal[k]*Math.sin(slot.yaw)+data.normal[k+2]*Math.cos(slot.yaw)<.999) continue
-      if (Math.abs(u*Math.sin(slot.yaw)+w*Math.cos(slot.yaw)-.008) > .0001) continue
-      if (Math.abs(Math.abs(v)-slot.height/2) > .0001 || Math.abs(Math.abs(u*Math.cos(slot.yaw)-w*Math.sin(slot.yaw))-slot.width/2) > .0001) continue
-      assert.equal(data.surf[k],MAT.sign)
-      assert.equal(data.uv[k/3*2],0)
-      corners++
+    const slots = anchors.filter(a=>a.district===id)
+    assert.ok(slots.length)
+    for (const slot of slots) {
+      assert.ok(slot.width>0 && slot.height>0 && slot.centre.every(Number.isFinite))
+      // Check both the enamel backing and printed face at the advertised world transform.
+      const [x,y,z] = slot.centre
+      let backing = 0, print = 0
+      for (let k=0;k<data.position.length;k+=3) {
+        const u = data.position[k]-x, v = data.position[k+1]-y, w = data.position[k+2]-z
+        if (data.normal[k]*Math.sin(slot.yaw)+data.normal[k+2]*Math.cos(slot.yaw)<.999) continue
+        if (Math.abs(Math.abs(v)-slot.height/2) > .0001 || Math.abs(Math.abs(u*Math.cos(slot.yaw)-w*Math.sin(slot.yaw))-slot.width/2) > .0001) continue
+        const outward = u*Math.sin(slot.yaw)+w*Math.cos(slot.yaw)
+        if (Math.abs(outward-.008)<.0001) {
+          assert.equal(data.surf[k],MAT.sign)
+          assert.equal(data.uv[k/3*2],0)
+          backing++
+        }
+        if (Math.abs(outward-.019)<.0001) {
+          assert.equal(data.surf[k],MAT.sign)
+          assert.equal(data.surf[k+2],-1)
+          const uv = k/3*2
+          const tile = Math.floor(data.uv[uv]*2)+2*Math.floor((1-data.uv[uv+1])*4)
+          assert.equal(tile,anchors.indexOf(slot))
+          print++
+        }
+      }
+      assert.equal(backing,4,slot.id)
+      assert.equal(print,4,slot.id)
     }
-    assert.equal(corners,4,id)
+  }
+  for (const [i,data] of buildLife().entries()) {
+    verifyBatch(data,3000,i===1)
+    bytes += Object.values(data).reduce((sum,a)=>sum+a.byteLength,0)
+    triangles += data.index.length/3
   }
   assert.ok(bytes < 34*1024*1024 && triangles < 310000, JSON.stringify({bytes,triangles}))
 })

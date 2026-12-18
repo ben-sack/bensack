@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { PerspectiveCamera, Vector3 } from 'three'
+import { createDrive, follow, kerbs, telemetry } from '../lib/anime-city/drive.mjs'
+import { traffic } from '../lib/anime-city/life.mjs'
+import { stops } from '../lib/anime-city/tour-content.mjs'
+import { anchors, endTime, legs, tourAt } from '../lib/anime-city/tour.mjs'
+import { bodyCircles } from '../lib/graphite-city/vehicle.mjs'
+import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
+
+const entry = VEHICLES['993-turbo']
+const manifest = JSON.parse(readFileSync(new URL('../public'+entry.asset+'manifest.json',import.meta.url),'utf8'))
+const spec = specFor(entry,manifest)
+
+test('all stops dwell at rest with the panel corners inside the camera, also on reduced-motion cuts', () => {
+  assert.ok(stops.length>=5 && stops.length<=7)
+  assert.equal(new Set(stops.map(s=>s.anchor)).size,stops.length)
+  assert.equal(new Set(stops.map(s=>s.district)).size,4)
+  for (const [i,stop] of stops.entries()) {
+    const a = anchors[i], leg = legs[i]
+    assert.ok(stop.title && stop.subtitle && stop.text && !stop.filler)
+    assert.equal(stop.anchor,a.id)
+    assert.ok(leg.leave-leg.arrive>4 && leg.length>0)
+    const cut = tourAt(leg.arrive,true), hold = tourAt(leg.leave-.01)
+    assert.equal(cut.index,i)
+    assert.ok(cut.holding && hold.holding)
+    assert.deepEqual(cut.rig,hold.rig)
+    assert.deepEqual(cut.car,hold.car)
+    assert.equal(hold.car.speed,0)
+    const camera = new PerspectiveCamera(hold.rig.fov,1.9,.1,175)
+    camera.position.set(...hold.rig.eye)
+    camera.lookAt(...hold.rig.aim)
+    camera.updateMatrixWorld()
+    for (const dx of [-a.width/2,a.width/2]) for (const dy of [-a.height/2,a.height/2]) {
+      const p = new Vector3(...a.centre).add(new Vector3(dx*Math.cos(a.yaw),dy,-dx*Math.sin(a.yaw))).project(camera)
+      assert.ok(Math.max(Math.abs(p.x),Math.abs(p.y))<.99 && p.z<1,stop.title+' '+p.toArray())
+    }
+  }
+})
+
+test('one continuous lap reaches night without hitting kerbs, traffic or the camera', () => {
+  const world = kerbs(), first = tourAt(0), last = tourAt(endTime)
+  assert.equal(first.timeOfDay,0)
+  assert.equal(last.timeOfDay,1)
+  assert.ok(last.done && last.car.speed===0)
+  assert.ok(Math.hypot(first.car.x-last.car.x,first.car.z-last.car.z)<1e-6)
+  let prev = first
+  for (let t=0;t<endTime;t+=1/30) {
+    const a = tourAt(t), s = a.car
+    assert.ok(a.timeOfDay>=prev.timeOfDay-1e-10 && s.speed<=7.91)
+    assert.ok(Math.abs(s.speed-prev.car.speed)<.36)
+    assert.ok(Math.hypot(...a.rig.eye.map((v,i)=>v-prev.rig.eye[i]))<.8,'eye at '+t)
+    assert.ok(Math.hypot(s.x-a.rig.eye[0],s.z-a.rig.eye[2])>3.5)
+    for (const c of bodyCircles(s,spec)) {
+      assert.equal(world.contact(c),null,'kerb at '+t)
+      for (const [i,path] of traffic.entries()) {
+        const p = path(t)
+        for (const j of [-1,0,1]) {
+          const d = j*(i===0?1.48:.96)
+          const gap = Math.hypot(p.x+Math.sin(p.yaw)*d-c.x,p.z+Math.cos(p.yaw)*d-c.z)
+          assert.ok(gap>c.r+(i===0?1:.81),'traffic '+i+' at '+t)
+        }
+      }
+    }
+    prev = a
+  }
+})
+
+test('free drive uses fixed steps, stops at the seawall and resets with no stuck input', () => {
+  const a = createDrive(manifest), b = createDrive(manifest)
+  for (const d of [a,b]) {
+    d.reset(endTime)
+    d.press('gas','finger')
+  }
+  for (let i=0;i<120;i++) {
+    a.step(1/60,false)
+    b.step(1/120,false); b.step(1/120,false)
+  }
+  assert.deepEqual(a.s,b.s)
+  assert.ok(telemetry(a.s).gear>1 && a.s.z<5 && a.s.throttle===1)
+  let peak = 0
+  // Contact resets on each physics step. Sample both halves of each 60 Hz frame.
+  for (let i=0;i<600;i++) {
+    a.step(1/120,false)
+    peak = Math.max(peak,a.s.contact)
+    assert.ok(a.s.z>=-31+spec.front-.01)
+  }
+  assert.ok(peak>5)
+  a.release('gas','finger')
+  a.press('brake','key')
+  for (let i=0;i<90;i++) a.step(1/60,false)
+  assert.equal(telemetry(a.s).gear,-1)
+  a.reset()
+  const times = [...a.times]
+  a.step(1/60,true)
+  assert.deepEqual(a.times,times)
+  assert.equal(a.s.speed,0)
+  assert.equal(a.s.z,14)
+  assert.equal(a.s.throttle,0)
+  assert.ok(follow(a.s,true).eye.every(Number.isFinite))
+})
+
+test('junction mouths are open, parked cars, blocks and road ends are solid', () => {
+  const world = kerbs()
+  for (const [x,z] of [[-60,32],[-60,-22],[0,-22],[-28,32],[-28,42],[3.68,6],[0,32]]) {
+    assert.equal(world.contact({x,z,r:.9}),null)
+  }
+  for (const [x,z] of [[-60,45],[4,0],[8.4,7.78],[-28,59.2],[-1,-30.8],[-82.4,-26.5],[22,37]]) {
+    assert.ok(world.contact({x,z,r:.9}))
+  }
+})
