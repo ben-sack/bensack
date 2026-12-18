@@ -115,20 +115,24 @@ export default function CoastOpening() {
           const item = view.current?.panelAt(e.clientX, e.clientY)
           if (item) read(item)
         }} />
-      <canvas ref={drawing} role="img" aria-label="Ben walks to the 993 and drives along the coast into Anime City." onClick={() => act('pause')} />
+      <canvas ref={drawing} role="img" aria-label="Ben walks to the 993 and drives along the coast into Anime City." onClick={() => { if (!home) act('pause') }} />
       <div className={styles.intro} ref={intro} aria-hidden={!home} style={{ pointerEvents: 'none' }}>
-        <header className={styles.meta}><time /><span>·</span><span>venice, california</span></header>
-        <p className={styles.copy} style={{ pointerEvents: 'none' }}>
-          <span className={styles.name}>ben sack.</span> engineer at databricks. usually making <span className={styles.perch}>something.</span>
+        <header className={styles.meta}><time>—:——:—— —</time><span aria-hidden="true">·</span><span>venice, california</span></header>
+        <p className={styles.copy} style={{ pointerEvents: home ? 'auto' : 'none' }}>
+          <span className={styles.name}>ben sack.</span>{' '}engineer at{' '}
+          <a href="https://databricks.com" target="_blank" rel="noopener noreferrer" tabIndex={home ? 0 : -1}>databricks</a>.{' '}
+          <span><span>usually</span>{' '}</span><span><span>making</span>{' '}</span>
+          <span className={styles.perch}>something.</span>
         </p>
+        <h1 className="vh">Ben Sack — Engineer at Databricks. Venice, California.</h1>
         <div className={styles.customize} style={{ pointerEvents: 'none' }}>
-          <div className={styles.scenePicker} style={{ height: 32 }}>
-            scene
-            {/* The click can unmount this button before the document audio listener runs. */}
-            {home && <button type="button" data-car-audio-interaction="" style={{ pointerEvents: 'auto' }} disabled={!!status}
-              onClick={() => view.current?.command('explore')}>explore</button>}
+          <div className={styles.scenePicker}>
+            <span className={styles.rowLabel} style={{ color: 'inherit' }}>scene</span>
+            <button type="button" data-car-audio-interaction="" disabled={!!status || !home}
+              style={{ pointerEvents: 'auto', visibility: home ? 'visible' : 'hidden' }}
+              onClick={() => view.current?.command('explore')}>explore</button>
           </div>
-          <div className={styles.toggleRow} style={{ height: 32 }}><span className={styles.rowLabel}>↳</span>{status || 'coast'}</div>
+          {status && <p className={status === 'Drawing the coast…' ? 'vh' : styles.error} role="status">{status}</p>}
         </div>
       </div>
       {city && state

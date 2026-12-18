@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { Box3, InstancedMesh, Matrix4, MeshBasicMaterial, Ray, Vector3 } from 'three'
+import { Box3, InstancedMesh, Matrix4, MeshBasicMaterial, Ray, Triangle, Vector3 } from 'three'
 import { surfaceGeometry } from '../lib/graphite-city/graphite.mjs'
 import { buildCorner, road, parking } from '../lib/anime-city/corner.mjs'
 import { SURFACES, CAR_COLORS, MAT } from '../lib/graphite-city/surfaces.mjs'
 import { VEHICLES, paintFor } from '../lib/graphite-city/vehicles.mjs'
 
 import { avenues, crossings, ground, roads, rows } from '../lib/anime-city/network.mjs'
+import { boardwalk } from '../lib/anime-city/boardwalk.mjs'
+import { coastAt, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { batch, details, extensions } from '../lib/anime-city/districts.mjs'
 import { localTrain, trainPose } from '../lib/anime-city/rail.mjs'
 import { kerbs } from '../lib/anime-city/drive.mjs'
@@ -17,7 +19,7 @@ import { legs, tourAt, highlightLegs, highlightsAt, trafficTime } from '../lib/a
 import { buildVehicle, designs, lineup } from '../lib/anime-city/vehicles.mjs'
 import { buildLife, bays, movingCars, traffic } from '../lib/anime-city/life.mjs'
 import { anchors, buildMap } from '../lib/anime-city/map.mjs'
-import { flyView, loopLength, loopPoint, high, low } from '../lib/anime-city/route.mjs'
+import { bay, flyView, loopLength, loopPoint, high, low } from '../lib/anime-city/route.mjs'
 import { lightingAt, palettes, presets } from '../lib/anime-city/sky.mjs'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
@@ -245,6 +247,57 @@ test('all districts, late props and train use bounded City geometry and leave th
     }
   }
   assert.ok(bytes<19*1024*1024 && triangles<170000,JSON.stringify({bytes,triangles}))
+})
+
+// A tall rock can span the whole car without a single vertex at car height.
+// Intersect actual scenery triangles with continuous volumes above the road.
+// Start above the kerb and track the grade to within 4 cm on the steepest hill.
+function corridor(x0,x1,z0,z1,y) {
+  return new Box3(new Vector3(x0,y+.18,z0),new Vector3(x1,y+2,z1))
+}
+
+function assertClear(batches, paths) {
+  const regions = paths.map(slabs=>({ slabs, bounds:slabs.reduce((b,s)=>b.union(s),new Box3()) }))
+  const tri = new Triangle(), box = new Box3()
+  for (const {id,data:{position:p,index}} of batches) {
+    for (let i=0;i<index.length;i+=3) {
+      tri.a.fromArray(p,3*index[i])
+      tri.b.fromArray(p,3*index[i+1])
+      tri.c.fromArray(p,3*index[i+2])
+      box.makeEmpty().expandByPoint(tri.a).expandByPoint(tri.b).expandByPoint(tri.c)
+      for (const {slabs,bounds} of regions) {
+        if (!bounds.intersectsBox(box)) continue
+        if (slabs.some(s=>s.intersectsBox(box) && s.intersectsTriangle(tri)))
+          assert.fail(id+' crosses asphalt at '+box.min.toArray()+' to '+box.max.toArray())
+      }
+    }
+  }
+}
+
+test('the coast entry, tour and free-drive asphalt clear static scenery', () => {
+  // Exclude only the shared edge itself (1 mm for float32 rounding).
+  const inset = .001, half = rows[0].w-inset
+  const network = roads.map(([x0,x1,z0,z1])=>{
+    const slabs = []
+    for (let z=z0;z<z1;z+=.25) {
+      const end = Math.min(z+.25,z1)
+      slabs.push(corridor(x0+inset,x1-inset,z,end,ground((x0+x1)/2,(z+end)/2)))
+    }
+    return slabs
+  })
+  const late = details.map(d=>({id:'prop',data:batch(d.draw)}))
+  assertClear([...map,...districts,...late],network)
+
+  // The opening extends past the free-drive boundary. Sweep the entire
+  // boardwalk road plus the car's footprint as it skids across the sand.
+  const entry = [], coast = [...buildMap(true),...extensions(true),boardwalk(),...late]
+  const paving = asphalt(coast)
+  for (let i=0;i<=Math.ceil(travelTime*60);i++) {
+    const {car:{x,y,z}} = coastAt(i/60)
+    assert.ok(paving.some(has=>has(x,y,z,.016)),'missing asphalt at '+x+','+z)
+    entry.push(corridor(x-2.5,x+2.5,Math.min(bay-half,z-2.5),Math.max(bay+half,z+2.5),y))
+  }
+  assertClear(coast,[entry,...network])
 })
 
 test('every link is drivable in both directions, with one connected grid and no dead ends', () => {

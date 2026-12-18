@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { BufferAttribute, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three'
 import { packMotion } from '../lib/anime-city/coast-car.mjs'
-import { arrivalAt, brakeTime, cue, logX, pickupTimeline, shoreLife } from '../lib/anime-city/coast-home.mjs'
+import { arrivalAt, brakeTime, cue, logX, pickupTimeline, shoreLayout, shoreLife } from '../lib/anime-city/coast-home.mjs'
+import { projection } from '../lib/world/projection.mjs'
 import { coastAt, laneZ, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { departureFrame, departureTimeline } from '../lib/between-worlds/departure.mjs'
 import { PX_PER_M } from '../lib/between-worlds/world.mjs'
@@ -33,6 +34,19 @@ function beach() {
   const M = load('graphite-between-worlds/departure-v0.6')
   return {sheets:{graphite,dog,sea,traversal,up,down,expression},M,T:pickupTimeline(M)}
 }
+
+test('the beach opens at Home scale before making room for the 993', () => {
+  const {sheets,M} = beach()
+  assert.equal(M.siteScale,56/sheets.graphite.nominalStandingHeight)
+  for (const [width,height,log,rock] of [[1280,800,390*1280/900,995],[390,844,169,291]]) {
+    const view = projection(width,height)
+    const {props,x,pan} = shoreLayout(view)
+    assert.ok(Math.abs(x-log)<1e-8)
+    assert.equal(x+pan,logX(width))
+    assert.ok(Math.abs(pan-(width===390 ? -61 : 0))<1e-8)
+    assert.equal(view.x+props.find(([name])=>name==='boulder')[1],rock)
+  }
+})
 
 test('Explore finishes each supported action and meets the authored door pose', () => {
   const {sheets,M,T} = beach()
