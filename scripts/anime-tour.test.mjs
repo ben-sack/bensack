@@ -2,16 +2,43 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { PerspectiveCamera, Vector3 } from 'three'
+import { coastAt, laneZ, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { createDrive, follow, kerbs, telemetry } from '../lib/anime-city/drive.mjs'
 import { traffic } from '../lib/anime-city/life.mjs'
 import { stops } from '../lib/anime-city/tour-content.mjs'
 import { anchors, endTime, legs, tourAt } from '../lib/anime-city/tour.mjs'
 import { bodyCircles } from '../lib/graphite-city/vehicle.mjs'
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
+import { nearestView } from '../lib/graphite-3d/pack.mjs'
 
 const entry = VEHICLES['993-turbo']
 const manifest = JSON.parse(readFileSync(new URL('../public'+entry.asset+'manifest.json',import.meta.url),'utf8'))
 const spec = specFor(entry,manifest)
+
+test('the sand slide meets the last pack view before the chase lens opens', () => {
+  const pack = JSON.parse(readFileSync(new URL('../public/graphite-3d/993-turbo/manifest.json',import.meta.url),'utf8'))
+  const {car,rig,sand,swing} = coastAt(swap)
+  const view = nearestView(pack.views.list,coastAt(swap-1/30).sand.heading)
+  const [dx,dy,dz] = rig.eye.map((v,i)=>v-rig.aim[i])
+  assert.ok(view.heading>180 && view.heading<270)
+  assert.ok(Math.abs(90-car.yaw*180/Math.PI-view.heading)<1e-8)
+  assert.ok(Math.abs(dx)<1e-8 && dz>0)
+  assert.ok(Math.abs(Math.atan2(dy,dz)*180/Math.PI-pack.camera.elevationDeg)<1e-8)
+  assert.equal(Math.abs(car.pitch)+Math.abs(car.roll)+Math.abs(car.steer),0)
+  assert.equal(swing+sand.perspective,0)
+  assert.ok(car.z>laneZ && sand.zoom>1 && car.slip>0)
+  let prev = coastAt(0)
+  for (let frame=1;frame<=6*120;frame++) {
+    const cur = coastAt(frame/120)
+    assert.ok(Math.hypot(cur.car.x-prev.car.x,cur.car.z-prev.car.z)<.11)
+    assert.ok(cur.sand.perspective>=prev.sand.perspective)
+    if (frame/120<swap) assert.ok(cur.car.z>=prev.car.z && cur.sand.zoom>=prev.sand.zoom)
+    prev = cur
+  }
+  assert.equal(prev.car.z,laneZ)
+  assert.equal(prev.sand.zoom,1)
+  assert.deepEqual(coastAt(travelTime).rig,tourAt(legs[0].arrive).rig)
+})
 
 test('all stops dwell at rest with the panel corners inside the camera, also on reduced-motion cuts', () => {
   assert.ok(stops.length>=5 && stops.length<=7)

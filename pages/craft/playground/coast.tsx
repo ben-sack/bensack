@@ -42,7 +42,8 @@ export default function CoastOpening() {
         import('../../../lib/anime-city/view.mjs'), import('../../../lib/anime-city/coast.mjs'),
       ])
       if (ctl.signal.aborted || !intro.current || !drawing.current || !scene.current) return
-      const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden)
+      const handover = new URLSearchParams(window.location.search).get('handover')
+      const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden, handover)
       if (ctl.signal.aborted) { coast.dispose(); return }
       sound.current?.setMarkers(coast.cues)
       view.current = createView(scene.current, setStatus, ({ playing }: { playing: boolean }) => {
