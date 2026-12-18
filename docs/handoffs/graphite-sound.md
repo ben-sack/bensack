@@ -75,7 +75,7 @@ read as squeal: it is 5 dB lower (peak −32.0 dBFS). One knob each: `SQUEAL`, `
 - Style: graphite (and the drawing before the cut) is low-passed at 3.2 kHz, opening through blueprint,
   clay and watercolour to full range in real, following the progression's blend.
 
-## Anime City story cards (development listening options)
+## Anime City story cards (development only)
 
 Coast unlocks its car and card graph on a trusted Explore click. The standalone Anime City lab
 uses its existing stage gesture or Dock intent. Both subscribe to `anime-city:card` on `window`
@@ -84,8 +84,8 @@ A same-turn swap plays only the new opening. Reading a billboard
 freezes the engine but keeps the UI audible, as do the still stops under reduced motion.
 An explicit pause, hidden page or disabled sound silences both.
 
-Use `cardSound=chime` (A, default), `cardSound=paper` (B) or `cardSound=off` (original mix) in
-the lab query. Both options join the 993's master compressor. `LEVEL` and `DUCK_DB` in
+Ben chose A, the chime, as the default. The labs still accept `cardSound=paper` for B and
+`cardSound=off` for the original mix. Both cues join the 993's master compressor. `LEVEL` and `DUCK_DB` in
 `lib/anime-city/card-sound.mjs` control the cue and the dip in the car and wind. The 335/165 ms
 open and close follow the card's 64% overshoot and 28% exit tick. The 100/90 ms reduced fades
 keep only the accent. Synthesis lets the paper snap follow both timings without fetching a sample.
