@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { PerspectiveCamera, Vector3 } from 'three'
+import { BufferAttribute, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three'
 import { packMotion } from '../lib/anime-city/coast-car.mjs'
 import { arrivalAt, brakeTime, cue, logX, pickupTimeline, shoreLife } from '../lib/anime-city/coast-home.mjs'
 import { coastAt, laneZ, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
@@ -9,8 +9,11 @@ import { departureFrame, departureTimeline } from '../lib/between-worlds/departu
 import { PX_PER_M } from '../lib/between-worlds/world.mjs'
 import { createDrive, follow, kerbs, telemetry } from '../lib/anime-city/drive.mjs'
 import { traffic } from '../lib/anime-city/life.mjs'
-import { stops } from '../lib/anime-city/tour-content.mjs'
-import { anchors, endTime, legs, tourAt } from '../lib/anime-city/tour.mjs'
+import { buildMap } from '../lib/anime-city/map.mjs'
+import { pickPanel } from '../lib/anime-city/panels.mjs'
+import { surfaceGeometry } from '../lib/graphite-city/graphite.mjs'
+import { stops, coastPanels, highlights } from '../lib/anime-city/tour-content.mjs'
+import { anchors, endTime, legs, tourAt, highlightEnd, highlightLegs, highlightsAt, nearbyPanel, trafficTime } from '../lib/anime-city/tour.mjs'
 import { bodyCircles } from '../lib/graphite-city/vehicle.mjs'
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
 import { journeyCues } from '../lib/graphite-sound/model.mjs'
@@ -273,9 +276,80 @@ test('one continuous lap reaches night without hitting kerbs, traffic or the cam
   assert.equal(last.timeOfDay,1)
   assert.ok(last.done && last.car.speed===0)
   assert.ok(Math.hypot(first.car.x-last.car.x,first.car.z-last.car.z)<1e-6)
-  let prev = first
-  for (let t=0;t<endTime;t+=1/30) {
-    const a = tourAt(t), s = a.car
+  checkRoute(world,tourAt,endTime,(_,t)=>t)
+})
+
+test('coast joins three highlights in place and ends at night, clear of traffic', () => {
+  const first = highlightsAt(0), parked = coastAt(travelTime)
+  for (const key of ['x','z','yaw','speed']) assert.ok(Math.abs(first.car[key]-parked.car[key])<1e-6)
+  for (const key of ['eye','aim']) assert.ok(first.rig[key].every((x,i)=>Math.abs(x-parked.rig[key][i])<1e-6))
+  assert.equal(first.rig.fov,parked.rig.fov)
+  assert.deepEqual(highlights.map(s=>s.title),['Databricks','Hulu on Disney+','Between Worlds'])
+  assert.deepEqual(coastPanels.filter(s=>s.highlight).map(s=>s.title),highlights.map(s=>s.title))
+  assert.ok(highlightEnd>=30 && highlightEnd<=45)
+  assert.equal(highlightLegs.length,3)
+  for (const {i,arrive,leave} of highlightLegs) {
+    const cut = highlightsAt(arrive,true), hold = highlightsAt(leave-.01)
+    assert.equal(hold.timeOfDay,i/2)
+    assert.equal(hold.car.speed,0)
+    assert.ok(hold.holding && leave-arrive>=3)
+    assert.deepEqual(cut.rig,hold.rig)
+    assert.equal(coastPanels[nearbyPanel(hold.car)].title,highlights[i].title)
+  }
+  assert.ok(highlightsAt(highlightEnd).done)
+  checkRoute(kerbs(),highlightsAt,highlightEnd,trafficTime)
+})
+
+test('the visible faces of all six city signs pick their own story, with occlusion', () => {
+  const scene = new Scene(), material = new MeshBasicMaterial({side:DoubleSide})
+  for (const {data} of buildMap(true)) {
+    const geometry = surfaceGeometry(data)
+    geometry.setAttribute('uv',new BufferAttribute(data.uv,2))
+    scene.add(new Mesh(geometry,material))
+  }
+  scene.updateMatrixWorld()
+  assert.equal(new Set(coastPanels.map(p=>p.title)).size,6)
+  for (const [i,a] of anchors.entries()) {
+    const item = coastPanels[i]
+    assert.ok(item.title && item.subtitle && item.more && item.link && !item.filler)
+    const camera = new PerspectiveCamera(a.fov,1.63,.1,175)
+    camera.position.set(...a.eye)
+    camera.lookAt(...a.aim)
+    camera.updateMatrixWorld()
+    const p = new Vector3(...a.centre).project(camera)
+    assert.equal(pickPanel(scene,camera,(p.x+1)/2,(1-p.y)/2),item,item.title)
+    camera.position.set(...a.centre)
+    camera.position.x -= Math.sin(a.yaw)
+    camera.position.z -= Math.cos(a.yaw)
+    camera.lookAt(...a.centre)
+    camera.updateMatrixWorld()
+    assert.equal(pickPanel(scene,camera,.5,.5),undefined)
+  }
+  assert.equal(nearbyPanel({x:-29,z:6}),-1)
+})
+
+test('early takeover keeps the pose, wheel phase, speed and traffic clocks', () => {
+  const drive = createDrive(manifest)
+  for (const t of [3,highlightLegs[0].arrive,17.6,highlightEnd]) {
+    const shot = highlightsAt(t), {car} = shot
+    const clocks = traffic.map((_,i)=>trafficTime(i,t))
+    drive.reset(clocks,car)
+    assert.deepEqual(drive.times,clocks)
+    const rig = follow(drive.s,false,shot,0)
+    for (const k of ['eye','aim']) assert.ok(rig[k].every((x,i)=>Math.abs(x-shot.rig[k][i])<1e-6),k+' at '+t)
+    assert.equal(rig.fov,shot.rig.fov)
+    assert.deepEqual(follow(drive.s,false,shot,1.1),follow(drive.s,false))
+    assert.deepEqual(follow(drive.s,true,shot,0),follow(drive.s,true))
+    for (const key of ['x','z','yaw','speed','steer','wheelSpin']) assert.equal(drive.s[key],car[key])
+    drive.step(1/60,false)
+    assert.ok(Math.hypot(drive.s.x-car.x,drive.s.z-car.z)<.2)
+  }
+})
+
+function checkRoute(world,sample,end,clock) {
+  let prev = sample(0)
+  for (let t=0;t<end;t+=1/30) {
+    const a = sample(t), s = a.car
     assert.ok(a.timeOfDay>=prev.timeOfDay-1e-10 && s.speed<=7.91)
     assert.ok(Math.abs(s.speed-prev.car.speed)<.36)
     assert.ok(Math.hypot(...a.rig.eye.map((v,i)=>v-prev.rig.eye[i]))<.8,'eye at '+t)
@@ -283,7 +357,7 @@ test('one continuous lap reaches night without hitting kerbs, traffic or the cam
     for (const c of bodyCircles(s,spec)) {
       assert.equal(world.contact(c),null,'kerb at '+t)
       for (const [i,path] of traffic.entries()) {
-        const p = path(t)
+        const p = path(clock(i,t))
         for (const j of [-1,0,1]) {
           const d = j*(i===0?1.48:.96)
           const gap = Math.hypot(p.x+Math.sin(p.yaw)*d-c.x,p.z+Math.cos(p.yaw)*d-c.z)
@@ -293,7 +367,7 @@ test('one continuous lap reaches night without hitting kerbs, traffic or the cam
     }
     prev = a
   }
-})
+}
 
 test('free drive uses fixed steps, stops at the seawall and resets with no stuck input', () => {
   const a = createDrive(manifest), b = createDrive(manifest)
