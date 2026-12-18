@@ -33,6 +33,9 @@ export const browserSuites = Object.freeze({
     ['performance-lifecycle-browser.mjs',['ci'],600000],
     // Rendered-frame Work attachment while scrolling; Home viewport containment and route policy.
     ['scroll-policy-browser.mjs',[],600000],
+    // Explore on Home: gate-off isolation, or (EXPLORE_REVIEW=1 build) lazy
+    // admission, hand-over, exit/Back/Esc disposal, reduced motion, phones.
+    ['explore-browser.mjs',[],600000],
   ],
   development: [
     ['world-reliability-browser.mjs',[]],
@@ -47,6 +50,8 @@ export const browserSuites = Object.freeze({
     // Measured 124 s / 179 s on the integration run, too close to the 180 s default.
     ['work-entrance-browser.mjs',[],300000],
     ['work-typography-browser.mjs',[],300000],
+    // Explore from each of Ben's activities, both scenes: posture-ordered wind-down.
+    ['explore-states-browser.mjs',[],900000],
   ],
   // Release-candidate soak: real wall-clock expiry and long mixed-route sessions.
   extended: [

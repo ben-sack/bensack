@@ -21,7 +21,8 @@ const Stage = styled('section', {
   '& canvas': { position: 'absolute', inset: 0, width: '100%', height: '100%' },
   '& [data-veil]': { pointerEvents: 'none', transition: 'opacity .6s ease-out' },
   '& [data-controls]': {
-    position: 'absolute', right: 14, bottom: 14, zIndex: 2, background: '$gray1', color: '$gray11',
+    // Top right: the Dock owns the bottom edge on Home, the intro the top centre.
+    position: 'absolute', right: 'max(12px, env(safe-area-inset-right))', top: 'max(12px, env(safe-area-inset-top))', zIndex: 2, background: '$gray1', color: '$gray11',
     px: 12, py: 6, borderRadius: 4, fontFamily: '$body', fontSize: 13,
     '& button': { font: 'inherit', border: 0, color: 'inherit', background: 'none', padding: 5, cursor: 'pointer', '@touch': { minHeight: 42 } },
   },
