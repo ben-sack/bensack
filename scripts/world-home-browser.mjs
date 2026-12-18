@@ -127,7 +127,12 @@ try {
   await screenshot('home-coastal-perched')
   const welcomePhases=new Set();const welcomeStart=Date.now()
   while(Date.now()-welcomeStart<60000){const p=await evaluate(phase);welcomePhases.add(p);if(p==='autonomous')break;await sleep(50)}
-  assert.ok(['environmentHold','andyEntering','preBenHold','greet','depthWalk'].every(p=>welcomePhases.has(p)),'live welcome: hold, Andy arrives, then Ben greets and walks into the world: '+[...welcomePhases].join(' → '))
+  // With the Explore gate the shorter welcome starts Ben's climb during Andy's
+  // run (no separate preBenHold); the approved welcome otherwise.
+  // explore-welcome-browser covers the short one in detail.
+  const shortWelcome=await evaluate(`[...document.querySelectorAll('button')].some(b=>b.textContent==='explore')`)
+  const expected=shortWelcome?['environmentHold','andyEntering','greet','depthWalk']:['environmentHold','andyEntering','preBenHold','greet','depthWalk']
+  assert.ok(expected.every(p=>welcomePhases.has(p)),'live welcome: hold, Andy arrives, then Ben greets and walks into the world: '+[...welcomePhases].join(' → '))
   assert.equal(await evaluate(phase),'autonomous')
   await screenshot('home-coastal-landed')
   const loadable=JSON.parse(readFileSync(join(process.env.WORLD_BUILD_DIR||join(process.cwd(),'.next'),'react-loadable-manifest.json')))

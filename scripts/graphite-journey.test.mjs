@@ -10,6 +10,9 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a))
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
 import { createCity, cityObstacles, heightAt, roadLine, ROAD, N } from '../lib/graphite-city/city.mjs'
 import { progressionTimeline, progressionPace } from '../lib/graphite-city/progression.mjs'
+import { planLanding, rearRig } from '../lib/graphite-journey/landing.mjs'
+import { animeAudio } from '../lib/anime-city/audio.mjs'
+import { createFrame, createCarModel, createMix, mixFor } from '../lib/graphite-sound/model.mjs'
 import { AVENUE, DRIVE, createDrive, launchTime, cityOffset, toCity, carState, matchCamera, REAR_FACE, toCarFrame, fromCarFrame, createAutopilot, journeyTimeline, HANDOVERS, JOURNEY } from '../lib/graphite-journey/match.mjs'
 
 // The Graphite journey (development only): Between Worlds hands over to Graphite City. The
@@ -266,4 +269,80 @@ test('at top speed the car stays a solid presence: ≥ 70% of its cruise size on
     assert.ok(r >= .7, `${kmh} km/h, full drama: ${(r * 100).toFixed(0)}% of the cruise size`)
     assert.ok(r < 1, 'it does pull back with speed')
   }
+})
+
+test('the last style preserves all four hubs in screen space and rolls into the six-stop tour', async () => {
+  const { progressionChain } = await import('../lib/graphite-city/progression.mjs')
+  for (const view of VIEWS) for (const variant of ['stop','slide']) {
+    const tl = timeline(view), aspect = view.width/view.height
+    const progression = progressionTimeline({start:'graphite',...progressionChain(2.5)}).duration
+    const base = journeyTimeline(tl.markers,{progression,labEnd:tl.end})
+    const at = t => (t-base.cut)/1000
+    const s = tl.at(base.cut)
+    const initial = carState(s,tl.at(base.cut+1000*STEP),cityOffset(s))
+    const j = planLanding(base,initial,spec,false,variant)
+    assert.ok(j.land<j.anime && j.anime<j.unveiled && j.unveiled<=j.tour)
+    assert.equal(j.anime<j.turn,variant==='slide')
+    const drive = createDrive({launchAt:at(j.launch),landAt:at(j.land)})
+    const car = Object.assign(createVehicleState(initial),initial,{speed:Math.hypot(initial.vx,initial.vy)})
+    function pixels(p,rig) {
+      const camera = new THREE.PerspectiveCamera(rig.fov,aspect,.1,175)
+      camera.position.set(...rig.pos)
+      camera.lookAt(...rig.look)
+      camera.updateMatrixWorld()
+      return Object.values(glb.hubs).map(h=>new THREE.Vector3(...h)
+        .applyAxisAngle(new THREE.Vector3(0,1,0),p.yaw).add(new THREE.Vector3(p.x,p.y??0,p.z)).project(camera))
+    }
+    let samples = 0
+    for (let t=0;t+STEP<=at(j.tour)+1e-9;t+=STEP) {
+      if (t+STEP<=at(j.stopped)+1e-9) {
+        const input = drive(car,t)
+        stepVehicle(car,input.governor?{...spec,governor:input.governor}:spec,input)
+      }
+      const ms = base.cut+(t+STEP)*1000
+      if (ms<j.anime || ms>=j.unveiled) continue
+      const a = j.route(ms,car)
+      const real = pixels(car,fromCarFrame(rearRig(aspect),car))
+      const toon = pixels(a.car,{pos:a.rig.eye,look:a.rig.aim,
+        fov:Math.atan(Math.tan(a.rig.fov*Math.PI/360)*Math.max(1,1.63/aspect))*360/Math.PI})
+      for (let i=0;i<4;i++) assert.ok(toon[i].distanceTo(real[i])<1e-6)
+      samples++
+    }
+    assert.ok(samples>140)
+    const before = j.route(j.tour-.0001,car), after = j.route(j.tour)
+    for (const k of ['x','y','z','wheelSpin','steer']) assert.ok(Math.abs(before.car[k]-after.car[k])<1e-6,k)
+    assert.ok(Math.abs(wrap(before.car.yaw-after.car.yaw))<1e-6)
+    for (const k of ['eye','aim']) for (let i=0;i<3;i++) assert.ok(Math.abs(before.rig[k][i]-after.rig[k][i])<1e-6)
+    assert.equal(after.timeOfDay,0)
+    for (const [i,ms] of j.stops.slice(0,-1).entries()) {
+      const frame = j.route(ms+.01)
+      assert.equal(frame.index,i)
+      assert.ok(frame.holding && frame.car.speed===0)
+    }
+    assert.ok(j.route(j.end).done && j.route(j.end).timeOfDay===1)
+  }
+})
+
+test('Anime City sound stays full range, with bounded synthetic air and real braking', () => {
+  const f = createFrame(), model = createCarModel(), mix = createMix()
+  const tl = timeline(VIEWS[0]), base = journeyTimeline(tl.markers,{progression:6.264,labEnd:tl.end})
+  const s = tl.at(base.cut)
+  const j = planLanding(base,carState(s,null,cityOffset(s)),spec,true,'slide')
+  assert.equal(j.anime,base.control)
+  let brake = 0, coast = 0, lane = 0, throttle = 0
+  for (let ms=j.tour;ms<j.end;ms+=50) {
+    const {car,rig} = j.route(ms)
+    animeAudio(f,car,rig,1.9,ms,true,false)
+    assert.equal(f.speed,car.speed)
+    assert.ok(f.air>0 && f.air<.036 && f.near>0 && Math.abs(f.pan)<=1)
+    if (car.z< -24) coast = Math.max(coast,f.air)
+    if (car.x===-60 && car.z>0) lane = Math.max(lane,f.air)
+    throttle = Math.max(throttle,f.throttle); brake = Math.max(brake,f.brake)
+    if (ms===j.tour) model.reset(f)
+    else model.advance(f,.05)
+    mixFor(model.state,f,mix)
+    assert.equal(mix.cutoff,18000)
+    assert.ok(mix.wind>=f.air)
+  }
+  assert.ok(coast>lane*3 && lane>0 && brake>.4 && throttle>.4)
 })

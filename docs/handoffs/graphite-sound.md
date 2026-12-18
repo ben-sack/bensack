@@ -75,6 +75,21 @@ read as squeal: it is 5 dB lower (peak −32.0 dBFS). One knob each: `SQUEAL`, `
 - Style: graphite (and the drawing before the cut) is low-passed at 3.2 kHz, opening through blueprint,
   clay and watercolour to full range in real, following the progression's blend.
 
+## Anime City story cards (development only)
+
+Coast unlocks its car and card graph on a trusted Explore click. The standalone Anime City lab
+uses its existing stage gesture or Dock intent. Both subscribe to `anime-city:card` on `window`
+with `detail: { open, art }`. The panel owns that event and the sound tests supply it locally.
+A same-turn swap plays only the new opening. Reading a billboard
+freezes the engine but keeps the UI audible, as do the still stops under reduced motion.
+An explicit pause, hidden page or disabled sound silences both.
+
+Ben chose A, the chime, as the default. The labs still accept `cardSound=paper` for B and
+`cardSound=off` for the original mix. Both cues join the 993's master compressor. `LEVEL` and `DUCK_DB` in
+`lib/anime-city/card-sound.mjs` control the cue and the dip in the car and wind. The 335/165 ms
+open and close follow the card's 64% overshoot and 28% exit tick. The 100/90 ms reduced fades
+keep only the accent. Synthesis lets the paper snap follow both timings without fetching a sample.
+
 ## Provenance (recorded layers)
 
 All sources are CC0 1.0 Universal (public domain dedication,
@@ -87,6 +102,8 @@ audio is authorized.
 
 | Output | Source (Freesound) | Author | Licence | Cut |
 | --- | --- | --- | --- | --- |
+| Anime City air (procedural) | Existing synthesized wind voice, modulated by street position in `lib/anime-city/audio.mjs` | Original synthesis | No samples | No new asset |
+| Anime City cards A/B (procedural) | `lib/anime-city/card-sound.mjs` | Original synthesis | No samples | 2026-12-18, pitched chime or noise-grain paper flick, no new asset |
 | idle.mp3 (loop) | [S07-11 1972 Porsche in fast; idle; stop.wav](https://freesound.org/people/craigsmith/sounds/675268/) | craigsmith | CC0 1.0 | 8.6–13.1 s, 4.0 s cycle |
 | skid.mp3 (loop) | [AE0090 Volvo 740 GLE handbrake turn 01.flac](https://freesound.org/people/audible-edge/sounds/76804/) | audible-edge | CC0 1.0 | 8.15–9.35 s, 1.0 s cycle |
 | crank.mp3 | [ignition turn car start.wav](https://freesound.org/people/greatsoundstube/sounds/629313/) | greatsoundstube | CC0 1.0 | 6.55–7.20 s (cranking, before it catches) |

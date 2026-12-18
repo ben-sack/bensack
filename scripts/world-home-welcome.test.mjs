@@ -170,7 +170,7 @@ test('retained Home: one lazily created boundary, bounded eviction, suspended li
   assert.match(retained,/<RetainedEnvironment active=\{active\} name="home"/)
   const boundary=source('components/RetainedEnvironment.tsx')
   assert.match(boundary,/hidden=\{!active\}/);assert.match(boundary,/setAttribute\('inert'/)
- assert.match(home,/\{active && <SEO/);assert.match(home,/\{active && <HomeAmbience/);assert.match(home,/\{active && <TimeLocation/)
+ assert.match(home,/\{active && <SEO/);assert.match(home,/\{active && !explore && <HomeAmbience/,'Home ambience follows the visible Home only, and yields to Explore');assert.match(home,/\{active && <TimeLocation/)
  const suspend=runtime.slice(runtime.indexOf('    suspend() {'),runtime.indexOf('    resume() {'))
  for(const part of ['animation?.stop()','detachLifecycle()','canvas.width=0','entrance.interrupt()','behavior?.cancel(','traversal?.cancel('])assert.ok(suspend.includes(part),part)
  const attach=runtime.slice(runtime.indexOf('function attachLifecycle()'),runtime.indexOf('  attachLifecycle()\n'))

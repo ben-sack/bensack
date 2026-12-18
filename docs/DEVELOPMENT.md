@@ -245,7 +245,15 @@ none, and a flag never substitutes for resolving an unclear requirement.
    replay and saved-preference compatibility.
 
 Gates are build-time: rollback means flipping the constant and redeploying, or
-redeploying the previous commit. Rejected candidates are removed or archived with
+redeploying the previous commit.
+
+Explore (`EXPLORE_PRODUCTION`) is reviewed from a local production build with
+`EXPLORE_REVIEW=1 npm run build` (ignored when `NETLIFY`/`CONTEXT` are set). Its
+checks: `explore-browser` (production suite; gate-off isolation or, on a review
+build, admission, exit/Back/Esc disposal, reduced motion, 390/320 px),
+`explore-states-browser` (development suite; wind-down from each activity, both
+scenes) and `node scripts/explore-parity-browser.mjs <main-url> <candidate-url>`
+for gate-off parity against a main build. Rejected candidates are removed or archived with
 rationale; deferred is not rejected.
 
 ## Handoff and release

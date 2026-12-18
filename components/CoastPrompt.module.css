@@ -1,0 +1,74 @@
+/* End of the coast tour: the next step, in the HUD/story-card language.
+   Palette variables come from CoastStory's .palette. */
+.prompt {
+  --cut: polygon(0 18px, 18px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 8px 100%, 0 calc(100% - 8px));
+  position: absolute;
+  left: 50%;
+  top: max(92px, calc(env(safe-area-inset-top) + 80px));
+  width: min(400px, calc(100% - 32px));
+  transform: translateX(-50%);
+  color: var(--ink);
+  font: 700 14px/1.25 "Helvetica Neue", Arial, sans-serif;
+  z-index: 3;
+}
+.pop {
+  position: relative;
+  padding: 20px 20px 16px;
+  isolation: isolate;
+  transform: perspective(1050px) rotateX(-4deg) rotate(-.45deg);
+  animation: arrive .42s cubic-bezier(.2, .9, .25, 1.15) both;
+}
+.pop::before, .pop::after { content: ""; position: absolute; clip-path: var(--cut); pointer-events: none; }
+.pop::before { z-index: -2; inset: 0 0 -5px -2px; background: linear-gradient(to top, var(--ink) 2px, #536185 2px 5px, var(--ink) 5px); }
+.pop::after {
+  z-index: -1;
+  inset: 3px 3px 3px 1px;
+  background:
+    linear-gradient(112deg, var(--paper) 19%, #fff8e7c9 78%, #fff8e770),
+    radial-gradient(#9b8c6e99 1px, transparent 1.4px) 0 0 / 5px 5px,
+    var(--paper);
+}
+.kicker { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #536185; }
+.prompt h2 { margin: 4px 0 4px; font-size: 23px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.prompt p { margin: 0; font-weight: 500; color: #2b3650; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.actions button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  isolation: isolate;
+}
+.actions button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.actions [data-primary] { flex: 1 0 100%; color: #071322; font-size: 16px; font-weight: 800; }
+.actions [data-primary]::before, .actions [data-primary]::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+}
+.actions [data-primary]::before { z-index: -2; inset: 0; background: var(--ink); }
+.actions [data-primary]::after { z-index: -1; inset: 2px 2px 4px; background: var(--signal); }
+.actions [data-primary]:active::after { inset: 4px 2px 2px; }
+.actions button:not([data-primary]) { flex: 1; }
+.hint { display: block; margin-top: 10px; font-size: 12px; font-weight: 500; color: #536185; text-align: center; }
+@media (hover: hover) {
+  .actions button:not([data-primary]):hover { background: #101b3112; }
+  .actions [data-primary]:hover { color: var(--signal); }
+  .actions [data-primary]:hover::after { background: var(--ink); }
+}
+@media (hover: none) { .hint { display: none; } }
+@media (max-height: 550px) { .prompt { top: max(12px, env(safe-area-inset-top)); } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+@keyframes arrive {
+  0% { opacity: 0; transform: perspective(1050px) translateY(-14px) rotateX(-24deg) scale(.92); }
+  100% { opacity: 1; }
+}

@@ -49,6 +49,22 @@ resume rechecks reduced motion even before full readiness. There is one schedule
 one world, no global decoded cache and no unconditional Home preloads on Work or
 Craft. Details and measurements: [startup handoff](handoffs/home-startup.md).
 
+### Explore on Home (gated)
+
+Explore is part of Home, not a route or retained environment. `WorldHome` owns
+the hand-over: `runtime.exploreBegin()` quiets autonomy and walks Ben to a
+ground spot through the ordinary ground-tap path (Home's approved transitions);
+`exploreState()` reports a settled snapshot (Ben, Andy, composed scenery,
+clouds, wind, weather). Meanwhile the lazily imported `ExploreStage` loads the
+coast and city (`lib/anime-city`) and continues from that snapshot; once it
+paints, Home `suspend()`s, so only one loop runs. Leaving (home control, Back
+via a same-URL history entry, Esc) disposes three.js, audio, workers and
+canvases and `resume()`s Home. The city is never retained. Card cues share the
+city's one AudioContext; a card closed by leaving is silent by design (leaving is
+its own transition). The gate is a
+build-time literal (`EXPLORE_BUILD`, from `lib/explore/gate.mjs`) so a gate-off
+build contains no Explore chunk or adapter.
+
 ## Route lifecycle and resource ownership
 
 Only the active route advances ordinary simulation. The shared contract is small
