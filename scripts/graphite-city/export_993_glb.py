@@ -58,6 +58,8 @@ CLASS = {
     'PPorsche_911GT2_1993_Wheel1A_3D_3DWheel1A_Material1': 'rubber',
     'PPorsche_911GT2_1993_CallipersCalliperA_Zone_Material1': 'trim', 'PPorsche_911GT2_1993_CallipersCalliperBadgeA_Material1': 'trim',
     'Pphong2': 'trim',
+    # Licence plate objects (graphite-3d blender/add_plate.py), present only in the plate scene.
+    'M_Plate': 'plate', 'M_PlateInk': 'black', 'M_PlateScript': 'trim',
 }
 HIDDEN = set()  # no sticker/helper materials in this scene
 
