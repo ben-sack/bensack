@@ -2,9 +2,9 @@
 
 The car's sound for the Graphite journey (`/craft/playground/journey`) and Graphite City
 (`/craft/playground/city`), both development-only routes. The public Between Worlds exhibit and the
-Garage are unchanged and make no sound (adding it there is a decision for Ben). Round 1, Dec 2026.
+Garage are unchanged and make no sound (adding it there is a decision for Ben). Round 3 awaits listening review.
 
-## Approach: a hybrid (round 2): CC0 recordings with the synth for revs and turbo
+## CC0 recordings with synthesis for revs and turbo
 
 Round 1 was procedural only (Web Audio synthesis from the car's state). Ben (round 2): too clean in
 places and too squeely; go hybrid with CC0 recordings. Now a 1972 911's recorded idle loop carries
@@ -12,10 +12,22 @@ idle and low revs, pitched with the engine speed (recorded at ~950 rpm, estimate
 peaks at 95/126.5/158.5 Hz, even orders of a 15.8 Hz crank); the synth sits under it at low revs and
 carries the revs above it (the virtual gearbox) and the turbo (whistle, whoosh, blow-off). Real
 recordings replace the starter, the door's latch and shut, the handbrake on and off, and the tyre
-squeal (a skid loop). Until they load (or if they fail) the synth plays everything as in round 1.
-Why not recordings only: the sound must follow a simulated car exactly (revs, load, boost, slip,
-seeks), and CC0 flat-six turbo loop sets clean enough to crossfade by RPM do not exist; the synth's
-layers move continuously with the model. Everything stays deterministic: captures render offline.
+squeal (a skid loop). The synth plays alone while recordings load or if they fail.
+The synth follows revs, load, boost, slip and seeks continuously. No suitable CC0 high-rev loop set
+was available. Captures render offline with the same graph.
+
+**High revs (round 3).** The two detuned voices beat against each other at a steady 6,000 rpm.
+One crank now drives both exhaust banks. Six firings in two revolutions give the main note at
+rpm/20 Hz. The quieter bank's level and phase bring out the alternating pulse an octave below it.
+The balance is a listening choice. See [Porsche Engine Sounds](https://www.excellence-mag.com/issues/265/articles/porsche-engine-sounds)
+for the firing frequency. The idle recording fades out by its 2.6× pitch ceiling (2,470 rpm)
+so its strongest tone cannot hang at 329 Hz. An 8 dB cut follows the loop's pitch to soften
+the repeating swell. The launch flare tapers away in first to avoid a false shift in third.
+
+To tune the bank pulse, lower `bank` in `sixWave` for more contrast. `offset` shapes its higher
+harmonics. `body` and `pipe` in `synth.mjs` set the low and upper resonances. In `mixFor`, `drive`
+sets saturation, `engineCut` sets brightness, and the `pull` terms in `burble` and `intake` set
+the amount of air under throttle. The tyre and turbo controls are unchanged.
 
 **Squeal (round 2).** Only in real slides: a slip angle past ~10° (full at ~26°), the handbrake slide
 above ~3 m/s, a hard launch's spin-up; ordinary cornering at the limit no longer squeals. Lower
@@ -36,15 +48,13 @@ read as squeal: it is 5 dB lower (peak −32.0 dBFS). One knob each: `SQUEAL`, `
   0.12 s; a blow-off when the throttle shuts (or an upshift cuts it) with boost up. Ignition follows
   the approved departure's engine (crank 0.65 s, its compression chugs at the body shake's 6.7 Hz;
   catch with a flare; settle 0.9 s to 850 rpm idle). Tyre squeal comes from the same slide the City
-  lays tyre marks for (slip angle past ~6°, handbrake, a hard launch's spin-up) so sound and marks agree.
+  lays tyre marks for, with the stricter sound thresholds above.
   `mixFor` maps it all to gains, pitches and filter frequencies.
-- `synth.mjs`: one Web Audio graph, built once. Engine: two oscillators on the engine cycle (rpm/120 Hz)
-  with a flat-six spectrum (the firing order strongest, the uneven orders between give the burble),
-  saturated harder with load and low-passed brighter with revs; exhaust burble (noise pulsed at the
-  firing rate) at idle and on the overrun; induction noise; turbo whistle and whoosh. Starter whine
-  pulsed by the compression strokes. Tyre roll, squeal (a narrow band plus two beating tones), brakes,
-  wind. One-shots reuse fixed voices (blow-off, shift, handbrake ratchet and release, contact thump,
-  the door's latch and shut): no node is created after the graph is built.
+- `synth.mjs` builds one Web Audio graph. A periodic wave at rpm/120 Hz drives the engine and
+  pulses the exhaust noise. Filtered noise varies pitch and drive together. Fixed resonances at
+  175 and 640 Hz colour the harmonics as they rise through the rev range. Induction, turbo whistle
+  and whoosh, starter, tyre roll, squeal, brakes and wind have separate voices. Synthesized cues
+  reuse fixed voices. Recorded cues release their source and gain on end or disposal.
 - `car-sound.mjs`: the controller. No loop of its own: the page's scheduler hands it a frame of the
   car's state after each drawn frame. Seeks reset the model to the new state under a 40 ms duck.
   `renderOffline` runs the same model and synth on an OfflineAudioContext; `encodeWav` for captures.
@@ -109,9 +119,8 @@ No CC-BY or NC material.
 - The sound itself (character, levels, how much squeal, the style muffling); the hybrid balance
   (`recIdle`, `engineWithRec` in `mixFor`).
 - The public Between Worlds exhibit and the Garage: no sound; adding it there needs a gate and Ben's call.
-- The idle loop is a 4 s cycle (the source's steady idle is ~4.5 s): a faint feature near 470 Hz
-  repeats with it; a longer CC0 911 idle would hide the loop.
+- The idle loop is still a 4 s cycle. The filter softens the recurring swell around 315–470 Hz.
 - Kerb/suspension thumps beyond contacts. A recorded drive/high-rev layer (no clean CC0 flat-six
-  found; the synth carries the revs above ~2,000 rpm).
+  found, so the synth carries the revs above 2,470 rpm).
 - The recordings sit in `public/`, so a production build ships the files (unlinked; only dev pages
   request them).

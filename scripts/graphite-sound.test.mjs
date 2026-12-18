@@ -47,6 +47,21 @@ test('engine: a flat-out run shifts up through the box, revs stay under the limi
   assert.ok(m.state.boost > .6, 'boost builds under load at revs')
 })
 
+test('launch flare is confined to takeoff, with no false shift as third passes 26 m/s', () => {
+  const m = createCarModel(), f = frame({ throttle: 1, ax: 5, speed: 4, vx: 4 })
+  m.reset(f); run(m, f, .5)
+  assert.ok(m.state.rpm > ENGINE.idle + ENGINE.clutchRpm + 300, 'wheelspin on takeoff')
+  f.speed = f.vx = 24
+  m.reset(f)
+  let prev = m.state.rpm
+  run(m, f, 1, (f, t) => {
+    assert.equal(m.state.gear, 3)
+    assert.ok(m.state.rpm >= prev, 'revs keep rising under load')
+    prev = m.state.rpm
+    f.speed = f.vx = 24 + t * f.ax
+  })
+})
+
 test('turbo: lag on the way up, a blow-off on lift-off, then it bleeds away', () => {
   const m = createCarModel(), f = frame({ throttle: 1, speed: 25, vx: 25 })
   m.reset(f); m.state.boost = 0
@@ -166,21 +181,37 @@ test('journey cues: the door latch and shut from the approved departure manifest
 
 // ── the controller, on a fake Web Audio ─────────────────────────────────────
 function fakeAudio() {
-  const made = { contexts: [], nodes: [], started: 0, stopped: 0, disconnected: 0 }
+  const made = { contexts: [], nodes: [], waves: [], started: 0, stopped: 0, disconnected: 0 }
   class Param { constructor(v = 0) { this.value = v } setTargetAtTime(v) { this.value = v; return this } setValueAtTime(v) { this.value = v; return this } linearRampToValueAtTime(v) { this.value = v; return this } exponentialRampToValueAtTime(v) { this.value = v; return this } cancelScheduledValues() { return this } }
   class Node {
-    constructor(ctx, o = {}) { made.nodes.push(this); for (const k of ['gain', 'frequency', 'Q', 'pan', 'playbackRate', 'threshold', 'knee', 'ratio', 'attack', 'release']) this[k] = new Param(o[k] ?? 0) }
+    constructor(ctx, o = {}) { made.nodes.push(this); for (const k of ['gain', 'frequency', 'detune', 'Q', 'pan', 'playbackRate', 'threshold', 'knee', 'ratio', 'attack', 'release']) this[k] = new Param(o[k] ?? 0) }
     connect(n) { return n } disconnect() { made.disconnected++ } start() { made.started++ } stop() { made.stopped++ }
   }
   class Ctx {
     constructor() { made.contexts.push(this); this.state = 'suspended'; this.currentTime = 0; this.sampleRate = 8000; this.destination = {} }
     createBuffer(c, n) { const d = new Float32Array(n); return { getChannelData: () => d } }
-    createPeriodicWave() { return {} }
+    createPeriodicWave(re, im) { const wave = { re, im }; made.waves.push(wave); return wave }
     resume() { this.state = 'running'; return Promise.resolve() } close() { this.state = 'closed'; return Promise.resolve() }
   }
   for (const name of ['GainNode', 'BiquadFilterNode', 'OscillatorNode', 'AudioBufferSourceNode', 'DynamicsCompressorNode', 'StereoPannerNode', 'WaveShaperNode']) globalThis[name] = Node
   return { made, Ctx }
 }
+
+test('one flat-six cycle has a dominant firing order and quieter alternating banks', () => {
+  const { made, Ctx } = fakeAudio()
+  const sound = createCarSound({ AudioContext: Ctx, setInterval: () => 0, recordings: false })
+  sound.interact()
+  sound.dispose()
+  assert.equal(made.waves.length, 1, 'a shared crank for both banks')
+  const { re, im } = made.waves[0]
+  const amplitude = h => Math.hypot(re[h], im[h])
+  const firing = amplitude(6) // third crank order, six firings in two revolutions
+  assert.equal(amplitude(0), 0)
+  assert.ok(firing > 0)
+  for (let h = 1; h < re.length; h++) if (h !== 6) assert.ok(amplitude(h) < firing, `harmonic ${h}`)
+  assert.ok(amplitude(3) / firing > .15 && amplitude(3) / firing < .5, '1.5 order has weight under the firing note')
+  assert.ok(amplitude(9) / firing > .08, 'the 4.5 order colours the upper register')
+})
 
 test('no audio before an intentional gesture; muted while off, hidden or not playing; dispose releases everything', () => {
   const { made, Ctx } = fakeAudio()
@@ -255,6 +286,23 @@ test('hybrid: the recorded idle carries idle and low revs, pitched with them, an
   assert.ok(skid > .02 && skid < .04, "the recorded skid: present in a handbrake slide, well under the engine")
 })
 
+test('hybrid: the recorded engine fades smoothly to silence before its pitch freezes', () => {
+  const m = createCarModel(), f = frame({ throttle: 1 })
+  m.reset(f)
+  let prev = mixFor(m.state, f)
+  for (let rpm = ENGINE.idle + 10; rpm <= 7000; rpm += 10) {
+    const mix = mixFor({ ...m.state, rpm }, f)
+    assert.ok(mix.recIdle <= prev.recIdle && prev.recIdle - mix.recIdle < .025)
+    assert.ok(mix.engineWithRec >= prev.engineWithRec && mix.engineWithRec - prev.engineWithRec < .01)
+    if (rpm >= RECORDED_IDLE_RPM * 2.6) assert.equal(mix.recIdle, 0)
+    if (mix.recIdle > 0) assert.ok(Math.abs(mix.recRate * RECORDED_IDLE_RPM - rpm) < 1e-6)
+    prev = mix
+  }
+  const loaded = mixFor({ ...m.state, rpm: 6000 }, f)
+  const coast = mixFor({ ...m.state, rpm: 6000, load: 0 }, f)
+  assert.ok(loaded.burble > coast.burble && loaded.intake > coast.intake, 'exhaust and intake open on throttle')
+})
+
 test('hybrid: recordings load only after authorization, attach once, are fenced after dispose and released by it', async () => {
   const { made, Ctx } = fakeAudio()
   let clock = 0, calls = 0, resolve
@@ -276,6 +324,7 @@ test('hybrid: recordings load only after authorization, attach once, are fenced 
   const started = made.started
   sound.dispose()
   assert.equal(made.stopped, started, 'every source stopped, recorded loops and one-shots included')
+  assert.equal(made.disconnected, made.nodes.length, 'all gains disconnected, including an interrupted recorded crank')
   // A load that lands after dispose attaches nothing.
   const late = createCarSound({ AudioContext: Ctx, now: () => clock, setInterval: () => 1, clearInterval: () => {}, recordings: loader })
   late.interact(); late.dispose()
