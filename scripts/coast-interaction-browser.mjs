@@ -46,12 +46,17 @@ async function run(width,height,touch){
       if(!await b.evaluate(`!!${exploreButton}`))return false
     }
     await b.waitFor(`(()=>{const e=${exploreButton};return !!e&&!e.disabled})()`,180000)
+    // Tag this document: leaving the city must never traverse into an earlier
+    // load of the same URL (bfcache would restore that page mid-drive).
+    log.document=await b.evaluate('window.__coastDocument=Math.random()')
     await press('document','explore')
     if(!lab)await b.waitFor(`${stage}?.dataset.explore==='ready'`,180000)
     return true
   }
   async function home(){
     log.presses=await b.evaluate('window.__presses?.slice(-6)')
+    await sleep(300)
+    assert.equal(await b.evaluate('window.__coastDocument'),log.document,`${width}px: leaving stays in the same document (no history traversal into an earlier load)`)
     await b.waitFor(`!document.querySelector('[data-explore]')&&document.querySelector('canvas[data-world-audio-interaction]').dataset.suspended==='false'`,20000)
   }
   // 1. The opening: both controls hit-test at every stage; skip and home act.
@@ -103,7 +108,13 @@ async function run(width,height,touch){
     await press(bar,'replay tour');await b.waitFor(`${bar}?.dataset.mode==='tour'`,10000)
     await press(bar,'skip');await b.waitFor(`!!${prompt}`,10000);await sleep(700)
   }
-  if(lab){await press(prompt,'back to the coast');await sleep(1000);log.presses=await b.evaluate('__presses');await b.waitFor(`!${bar}&&!${prompt}`,20000)}
+  if(lab){
+    await press(prompt,'back to the coast');await sleep(1000);log.presses=await b.evaluate('__presses')
+    // Development trace: the tap issued exactly one 'coast' and nothing else.
+    log.commands=await b.evaluate(`(window.__viewCommands||[]).slice(-3).map(c=>c.action)`)
+    assert.equal(log.commands.at(-1),'coast',`${width}px: 'back to the coast' commands the coast (${log.commands})`)
+    await b.waitFor(`!${bar}&&!${prompt}`,20000)
+  }
   else{await press(prompt,'back to home');await home()}
   assert.deepEqual(b.errors.filter(e=>!/WebGL|GPU stall|KHR_parallel/.test(e)),[]);assert.deepEqual(b.failures,[])
   await b.close()
