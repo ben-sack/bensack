@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { CoastControls, StoryCard, type CoastState, type Story } from '../../../components/CoastControls'
+import { CoastControls, type CoastState, type Story } from '../../../components/CoastControls'
 import styles from '../../../components/WorldPreview.module.css'
 import { styled } from '../../../stitches.config'
 import { setChromeHidden } from '../../../lib/uiChrome'
@@ -36,11 +36,26 @@ export default function CoastOpening() {
   const [dismissed, setDismissed] = useState<Story>()
   const automatic = state?.holding && state.stop !== dismissed ? state.stop : undefined
   const panel = story ?? automatic
+  const art = panel?.art
+  const previousArt = useRef<string>()
   const resume = useRef(false)
   const trigger = useRef<HTMLElement | null>(null)
   const { home = true, playing, mode = 'review' } = state ?? {}
   const city = mode !== 'review'
   const [status, setStatus] = useState('Drawing the coast…')
+  // One event per logical edge, independent of the CSS exit animation.
+  // A direct switch closes the outgoing card before opening the next.
+  useEffect(() => {
+    const previous = previousArt.current
+    if (previous === art) return
+    previousArt.current = art
+    function emit(art: string, open: boolean) {
+      window.dispatchEvent(new CustomEvent('anime-city:card', { detail: { open, art } }))
+    }
+    if (previous) emit(previous, false)
+    if (art) emit(art, true)
+  }, [art])
+
   function update(next: CoastState) {
     // Dismissal belongs only to this hold. Reporting the same stop while
     // toggling pause or resuming must not open it a second time.
@@ -164,17 +179,13 @@ export default function CoastOpening() {
         </div>
       </div>
       {city && state
-        ? <CoastControls state={state} act={act} read={read} reading={!!panel} target={() => view.current} />
+        ? <CoastControls state={state} act={act} read={read} close={close} card={panel} target={() => view.current} />
         : <div data-controls="" data-idle={!playing && !status}>
           <button onClick={() => act('pause')} disabled={!!status}>{playing ? 'pause' : 'play'}</button>
           {!home && <button onClick={() => act('tour')}>skip opening</button>}
           <button onClick={() => act('coast')} disabled={!!status}>restart</button>
           <Link href="/craft/playground">playground</Link>
         </div>}
-      {city && state && <StoryCard story={panel} close={close}
-        step={mode === 'tour' && panel === state.stop
-          ? [state.index + 1, state.total].map(n => String(n).padStart(2, '0')).join(' / ')
-          : undefined} />}
     </Stage>
   )
 }
