@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Back, Intro } from '../../../components/CraftExhibits'
 import { AnimeCard, AnimeCaption, DrivePad, type AnimeUpdate } from '../../../components/AnimeControls'
 import { useCarSound } from '../../../lib/useCarSound'
+import { plateCandidate } from '../../../lib/anime-city/plate.mjs'
 import { Choices, Items, Row } from '../../../components/PlaygroundControls'
 import { styled } from '../../../stitches.config'
 
@@ -67,7 +68,7 @@ export default function AnimeCityDev() {
       key ? import('../../../lib/anime-city/prototype.mjs').then(m => m.createPrototype(key)) : undefined,
     ]).then(([{ createView }, prototype]) => {
       if (cancelled || !canvas.current) return
-      const lab: View = createView(canvas.current, setStatus, setUI, { sound: sound.current, prototype })
+      const lab: View = createView(canvas.current, setStatus, setUI, { sound: sound.current, prototype, plate: plateCandidate(query) })
       view.current = lab
       if (key) lab.command(key)
       else if (query.has('drive') || query.has('tour')) lab.command(query.has('drive') ? 'drive' : 'tour')
@@ -95,7 +96,8 @@ export default function AnimeCityDev() {
     view.current?.command(action)
     if (action === 'tour' || action === 'drive') {
       const url = new URL(window.location.href)
-      url.search = '?' + action
+      const plate = plateCandidate(url.searchParams)
+      url.search = '?' + action + (plate ? '&plate=sack' : '')
       window.history.replaceState(window.history.state, '', url)
     }
     focus()

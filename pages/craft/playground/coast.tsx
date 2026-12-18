@@ -6,6 +6,7 @@ import styles from '../../../components/WorldPreview.module.css'
 import { styled } from '../../../stitches.config'
 import { setChromeHidden } from '../../../lib/uiChrome'
 import { useCarSound } from '../../../lib/useCarSound'
+import { plateCandidate } from '../../../lib/anime-city/plate.mjs'
 
 export const getStaticProps = async () =>
   process.env.NODE_ENV === 'production' ? { notFound: true } : { props: {} }
@@ -87,10 +88,11 @@ export default function CoastOpening() {
       ])
       if (ctl.signal.aborted || !intro.current || !drawing.current || !scene.current) return
       const query = new URLSearchParams(location.search)
+      const plate = plateCandidate(query)
       const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden,
-        query.get('from'), query.get('scene') === 'alpine')
+        query.get('from'), query.get('scene') === 'alpine', plate)
       if (ctl.signal.aborted) { coast.dispose(); return }
-      view.current = createView(scene.current, setStatus, setState, { coast, sound: sound.current })
+      view.current = createView(scene.current, setStatus, setState, { coast, sound: sound.current, plate })
       view.current.command('coast')
     }
     start().catch(error => {

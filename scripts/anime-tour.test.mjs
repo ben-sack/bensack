@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { BufferAttribute, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three'
-import { packMotion } from '../lib/anime-city/coast-car.mjs'
+import { packHeading, packMotion } from '../lib/anime-city/coast-car.mjs'
+import { plateCandidate } from '../lib/anime-city/plate.mjs'
 import { forestAt, forestTime } from '../lib/anime-city/coast-alpine.mjs'
 import { alpineX, arrivalAt, brakeTime, cue, logX, openingAt, pickupTimeline, shoreLayout, shoreLife } from '../lib/anime-city/coast-home.mjs'
 import { projection } from '../lib/world/projection.mjs'
@@ -35,6 +36,36 @@ function beach() {
   const M = load('graphite-between-worlds/departure-v0.6')
   return {sheets:{graphite,dog,sea,traversal,up,down,expression},M,T:pickupTimeline(M)}
 }
+
+test('the SACK review is opt-in and the two approaches use opposite, readable views', () => {
+  const original = process.env.NODE_ENV
+  const query = new URLSearchParams('scene=alpine&plate=sack')
+  try {
+    process.env.NODE_ENV = 'production'
+    assert.equal(plateCandidate(query),null)
+    process.env.NODE_ENV = 'development'
+    for (const params of ['', 'plate', 'plate=stock', 'plate=../sack', 'sack=plate'])
+      assert.equal(plateCandidate(new URLSearchParams(params)),null)
+    const {drawings,model} = plateCandidate(query)
+    const read = path=>JSON.parse(readFileSync(new URL('../public'+path+'manifest.json',import.meta.url)))
+    assert.ok(read(model).materials.includes('plate'))
+    for (const [suffix,elevation] of [['-el0',0],['-el5',5],['',10]]) {
+      const pack = read(drawings+suffix+'/')
+      assert.equal(pack.camera.elevationDeg,elevation)
+      const end = coastAt(swap).sand.heading
+      for (const right of [false,true]) {
+        const heading = packHeading(end,right)
+        assert.equal(heading,right ? 320 : 220)
+        assert.equal(packHeading(heading,right),end)
+        assert.ok(pack.plate.regions[heading])
+        assert.equal(packHeading(180,right),right ? 0 : 180)
+      }
+    }
+  } finally {
+    if (original===undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = original
+  }
+})
 
 test('the beach opens at Home scale before making room for the 993', () => {
   const {sheets,M} = beach()
