@@ -11,6 +11,8 @@ import { animeAudio } from '../lib/anime-city/audio.mjs'
 import { createDrive, follow, kerbs, telemetry } from '../lib/anime-city/drive.mjs'
 import { traffic } from '../lib/anime-city/life.mjs'
 import { buildMap } from '../lib/anime-city/map.mjs'
+import { extensions } from '../lib/anime-city/districts.mjs'
+import { east, rail, bluff } from '../lib/anime-city/network.mjs'
 import { pickPanel } from '../lib/anime-city/panels.mjs'
 import { surfaceGeometry } from '../lib/graphite-city/graphite.mjs'
 import { stops, coastPanels, highlights } from '../lib/anime-city/tour-content.mjs'
@@ -332,7 +334,7 @@ test('the live gearbox settles before full colour and holds across the first tak
 
 test('the visible faces of all six city signs pick their own story, with occlusion', () => {
   const scene = new Scene(), material = new MeshBasicMaterial({side:DoubleSide})
-  for (const {data} of buildMap(true)) {
+  for (const {data} of [...buildMap(true),...extensions(true)]) {
     const geometry = surfaceGeometry(data)
     geometry.setAttribute('uv',new BufferAttribute(data.uv,2))
     scene.add(new Mesh(geometry,material))
@@ -472,6 +474,22 @@ test('held gas on the straight shifts under load, then cruises in a higher gear'
   assert.ok(steady>90 && rpm<3200 && drive.s.speed>22 && drive.s.speed<25)
 })
 
+test('the railway straight reaches cruising gear with the expanded grid and fleet', () => {
+  const drive = createDrive(manifest), model = createCarModel(), frame = createFrame()
+  drive.reset(traffic.map((_,i)=>trafficTime(i,highlightEnd)),
+    {x:east,z:rail,yaw:-Math.PI/2,speed:0,steer:0,wheelSpin:0})
+  model.reset(frame)
+  drive.press('gas','key')
+  const gears = new Set()
+  for (let i=0;i<600 && drive.s.x>bluff+5;i++) {
+    drive.step(1/60,false)
+    gears.add(model.advance(Object.assign(frame,drive.s),1/60).gear)
+    assert.equal(drive.s.contact,0)
+  }
+  assert.deepEqual([...gears],[1,2,3,4,5])
+  assert.ok(drive.s.x<=bluff+5 && drive.s.speed>23 && model.state.rpm<3000)
+})
+
 test('the city quay has room for four gears and a stop before the kerb', () => {
   const drive = createDrive(manifest), f = createFrame(), model = createCarModel()
   drive.reset(traffic.map((_,i)=>trafficTime(i,0)),highlightsAt(0).car)
@@ -490,12 +508,12 @@ test('the city quay has room for four gears and a stop before the kerb', () => {
   assert.ok(drive.s.speed<=.4 && startX-drive.s.x<30 && !drive.s.contact)
 })
 
-test('junction mouths are open, parked cars, blocks and road ends are solid', () => {
+test('through streets are open past the former ends, parking, blocks and outer kerbs are solid', () => {
   const world = kerbs()
-  for (const [x,z] of [[-60,32],[-60,-22],[0,-22],[-28,32],[-28,42],[3.68,6],[0,32]]) {
+  for (const [x,z] of [[-60,32],[-60,-22],[0,-22],[-28,32],[-28,42],[3.68,6],[0,32],[-28,59.2],[-82.4,-26.5]]) {
     assert.equal(world.contact({x,z,r:.9}),null)
   }
-  for (const [x,z] of [[-60,45],[4,0],[8.4,7.78],[-28,59.2],[-1,-30.8],[-82.4,-26.5],[22,37]]) {
+  for (const [x,z] of [[-60,45],[4,0],[8.4,7.78],[-54,70.93],[-28,71.8],[-1,-30.8],[-122.4,-26.5],[22,37]]) {
     assert.ok(world.contact({x,z,r:.9}))
   }
 })
