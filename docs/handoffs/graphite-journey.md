@@ -131,6 +131,33 @@ Metal compiler caches by translated source across processes and comments are str
 shrink with √speed, morphs with speed (`progressionPace`), so every style stays readable. 1× is the
 21.4 s timing; 3×, the default candidate, is 8.8 s (holds 0.81 s, morphs 1.2 s); 2× 12.1 s; 4× 7.1 s.
 
+**The drive (round 8).** `createDrive` (match.mjs), deterministic, re-planned on seeks:
+- *Cruise*, then the *launch* 0.3 s before the progression: flat out (the 993's own 300 kW, AWD share,
+  City's vehicle model) with the visitor's calm governor (~115 km/h) lifted for the scripted run only
+  (`input.governor`, 70 m/s): 60 → 169 km/h by the end of the 2.5× chain. Never longer than 6.6 s
+  (`launchMax`): longer progressions launch later and cruise slower first, so the run always fits.
+- *Landing* once real has fully arrived: brakes on a planned profile (8.5 m/s²) for the first cross
+  street it can reach, then a 90° right-hand handbrake slide (turn in, the locked rear swings the tail,
+  released on a 0.7 s look-ahead so it never spins, then caught and braked square to the street) to a
+  stop, held on the handbrake; the wheel is offered 7.6 s after the progression (`landing`). Tested for
+  every progression mode and speed, both launches: never touching anything, always on the road, ≥ 1.5 m
+  from every post, a 55–75° slide, stopped ≥ 0.5 s before the wheel.
+- Reduced motion: a gentler launch (half throttle, 34 m/s cap: 118 km/h), no rumble, no speed effect.
+
+Drama (City, embedding options, off by default): `setDrama(k)`: past 30 m/s the chase pulls back,
+rises and widens its view a little more, lags under hard acceleration (the car pulls away), and a low
+deterministic rumble (a function of simulated time) under hard acceleration and at the top;
+`post.setSpeedFx`: one pass after the composite, matched to the style around the camera: pencil
+streaks (graphite and drawn styles), white streaks (blueprint), a wet radial smear (watercolour), a
+radial motion blur (clay subtly, real fully), growing from ~95 km/h; `setTyreMarks`: rubber laid in
+the fixed step where the rear tyres slide or spin up (deterministic, seeks lay the same), drawn in
+colour only. Rear squat on launch is the vehicle model's own pitch. Dev knob `?drama=0|0.5|1`.
+Warm-up adds the speed pass's program and uploads every block's geometry (a street first seen in the
+slide dropped a frame otherwise, measured). Seeks now replay the chase camera at 60 Hz of simulated
+time from the car's placing, and synced frames step it by simulated time: a scrub and live play show
+the same frame (camera position and field of view identical, tested in a browser).
+Real GPU, cold shaders: hand-over, City, launch + progression and landing 0 frames > 20 ms.
+
 **Chain (rounds 6–7, the default).** The morphs back to back: each starts the moment the last ends, no
 holds, no overlap (`progressionTimeline({ mode: 'chain' })`), each at `chainSpeed` × the demo's 3.6 s
 morph, except the last (to real), which runs `CHAIN_LAST` = 1.35× longer: its sphere sweeps the sky
@@ -185,5 +212,9 @@ Billboards/signs would be City geometry along the autopilot's route; nothing is 
 - Round 4 (Ben): liked the locked switch. Round 5: the cascade, as a dev option beside the 3× default.
 - Round 5 (Ben): the cascade was a bit too quick. Round 6: the chain, at 1.5×, is the default.
 - Round 6 (Ben): 1.5× still a bit slow. Round 7: 2.5× default, knob 1.25–4×, the last morph eased out.
+- Round 7 (Ben): likes 2.5×. Round 8: the launch, drama and the landing slide.
+- For Ben (round 8): top speed (169 km/h now; set by the 6.6 s launch), drama intensity (`?drama=`),
+  how strong the real style's blur and the watercolour smear are, where the slide ends (in the
+  junction, square to the cross street, rather than in its lane), exhaust shimmer (not done).
 - Open: a junction enters the frame during the camera move (see Street): accept, slow the cruise
   after the cut, or give the avenue a longer block; the faint mid-fade double roofline.

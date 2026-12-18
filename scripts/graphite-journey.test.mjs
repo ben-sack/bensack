@@ -6,10 +6,11 @@ import { PX_PER_M } from '../lib/between-worlds/world.mjs'
 import { createCamera } from '../lib/between-worlds/camera.mjs'
 import { buildTimeline } from '../lib/between-worlds/director.mjs'
 import { STEP, createVehicleState, stepVehicle, createCollisionWorld } from '../lib/graphite-city/vehicle.mjs'
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a))
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
 import { createCity, cityObstacles, heightAt, roadLine, ROAD, N } from '../lib/graphite-city/city.mjs'
 import { progressionTimeline, progressionPace } from '../lib/graphite-city/progression.mjs'
-import { AVENUE, cityOffset, toCity, carState, matchCamera, REAR_FACE, toCarFrame, fromCarFrame, createAutopilot, journeyTimeline, HANDOVERS, JOURNEY } from '../lib/graphite-journey/match.mjs'
+import { AVENUE, DRIVE, createDrive, launchTime, cityOffset, toCity, carState, matchCamera, REAR_FACE, toCarFrame, fromCarFrame, createAutopilot, journeyTimeline, HANDOVERS, JOURNEY } from '../lib/graphite-journey/match.mjs'
 
 // The Graphite journey (development only): Between Worlds hands over to Graphite City. The
 // hand-over is exact where it can be (car state, camera pose, the pixel the car stands on) and
@@ -127,11 +128,7 @@ test('the autopilot keeps its lane, calms, and stops before the far junction', (
   assert.ok(lane < .05, `holds the lane (${lane.toFixed(3)} m)`)
   assert.ok(car.speed < .05 && car.z > AVENUE.stopZ - 1 && car.z < AVENUE.stopZ + 8, `stopped before the far junction (z ${car.z.toFixed(1)}, ${car.speed.toFixed(2)} m/s)`)
   assert.ok(Math.abs(heightAt(city, car.x, car.z)) < 1e-9, 'on the road')
-  // At the control beat it is still driving down the avenue, calmly.
-  const car2 = Object.assign(createVehicleState(c), { vx: c.vx, vy: c.vy, r: c.r }); car2.speed = car2.vx
-  const prog = progressionTimeline({ start: JOURNEY.progressionStart }).duration, jt = journeyTimeline(tl.markers, { progression: prog })
-  for (let tt = 0; tt < (jt.control - jt.cut) / 1000; tt += STEP) stepVehicle(car2, spec, ap(car2, tt), world)
-  assert.ok(car2.speed > 12 && car2.speed < 14 && car2.z - AVENUE.stopZ > 80, `cruising with room to take over (${car2.speed.toFixed(1)} m/s, ${(car2.z - AVENUE.stopZ).toFixed(0)} m left)`)
+  // (The journey's own drive, launch to landing, is tested below: createAutopilot is its cruise and the seam.)
   assert.ok(roadLine(0) < AVENUE.stopZ)
 })
 
@@ -145,7 +142,9 @@ test('the journey beats are ordered and the hand-over styles differ only in leng
     assert.equal(j.handed - j.cut, HANDOVERS[handover])
     assert.equal(j.rigK(j.rigFrom), 0); assert.equal(j.rigK(j.rigTo), 1)
     assert.ok(j.progressionAt >= j.rigTo - 1000, 'the progression starts as the camera arrives')
-    assert.equal(j.end, j.progressionAt + prog * 1000)
+    assert.equal(j.end, j.land + DRIVE.landing * 1000); assert.equal(j.land, j.progressionAt + prog * 1000)
+    // The launch: just before the progression, but never more than launchMax before landing (long progressions launch later).
+    assert.ok(Math.abs(j.launch - Math.max(j.progressionAt - DRIVE.launchLead * 1000, j.land - DRIVE.launchMax * 1000)) < 1e-6, 'launch time')
   }
 })
 
@@ -222,5 +221,36 @@ test('the chain: the morphs back to back, no holds, no overlap; 2.5× is the def
     const lastStart = tl.duration - c.morph * CHAIN_LAST
     assert.equal(tl.at(lastStart + 1e-6).step, 3); assert.equal(tl.at(lastStart - 1e-6).step, 2)
     assert.equal(tl.at(c.morph - 1e-6).step, 0); assert.equal(tl.at(c.morph + 1e-6).step, 1)
+  }
+})
+
+test('the drive: flat out through the progression, then a 90° handbrake slide to a stop, for every mode', async () => {
+  const { progressionChain, CHAIN_SPEEDS } = await import('../lib/graphite-city/progression.mjs')
+  const city = createCity(), world = createCollisionWorld(cityObstacles(city)), posts = city.street.posts
+  const specs = new Map(), specOf = g => g ? (specs.get(g) ?? specs.set(g, { ...spec, governor: g }).get(g)) : spec
+  const tl = timeline(VIEWS[0])
+  const modes = [...CHAIN_SPEEDS.map(k => progressionChain(k)), ...[1, 3].map(k => progressionPace(k)), ...[.4, 1].map(c => ({ ...progressionPace(3), mode: 'cascade', cascade: c }))]
+  for (const reduced of [false, true]) for (const pace of modes) {
+    const prog = progressionTimeline({ start: 'graphite', ...pace }).duration, j = journeyTimeline(tl.markers, { progression: prog, labEnd: tl.end })
+    const at = ms => (ms - j.cut) / 1000, s = tl.at(j.cut), o = cityOffset(s), c = carState(s, tl.at(j.cut + 1000 / 120), o)
+    const car = Object.assign(createVehicleState(c), { vx: c.vx, vy: c.vy, r: c.r }); car.speed = car.vx
+    const drive = createDrive({ launchAt: at(j.launch), landAt: at(j.land), reduced })
+    let top = 0, slip = 0, stopped = null, clear = Infinity, gov = 0
+    for (let i = 0, t = 0; t <= at(j.control); i++, t = i * STEP) {
+      const inp = drive(car, t); stepVehicle(car, specOf(inp.governor), inp, world)
+      assert.equal(car.contact, 0, 'never touches anything'); assert.ok(Math.abs(heightAt(city, car.x, car.z)) < 1e-9, 'always on the road')
+      top = Math.max(top, car.speed); if (car.speed > 3) slip = Math.max(slip, Math.abs(Math.atan2(car.vy, car.vx)))
+      if (t > at(j.land)) for (const p of posts) clear = Math.min(clear, Math.hypot(p.x - car.x, p.z - car.z) - p.r)
+      if (stopped === null && t > at(j.land) && car.speed < .02) stopped = t
+      if (inp.governor) gov = Math.max(gov, inp.governor)
+    }
+    const name = `${pace.mode ?? 'steps'} ${prog.toFixed(1)} s${reduced ? ' (reduced)' : ''}`
+    assert.ok(stopped !== null && at(j.control) - stopped >= .5, `${name}: at rest ≥ 0.5 s before the wheel (stopped ${stopped?.toFixed(2)})`)
+    assert.ok(Math.abs(wrap(car.yaw - Math.PI / 2)) < .35, `${name}: square to the cross street (${(car.yaw * 57.3).toFixed(0)}°)`)
+    assert.ok(slip > .7 && slip < 1.4, `${name}: a real slide (${(slip * 57.3).toFixed(0)}°), not a spin`)
+    assert.ok(clear > 1.5, `${name}: ≥ 1.5 m from every post in the slide (${clear.toFixed(2)} m)`)
+    if (reduced) assert.ok(top < DRIVE.reduced.governor + .5, `${name}: a gentler launch (${(top * 3.6).toFixed(0)} km/h)`)
+    else assert.ok(gov === DRIVE.governor, 'the governor is lifted for the scripted run')
+    if (!reduced && pace.mode === 'chain' && pace.morph === 3.6 / JOURNEY.chainSpeed) assert.ok(top * 3.6 > 160, `the default: flat out to ${(top * 3.6).toFixed(0)} km/h`)
   }
 })
