@@ -33,4 +33,12 @@ export const releaseGates = Object.freeze([
     fallback: 'Instant certified hairline seat, already sketching (the earlier approved Craft placement)',
     retireWhen: 'Production arrival, unsafe geometry, session-claim and reduced-motion checks pass; instant-seat release alternative no longer needed',
   },
+  {
+    name: 'EXPLORE_PRODUCTION',
+    source: 'lib/explore/gate.mjs',
+    owner: 'Home runtime maintainer',
+    approved: '2026-12-18',
+    fallback: 'Approved Home without the explore control (no Anime City code, requests or assets)',
+    retireWhen: 'Production Explore from every Home state, exit/return, disposal, reduced-motion and mobile checks pass; no material Home regression or remaining need for the Explore-free Home',
+  },
 ])
