@@ -38,6 +38,9 @@ export const browserSuites = Object.freeze({
     // Explore on Home: gate-off isolation, or (EXPLORE_REVIEW=1 build) lazy
     // admission, hand-over, exit/Back/Esc disposal, reduced motion, phones.
     ['explore-browser.mjs',[],600000],
+    // Trusted clicks/taps over the coast: opening skip/home, tour bar after 20+ s
+    // of driving, end-of-tour prompt (desktop and phone). Gate-off: nothing to do.
+    ['coast-interaction-browser.mjs',[],900000],
   ],
   development: [
     ['world-reliability-browser.mjs',[]],
@@ -54,6 +57,7 @@ export const browserSuites = Object.freeze({
     ['work-typography-browser.mjs',[],300000],
     // Explore from each of Ben's activities, both scenes: posture-ordered wind-down.
     ['explore-states-browser.mjs',[],900000],
+    ['coast-interaction-browser.mjs',['--lab'],900000],
   ],
   // Release-candidate soak: real wall-clock expiry and long mixed-route sessions.
   extended: [

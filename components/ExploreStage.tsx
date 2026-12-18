@@ -18,7 +18,9 @@ export type ExploreHandover = {
 }
 
 const Stage = styled('section', {
-  position: 'absolute', inset: 0, zIndex: 0, background: '$gray1', overflow: 'hidden',
+  // Above Home's (suspended, transparent) canvas, which follows in the DOM;
+  // Home's intro (z-index 1, later in the DOM) still paints over the opening.
+  position: 'absolute', inset: 0, zIndex: 1, background: '$gray1', overflow: 'hidden',
   '& canvas': { position: 'absolute', inset: 0, width: '100%', height: '100%' },
   '& [data-veil]': { pointerEvents: 'none', transition: 'opacity .6s ease-out' },
   '& [data-controls]': {

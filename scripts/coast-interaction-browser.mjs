@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict'
+import {writeFileSync} from 'node:fs'
+import {worldBrowser} from './world-browser-session.mjs'
+import {screenshotDirectory} from './browser/chrome.mjs'
+
+// The prompt arrives with a short animation; taps wait for it to settle.
+// Trusted input only (real mouse clicks and touch taps, never element.click()),
+// so a layer over the controls fails here. Home (gate-on build): the opening's
+// skip/home through the whole opening, the tour bar after 20+ s of driving,
+// and the end-of-tour prompt. `--lab` runs the same against the coast lab
+// (development suite). A gate-off production build has nothing to check.
+const base=process.argv[2]||'http://127.0.0.1:3000'
+const lab=process.argv.includes('--lab')
+const args=['--mute-audio','--enable-unsafe-swiftshader','--use-angle=swiftshader']
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+const exploreButton=lab?`document.querySelector('button[data-explore]')`:`[...document.querySelectorAll('button')].find(b=>b.textContent==='explore')`
+const bar=`document.querySelector('nav[aria-label="Anime City"]')`
+const prompt=`document.querySelector('[aria-labelledby="tour-end-title"]')`
+const opening=lab?`document.querySelector('[data-controls]')`:`document.querySelector('[data-explore] [data-controls]')`
+const stage=lab?`document.querySelector('[data-coast]')`:`document.querySelector('[data-explore]')`
+const results={lab,widths:{}}
+
+async function run(width,height,touch){
+  const b=await worldBrowser({consoleErrors:true,args,width,height,mobile:touch})
+  if(touch)await b.command('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
+  // Every activation, for diagnosing a failure.
+  await b.command('Page.addScriptToEvaluateOnNewDocument',{source:`window.__presses=[];addEventListener('click',e=>__presses.push((e.target.closest?.('button,a')?.textContent||e.target.tagName).trim().slice(0,24)),true)`})
+  const log=results.widths[width]={}
+  // Centre of a visible button by label; it must be the element hit there.
+  const point=async(scope,label)=>b.evaluate(`(()=>{const s=${scope};const el=s&&[...s.querySelectorAll('button,a')].find(e=>e.offsetParent&&e.textContent.trim().replace(/\\s+/g,' ').includes(${JSON.stringify(label)}));if(!el)return null;const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return {x,y,hit:el===hit||el.contains(hit),top:hit&&(hit.tagName+'.'+String(hit.className).slice(0,40))}})()`)
+  async function press(scope,label){
+    const p=await point(scope,label)
+    assert.ok(p,`${width}px: "${label}" is shown`)
+    assert.ok(p.hit,`${width}px: "${label}" is the element under its centre, not ${p.top}`)
+    if(process.env.COAST_DEBUG)console.log(width,label,Math.round(p.x),Math.round(p.y))
+    if(touch){
+      for(const type of ['touchStart','touchEnd'])await b.command('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:p.x,y:p.y}]})
+    }else for(const type of ['mouseMoved','mousePressed','mouseReleased'])await b.command('Input.dispatchMouseEvent',{type,x:p.x,y:p.y,button:'left',clickCount:1})
+  }
+  const key=async(code,type,vk)=>b.command('Input.dispatchKeyEvent',{type,code,key:code.replace('Key','').toLowerCase(),windowsVirtualKeyCode:vk})
+  async function open(){
+    await b.command('Page.navigate',{url:base+(lab?'/craft/playground/coast':'/')})
+    if(!lab){
+      await b.waitFor(`document.querySelector('canvas[data-world-audio-interaction]')?.dataset.phase&&document.querySelector('canvas[data-world-audio-interaction]').dataset.phase!=='waitingForAssets'`,90000)
+      await sleep(1500)
+      if(!await b.evaluate(`!!${exploreButton}`))return false
+    }
+    await b.waitFor(`(()=>{const e=${exploreButton};return !!e&&!e.disabled})()`,180000)
+    await press('document','explore')
+    if(!lab)await b.waitFor(`${stage}?.dataset.explore==='ready'`,180000)
+    return true
+  }
+  async function home(){
+    await b.waitFor(`!document.querySelector('[data-explore]')&&document.querySelector('canvas[data-world-audio-interaction]').dataset.suspended==='false'`,20000)
+  }
+  // 1. The opening: both controls hit-test at every stage; skip and home act.
+  if(!await open()){results.gate=false;await b.close();return}
+  const moments=[]
+  for(const wait of [300,5000,9000,9000]){
+    await sleep(wait)
+    if(await b.evaluate(`!!${bar}`))break
+    const skip=await point(opening,'skip opening'),leave=await point(opening,lab?'restart':'home')
+    moments.push({skip:skip&&skip.hit,leave:leave&&leave.hit})
+    if(skip)assert.ok(skip.hit,`${width}px: skip opening is clickable in the opening (${skip.top})`)
+    assert.ok(leave?.hit,`${width}px: ${lab?'restart':'home'} is clickable in the opening (${leave?.top})`)
+  }
+  log.opening=moments
+  await b.waitFor(`!!(${opening})&&[...${opening}.querySelectorAll('button')].some(e=>e.textContent.includes('skip opening'))||!!${bar}`,60000)
+  if(!await b.evaluate(`!!${bar}`))await press(opening,'skip opening')
+  await b.waitFor(`!!${bar}`,30000)
+  if(!lab){
+    await press(bar,'home');await home()
+    // Home from the middle of the opening.
+    await open();await sleep(7000)
+    if(!await b.evaluate(`!!${bar}`)){await press(opening,'home');await home();log.homeFromOpening=true}
+    await open();await sleep(1500);await press(opening,'home');await home()
+    await open();await sleep(1500);await press(opening,'skip opening');await b.waitFor(`!!${bar}`,60000)
+  }
+  // 2. Drive for 20+ s, then every tour-bar control still acts.
+  await press(bar,'take the wheel')
+  await b.waitFor(`${bar}?.dataset.mode==='drive'`,10000)
+  await key('KeyW','keyDown',87)
+  for(let i=0;i<8;i++){const [code,vk]=i%2?['KeyA',65]:['KeyD',68];await key(code,'keyDown',vk);await sleep(2600);await key(code,'keyUp',vk)}
+  await key('KeyW','keyUp',87)
+  await press(bar,'pause');await b.waitFor(`${bar}.textContent.includes('resume')`,5000)
+  await press(bar,'resume');await b.waitFor(`${bar}.textContent.includes('pause')`,5000)
+  await press(bar,'reset');await sleep(500);assert.equal(await b.evaluate(`${bar}.dataset.mode`),'drive')
+  await press(bar,'replay tour');await b.waitFor(`${bar}?.dataset.mode==='tour'`,10000)
+  // 3. The end of the tour: a prompt with every choice, never a dead stop.
+  await press(bar,'skip');await b.waitFor(`!!${prompt}`,10000);await sleep(700)
+  log.focus=await b.evaluate(`document.activeElement?.textContent.trim()`)
+  if(!touch)assert.match(log.focus,/take the wheel/,'focus lands on the primary')
+  await sleep(1500)
+  if(!lab)log.sound=await b.evaluate(`window.__carSound?.inspect?.()?.phase??'n/a (production)'`)
+  await b.screenshot(screenshotDirectory(`coast-interaction-${lab?'lab':'home'}-${width}-end.png`))
+  await press(prompt,'replay tour');await b.waitFor(`${bar}?.dataset.mode==='tour'`,10000)
+  await press(bar,'skip');await b.waitFor(`!!${prompt}`,10000);await sleep(700)
+  if(!touch){
+    // Just driving takes the wheel from the prompt.
+    await key('KeyW','keyDown',87);await sleep(800);await key('KeyW','keyUp',87)
+    await b.waitFor(`${bar}?.dataset.mode==='drive'&&!${prompt}`,5000)
+    await press(bar,'replay tour');await b.waitFor(`${bar}?.dataset.mode==='tour'`,10000)
+    await press(bar,'skip');await b.waitFor(`!!${prompt}`,10000);await sleep(700)
+  }
+  if(lab){await press(prompt,'back to the coast');await sleep(1000);log.presses=await b.evaluate('__presses');await b.waitFor(`!${bar}&&!${prompt}`,20000)}
+  else{await press(prompt,'back to home');await home()}
+  assert.deepEqual(b.errors.filter(e=>!/WebGL|GPU stall|KHR_parallel/.test(e)),[]);assert.deepEqual(b.failures,[])
+  await b.close()
+}
+
+await run(1280,800,false)
+if(results.gate!==false)await run(390,844,true)
+writeFileSync(screenshotDirectory(`coast-interaction-${lab?'lab':'home'}.json`),JSON.stringify(results,null,2))
+console.log(JSON.stringify(results))

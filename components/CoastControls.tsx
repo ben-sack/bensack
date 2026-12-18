@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { styled } from '../stitches.config'
 import panel from './CoastStory.module.css'
 import hud from './CoastBar.module.css'
+import ending from './CoastPrompt.module.css'
 import { DrivePad } from './AnimeControls'
 
 export type Story = {
@@ -122,6 +123,54 @@ function SymbolButton({ name, onClick }: { name: keyof typeof symbols; onClick: 
   </button>
 }
 
+// Driving keys that also take the wheel from the end-of-tour prompt.
+const driveKeys: Record<string, string> = { KeyW: 'gas', ArrowUp: 'gas', KeyS: 'brake', ArrowDown: 'brake',
+  KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' }
+
+// End of the tour: the next step stays until chosen. Focus lands on the
+// primary; simply driving (WASD/arrows) also takes the wheel.
+function EndPrompt({ act, target, exit }: {
+  act: (action: string) => void; target: Parameters<typeof DrivePad>[0]['target']; exit?: () => void
+}) {
+  const primary = useRef<HTMLButtonElement>(null)
+  useEffect(() => { primary.current?.focus({ preventScroll: true }) }, [])
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      const action = driveKeys[event.code]
+      if (!action || event.repeat || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
+      event.preventDefault()
+      act('drive')
+      target()?.press(action, event.code)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [act, target])
+  return (
+    <section className={panel.palette + ' ' + ending.prompt} data-art="departure" role="dialog" aria-labelledby="tour-end-title">
+      <div className={ending.pop}>
+        <p className={ending.kicker}>Tour complete</p>
+        <h2 id="tour-end-title">Anime City is yours</h2>
+        <p>Drive anywhere. Stop by a billboard to read it.</p>
+        <div className={ending.actions}>
+          <button ref={primary} type="button" data-primary="" onClick={() => act('drive')}>
+            <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="10" cy="10" r="8" />
+              <circle cx="10" cy="10" r="2" />
+              <path d="M2 9l6 1m4 0 6-1m-8 3v6" />
+            </svg>
+            take the wheel
+          </button>
+          <button type="button" onClick={() => act('tour')}>replay tour</button>
+          {exit
+            ? <button type="button" onClick={exit}>back to home</button>
+            : <button type="button" onClick={() => act('coast')}>back to the coast</button>}
+        </div>
+        <small className={ending.hint}>or just start driving · WASD or arrows</small>
+      </div>
+    </section>
+  )
+}
+
 export function CoastControls({ state, act, read, target, card, close, exit }: {
   state: CoastState; card?: Story; close: () => void; act: (action: string) => void; read: (story: Story) => void
   target: Parameters<typeof DrivePad>[0]['target']
@@ -135,6 +184,8 @@ export function CoastControls({ state, act, read, target, card, close, exit }: {
     ? [index + 1, total].map(n => String(n).padStart(2, '0')).join(' / ')
     : undefined
   const accent = mode === 'drive' ? card ?? near : focus
+  // The end-of-tour prompt carries every choice; the bar steps aside.
+  if (mode === 'offer') return <EndPrompt act={act} target={target} exit={exit} />
   return <>
     <nav className={panel.palette + ' ' + hud.bar} aria-label="Anime City" data-mode={mode} data-art={accent?.art}>
       {mode === 'tour' && <button data-story="" data-pass={!step || undefined} onClick={() => read(focus)} aria-live="polite"
