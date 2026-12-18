@@ -33,34 +33,59 @@ export default function CoastOpening() {
   const view = useRef<View | null>(null)
   const [state, setState] = useState<CoastState>()
   const [story, setStory] = useState<Story>()
+  const [dismissed, setDismissed] = useState<Story>()
+  const automatic = state?.holding && state.stop !== dismissed ? state.stop : undefined
+  const panel = story ?? automatic
   const resume = useRef(false)
   const trigger = useRef<HTMLElement | null>(null)
   const { home = true, playing, mode = 'review' } = state ?? {}
   const city = mode !== 'review'
   const [status, setStatus] = useState('Drawing the coast…')
+  function update(next: CoastState) {
+    // Dismissal belongs only to this hold. Reporting the same stop while
+    // toggling pause or resuming must not open it a second time.
+    setDismissed(last => next.holding && next.stop === last ? last : undefined)
+    setState(next)
+  }
   function act(action: string) {
+    if (story) {
+      setStory(undefined)
+      view.current?.readPanel(false)
+      if (state?.holding) setDismissed(state.stop)
+      if (action === 'next' && resume.current) view.current?.play(true)
+    }
     view.current?.command(action)
     if (city && action !== 'coast') scene.current?.focus()
   }
   function read(item: Story) {
-    trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    resume.current = !!playing
-    view.current?.play(false)
+    if (!story) {
+      trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      resume.current = !!playing
+      view.current?.readPanel(true)
+    }
     setStory(item)
   }
   function close() {
+    if (state?.holding) setDismissed(state.stop)
     setStory(undefined)
-    if (trigger.current?.isConnected) trigger.current.focus()
+    if (story && mode !== 'drive' && trigger.current?.isConnected) trigger.current.focus()
     else scene.current?.focus()
-    if (resume.current) view.current?.play(true)
+    if (story) view.current?.readPanel(false)
+    if (story && resume.current) view.current?.play(true)
   }
   useEffect(() => {
-    if (city) scene.current?.focus()
-  }, [city])
+    if (city && !panel && document.activeElement === document.body) scene.current?.focus()
+  }, [city, panel])
   useEffect(() => {
-    if (!state || story || status) return
+    if (!state || status) return
     const key = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return
+      if (event.code === 'Escape' && panel) {
+        event.preventDefault()
+        close()
+        return
+      }
+      if (story) return
       if (event.code === 'Escape' && !home) {
         if (mode === 'tour') act('skip')
         if (mode === 'review') act('tour')
@@ -78,7 +103,7 @@ export default function CoastOpening() {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [state, story, status, city])
+  }, [state, story, panel, status, city])
 
   useEffect(() => {
     const ctl = new AbortController()
@@ -92,7 +117,7 @@ export default function CoastOpening() {
       const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden,
         query.get('from'), query.get('scene') === 'alpine', plate)
       if (ctl.signal.aborted) { coast.dispose(); return }
-      view.current = createView(scene.current, setStatus, setState, { coast, sound: sound.current, plate })
+      view.current = createView(scene.current, setStatus, update, { coast, sound: sound.current, plate })
       view.current.command('coast')
     }
     start().catch(error => {
@@ -139,14 +164,14 @@ export default function CoastOpening() {
         </div>
       </div>
       {city && state
-        ? <CoastControls state={state} act={act} read={read} target={() => view.current} />
+        ? <CoastControls state={state} act={act} read={read} reading={!!panel} target={() => view.current} />
         : <div data-controls="" data-idle={!playing && !status}>
           <button onClick={() => act('pause')} disabled={!!status}>{playing ? 'pause' : 'play'}</button>
           {!home && <button onClick={() => act('tour')}>skip opening</button>}
           <button onClick={() => act('coast')} disabled={!!status}>restart</button>
           <Link href="/craft/playground">playground</Link>
         </div>}
-      {story && <StoryCard story={story} close={close} />}
+      {panel && <StoryCard key={panel.art} story={panel} close={close} />}
     </Stage>
   )
 }

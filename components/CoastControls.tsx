@@ -1,11 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { styled } from '../stitches.config'
+import panel from './CoastStory.module.css'
 import { DrivePad } from './AnimeControls'
 
-export type Story = { title: string; subtitle: string; more: string; link: string }
+export type Story = {
+  title: string; role: string; date: string; more: string; link: string
+  art: string; mark: string
+}
 export type CoastState = {
   mode: 'review' | 'tour' | 'drive' | 'offer'
-  home: boolean; playing: boolean; quiet: boolean
+  home: boolean; playing: boolean; quiet: boolean; holding: boolean
   index: number; total: number; stop: Story; near?: Story
 }
 
@@ -43,40 +47,41 @@ const Hint = styled('button', {
 const Pad = styled('div', {
   position: 'absolute', bottom: 'max(16px, env(safe-area-inset-bottom))', left: 14, right: 14,
 })
-const Card = styled('dialog', {
-  ...paper, position: 'fixed', inset: 0, margin: 'auto', border: 0, padding: 0,
-  width: 'min(390px, calc(100% - 32px))', maxHeight: 'calc(100% - 32px)',
-  '&::backdrop': { background: 'rgba(13, 23, 39, .36)' },
-  '& article': { padding: 24, fontSize: 15, lineHeight: 1.55 },
-  '& header': { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-  '& h2': { fontSize: 20, fontWeight: 500, margin: 0, lineHeight: 1.3, letterSpacing: '-.025em' },
-  '& button': { ...button, fontSize: 13, margin: '-6px -10px -6px 8px' },
-  '& small': { display: 'block', fontSize: 13, color: '$gray11', mt: 3 },
-  '& p': { margin: '18px 0' },
-  '& a': { fontSize: 14, color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 4 },
-})
-
+// Non-modal so the tour controls remain available while a story is open.
 export function StoryCard({ story, close }: { story: Story; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => { ref.current?.showModal() }, [])
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => { button.current?.focus({ preventScroll: true }) }, [story])
   return (
-    <Card ref={ref} aria-labelledby="panel-title" onClose={close}
-      onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
-      <article>
-        <header>
+    <aside className={panel.story} role="dialog" aria-labelledby="panel-title" aria-describedby="panel-role"
+      data-art={story.art}>
+      <div className={panel.face}>
+        <div className={panel.sign}>
+          <img src={story.mark} alt="" />
+          <button ref={button} type="button" aria-label="Close" onClick={close}>
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+              <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2.5" />
+            </svg>
+          </button>
+        </div>
+        <div className={panel.copy}>
           <h2 id="panel-title">{story.title}</h2>
-          <button onClick={() => ref.current?.close()}>close</button>
-        </header>
-        <small>{story.subtitle}</small>
-        <p>{story.more}</p>
-        <a href={story.link}>{story.link === '/work' ? 'View work history' : 'Visit ' + story.title} ↗</a>
-      </article>
-    </Card>
+          <div id="panel-role">
+            <small>{story.date}</small>
+            <strong>{story.role}</strong>
+          </div>
+          <ul>{story.more.split(' · ').map(text => <li key={text}>{text}</li>)}</ul>
+          <a href={story.link}>
+            {story.link === '/work' ? 'View work history' : 'Visit ' + story.title}
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </aside>
   )
 }
 
-export function CoastControls({ state, act, read, target }: {
-  state: CoastState; act: (action: string) => void; read: (story: Story) => void
+export function CoastControls({ state, act, read, target, reading }: {
+  state: CoastState; reading: boolean; act: (action: string) => void; read: (story: Story) => void
   target: Parameters<typeof DrivePad>[0]['target']
 }) {
   const { mode, playing, quiet, index, total, stop, near } = state
@@ -99,7 +104,7 @@ export function CoastControls({ state, act, read, target }: {
       </>}
       {mode !== 'drive' && <button data-take="" onClick={() => act('drive')}>take the wheel</button>}
     </Bar>
-    {mode === 'drive' && <>
+    {mode === 'drive' && !reading && <>
       {near && <Hint onClick={() => read(near)}><kbd>E</kbd>Read about {near.title}</Hint>}
       <Pad><DrivePad playing={playing} target={target} /></Pad>
     </>}
