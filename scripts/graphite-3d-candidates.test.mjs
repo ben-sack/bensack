@@ -121,3 +121,10 @@ for(const id of cityPlated()){
   assert.ok(j.materials.some(x=>x.name==='plate'));assert.equal(j.images?.length??0,0,'no textures')
  })
 }
+
+test('Between Worlds v0.1 stays pinned to the blank packs: no plate pack can reach it',async()=>{
+ const v01=await import('../lib/between-worlds/v01.mjs')
+ const text=JSON.stringify(v01,(k,v)=>typeof v==='function'?undefined:v)
+ for(const id of plated('public/graphite-3d/'))assert.ok(!text.includes('/graphite-3d/'+id+'/'),id+' is not a v0.1 pin')
+ assert.ok(!/sack/i.test(text))
+})
