@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { BufferAttribute, DoubleSide, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3 } from 'three'
 import { packMotion } from '../lib/anime-city/coast-car.mjs'
-import { arrivalAt, brakeTime, cue, logX, pickupTimeline, shoreLayout, shoreLife } from '../lib/anime-city/coast-home.mjs'
+import { forestAt, forestTime } from '../lib/anime-city/coast-alpine.mjs'
+import { alpineX, arrivalAt, brakeTime, cue, logX, openingAt, pickupTimeline, shoreLayout, shoreLife } from '../lib/anime-city/coast-home.mjs'
 import { projection } from '../lib/world/projection.mjs'
 import { coastAt, laneZ, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { departureFrame, departureTimeline } from '../lib/between-worlds/departure.mjs'
@@ -14,7 +15,7 @@ import { traffic } from '../lib/anime-city/life.mjs'
 import { buildMap } from '../lib/anime-city/map.mjs'
 import { extensions } from '../lib/anime-city/districts.mjs'
 import { east, rail, bluff } from '../lib/anime-city/network.mjs'
-import { pickPanel } from '../lib/anime-city/panels.mjs'
+import { pickPanel, printPanels } from '../lib/anime-city/panels.mjs'
 import { surfaceGeometry } from '../lib/graphite-city/graphite.mjs'
 import { stops, coastPanels, highlights } from '../lib/anime-city/tour-content.mjs'
 import { anchors, endTime, legs, tourAt, highlightEnd, highlightLegs, highlightsAt, nearbyPanel, trafficTime } from '../lib/anime-city/tour.mjs'
@@ -45,6 +46,76 @@ test('the beach opens at Home scale before making room for the 993', () => {
     assert.equal(x+pan,logX(width))
     assert.ok(Math.abs(pan-(width===390 ? -61 : 0))<1e-8)
     assert.equal(view.x+props.find(([name])=>name==='boulder')[1],rock)
+  }
+})
+
+test('the coastal clock and opening frames retain the approved Round 16 path', () => {
+  const {sheets,M,T} = beach()
+  for (const width of [390,1280]) {
+    for (const [from,start] of [['standing',7.938351648351649],['walking',8.098351648351649],['reading',9.945494505494505]]) {
+      const life = shoreLife(sheets,width,from)
+      const take = cue(life,0,width,M,T)
+      assert.equal(take.start,start)
+      const sample = t=>openingAt(t,life,take,null,width)
+      assert.equal(sample(0).ben.kind,from)
+      for (const t of [0,1.56,start,start+swap-.001,start+swap,start+travelTime]) {
+        const frame = sample(t)
+        assert.equal(frame.leg,null)
+        assert.equal(frame.drive,t-start)
+        assert.equal(frame.mesh,t>=start+swap)
+        assert.equal(frame.done,t>=start+travelTime)
+        const expected = coastAt(Math.max(0,t-start))
+        for (const k of Object.keys(expected)) assert.deepEqual(frame[k],expected[k])
+      }
+    }
+  }
+})
+
+test('the alpine pickup changes scenery in motion before the existing skid and swap', () => {
+  const {sheets,M,T} = beach()
+  const forest = {at:forestAt,duration:forestTime}
+  for (const width of [390,1280]) for (const from of ['standing','walking','reading']) {
+    const life = shoreLife(sheets,width,from,true)
+    const take = cue(life,0,width,M,T)
+    const sample = t=>openingAt(t,life,take,forest,width)
+    const land = take.start+forestTime
+    assert.ok(forestTime<4)
+    assert.equal(sample(0).ben.kind,from)
+    assert.equal(sample(0).leg.base,alpineX(width))
+    assert.ok(take.exit.parts.some(p=>p.kind==='stretch'))
+    assert.equal(take.ride.parts.at(-1).kind,'leap')
+    assert.ok(take.ride.end<take.start)
+    const parked = sample(take.start)
+    assert.ok(parked.leg.x+95<=width)
+    assert.ok(parked.leg.progress<0)
+    let prev = parked
+    for (let i=1;i<180;i++) {
+      const shot = sample(take.start+forestTime*i/180)
+      assert.ok(!shot.mesh && shot.leg.x<=prev.leg.x && shot.car.speed>0)
+      assert.ok(shot.distance>prev.distance && shot.leg.progress>prev.leg.progress)
+      assert.equal(shot.colour,0)
+      prev = shot
+    }
+    const last = sample(land-1e-6)
+    assert.ok(last.leg.progress>.999 && Math.abs(last.leg.x-last.leg.landing)<.001)
+    assert.ok(last.car.speed<.001)
+    assert.equal(sample(land).leg,null)
+    assert.equal(sample(land+swap-.001).mesh,false)
+    assert.equal(sample(land+swap).mesh,true)
+    assert.deepEqual(sample(land+swap).car,coastAt(land+swap-land).car)
+    assert.equal(sample(land+travelTime).done,true)
+    assert.deepEqual(sample(take.start),parked)
+  }
+})
+
+test('city print contains exactly one title and date per card, in both placements', () => {
+  const printed = []
+  const g = { save(){}, restore(){}, fillRect(){}, translate(){}, beginPath(){}, arc(){}, clip(){},
+    fillText(text){ printed.push(text) } }
+  for (const list of [stops,coastPanels]) {
+    for (const item of list) assert.match(item.date,/^\d{4}(–(\d{4}|present))?$/)
+    printPanels(list,{getContext:()=>g})
+    assert.deepEqual(printed.splice(0),list.flatMap(({title,date})=>[title,date]))
   }
 })
 
@@ -275,7 +346,8 @@ test('all stops dwell at rest with the panel corners inside the camera, also on 
   assert.equal(new Set(stops.map(s=>s.district)).size,4)
   for (const [i,stop] of stops.entries()) {
     const a = anchors[i], leg = legs[i]
-    assert.ok(stop.title && stop.subtitle && stop.text && !stop.filler)
+    assert.ok(stop.title && stop.subtitle && stop.more && !stop.filler)
+    assert.equal('text' in stop,false)
     assert.equal(stop.anchor,a.id)
     assert.ok(leg.leave-leg.arrive>4 && leg.length>0)
     const cut = tourAt(leg.arrive,true), hold = tourAt(leg.leave-.01)

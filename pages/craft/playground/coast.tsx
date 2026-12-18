@@ -65,19 +65,19 @@ export default function CoastOpening() {
         if (mode === 'review') act('tour')
       }
       if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement) return
-      if (mode === 'drive') {
-        if (state.near && (event.code === 'KeyE' || event.code === 'Enter')) {
-          event.preventDefault()
-          read(state.near)
-        }
+      const item = mode === 'drive' ? state.near : city ? state.stop : undefined
+      if (item && (event.code === 'KeyE' || (mode === 'drive' && event.code === 'Enter'))) {
+        event.preventDefault()
+        read(item)
         return
       }
+      if (mode === 'drive') return
       if (event.code === 'Space') { event.preventDefault(); act('pause') }
       if (event.code === 'KeyR') act('coast')
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [state, story, status])
+  }, [state, story, status, city])
 
   useEffect(() => {
     const ctl = new AbortController()
@@ -86,8 +86,9 @@ export default function CoastOpening() {
         import('../../../lib/anime-city/view.mjs'), import('../../../lib/anime-city/coast.mjs'),
       ])
       if (ctl.signal.aborted || !intro.current || !drawing.current || !scene.current) return
-      const from = new URLSearchParams(location.search).get('from')
-      const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden, from)
+      const query = new URLSearchParams(location.search)
+      const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden,
+        query.get('from'), query.get('scene') === 'alpine')
       if (ctl.signal.aborted) { coast.dispose(); return }
       view.current = createView(scene.current, setStatus, setState, { coast, sound: sound.current })
       view.current.command('coast')

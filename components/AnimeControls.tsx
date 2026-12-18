@@ -19,7 +19,7 @@ const SmallCopy = styled('p', {
 type Mode = 'review' | 'tour' | 'drive' | 'offer'
 export type AnimeUpdate = {
   mode: Mode; playing: boolean; quiet: boolean; index: number; total: number
-  stop?: { title: string; subtitle: string; text: string; link?: string }
+  stop?: { title: string; date: string; link?: string }
 }
 
 type Props = { state: AnimeUpdate; act: (action: string) => void }
@@ -50,7 +50,7 @@ export function AnimeCard({ state: { mode, playing, index, total, stop, quiet },
 }
 
 export function AnimeCaption({ state: { mode, stop } }: Pick<Props, 'state'>) {
-  return mode === 'tour' && stop ? <SmallCopy>{stop.subtitle}<br />{stop.text}</SmallCopy> : null
+  return mode === 'tour' && stop ? <SmallCopy>{stop.date}</SmallCopy> : null
 }
 
 export function DrivePad({ playing, target }: {
