@@ -75,9 +75,11 @@ export function StoryCard({ story, close }: { story: Story; close: () => void })
   )
 }
 
-export function CoastControls({ state, act, read, target }: {
+export function CoastControls({ state, act, read, target, exit }: {
   state: CoastState; act: (action: string) => void; read: (story: Story) => void
   target: Parameters<typeof DrivePad>[0]['target']
+  /** On Home: leave the city instead of replaying the coast. */
+  exit?: () => void
 }) {
   const { mode, playing, quiet, index, total, stop, near } = state
   return <>
@@ -94,9 +96,10 @@ export function CoastControls({ state, act, read, target }: {
       </>}
       {mode === 'drive' && <button onClick={() => act('reset')}>reset</button>}
       {mode !== 'tour' && <>
-        <button onClick={() => act('coast')}>coast</button>
+        {!exit && <button onClick={() => act('coast')}>coast</button>}
         <button onClick={() => act('tour')}>replay tour</button>
       </>}
+      {exit && <button onClick={exit}>home</button>}
       {mode !== 'drive' && <button data-take="" onClick={() => act('drive')}>take the wheel</button>}
     </Bar>
     {mode === 'drive' && <>

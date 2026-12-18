@@ -1,0 +1,193 @@
+import { useEffect, useRef, useState } from 'react'
+import { CoastControls, StoryCard, type CoastState, type Story } from './CoastControls'
+import { styled } from '../stitches.config'
+import { setChromeHidden } from '../lib/uiChrome'
+import { useCarSound } from '../lib/useCarSound'
+import { WORLD_AUDIO_INTENT } from '../lib/world/ambience.mjs'
+import { sackPlate } from '../lib/anime-city/plate.mjs'
+
+// Explore → Anime City on Home (EXPLORE_PRODUCTION). Loaded only when the
+// visitor presses Explore; everything here is disposed on exit. Home keeps
+// its intro on top; this stage replaces only Home's canvas.
+export type ExploreHandover = {
+  settled: boolean; scene: string; dark: boolean; wind: number
+  ben: { x: number; facing: number }
+  andy: { x: number; facing: number; state: string; elapsed: number }
+  ground: unknown[]; rocks: unknown[]; clouds: unknown[]
+}
+
+const Stage = styled('section', {
+  position: 'absolute', inset: 0, zIndex: 0, background: '$gray1', overflow: 'hidden',
+  '& canvas': { position: 'absolute', inset: 0, width: '100%', height: '100%' },
+  '& [data-veil]': { pointerEvents: 'none', transition: 'opacity .6s ease-out' },
+  '& [data-controls]': {
+    position: 'absolute', right: 14, bottom: 14, zIndex: 2, background: '$gray1', color: '$gray11',
+    px: 12, py: 6, borderRadius: 4, fontFamily: '$body', fontSize: 13,
+    '& button': { font: 'inherit', border: 0, color: 'inherit', background: 'none', padding: 5, cursor: 'pointer', '@touch': { minHeight: 42 } },
+  },
+  '& nav, & [data-pad], & button': { zIndex: 2 },
+})
+
+type View = ReturnType<typeof import('../lib/anime-city/view.mjs').createView>
+
+export default function ExploreStage({ handover, alpine, reduced, intro, home: homeCanvas, onReady, onExit }: {
+  handover: Promise<ExploreHandover>; alpine: boolean; reduced: boolean
+  intro: HTMLElement | null
+  /** Home's canvas: its last frame is copied over the coast and dissolved. */
+  home: HTMLCanvasElement | null
+  /** The coast has painted its first frame: Home suspends now. */
+  onReady: () => void
+  onExit: () => void
+}) {
+  const sound = useCarSound()
+  const stage = useRef<HTMLElement>(null)
+  const drawing = useRef<HTMLCanvasElement>(null)
+  const scene = useRef<HTMLCanvasElement>(null)
+  const view = useRef<View | null>(null)
+  const [state, setState] = useState<CoastState>()
+  const [story, setStory] = useState<Story>()
+  const [status, setStatus] = useState('Drawing the coast…')
+  const [shown, setShown] = useState(false)
+  const [fade, setFade] = useState(false)
+  const veil = useRef<HTMLCanvasElement>(null)
+  const resume = useRef(false)
+  const trigger = useRef<HTMLElement | null>(null)
+  const exit = useRef(onExit)
+  exit.current = onExit
+  const { home = true, playing, mode = 'review' } = state ?? {}
+  const city = mode !== 'review'
+
+  function act(action: string) {
+    view.current?.command(action)
+    if (city) scene.current?.focus()
+  }
+  function read(item: Story) {
+    trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    resume.current = !!playing
+    view.current?.play(false)
+    setStory(item)
+  }
+  function close() {
+    setStory(undefined)
+    if (trigger.current?.isConnected) trigger.current.focus()
+    else scene.current?.focus()
+    if (resume.current) view.current?.play(true)
+  }
+
+  useEffect(() => { if (city) scene.current?.focus() }, [city])
+  // In the city Home's intro is faded out by the coast; take it out of the
+  // hit-testing and focus order too, so it never sits over the city controls.
+  useEffect(() => {
+    if (!intro) return
+    intro.style.visibility = city ? 'hidden' : ''
+    return () => { intro.style.visibility = '' }
+  }, [city, intro])
+  useEffect(() => {
+    if (!state || story) return
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return
+      if (event.code === 'Escape') {
+        // The opening skips to the tour first; from the city Esc goes home.
+        if (!city && !home) act('tour')
+        else exit.current()
+        return
+      }
+      if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement) return
+      const item = mode === 'drive' ? state.near : city ? state.stop : undefined
+      if (item && (event.code === 'KeyE' || (mode === 'drive' && event.code === 'Enter'))) {
+        event.preventDefault()
+        read(item)
+        return
+      }
+      if (mode === 'drive') return
+      if (event.code === 'Space') { event.preventDefault(); act('pause') }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [state, story, city, home])
+
+  useEffect(() => {
+    const ctl = new AbortController()
+    // Explore itself was the gesture: authorize audio now, not before.
+    window.dispatchEvent(new Event(WORLD_AUDIO_INTENT))
+    const opacity = intro?.style.opacity ?? ''
+    const start = async () => {
+      const [{ createView }, { loadCoast }] = await Promise.all([
+        import('../lib/anime-city/view.mjs'), import('../lib/anime-city/coast.mjs'),
+      ])
+      if (ctl.signal.aborted || !intro || !drawing.current || !scene.current) return
+      const plate = sackPlate()
+      const coast = await loadCoast(drawing.current, intro, ctl.signal, setChromeHidden,
+        { live: handover }, alpine, plate)
+      if (ctl.signal.aborted) { coast.dispose(); return }
+      // The view reports '' once WebGL and the city are ready; only then
+      // does it accept commands. Hand over on that first ready report.
+      let handed = false
+      const ready = (text: string) => {
+        setStatus(text)
+        if (text || handed || ctl.signal.aborted || !view.current) return
+        handed = true
+        handOver()
+      }
+      view.current = createView(scene.current, ready, setState, { coast, sound: sound.current, plate })
+    }
+    const handOver = () => {
+      // Reduced motion: no opening. Park at the first highlight.
+      view.current?.command(reduced ? 'tour' : 'coast')
+      requestAnimationFrame(() => {
+        if (ctl.signal.aborted) return
+        // Home's last frame covers the first coast frame, then dissolves
+        // (dark Home into the light coast too). Reduced motion cuts.
+        const v = veil.current
+        if (v && homeCanvas && !reduced) {
+          v.width = homeCanvas.width; v.height = homeCanvas.height
+          v.getContext('2d')?.drawImage(homeCanvas, 0, 0)
+        }
+        setShown(true)
+        onReady()
+        if (!reduced) {
+          view.current?.command('explore')
+          requestAnimationFrame(() => { if (!ctl.signal.aborted) setFade(true) })
+        }
+      })
+    }
+    start().catch(error => {
+      if (ctl.signal.aborted) return
+      console.error(error)
+      setStatus('The coast could not load.')
+      exit.current()
+    })
+    return () => {
+      ctl.abort()
+      view.current?.dispose()
+      view.current = null
+      setChromeHidden(false)
+      if (intro) intro.style.opacity = opacity
+    }
+  }, [sound])
+
+  return (
+    <Stage ref={stage} data-car-audio-interaction="" data-explore={shown ? 'ready' : 'loading'}
+      style={{ visibility: shown ? 'visible' : 'hidden' }}>
+      <canvas ref={scene} aria-hidden={!city} tabIndex={city ? 0 : undefined}
+        aria-label="Anime City. Select a billboard to read more. Drive with the arrow keys or WASD."
+        onClick={e => {
+          if (!city) return act('pause')
+          scene.current?.focus()
+          const item = view.current?.panelAt(e.clientX, e.clientY)
+          if (item) read(item)
+        }} />
+      <canvas ref={drawing} role="img" aria-label="Ben walks to the 993 and drives along the coast into Anime City." onClick={() => { if (!home) act('pause') }} />
+      <canvas ref={veil} data-veil="" aria-hidden="true" style={{ opacity: fade ? 0 : 1 }}
+        onTransitionEnd={e => { e.currentTarget.width = e.currentTarget.height = 0 }} />
+      {status && status !== 'Drawing the coast…' && <p role="status" className="vh">{status}</p>}
+      {city && state
+        ? <CoastControls state={state} act={act} read={read} target={() => view.current} exit={() => exit.current()} />
+        : <div data-controls="">
+          {!home && <button onClick={() => act('tour')}>skip opening</button>}
+          <button onClick={() => exit.current()}>home</button>
+        </div>}
+      {story && <StoryCard story={story} close={close} />}
+    </Stage>
+  )
+}

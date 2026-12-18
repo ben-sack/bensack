@@ -10,10 +10,16 @@ import { ACTIVE_SCENES, DEFAULT_SCENE } from '../lib/world/scene-config.mjs'
 import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
 import { useWorldAmbience } from '../lib/useWorldAmbience'
 import { worldFeatures } from '../lib/world/traversal-config.mjs'
+import { exploreEnabled } from '../lib/explore/gate.mjs'
+import type { ExploreHandover } from './ExploreStage'
 
 const WorldBehaviorReview=dynamic(()=>import('./WorldBehaviorReview'),{ssr:false})
 const WorldTraversalReview=dynamic(()=>import('./WorldTraversalReview'),{ssr:false})
 const WorldPreviewControls=dynamic(()=>import('./WorldPreviewControls'),{ssr:false})
+// Build-time gate: with EXPLORE_PRODUCTION off, production Home folds this
+// away entirely (no control, chunk request or listener).
+const EXPLORE = exploreEnabled()
+const ExploreStage = EXPLORE ? dynamic(() => import('./ExploreStage'), { ssr: false }) : null
 // This module is admitted only for Home or /dev. Discover its runtime chunk as
 // soon as that boundary loads, without adding Home requests to other routes.
 // The promise retains code only; decoded artwork still belongs to each world.
@@ -44,6 +50,9 @@ type Runtime = {
   suspend?: () => boolean
   resume?: () => boolean
   memento?: () => HomeMemento | null
+  exploreBegin?: (options?: { walk?: boolean }) => boolean
+  exploreState?: () => ExploreHandover | null
+  exploreEnd?: () => boolean
 }
 type HomeMemento = { scene: string; ben: { x: number; facing: number }; andy: { x: number; facing: number } }
 // Per-document Home memory for a runtime rebuilt after bounded eviction: an
@@ -95,6 +104,48 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   const [legacyRock,setLegacyRock]=useState<string>()
   useEffect(()=>{if(process.env.NODE_ENV==='production'&&preview){const q=new URLSearchParams(window.location.search);setLegacyReview({behavior:q.get('behaviors')==='1',traversal:q.get('traversal')==='1'||q.get('supported')==='1',supported:q.get('supported')==='1'})}},[preview])
   const [reviewRestart,setReviewRestart]=useState<{seed?:number;revision:number}>({revision:0})
+  const [explore, setExplore] = useState<{ handover: Promise<ExploreHandover>; alpine: boolean; reduced: boolean } | null>(null)
+  const exploreHeld = useRef(false), exploreTicket = useRef(0)
+  // Explore: Home winds Ben down with its own transitions, the coast loads
+  // meanwhile, then Home suspends (one loop) until the visitor comes back.
+  function startExplore() {
+    const world = runtime.current
+    if (!EXPLORE || preview || explore || !world?.exploreBegin || !world.exploreState) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!world.exploreBegin({ walk: !reduced })) return
+    const ticket = ++exploreTicket.current, begun = performance.now()
+    const handover = new Promise<ExploreHandover>(resolve => {
+      const poll = () => {
+        if (ticket !== exploreTicket.current) return
+        const state = world.exploreState?.()
+        if (!state) return
+        // Reduced motion never shows the hand-over; a stuck wind-down hands over anyway.
+        if (state.settled || reduced || performance.now() - begun > 12000) resolve(state)
+        else requestAnimationFrame(poll)
+      }
+      poll()
+    })
+    window.history.pushState({ ...window.history.state, __explore: ticket }, '')
+    setScenesOpen(false); setControls(false)
+    setExplore({ handover, alpine: (status.destination || status.scene) === 'alpine', reduced })
+  }
+  function endExplore() {
+    exploreTicket.current++
+    setExplore(null)
+    runtime.current?.exploreEnd?.()
+    if (exploreHeld.current) { exploreHeld.current = false; if (activeRef.current) runtime.current?.resume?.() }
+  }
+  // Back leaves the city; the exit control and Esc go back through history.
+  function leaveExplore() {
+    if (window.history.state?.__explore) window.history.back()
+    else endExplore()
+  }
+  useEffect(() => {
+    if (!explore) return
+    const pop = () => { if (!window.history.state?.__explore) endExplore() }
+    window.addEventListener('popstate', pop)
+    return () => window.removeEventListener('popstate', pop)
+  }, [explore])
   useEffect(()=>{setStudio(process.env.NODE_ENV!=='production'&&preview)},[preview])
   const selected = status.selected
   const additions = SCENE_ADDITIONS[status.destination || status.scene || 'coastal']
@@ -151,6 +202,8 @@ export default function WorldHome({ preview = false, active = true }: { preview?
       if (pendingCreate.current) pendingCreate.current()
       else runtime.current?.resume?.()
     } else {
+      // Leaving Home for another route ends Explore; Home suspends below.
+      if (EXPLORE && exploreTicket.current) { exploreHeld.current = false; exploreTicket.current++; setExplore(null); runtime.current?.exploreEnd?.() }
       if (readyRef.current && !preview) homeMemory.established = true
       setControls(false); setScenesOpen(false)
       runtime.current?.suspend?.()
@@ -171,13 +224,16 @@ export default function WorldHome({ preview = false, active = true }: { preview?
 
   return <>
     {active && <SEO title={preview?'Dev':undefined} description="Engineer. Maker. Venice." canonicalPath="/" noIndex={preview} />}
-    {active && <HomeAmbience status={status} />}
+    {active && !explore && <HomeAmbience status={status} />}
     {studio&&<WorldPreviewControls runtime={runtime} status={status} onRestart={seed=>{setControls(false);setStatus({ready:false,scene:status.scene});setReviewRestart(prior=>({seed,revision:prior.revision+1}))}} />}
     {legacyReview.behavior&&<WorldBehaviorReview runtime={runtime} status={status.behavior} paused={status.paused} selected={selected?.id||legacyRock}>
       {legacyReview.traversal&&<WorldTraversalReview embedded runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={legacyReview.supported}/>}
     </WorldBehaviorReview>}
     {legacyReview.traversal&&!legacyReview.behavior&&<WorldTraversalReview runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={legacyReview.supported}/>}
     <div className={styles.world}>
+      {ExploreStage && explore && <ExploreStage handover={explore.handover} alpine={explore.alpine} reduced={explore.reduced}
+        intro={intro.current} home={canvas.current} onExit={leaveExplore}
+        onReady={() => { if (runtime.current?.suspend?.()) exploreHeld.current = true }} />}
       <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
       <p id="world-edit-help" className="vh" hidden={!controls}>Press Enter to select the next scene object, or Shift and Enter for the previous one. Arrow keys move the selection. Delete removes it. Escape deselects.</p>
       <span ref={nameTag} className={styles.nameTag} role="tooltip" hidden />
@@ -195,12 +251,21 @@ export default function WorldHome({ preview = false, active = true }: { preview?
         </p>
         <h1 className="vh">Ben Sack — Engineer at Databricks. Venice, California.</h1>
       <div ref={customize} className={styles.customize} data-world-audio-interaction>
-        <div className={styles.scenePicker} role="group" aria-label="scene">
+        {(() => {
+          const picker = <div className={styles.scenePicker} role="group" aria-label="scene">
           <button className={styles.rowLabel} type="button" aria-expanded={scenesOpen} aria-controls="world-scene-options" onClick={() => setScenesOpen(value => !value)}>scene</button>
           <div id="world-scene-options" className={styles.sceneOptions} hidden={!scenesOpen}>
             {ACTIVE_SCENES.map(scene => <button key={scene} type="button" disabled={!status.ready} aria-label={(scene === 'coastal' ? 'beach' : scene) + ' scene'} aria-pressed={status.ready ? (status.destination || status.scene) === scene : undefined} onClick={() => runtime.current?.setScene(scene)}>{scene === 'coastal' ? 'beach' : scene}</button>)}
           </div>
         </div>
+          if (!EXPLORE || preview) return picker
+          // Gate on: "explore" sits beside "scene"; inert while exploring.
+          return <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} {...(explore ? { inert: '' } as object : {})}>
+            {picker}
+            <button type="button" data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
+              style={{ visibility: explore ? 'hidden' : undefined }} onClick={startExplore}>explore</button>
+          </div>
+        })()}
         {status.error && <p className={styles.error} role="status">{status.error}</p>}
         {status.ready && process.env.NODE_ENV === 'development' && <>
           <div className={styles.toggleRow}>
