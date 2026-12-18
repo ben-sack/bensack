@@ -18,6 +18,9 @@ const Stage = styled('div', {
   '& [role=status]': { position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: 13, color: '$gray10', background: '$gray2' },
 })
 
+const studies = ['a', 'b', 'c'] as const
+const titles = { a: 'A · Paint', b: 'B · Cels', c: 'C · Flip-book' }
+type Study = typeof studies[number]
 const palettes = ['teal', 'fog', 'indigo'] as const
 const cameras = ['street', 'chase', 'close', 'fly'] as const
 const districts = ['hill', 'waterfront', 'lane', 'downtown'] as const
@@ -36,6 +39,7 @@ export default function AnimeCityDev() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const view = useRef<View | null>(null)
   const [timeOfDay, setTimeOfDay] = useState(0)
+  const [study, setStudy] = useState<Study>()
   const [district, setDistrict] = useState<District>('hill')
   const [cam, setCam] = useState<Camera>('street')
   const sound = useCarSound()
@@ -56,11 +60,17 @@ export default function AnimeCityDev() {
     setCam(shot)
     setDistrict(area)
     let cancelled = false
-    import('../../../lib/anime-city/view.mjs').then(({ createView }) => {
+    const key = studies.find(s => query.get('proto') === s)
+    setStudy(key)
+    Promise.all([
+      import('../../../lib/anime-city/view.mjs'),
+      key ? import('../../../lib/anime-city/prototype.mjs').then(m => m.createPrototype(key)) : undefined,
+    ]).then(([{ createView }, prototype]) => {
       if (cancelled || !canvas.current) return
-      const lab: View = createView(canvas.current, setStatus, setUI, { sound: sound.current })
+      const lab: View = createView(canvas.current, setStatus, setUI, { sound: sound.current, prototype })
       view.current = lab
-      if (query.has('drive') || query.has('tour')) lab.command(query.has('drive') ? 'drive' : 'tour')
+      if (key) lab.command(key)
+      else if (query.has('drive') || query.has('tour')) lab.command(query.has('drive') ? 'drive' : 'tour')
       else lab.setView(time, shot, area)
     }).catch(() => {
       if (!cancelled) setStatus('The scene needs WebGL 2.')
@@ -70,8 +80,16 @@ export default function AnimeCityDev() {
 
   const focus = () => canvas.current?.focus({ preventScroll: true })
   useEffect(() => {
-    if (!status && mode !== 'review') focus()
-  }, [mode, status])
+    if (!status && !study && mode !== 'review') focus()
+  }, [mode, status, study])
+
+  function selectStudy(key: Study) {
+    const url = new URL(window.location.href)
+    url.searchParams.set('proto', key)
+    window.history.replaceState(window.history.state, '', url)
+    setStudy(key)
+    view.current?.command(key)
+  }
 
   function act(action: string) {
     view.current?.command(action)
@@ -105,21 +123,28 @@ export default function AnimeCityDev() {
       <Back aria-label="Breadcrumb"><Link href="/craft/playground">← playground</Link></Back>
       <Intro css={{ mb: '$4' }}><h1>Anime City · dev</h1></Intro>
       <Stage>
-        <canvas ref={canvas} tabIndex={mode === 'review' ? -1 : 0} role={mode === 'drive' ? 'application' : 'img'} onPointerDown={focus} aria-label="An illustrated hillside city with bay windows, a waterfront, a shopping lane and a downtown crossing." />
-        {!status && mode !== 'review' && <AnimeCard state={state} act={act} />}
+        <canvas ref={canvas} tabIndex={study || mode === 'review' ? -1 : 0} role={mode === 'drive' ? 'application' : 'img'} onPointerDown={focus} aria-label="An illustrated hillside city with bay windows, a waterfront, a shopping lane and a downtown crossing." />
+        {!study && !status && mode !== 'review' && <AnimeCard state={state} act={act} />}
         {status && <span role="status">{status}</span>}
       </Stage>
+      {study && <>
+        <Choices label="study" items={studies} value={study} format={s => titles[s]} onChange={selectStudy} disabled={!!status} />
+        <Items label="15 sec">{[
+          <button key="play" disabled={!!status} onClick={() => view.current?.play(!playing)}>{playing ? 'pause' : 'play'}</button>,
+          <button key="replay" disabled={!!status} onClick={() => view.current?.command('replay')}>replay</button>,
+        ]}</Items>
+      </>}
       <AnimeCaption state={state} />
       {mode === 'drive' && <>
         <DrivePad playing={playing} target={() => view.current} />
         <Row>WASD or arrows · Hold brake to reverse · Space to slide · R to reset</Row>
       </>}
-      <Items label="city">{[
+      {!study && <Items label="city">{[
         mode !== 'tour' && mode !== 'offer' && <button key="tour" disabled={!!status} onClick={() => act('tour')}>tour</button>,
         mode !== 'drive' && mode !== 'offer' && <button key="drive" disabled={!!status} onClick={() => act('drive')}>drive</button>,
         mode !== 'review' && <button key="review" disabled={!!status} onClick={() => show(timeOfDay, cam, district)}>district views</button>,
-      ].filter(Boolean)}</Items>
-      {mode === 'review' && <>
+      ].filter(Boolean)}</Items>}
+      {!study && mode === 'review' && <>
         <Choices label="palette" items={palettes} value={palettes[timeOfDay*2]} disabled={!!status} onChange={p => show(palettes.indexOf(p)/2, cam, district)} />
         <Row as="label">
           <span data-label="">time</span>
