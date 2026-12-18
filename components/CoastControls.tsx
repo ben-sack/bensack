@@ -133,7 +133,18 @@ function EndPrompt({ act, target, exit }: {
   act: (action: string) => void; target: Parameters<typeof DrivePad>[0]['target']; exit?: () => void
 }) {
   const primary = useRef<HTMLButtonElement>(null)
-  useEffect(() => { primary.current?.focus({ preventScroll: true }) }, [])
+  const pop = useRef<HTMLDivElement>(null)
+  // The entrance moves and scales the panel. Until it settles, taps are
+  // ignored rather than landing on a button that has moved under the finger
+  // ('back to …' becoming 'take the wheel'). Keyboard focus works throughout.
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    primary.current?.focus({ preventScroll: true })
+    const moving = pop.current?.getAnimations?.().some(a => a.playState !== 'finished')
+    if (!moving) { setSettled(true); return }
+    const fallback = setTimeout(() => setSettled(true), 1500)
+    return () => clearTimeout(fallback)
+  }, [])
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       const action = driveKeys[event.code]
@@ -146,8 +157,9 @@ function EndPrompt({ act, target, exit }: {
     return () => window.removeEventListener('keydown', key)
   }, [act, target])
   return (
-    <section className={panel.palette + ' ' + ending.prompt} data-art="departure" role="dialog" aria-labelledby="tour-end-title">
-      <div className={ending.pop}>
+    <section className={panel.palette + ' ' + ending.prompt} data-art="departure" role="dialog" aria-labelledby="tour-end-title"
+      data-settled={settled || undefined}>
+      <div ref={pop} className={ending.pop} onAnimationEnd={e => { if (e.target === e.currentTarget) setSettled(true) }}>
         <p className={ending.kicker}>Tour complete</p>
         <h2 id="tour-end-title">Anime City is yours</h2>
         <p>Drive anywhere. Stop by a billboard to read it.</p>

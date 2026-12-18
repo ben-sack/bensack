@@ -33,9 +33,14 @@ async function run(width,height,touch){
     assert.ok(p,`${width}px: "${label}" is shown`)
     assert.ok(p.hit,`${width}px: "${label}" is the element under its centre, not ${p.top}`)
     if(process.env.COAST_DEBUG)console.log(width,label,Math.round(p.x),Math.round(p.y))
+    const before=await b.evaluate('(window.__presses||[]).length')
     if(touch){
       for(const type of ['touchStart','touchEnd'])await b.command('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:p.x,y:p.y}]})
     }else for(const type of ['mouseMoved','mousePressed','mouseReleased'])await b.command('Input.dispatchMouseEvent',{type,x:p.x,y:p.y,button:'left',clickCount:1})
+    // The click must land on the control aimed at, never one that moved under it.
+    await b.waitFor(`(window.__presses||[]).length>${before}`,3000)
+    const landed=await b.evaluate('window.__presses.at(-1)')
+    assert.ok(landed.replace(/\s+/g,' ').includes(label)||label==='explore',`${width}px: tap on "${label}" landed on "${landed}"`)
   }
   const key=async(code,type,vk)=>b.command('Input.dispatchKeyEvent',{type,code,key:code.replace('Key','').toLowerCase(),windowsVirtualKeyCode:vk})
   async function open(){
@@ -93,20 +98,20 @@ async function run(width,height,touch){
   await press(bar,'reset');await sleep(500);assert.equal(await b.evaluate(`${bar}.dataset.mode`),'drive')
   await press(bar,'replay tour');await b.waitFor(`${bar}?.dataset.mode==='tour'`,10000)
   // 3. The end of the tour: a prompt with every choice, never a dead stop.
-  await press(bar,'skip');await b.waitFor(`!!${prompt}`,10000);await sleep(700)
+  await press(bar,'skip');await b.waitFor(`!!${prompt}?.dataset.settled`,15000)
   log.focus=await b.evaluate(`document.activeElement?.textContent.trim()`)
   if(!touch)assert.match(log.focus,/take the wheel/,'focus lands on the primary')
   await sleep(1500)
   if(!lab)log.sound=await b.evaluate(`window.__carSound?.inspect?.()?.phase??'n/a (production)'`)
   await b.screenshot(screenshotDirectory(`coast-interaction-${lab?'lab':'home'}-${width}-end.png`))
   await press(prompt,'replay tour');await b.waitFor(`${bar}?.dataset.mode==='tour'`,10000)
-  await press(bar,'skip');await b.waitFor(`!!${prompt}`,10000);await sleep(700)
+  await press(bar,'skip');await b.waitFor(`!!${prompt}?.dataset.settled`,15000)
   if(!touch){
     // Just driving takes the wheel from the prompt.
     await key('KeyW','keyDown',87);await sleep(800);await key('KeyW','keyUp',87)
     await b.waitFor(`${bar}?.dataset.mode==='drive'&&!${prompt}`,5000)
     await press(bar,'replay tour');await b.waitFor(`${bar}?.dataset.mode==='tour'`,10000)
-    await press(bar,'skip');await b.waitFor(`!!${prompt}`,10000);await sleep(700)
+    await press(bar,'skip');await b.waitFor(`!!${prompt}?.dataset.settled`,15000)
   }
   if(lab){
     await press(prompt,'back to the coast');await sleep(1000);log.presses=await b.evaluate('__presses')

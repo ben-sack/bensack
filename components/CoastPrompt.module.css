@@ -31,6 +31,8 @@
 .kicker { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #536185; }
 .prompt h2 { margin: 4px 0 4px; font-size: 23px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .prompt p { margin: 0; font-weight: 500; color: #2b3650; }
+/* Taps wait for the entrance to settle; see EndPrompt. */
+.prompt:not([data-settled]) .actions button { pointer-events: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .actions button {
   position: relative;
