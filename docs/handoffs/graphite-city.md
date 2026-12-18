@@ -47,7 +47,7 @@ One continuous piece, built in iterations:
 | `daylight.mjs` | Time of day: `day` (the approved look, unchanged), `golden` (sun 19° from the west down the east–west streets, long shadows, warm sun and cool shade in colour, a faint warmth in graphite, peach horizon), `dusk` (sun just set, exposure .52, toned graphite sky or rose→navy colour sky, lit windows and shopfronts, the nearest 24 street lamps pooling light, headlamps on with beams). Blends smoothly; drives sun, sky light, shared uniforms, fog colour and the composite's sky gradient. In graphite, light is the only colour. |
 | `post.mjs` | Post pass: normals + linear depth in one override render; screen-space ambient occlusion from that buffer (half resolution, 12-sample kernel on a 4×4 rotation pattern, 4×4 depth-aware blur, 1.2 m radius, fading with distance; `uniforms.uAO` is its strength), lines from inverse-depth second differences and normal creases (tone 0.3, alpha 0.7), paper tooth, fog to paper, page vignette; car contact footprint. |
 | `scene.mjs` | Builds the scene with the mesh builder: ground, markings and manholes, kerbs/parks/court/fountain per block, buildings, furniture merged per block (frustum culling), instanced lamps/trees, highway, harbour, pier, lighthouse, far ridge and bridge; sun whose shadows (±100 m, 4096² where supported) follow a point 45 m ahead of the car along the view, texel-snapped. |
-| `game.mjs` | Runtime: fixed-step loop with interpolation, keyboard/touch/gamepad, chase/far/low cameras with building pull-in and drag-to-look, places, adaptive pixel ratio, pause, visibility and context-loss handling, full dispose, dev-only `canvas.__graphiteCity`. |
+| `game.mjs` | Runtime (embeddable: the journey drives it in `manual` mode with an autopilot (which may lift the governor for a scripted run), a camera rig, drama, tyre marks and a speed effect, see [graphite-journey](graphite-journey.md); defaults unchanged): fixed-step loop with interpolation, keyboard/touch/gamepad, chase/far/low cameras with building pull-in and drag-to-look, places, adaptive pixel ratio, pause, visibility and context-loss handling, full dispose, dev-only `canvas.__graphiteCity`. |
 
 Controls: WASD/arrows, Space handbrake, C camera, R back to the road, H lamps, T time of day, Esc pause, drag to look;
 touch hold pads; gamepad (triggers, stick, A handbrake, Y camera, Back reset, Start pause). The site
@@ -94,7 +94,11 @@ confined to the car's box), and `paint=guards-red` still reproduces the previous
 - **Progression demo** (`progression.mjs`, dev controls under the stage, `?progression=blueprint|graphite`):
   blueprint → clay → watercolour → real (optionally from graphite), 1.4 s holds and 3.6 s morphs, the
   sphere growing exponentially from the car (car, then street, then district); `at(t)` is pure, so play,
-  replay and scrub are exact. Shaders are compiled when it starts (one pause up front, none mid-morph).
+  replay and scrub are exact. Shaders are compiled when it starts (one pause up front). On ANGLE/Metal
+  that alone still left a 0.3–0.7 s stall at each morph (programs linked and post passes made at first
+  draw); `warmStyles(stages)` warms by drawing every style and blend once, as the journey does at load.
+  `progressionPace(speed)` gives other paces (holds ÷ √speed, morphs ÷ speed). `mode: 'chain'` runs the morphs back to back (no holds; `progressionChain(speed)`); `mode: 'cascade'` overlaps
+  every change in one short burst (nested staggered spheres, `post.renderStack`; development experiment).
 - **Real** (`real.mjs`, loaded by `import()` only when chosen; its own 26 KB chunk): physically based
   counterparts for every surface class (real colours, the treatment's own surface reading reused verbatim
   for courses, panes, lettering, lit rooms; roughness/metalness per material id; procedural relief:
@@ -139,7 +143,9 @@ confined to the car's box), and `paint=guards-red` still reproduces the previous
 - Kerb and marking edges alias at 1× pixel ratio.
 - One fixed time of day; lamps are drawn colour only (no light cast); no ambient occlusion.
 - Signals are static (red one way, green the other); lettering is pseudo-text by design (no
-  words to localise or misread).
+  words to localise or misread). It runs to the reader's right on every face (`READING_U`; it read
+  mirrored on faces looking +x or −z until 2026-12-17, when the pinned graphite shader hash was
+  re-taken for that change only; graphite frames differ from the baseline on sign pixels only).
 - Geometry: ~325k building + ~45k furniture triangles, culled per block. Ambient occlusion and the
   larger shadow map are unmeasured on real hardware; sustained slow frames drop to 1× and then turn
   AO off. Profile on a real device before any promotion.
