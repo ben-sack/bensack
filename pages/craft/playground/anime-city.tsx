@@ -98,7 +98,9 @@ export default function AnimeCityDev() {
     if (action === 'tour' || action === 'drive') {
       const url = new URL(window.location.href)
       const plate = url.searchParams.get('plate')
+      const ocean = url.searchParams.get('ocean')
       url.search = '?' + action
+      if (ocean === 'flat' || ocean === 'wasm') url.searchParams.set('ocean', ocean)
       if (plate === 'blank' || plate === 'sack') url.searchParams.set('plate', plate)
       window.history.replaceState(window.history.state, '', url)
     }
