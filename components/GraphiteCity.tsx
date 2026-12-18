@@ -4,6 +4,9 @@ import { styled } from '../stitches.config'
 import { Back, Intro } from './CraftExhibits'
 import { HoldPad, Note, holdHandlers } from './PlaygroundControls'
 import { setChromeHidden } from '../lib/uiChrome'
+import { useCarSound } from '../lib/useCarSound'
+import { SoundDebug } from './GraphiteSoundDebug'
+import { createFrame, fidelityOf } from '../lib/graphite-sound/model.mjs'
 
 // Graphite City: a calm free-roam drive (development only). The runtime
 // (lib/graphite-city/game.mjs) owns the canvas, clock, input, physics and three.js; it is
@@ -21,6 +24,7 @@ type Game = {
   press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
   cycleCamera: () => void; reset: () => void; setVehicle: (id: string) => void; setPaint: (id: string) => void; setStyle: (name: string) => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; cycleTime: () => void; focus: () => void; dispose: () => void
   playProgression: (o?: { start?: string; t?: number }) => void; seekProgression: (t: number, o?: { start?: string }) => void; stopProgression: () => void
+  setOnFrame: (fn: (() => void) | null) => void; audioState: (o: ReturnType<typeof createFrame>, fidelity: typeof fidelityOf) => void
 }
 
 const TIME_LABEL: Record<string, string> = { day: 'day', golden: 'golden hour', dusk: 'dusk' }
@@ -74,6 +78,9 @@ function Progression({ p, g, start, setStart }: { p: Status['progression']; g: (
 
 export default function GraphiteCity() {
   const canvas = useRef<HTMLCanvasElement>(null)
+  // The 993's sound: silent until a click or key on the page (or the dock's sound toggle); the engine
+  // starts (crank, catch) when it first plays with the car at rest.
+  const sound = useCarSound()
   const game = useRef<Game | null>(null)
   const [status, setStatus] = useState<Status>({ loading: true })
   const [caption, setCaption] = useState<{ name: string; on: boolean } | null>(null)
@@ -96,6 +103,14 @@ export default function GraphiteCity() {
         setStatus(s)
         if (DEV && !started && s.ready) { started = true; game.current?.playProgression({ start: progression === 'graphite' ? 'graphite' : 'blueprint' }) }
       } })
+      const g = game.current, f = createFrame()
+      f.reduced = reducedMotion
+      g.setOnFrame(() => {
+        const s = sound.current
+        if (!s || cancelled) return
+        g.audioState(f, fidelityOf); f.t = performance.now(); f.playing = true; f.ignition = NaN
+        s.frame(f)
+      })
     }).catch(() => { if (!cancelled) setStatus({ error: 'Graphite City could not start (WebGL 2 is required).' }) })
     return () => { cancelled = true; game.current?.dispose(); game.current = null }
   }, [])
@@ -117,7 +132,7 @@ export default function GraphiteCity() {
   const pad = (intent: string, label: string) => <button type="button" disabled={!ready} aria-label={intent} {...holdHandlers(intent, g)}>{label}</button>
 
   return (
-    <div>
+    <div data-car-audio-interaction="">
       <Back aria-label="Breadcrumb"><Link href="/craft/playground">← playground</Link></Back>
       <Intro>
         <h1>Graphite City · dev</h1>
@@ -125,6 +140,7 @@ export default function GraphiteCity() {
       </Intro>
       <Stage data-city={ready ? 'ready' : status.error ? 'error' : 'loading'}>
         <canvas ref={canvas} tabIndex={0} role="application" aria-label="Graphite City: drive with the arrow keys or W A S D" aria-describedby="city-keys" />
+        <SoundDebug sound={sound} />
         {!ready && !status.error && <Hud at="centre" role="status">drawing the city…</Hud>}
         {status.error && <Hud at="centre" role="status">{status.error}</Hud>}
         {ready && status.paused && <Hud at="centre" role="status">paused · press Esc to drive on</Hud>}

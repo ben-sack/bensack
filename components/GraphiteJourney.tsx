@@ -4,6 +4,8 @@ import { styled } from '../stitches.config'
 import { Back, Intro } from './CraftExhibits'
 import { Choices, HoldPad, Items, Note, holdHandlers } from './PlaygroundControls'
 import { setChromeHidden } from '../lib/uiChrome'
+import { useCarSound } from '../lib/useCarSound'
+import { SoundDebug } from './GraphiteSoundDebug'
 
 // The Graphite journey (development only): the approved Between Worlds animation hands over to the
 // live Graphite City, the world turns through the style progression and the visitor may take the
@@ -63,6 +65,8 @@ const Scrub = styled('input', { width: '100%', accentColor: '#6d756a', mt: 6 })
 const Controls = styled('div', { display: 'flex', flexWrap: 'wrap', gap: '6px 28px', mt: 14 })
 
 export default function GraphiteJourney() {
+  // The 993's sound: silent until a click or key on the journey (or the dock's sound toggle).
+  const sound = useCarSound()
   const bwCanvas = useRef<HTMLCanvasElement>(null), cityCanvas = useRef<HTMLCanvasElement>(null), carCanvas = useRef<HTMLCanvasElement>(null)
   const journey = useRef<Journey | null>(null)
   const [status, setStatus] = useState<Status>({ loading: true })
@@ -96,7 +100,7 @@ export default function GraphiteJourney() {
     setStatus({ loading: true })
     import('../lib/graphite-journey/journey.mjs').then(({ createJourney }) => {
       if (cancelled || !bwCanvas.current || !cityCanvas.current) return
-      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, carCanvas: carCanvas.current, handover, speed, mode, cascade, chainSpeed, drama, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
+      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, carCanvas: carCanvas.current, sound: sound.current, handover, speed, mode, cascade, chainSpeed, drama, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'The journey could not load (WebGL 2 is required).' }) })
     return () => { cancelled = true; journey.current?.dispose(); journey.current = null }
   }, [handover, speed, mode, cascade, chainSpeed, drama])
@@ -112,7 +116,7 @@ export default function GraphiteJourney() {
   const pad = (intent: string, label: string) => <button type="button" aria-label={intent} {...holdHandlers(intent, j)}>{label}</button>
 
   return (
-    <div data-journey={ready ? 'ready' : status.error ? 'error' : 'loading'} data-phase={status.phase}>
+    <div data-journey={ready ? 'ready' : status.error ? 'error' : 'loading'} data-phase={status.phase} data-car-audio-interaction="">
       <Back aria-label="Breadcrumb"><Link href="/craft/playground">← playground</Link></Back>
       <Intro>
         <h1>Graphite journey · dev</h1>
@@ -125,6 +129,7 @@ export default function GraphiteJourney() {
         {status.loading && <Hud at="note" role="status">drawing the city…</Hud>}
         {status.error && <Hud at="note" role="status">{status.error}</Hud>}
         {ready && !status.control && <Hud at="note" aria-live="polite">{status.phase}{status.waiting ? ' · preparing…' : ''}</Hud>}
+        <SoundDebug sound={sound} />
         {status.control && status.driver !== 'visitor' && <Hud at="wheel" aria-live="polite">take the wheel · W A S D or the arrows</Hud>}
         {status.control && status.driver === 'visitor' && <Hud at="speed" aria-hidden="true"><b>{status.speed ?? 0}</b>km/h</Hud>}
         {status.control && (
