@@ -127,9 +127,16 @@ resolution made 33–67 ms frames through the fade); the blend path allocates no
 Measuring cold needs a shader salt that survives ANGLE's translation (a renamed `main`), since the
 Metal compiler caches by translated source across processes and comments are stripped.
 
-**Pace (round 3).** `?progression-speed=1|2|3|4` (and the dev control): × the City demo's pace; holds
+**Pace (round 3; now the 'steps' option).** `?progression=steps&progression-speed=1|2|3|4` (and the dev control): × the City demo's pace; holds
 shrink with √speed, morphs with speed (`progressionPace`), so every style stays readable. 1× is the
 21.4 s timing; 3×, the default candidate, is 8.8 s (holds 0.81 s, morphs 1.2 s); 2× 12.1 s; 4× 7.1 s.
+
+**Chain (round 6, the default).** The morphs back to back: each starts the moment the last ends, no
+holds, no overlap (`progressionTimeline({ mode: 'chain' })`, hold 0), each at `chainSpeed` × the demo's
+3.6 s morph. `?progression=chain` (the default), `?chain-speed=1.25|1.5|2` and dev controls; 1.5× is the
+default: 2.4 s morphs, 9.6 s in all (1.25×: 11.52 s, 2×: 7.2 s). `?progression=steps` (with
+`?progression-speed=1..4`, 3× 8.8 s) and `?progression=cascade` stay as development options. Real GPU,
+cold shaders: 0 frames > 20 ms in every mode and speed (max 16.8 ms).
 
 **Cascade (round 5, development experiment).** `?progression=cascade` (or `?progression-mode=cascade`)
 and the dev "mode" control; `?cascade=0.4|0.7|1` (default 0.7 s). After graphite's hold, blueprint,
@@ -172,5 +179,6 @@ Billboards/signs would be City geometry along the autopilot's route; nothing is 
 - Round 3 (Ben, live): the progression is smooth; the remaining lag at the 2D→3D car switch is fixed
   in round 4 (above).
 - Round 4 (Ben): liked the locked switch. Round 5: the cascade, as a dev option beside the 3× default.
+- Round 5 (Ben): the cascade was a bit too quick. Round 6: the chain, at 1.5×, is the default.
 - Open: a junction enters the frame during the camera move (see Street): accept, slow the cruise
   after the cut, or give the avenue a longer block; the faint mid-fade double roofline.

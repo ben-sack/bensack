@@ -23,9 +23,12 @@ const HANDOVERS: readonly Handover[] = ['reveal', 'dissolve', 'cut']
 // The progression's pace (× the City demo's 21.4 s; lib/graphite-journey/match.mjs JOURNEY): 3× is the candidate.
 type Speed = 1 | 2 | 3 | 4
 const SPEEDS: readonly Speed[] = [1, 2, 3, 4], DEFAULT_SPEED: Speed = 3
-// Development experiment: 'cascade' overlaps every change after graphite in 0.4 / 0.7 / 1 s.
-type Mode = 'steps' | 'cascade'
-const MODES: readonly Mode[] = ['steps', 'cascade']
+// The progression: 'chain' (default: the morphs back to back, 1.25 / 1.5 / 2 × the demo's morph speed),
+// 'steps' (with holds, 1–4 ×) or the 'cascade' experiment (every change after graphite in 0.4 / 0.7 / 1 s).
+type Mode = 'chain' | 'steps' | 'cascade'
+const MODES: readonly Mode[] = ['chain', 'steps', 'cascade']
+type ChainSpeed = 1.25 | 1.5 | 2
+const CHAIN_SPEEDS: readonly ChainSpeed[] = [1.25, 1.5, 2]
 type Cascade = 0.4 | 0.7 | 1
 const CASCADES: readonly Cascade[] = [0.4, 0.7, 1]
 const BEATS: [string, string][] = [['drive', 'drive'], ['swap', 'change'], ['drift', 'drift'], ['handover', 'hand-over'], ['city', 'city'], ['progression', 'progression'], ['control', 'wheel']]
@@ -62,7 +65,8 @@ export default function GraphiteJourney() {
   const [status, setStatus] = useState<Status>({ loading: true })
   const [handover, setHandover] = useState<Handover>('reveal')
   const [speed, setSpeed] = useState<Speed>(DEFAULT_SPEED)
-  const [mode, setMode] = useState<Mode>('steps')
+  const [mode, setMode] = useState<Mode>('chain')
+  const [chainSpeed, setChainSpeed] = useState<ChainSpeed>(1.5)
   const [cascade, setCascade] = useState<Cascade>(0.7)
 
   useEffect(() => {
@@ -71,11 +75,13 @@ export default function GraphiteJourney() {
     if (q && HANDOVERS.includes(q)) setHandover(q)
     const sp = Number(params.get('progression-speed')) as Speed
     if (SPEEDS.includes(sp)) setSpeed(sp)
-    // ?progression=cascade or ?progression-mode=cascade; ?cascade=0.4|0.7|1
+    // ?progression=chain|steps|cascade (or ?progression-mode=); ?chain-speed=1.25|1.5|2; ?cascade=0.4|0.7|1
     const md = (params.get('progression-mode') ?? params.get('progression')) as Mode | null
     if (md && MODES.includes(md)) setMode(md)
     const cd = Number(params.get('cascade')) as Cascade
     if (CASCADES.includes(cd)) setCascade(cd)
+    const cs = Number(params.get('chain-speed')) as ChainSpeed
+    if (CHAIN_SPEEDS.includes(cs)) setChainSpeed(cs)
   }, [])
 
   useEffect(() => {
@@ -84,10 +90,10 @@ export default function GraphiteJourney() {
     setStatus({ loading: true })
     import('../lib/graphite-journey/journey.mjs').then(({ createJourney }) => {
       if (cancelled || !bwCanvas.current || !cityCanvas.current) return
-      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, carCanvas: carCanvas.current, handover, speed, mode, cascade, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
+      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, carCanvas: carCanvas.current, handover, speed, mode, cascade, chainSpeed, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'The journey could not load (WebGL 2 is required).' }) })
     return () => { cancelled = true; journey.current?.dispose(); journey.current = null }
-  }, [handover, speed, mode, cascade])
+  }, [handover, speed, mode, cascade, chainSpeed])
 
   // Once the wheel is offered the City's keys act on its canvas: focus it.
   useEffect(() => { if (status.control) journey.current?.focusCity() }, [status.control])
@@ -137,8 +143,9 @@ export default function GraphiteJourney() {
           <button key={k} type="button" aria-pressed={beat === k} disabled={!ready} onClick={() => { j()?.pause(); j()?.seek(m[k]) }}>{label}</button>
         ))}</Items>
         <Choices label="hand-over" items={HANDOVERS} value={handover} onChange={v => setHandover(v)} />
-        <Choices label="progression" items={SPEEDS} value={speed} onChange={v => setSpeed(v)} format={v => `${v}×`} />
-        <Choices label="mode" items={MODES} value={mode} onChange={v => setMode(v)} />
+        <Choices label="progression" items={MODES} value={mode} onChange={v => setMode(v)} />
+        {mode === 'chain' && <Choices label="chain" items={CHAIN_SPEEDS} value={chainSpeed} onChange={v => setChainSpeed(v)} format={v => `${v}×`} />}
+        {mode === 'steps' && <Choices label="steps" items={SPEEDS} value={speed} onChange={v => setSpeed(v)} format={v => `${v}×`} />}
         {mode === 'cascade' && <Choices label="cascade" items={CASCADES} value={cascade} onChange={v => setCascade(v)} format={v => `${v} s`} />}
       </Controls>
       <Note css={{ maxWidth: 640 }}>

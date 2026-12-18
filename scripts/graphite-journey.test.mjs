@@ -199,3 +199,22 @@ test('the cascade: every later style races out at once, nested, staggered, landi
     for (let i = 1; i < 4; i++) assert.ok(Math.abs(starts[i] - starts[i - 1] - CASCADE_LAG * cascade) < 2e-3, 'staggered by CASCADE_LAG of its length')
   }
 })
+
+test('the chain: the morphs back to back, no holds, no overlap; 1.5× is the default', async () => {
+  const { progressionChain, CHAIN_SPEEDS } = await import('../lib/graphite-city/progression.mjs')
+  assert.equal(JOURNEY.progressionMode, 'chain'); assert.equal(JOURNEY.chainSpeed, 1.5)
+  const want = { 1.25: 11.52, 1.5: 9.6, 2: 7.2 }
+  for (const k of CHAIN_SPEEDS) {
+    const c = progressionChain(k), tl = progressionTimeline({ start: 'graphite', ...c })
+    assert.ok(Math.abs(tl.duration - want[k]) < 1e-9, `${k}×: ${tl.duration} s`)
+    assert.ok(Math.abs(c.morph - 3.6 / k) < 1e-12)
+    // Always morphing (no holds), one pair at a time (no overlap), each morph starting where the last ended.
+    let prev = null
+    for (let t = 1e-4; t < tl.duration; t += 1 / 240) {
+      const s = tl.at(t); assert.equal(s.amount, 1, `morphing at ${t.toFixed(3)}`); assert.ok(!s.stack)
+      if (prev && s.step !== prev.step) { assert.equal(s.step, prev.step + 1); assert.equal(s.from, prev.to) }
+      prev = s
+    }
+    assert.equal(tl.at(tl.duration).from, 'real'); assert.equal(tl.at(tl.duration).amount, 0)
+  }
+})
