@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { Box3, InstancedMesh, Matrix4, MeshBasicMaterial, Ray, Vector3 } from 'three'
+import { surfaceGeometry } from '../lib/graphite-city/graphite.mjs'
 import { buildCorner, road, parking } from '../lib/anime-city/corner.mjs'
 import { SURFACES, CAR_COLORS, MAT } from '../lib/graphite-city/surfaces.mjs'
 import { VEHICLES, paintFor } from '../lib/graphite-city/vehicles.mjs'
@@ -9,8 +11,10 @@ import { avenues, crossings, ground, roads, rows } from '../lib/anime-city/netwo
 import { batch, details, extensions } from '../lib/anime-city/districts.mjs'
 import { localTrain, trainPose } from '../lib/anime-city/rail.mjs'
 import { kerbs } from '../lib/anime-city/drive.mjs'
-import { buildVehicle, designs } from '../lib/anime-city/vehicles.mjs'
-import { buildLife } from '../lib/anime-city/life.mjs'
+import { installFleet } from '../lib/anime-city/fleet.mjs'
+import { legs, tourAt } from '../lib/anime-city/tour.mjs'
+import { buildVehicle, designs, lineup } from '../lib/anime-city/vehicles.mjs'
+import { buildLife, bays, movingCars, traffic } from '../lib/anime-city/life.mjs'
 import { anchors, buildMap } from '../lib/anime-city/map.mjs'
 import { flyView, loopLength, loopPoint, high, low } from '../lib/anime-city/route.mjs'
 import { lightingAt, palettes, presets } from '../lib/anime-city/sky.mjs'
@@ -45,7 +49,7 @@ function verifyBatch(data, limit, lettered = true) {
   }
 }
 
-test('traffic candidates fit one instanced City mesh each, with all four tyres grounded', () => {
+test('traffic vehicles fit one instanced City mesh each, with both axles grounded', () => {
   for (const [id,c] of Object.entries(designs)) {
     const data = buildVehicle(id)
     verifyBatch(data,4500,false)
@@ -54,7 +58,14 @@ test('traffic candidates fit one instanced City mesh each, with all four tyres g
     for (let i=0;i<data.position.length;i+=3) {
       const x = data.position[i], y = data.position[i+1], z = data.position[i+2]
       assert.ok(y>=0 && y<c.height+.2 && Math.abs(x)<c.w+.26 && Math.abs(z)<c.end+.13)
+      const [radius,axle] = data.hub.subarray(2*i/3,2*i/3+2)
+      if (radius) {
+        assert.equal(radius,Math.fround(c.tyre))
+        assert.equal(Math.abs(axle),Math.fround(c.axle))
+        assert.ok(Math.hypot(y-radius,z-axle)<radius+.00001)
+      }
       if (y===0) {
+        assert.ok(radius>0)
         assert.ok(Math.abs(Math.abs(z)-c.axle)<.0001)
         contacts.add([Math.sign(x),Math.sign(z)].join())
       }
@@ -152,10 +163,17 @@ test('bounded city and ambient kit, with a printed panel for every stop', () => 
       assert.equal(print,4,slot.id)
     }
   }
-  for (const [i,data] of buildLife().entries()) {
-    verifyBatch(data,3000,i===1)
+  for (const [kind,data] of Object.entries(buildLife())) {
+    verifyBatch(data,3000,kind==='cable')
     bytes += Object.values(data).reduce((sum,a)=>sum+a.byteLength,0)
     triangles += data.index.length/3
+  }
+  for (const kind of Object.keys(designs)) {
+    const data = buildVehicle(kind)
+    const count = [...bays,...movingCars].filter(s=>s.kind===kind).length
+    assert.ok(count>0)
+    bytes += Object.values(data).reduce((sum,a)=>sum+a.byteLength,0) + count*80
+    triangles += count*data.index.length/3
   }
   assert.ok(bytes < 34*1024*1024 && triangles < 310000, JSON.stringify({bytes,triangles}))
 })
@@ -259,4 +277,67 @@ test('every link is drivable in both directions, with one connected grid and no 
   assert.equal(visited.size,nodes.length)
   assert.deepEqual(nodes.filter(n=>n.links.length<2),[])
   assert.ok(edges-nodes.length+1>=11 && length>=990)
+})
+
+test('five instanced vehicle meshes share paint, motion and review state without moving parked wheels', () => {
+  const meshes = []
+  const update = installFleet((data,n)=>{
+    const mesh = new InstancedMesh(surfaceGeometry(data),new MeshBasicMaterial(),n)
+    meshes.push(mesh)
+    return mesh
+  },lineup('front'))
+  assert.equal(meshes.length,5)
+  update(()=>7,false,true)
+  assert.equal(meshes.reduce((n,m)=>n+m.count,0),bays.length+movingCars.length)
+  const baseline = meshes.map(m=>[m.instanceMatrix.array.slice(),m.instanceColor.array.slice()])
+  for (const {path,kind} of movingCars) {
+    const mesh = meshes.find(m=>m.name===kind), p = traffic[path](7)
+    const m = new Matrix4()
+    mesh.getMatrixAt(0,m)
+    assert.ok(new Vector3().setFromMatrixPosition(m).distanceTo(new Vector3(p.x,p.y,p.z))<.00001)
+    const angle = mesh.geometry.getAttribute('spin')
+    assert.ok(Math.abs(angle.getX(0)-p.distance/designs[kind].tyre%(2*Math.PI))<.00001)
+    assert.ok(angle.array.slice(1).every(v=>v===0))
+  }
+  update(()=>8,true,false)
+  assert.ok(meshes.every(m=>m.count===1 && m.geometry.getAttribute('spin').getX(0)===0))
+  update(()=>7,false,false)
+  for (const [i,m] of meshes.entries()) {
+    assert.deepEqual([m.instanceMatrix.array,m.instanceColor.array],baseline[i])
+    assert.ok(m.frustumCulled)
+    m.geometry.dispose()
+    m.material.dispose()
+    m.dispose()
+  }
+})
+
+test('traffic clears every held tour panel, including cuts with ambient motion frozen', () => {
+  // Test a conservative silhouette including mirrors, bumpers and roof racks.
+  function bounds(kind,{x,y,z,yaw}) {
+    const c = designs[kind], u = Math.abs(Math.sin(yaw)), v = Math.abs(Math.cos(yaw))
+    const dx = (c.w+.24)*v+(c.end+.13)*u, dz = (c.w+.24)*u+(c.end+.13)*v
+    return new Box3(new Vector3(x-dx,y,z-dz),new Vector3(x+dx,y+c.height+.2,z+dz))
+  }
+  const stationary = bays.map(s=>bounds(s.kind,s))
+  for (const [i,a] of anchors.entries()) {
+    const {arrive,leave} = legs[i]
+    const eye = new Vector3(...tourAt(arrive).rig.eye)
+    const rays = []
+    for (const u of [-.5,0,.5]) for (const v of [-.5,0,.5]) {
+      const p = new Vector3(...a.centre).add(new Vector3(
+        u*a.width*Math.cos(a.yaw),v*a.height,-u*a.width*Math.sin(a.yaw)))
+      rays.push([new Ray(eye,p.clone().sub(eye).normalize()),eye.distanceTo(p)])
+    }
+    function clear(box) {
+      for (const [ray,distance] of rays) {
+        const hit = ray.intersectBox(box,new Vector3())
+        assert.ok(!hit || eye.distanceTo(hit)>distance,a.id+' obscured')
+      }
+    }
+    stationary.forEach(clear)
+    for (const {kind,path} of movingCars) {
+      clear(bounds(kind,traffic[path](0)))
+      for (let t=arrive;t<=leave;t+=1/30) clear(bounds(kind,traffic[path](t)))
+    }
+  }
 })
