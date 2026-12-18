@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { packMotion } from '../lib/anime-city/coast-car.mjs'
-import { arrivalAt, cue, logX, shoreLife } from '../lib/anime-city/coast-home.mjs'
+import { arrivalAt, brakeTime, cue, logX, pickupTimeline, shoreLife } from '../lib/anime-city/coast-home.mjs'
 import { coastAt, laneZ, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
-import { departureTimeline } from '../lib/between-worlds/departure.mjs'
+import { departureFrame, departureTimeline } from '../lib/between-worlds/departure.mjs'
 import { PX_PER_M } from '../lib/between-worlds/world.mjs'
 import { createDrive, follow, kerbs, telemetry } from '../lib/anime-city/drive.mjs'
 import { traffic } from '../lib/anime-city/life.mjs'
@@ -13,6 +13,7 @@ import { stops } from '../lib/anime-city/tour-content.mjs'
 import { anchors, endTime, legs, tourAt } from '../lib/anime-city/tour.mjs'
 import { bodyCircles } from '../lib/graphite-city/vehicle.mjs'
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
+import { journeyCues } from '../lib/graphite-sound/model.mjs'
 import { nearestView } from '../lib/graphite-3d/pack.mjs'
 
 const entry = VEHICLES['993-turbo']
@@ -24,7 +25,7 @@ function beach() {
   const [graphite,dog,sea,traversal,up,down] = ['graphite','dog','coastal','traversal','mantle-up','mantle-down']
     .map(dir=>load('sprite-world/'+dir))
   const M = load('graphite-between-worlds/departure-v0.6')
-  return {sheets:{graphite,dog,sea,traversal,up,down},M,T:departureTimeline(M)}
+  return {sheets:{graphite,dog,sea,traversal,up,down},M,T:pickupTimeline(M)}
 }
 
 test('Explore finishes each supported action and meets the authored door pose', () => {
@@ -41,6 +42,7 @@ test('Explore finishes each supported action and meets the authored door pose', 
     for (const time of [start,(start+end)/2,end-.001]) {
       const here = life.ben(time)
       const take = cue(life,time,1280,M,T)
+      assert.ok(take.start>=6 && take.start<=8,kind+' '+take.start)
       const first = take.exit.at(0)
       assert.equal(first.kind,kind)
       for (const k of ['sheet','id','x','y','dir']) assert.equal(first[k],here[k],kind+' '+k)
@@ -65,25 +67,66 @@ test('Explore finishes each supported action and meets the authored door pose', 
   assert.ok(Math.abs(life.andy(take.time+take.start).age-asleep.age-take.start)<1e-8)
 })
 
-test('the 993 comes to rest clear of Ben before he walks up from all three starts', () => {
+test('the 993 parks four strides from Ben and clears him throughout braking', () => {
   const {sheets,M,T} = beach()
-  for (const width of [320,390,1280]) for (const from of ['standing','walking','reading']) {
-    const life = shoreLife(sheets,width,from)
-    assert.equal(life.ben(0).kind,from)
-    const {stop,exit,arrival} = cue(life,0,width,M,T)
-    assert.ok(logX(width)+stop+arrival-91>width)
-    assert.ok(logX(width)+stop+95<=width)
-    let last = arrival
-    for (let i=0;i<140;i++) {
-      const {gap,distance} = arrivalAt(arrival,i/60)
-      assert.ok(gap<=last && gap>=0)
-      assert.ok(Math.abs(gap+distance-arrival)<1e-8)
-      assert.ok(exit.at(i/60).x<stop+gap-90)
-      last = gap
-    }
-    assert.equal(arrivalAt(arrival,2.32).gap,0)
-    assert.equal(arrivalAt(arrival,2.55).heave,0)
+  for (const width of [320,390,1280]) {
+    const starts = ['standing','walking','reading'].map(from=>{
+      const life = shoreLife(sheets,width,from)
+      assert.equal(life.ben(0).kind,from)
+      const take = cue(life,0,width,M,T)
+      const {stop,exit,arrival,door} = take
+      const walk = exit.parts.at(-2)
+      assert.ok(walk.start>=brakeTime)
+      assert.ok(Math.abs(door-walk.pose(0).x-4*sheets.graphite.animations.walk.stride*M.siteScale)<1e-8)
+      assert.ok(logX(width)+stop+arrival-91>width)
+      assert.ok(logX(width)+stop+95<=width)
+      let last = arrival
+      for (let i=0;i<=140;i++) {
+        const time = brakeTime*i/140
+        const {gap,distance} = arrivalAt(arrival,time)
+        assert.ok(gap<=last && gap>=0)
+        assert.ok(Math.abs(gap+distance-arrival)<1e-8)
+        assert.ok(exit.at(time).x<stop+gap-90)
+        last = gap
+      }
+      assert.equal(arrivalAt(arrival,brakeTime).gap,0)
+      assert.equal(arrivalAt(arrival,brakeTime+.2).heave,0)
+      return take
+    })
+    assert.equal(new Set(starts.map(t=>t.stop)).size,3)
+    assert.ok(starts[0].start<starts[1].start && starts[1].start<starts[2].start)
   }
+})
+
+test('Explore retains every native step and door contact, with latch and shut on the original poses', () => {
+  const {sheets,M,T} = beach()
+  const original = departureTimeline(M)
+  const life = shoreLife(sheets,1280,'reading')
+  const take = cue(life,0,1280,M,T)
+  const {exit,approach,cues} = take
+  const poses = []
+  for (let t=0;t<exit.end;t+=1/30) {
+    const {kind,id} = exit.at(t)
+    if (kind==='walking') break
+    if (id!==poses.at(-1)) poses.push(id)
+  }
+  assert.deepEqual(poses,['read1','read5','seat0',...sheets.graphite.animations.ledgeStandUp.frames,
+    ...Object.keys(sheets.down.frames)])
+  assert.equal(T.frames.length,original.frames.length)
+  for (const [i,frame] of T.frames.entries()) {
+    const native = original.frames[i]
+    assert.ok(frame.durationMs>1000/30)
+    assert.deepEqual({...frame,start:native.start,durationMs:native.durationMs},native)
+    const pose = (timeline,f)=>departureFrame(M,timeline,f.start+f.durationMs/2)
+    assert.deepEqual(pose(T,frame),pose(original,native))
+  }
+  const events = []
+  for (let i=0;i<T.frames.length;i++) {
+    const f = T.frames[i], ms = approach*1000+f.start
+    journeyCues(ms-.01,ms+.01,cues,name=>events.push([name,f.name,f.doorIndex]))
+  }
+  assert.deepEqual(events,[['latch','pull',undefined],['door','key_driver',4]])
+  assert.ok(exit.parts.find(p=>p.kind==='ledgeStandUp').end<brakeTime)
 })
 
 test('the sand slide meets the last pack view before the chase lens opens', () => {
