@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CoastControls, StoryCard, type CoastState, type Story } from './CoastControls'
+import { CoastControls, type CoastState, type Story } from './CoastControls'
 import { styled } from '../stitches.config'
 import { setChromeHidden } from '../lib/uiChrome'
 import { useCarSound } from '../lib/useCarSound'
@@ -52,6 +52,22 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
   const [dismissed, setDismissed] = useState<Story>()
   const automatic = state?.holding && state.stop !== dismissed ? state.stop : undefined
   const panel = story ?? automatic
+  const art = panel?.art
+  const previousArt = useRef<string>()
+  // As in the lab: one 'anime-city:card' event per logical open/close edge
+  // (the card SFX listen for it); a direct switch closes the outgoing card first.
+  useEffect(() => {
+    const previous = previousArt.current
+    if (previous === art) return
+    previousArt.current = art
+    const emit = (art: string, open: boolean) => window.dispatchEvent(new CustomEvent('anime-city:card', { detail: { open, art } }))
+    if (previous) emit(previous, false)
+    if (art) emit(art, true)
+  }, [art])
+  // Leaving with a card open still closes it for anything listening.
+  useEffect(() => () => {
+    if (previousArt.current) window.dispatchEvent(new CustomEvent('anime-city:card', { detail: { open: false, art: previousArt.current } }))
+  }, [])
   const [status, setStatus] = useState('Drawing the coast…')
   const [shown, setShown] = useState(false)
   const [fade, setFade] = useState(false)
@@ -217,15 +233,11 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
         onTransitionEnd={e => { e.currentTarget.width = e.currentTarget.height = 0 }} />
       {status && status !== 'Drawing the coast…' && <p role="status" className="vh">{status}</p>}
       {city && state
-        ? <CoastControls state={state} act={act} read={read} reading={!!panel} target={() => view.current} exit={() => exit.current()} />
+        ? <CoastControls state={state} act={act} read={read} close={close} card={panel} target={() => view.current} exit={() => exit.current()} />
         : <div data-controls="">
           {!home && <button onClick={() => act('tour')}>skip opening</button>}
           <button onClick={() => exit.current()}>home</button>
         </div>}
-      {city && state && <StoryCard story={panel} close={close}
-        step={mode === 'tour' && panel === state.stop
-          ? [state.index + 1, state.total].map(n => String(n).padStart(2, '0')).join(' / ')
-          : undefined} />}
     </Stage>
   )
 }

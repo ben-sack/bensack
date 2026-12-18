@@ -575,7 +575,7 @@ test('the three pauses leave their signs and car clear of the floating story car
       function visible(p) {
         p.project(camera)
         const x = (p.x+1)*w/2, y = (1-p.y)*h/2
-        assert.ok(x>0 && x<w-2*layout.x && y>(w<=720 ? 110 : 66)
+        assert.ok(x>0 && x<w-2*layout.x && y>(w<=720 ? 110 : 80)
           && y<h-(w<=600 ? Math.min(346,h*.54) : 0),a.id+' '+w+' '+[x,y])
       }
       for (const dx of [-a.width/2,a.width/2]) for (const dy of [-a.height/2,a.height/2])

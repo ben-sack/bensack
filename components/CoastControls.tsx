@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { styled } from '../stitches.config'
 import panel from './CoastStory.module.css'
+import hud from './CoastBar.module.css'
 import { DrivePad } from './AnimeControls'
 
 export type Story = {
@@ -23,21 +24,6 @@ const button = {
   '&:hover': { background: '$gray3', color: '$gray12' },
   '@touch': { minHeight: 42 },
 }
-const Bar = styled('nav', {
-  ...paper, position: 'absolute', top: 'max(16px, env(safe-area-inset-top))', left: '50%',
-  transform: 'translateX(-50%)', width: 'max-content', maxWidth: 'calc(100% - 24px)',
-  display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center',
-  padding: 5, fontSize: 13, lineHeight: 1.3,
-  '& button': button,
-  '& button[data-take]': { color: '$gray1', background: '$gray12', px: 14, ml: 5, '&:hover': { opacity: .86 } },
-  '& button[data-story]': { color: '$gray12', fontWeight: 500 },
-  '& span': { color: '$gray11', fontWeight: 400, mr: 10, fontVariantNumeric: 'tabular-nums' },
-  '& small': { fontSize: 13, color: '$gray11', px: 10, '@touch': { display: 'none' } },
-  '@mobile': {
-    fontSize: 12, '& button': { px: 8 },
-    '& button[data-story]': { width: '100%', borderBottom: '1px solid $gray4', borderRadius: 0 },
-  },
-})
 const Hint = styled('button', {
   ...button, ...paper, position: 'absolute', bottom: '5%', left: '50%', transform: 'translateX(-50%)',
   fontSize: 14, px: 14, py: 11,
@@ -49,7 +35,7 @@ const Pad = styled('div', {
 })
 // Leave the tour controls interactive. Only the visual shell survives
 // dismissal, for one short exit animation (including the reduced fade).
-export function StoryCard({ story, step, close }: {
+function StoryCard({ story, step, close }: {
   story?: Story; step?: string; close: () => void
 }) {
   const button = useRef<HTMLButtonElement>(null)
@@ -64,7 +50,7 @@ export function StoryCard({ story, step, close }: {
   if (!item) return null
   const badge = story ? step : last?.step
   return (
-    <aside key={item.art} className={panel.story} data-art={item.art} data-exit={!story || undefined}
+    <aside key={item.art} className={panel.palette + ' ' + panel.story} data-art={item.art} data-exit={!story || undefined}
       role={story ? 'dialog' : undefined} aria-hidden={!story || undefined}
       aria-labelledby="panel-title" aria-describedby="panel-role"
       onPointerMove={e => {
@@ -121,24 +107,47 @@ export function StoryCard({ story, step, close }: {
   )
 }
 
-export function CoastControls({ state, act, read, target, reading, exit }: {
-  state: CoastState; reading: boolean; act: (action: string) => void; read: (story: Story) => void
+const symbols = {
+  pause: 'M3 2h4v12H3zm6 0h4v12H9z',
+  resume: 'M3 1l11 7-11 7z',
+  next: 'M1 2l9 6-9 6zm10 0h3v12h-3z',
+  skip: 'M0 2l8 6-8 6zm8 0l8 6-8 6z',
+}
+function SymbolButton({ name, onClick }: { name: keyof typeof symbols; onClick: () => void }) {
+  return <button type="button" onClick={onClick}>
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+      <path fill="currentColor" d={symbols[name]} />
+    </svg>
+    {name}
+  </button>
+}
+
+export function CoastControls({ state, act, read, target, card, close, exit }: {
+  state: CoastState; card?: Story; close: () => void; act: (action: string) => void; read: (story: Story) => void
   target: Parameters<typeof DrivePad>[0]['target']
   /** On Home: leave the city instead of replaying the coast. */
   exit?: () => void
 }) {
   const { mode, playing, quiet, index, total, stop, near } = state
+  // A pass-by temporarily owns the caption, without changing the route.
+  const focus = card ?? stop
+  const step = mode === 'tour' && focus === stop
+    ? [index + 1, total].map(n => String(n).padStart(2, '0')).join(' / ')
+    : undefined
+  const accent = mode === 'drive' ? card ?? near : focus
   return <>
-    <Bar aria-label="Anime City">
-      {mode === 'tour' && <button data-story="" onClick={() => read(stop)} aria-live="polite">
-        <span>{index + 1} / {total}</span>{stop.title} ↗
+    <nav className={panel.palette + ' ' + hud.bar} aria-label="Anime City" data-mode={mode} data-art={accent?.art}>
+      {mode === 'tour' && <button data-story="" data-pass={!step || undefined} onClick={() => read(focus)} aria-live="polite"
+        aria-atomic="true" aria-haspopup="dialog" aria-expanded={!!card}>
+        {step && <span className={hud.step}>{step}</span>}
+        {focus.title} <span aria-hidden="true">↗</span>
       </button>}
       {mode === 'drive' && <small>WASD or arrows · space to drift</small>}
       {(mode === 'drive' || (mode === 'tour' && !quiet)) &&
-        <button onClick={() => act('pause')}>{playing ? 'pause' : 'resume'}</button>}
+        <SymbolButton name={playing ? 'pause' : 'resume'} onClick={() => act('pause')} />}
       {mode === 'tour' && <>
-        <button onClick={() => act('next')}>next</button>
-        <button onClick={() => act('skip')}>skip</button>
+        <SymbolButton name="next" onClick={() => act('next')} />
+        <SymbolButton name="skip" onClick={() => act('skip')} />
       </>}
       {mode === 'drive' && <button onClick={() => act('reset')}>reset</button>}
       {mode !== 'tour' && <>
@@ -146,11 +155,19 @@ export function CoastControls({ state, act, read, target, reading, exit }: {
         <button onClick={() => act('tour')}>replay tour</button>
       </>}
       {exit && <button onClick={exit}>home</button>}
-      {mode !== 'drive' && <button data-take="" onClick={() => act('drive')}>take the wheel</button>}
-    </Bar>
-    {mode === 'drive' && !reading && <>
+      {mode !== 'drive' && <button data-take="" onClick={() => act('drive')}>
+        <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+          <circle cx="10" cy="10" r="8" />
+          <circle cx="10" cy="10" r="2" />
+          <path d="M2 9l6 1m4 0 6-1m-8 3v6" />
+        </svg>
+        take the wheel
+      </button>}
+    </nav>
+    {mode === 'drive' && !card && <>
       {near && <Hint onClick={() => read(near)}><kbd>E</kbd>Read about {near.title}</Hint>}
       <Pad><DrivePad playing={playing} target={target} /></Pad>
     </>}
+    <StoryCard story={card} close={close} step={step} />
   </>
 }

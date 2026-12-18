@@ -70,7 +70,9 @@ try {
     assert.equal(await b.evaluate(`!!document.querySelector('[data-explore]')`),false,'Forward lands on Home')
     // Esc: the opening skips to the city, then Esc leaves.
     await enter(b);await key(b,'Escape');await b.waitFor(`!!document.querySelector('nav[aria-label="Anime City"]')`,60000)
-    await sleep(500);await key(b,'Escape');results.escape=await left(b,'Esc')
+    // A held stop opens its card; Esc closes a card before it leaves.
+    for(let i=0;i<3&&await b.evaluate(`!!document.querySelector('[data-explore]')`);i++){await sleep(500);await key(b,'Escape')}
+    results.escape=await left(b,'Esc')
     // Reduced motion: no opening; parked at the first highlight.
     await b.command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
     await open(b,1280,900);await enter(b)

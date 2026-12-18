@@ -1,8 +1,10 @@
-.story {
+.palette {
   --ink: #101b31;
   --paper: #fff8e7;
   --signal: #ff4029;
   --ground: #102639;
+}
+.story {
   --yaw: -12deg;
   --rise: 3deg;
   --roll: -1.6deg;
@@ -16,11 +18,11 @@
   color: var(--ink);
   font: 500 15px/1.35 "Helvetica Neue", Arial, sans-serif;
 }
-.story[data-art="streaming"] { --signal: #26efae; --ground: #000; }
-.story[data-art="departure"] { --signal: #ff5437; --ground: #f4ead0; }
-.story[data-art="progressive"] { --signal: #65d5ff; --ground: #0068d9; }
-.story[data-art="streets"] { --signal: #f2b965; --ground: #4f221a; }
-.story[data-art="nvidia"] { --signal: #76b900; --ground: #fff; }
+.palette[data-art="streaming"] { --signal: #26efae; --ground: #000; }
+.palette[data-art="departure"] { --signal: #ff5437; --ground: #f4ead0; }
+.palette[data-art="progressive"] { --signal: #65d5ff; --ground: #0068d9; }
+.palette[data-art="streets"] { --signal: #f2b965; --ground: #4f221a; }
+.palette[data-art="nvidia"] { --signal: #76b900; --ground: #fff; }
 
 .pop {
   transform-style: preserve-3d;
