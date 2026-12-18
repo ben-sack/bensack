@@ -21,6 +21,8 @@ export const browserSuites = Object.freeze({
     // Graphite Garage & Control: trusted keyboard/touch input, lazy admission,
     // fenced vehicle switching, pause/blur/hidden, reduced motion, route isolation.
     ['graphite-exhibits-browser.mjs',[],300000],
+    // Between Worlds v0.1 frozen frames: five beats at 1280x800 and 390x844 on a frozen clock.
+    ['between-worlds-frames-browser.mjs',[],300000],
   ],
   production: [
     ['world-dock-production-browser.mjs',[]],
