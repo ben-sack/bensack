@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "sampleRate": 44100,
+  "files": {
+    "idle": {
+      "src": "idle.mp3",
+      "loopStart": 0.1,
+      "loopEnd": 4.1,
+      "rpm": 950,
+      "source": "675268"
+    },
+    "skid": {
+      "src": "skid.mp3",
+      "loopStart": 0.1,
+      "loopEnd": 1.1,
+      "source": "76804"
+    },
+    "crank": {
+      "src": "crank.mp3",
+      "source": "629313"
+    },
+    "latch": {
+      "src": "latch.mp3",
+      "source": "630562"
+    },
+    "shut": {
+      "src": "shut.mp3",
+      "source": "630562"
+    },
+    "brakeOn": {
+      "src": "brakeOn.mp3",
+      "source": "818295"
+    },
+    "brakeOff": {
+      "src": "brakeOff.mp3",
+      "source": "818295"
+    }
+  }
+}
