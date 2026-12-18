@@ -61,7 +61,7 @@ async function capture(vp){
   let t=0;const frames=[]
   for(const [name,at] of FRAMES){
    for(;t<at;t+=STEP)await b.evaluate(`window.__frozenClock.step(${STEP})`)
-   const f=await b.evaluate(GRID);frames.push({name,ms:at,...f})
+   const f={name,ms:at,...await b.evaluate(GRID)};frames.push(f)
    // Kept for diagnosis: written for --update/BW_FRAMES_PNG=1, and for any frame that fails (CI uploads them).
    f.png=await b.evaluate(`${CANVAS}.toDataURL('image/png')`)
    if(update||process.env.BW_FRAMES_PNG==='1')writeFileSync(join(out,`${vp.name}-${name}.png`),Buffer.from(f.png.split(',')[1],'base64'))
@@ -86,28 +86,44 @@ for(const vp of VIEWPORTS){
  observed[vp.name]=[]
  for(let r=0;r<runs;r++)observed[vp.name].push(await capture(vp))
 }
+// One recording per platform (Chrome's CPU rasterizer differs slightly between them; see above).
+const PLATFORM=`${process.platform}-${process.arch}`
+const entry=vp=>observed[vp.name][0].map(({name,ms,cols,rows,width,height,sha,luma})=>({name,ms,cols,rows,width,height,sha,luma}))
+const recording=()=>({cell:CELL,dpr:1,step:STEP,viewports:Object.fromEntries(VIEWPORTS.map(vp=>[vp.name,entry(vp)]))})
+// Always left with the artifacts: this platform's grids, in fixture form (how the CI recording is made).
+writeFileSync(join(out,'observed.json'),JSON.stringify({platform:PLATFORM,...recording()},null,1)+'\n')
+// The runs of one viewport must agree with each other exactly (separates nondeterminism from drift).
+const unstable=[]
+for(const vp of VIEWPORTS){const [first,...rest]=observed[vp.name];for(const other of rest)first.forEach((f,i)=>{if(f.sha!==other[i].sha)unstable.push(`${vp.name} ${f.name} ${JSON.stringify(compare(f,other[i]))}`)})}
+result.unstable=unstable
+if(unstable.length)console.log('unstable:',unstable)
+assert.deepEqual(unstable,[],'repeated runs must paint identical frames')
+const fixture=JSON.parse(readFileSync(FIXTURE,'utf8'))
 if(update){
- // Fixtures are written only from runs that agree with each other (measure determinism first).
- for(const vp of VIEWPORTS){const [first,...rest]=observed[vp.name];for(const other of rest)first.forEach((f,i)=>{const m=compare(f,other[i]);assert.ok(m.maxCell===0,`${vp.name} ${f.name} differs between runs: ${JSON.stringify(m)}`)})}
- const fixture={cell:CELL,dpr:1,step:STEP,viewports:Object.fromEntries(VIEWPORTS.map(vp=>[vp.name,observed[vp.name][0].map(({name,ms,cols,rows,width,height,sha,luma})=>({name,ms,cols,rows,width,height,sha,luma}))]))}
- writeFileSync(FIXTURE,JSON.stringify(fixture,null,1)+'\n');console.log('wrote',FIXTURE.pathname)
+ // Records only this platform's entry, from runs that agreed above; the others are kept.
+ fixture.platforms[PLATFORM]=recording()
+ writeFileSync(FIXTURE,JSON.stringify(fixture,null,1)+'\n');console.log('wrote',PLATFORM,'to',FIXTURE.pathname)
 }else{
- const fixture=JSON.parse(readFileSync(FIXTURE,'utf8')),bad=[]
- // The runs of one viewport must agree with each other exactly (separates nondeterminism from drift).
- const unstable=[]
- for(const vp of VIEWPORTS){const [first,...rest]=observed[vp.name];for(const other of rest)first.forEach((f,i)=>{if(f.sha!==other[i].sha)unstable.push(`${vp.name} ${f.name} ${JSON.stringify(compare(f,other[i]))}`)})}
- result.unstable=unstable
- for(const vp of VIEWPORTS){
-  const ref=fixture.viewports[vp.name];result.viewports[vp.name]=[]
-  for(const run of observed[vp.name])run.forEach((f,i)=>{
-   assert.equal(f.name,ref[i].name);assert.deepEqual([f.width,f.height],[ref[i].width,ref[i].height],`${vp.name} ${f.name} canvas size`)
-   const m=compare(f,ref[i]);result.viewports[vp.name].push({frame:f.name,sha:f.sha.slice(0,12),...m})
-   if(m.maxCell>TOLERANCE.maxCell||m.meanCell>TOLERANCE.meanCell){bad.push(`${vp.name} ${f.name} ${JSON.stringify(m)}`);writeFileSync(join(out,`fail-${vp.name}-${f.name}-${f.sha.slice(0,8)}.png`),Buffer.from(f.png.split(',')[1],'base64'));writeFileSync(join(out,`fail-${vp.name}-${f.name}-${f.sha.slice(0,8)}.json`),JSON.stringify({cols:f.cols,rows:f.rows,luma:f.luma}))}
-  })
- }
+ const bad=[]
+ // This platform's recording; a platform without one must match one of the recorded platforms.
+ const candidates=fixture.platforms[PLATFORM]?[[PLATFORM,fixture.platforms[PLATFORM]]]:Object.entries(fixture.platforms)
+ result.platform=PLATFORM
+ const scored=candidates.map(([name,rec])=>{const rows={},fails=[]
+  for(const vp of VIEWPORTS){
+   const ref=rec.viewports[vp.name];rows[vp.name]=[]
+   for(const run of observed[vp.name])run.forEach((f,i)=>{
+    assert.equal(f.name,ref[i].name);assert.deepEqual([f.width,f.height],[ref[i].width,ref[i].height],`${vp.name} ${f.name} canvas size`)
+    const m=compare(f,ref[i]);rows[vp.name].push({frame:f.name,sha:f.sha.slice(0,12),...m})
+    if(m.maxCell>TOLERANCE.maxCell||m.meanCell>TOLERANCE.meanCell)fails.push([vp,f,m])
+   })
+  }
+  return {name,rows,fails}})
+ const best=scored.find(c=>!c.fails.length)??scored[0]
+ result.against=best.name;result.viewports=best.rows
+ for(const [vp,f,m] of best.fails){bad.push(`${vp.name} ${f.name} ${JSON.stringify(m)}`);writeFileSync(join(out,`fail-${vp.name}-${f.name}-${f.sha.slice(0,8)}.png`),Buffer.from(f.png.split(',')[1],'base64'))}
  writeFileSync(join(out,'report.json'),JSON.stringify(result,null,1))
- if(unstable.length)console.log('unstable:',unstable)
+ console.log(`${PLATFORM} against the ${best.name} recording`)
  for(const [vp,rows] of Object.entries(result.viewports))console.log(vp,rows.map(r=>`${r.frame}:${r.exact?'exact':`max ${r.maxCell} mean ${r.meanCell}`}`).join(' '))
- assert.deepEqual(unstable,[],'repeated runs must paint identical frames');assert.deepEqual(bad,[],'frozen frames changed beyond tolerance (BW_FRAMES_PNG=1 writes the frames to '+out+')')
+ assert.deepEqual(bad,[],'frozen frames changed beyond tolerance (failing frames and observed.json are in '+out+')')
  console.log('ok - between worlds v0.1: frozen frames at 1280x800 and 390x844 within tolerance')
 }
