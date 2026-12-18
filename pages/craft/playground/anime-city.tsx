@@ -69,7 +69,8 @@ export default function AnimeCityDev() {
       key ? import('../../../lib/anime-city/prototype.mjs').then(m => m.createPrototype(key)) : undefined,
     ]).then(([{ createView }, prototype]) => {
       if (cancelled || !canvas.current) return
-      const lab: View = createView(canvas.current, setStatus, setUI, { sound: sound.current, prototype, plate: plateCandidate(query) })
+      const lab: View = createView(canvas.current, setStatus, setUI, { sound: sound.current, prototype, plate: plateCandidate(query),
+        ocean: query.get('ocean') === 'wasm' })
       view.current = lab
       if (key) lab.command(key)
       else if (query.has('drive') || query.has('tour')) lab.command(query.has('drive') ? 'drive' : 'tour')
@@ -98,7 +99,9 @@ export default function AnimeCityDev() {
     if (action === 'tour' || action === 'drive') {
       const url = new URL(window.location.href)
       const plate = url.searchParams.get('plate')
+      const ocean = url.searchParams.get('ocean')
       url.search = '?' + action
+      if (ocean === 'wasm') url.searchParams.set('ocean', ocean)
       if (plate === 'blank' || plate === 'sack') url.searchParams.set('plate', plate)
       window.history.replaceState(window.history.state, '', url)
     }
