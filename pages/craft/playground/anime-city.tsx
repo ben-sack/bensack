@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Back, Intro } from '../../../components/CraftExhibits'
 import { AnimeCard, AnimeCaption, DrivePad, type AnimeUpdate } from '../../../components/AnimeControls'
 import { useCarSound } from '../../../lib/useCarSound'
+import { mountCardCues } from '../../../lib/anime-city/card-sound.mjs'
 import { plateCandidate } from '../../../lib/anime-city/plate.mjs'
 import { Choices, Items, Row } from '../../../components/PlaygroundControls'
 import { styled } from '../../../stitches.config'
@@ -43,7 +44,7 @@ export default function AnimeCityDev() {
   const [study, setStudy] = useState<Study>()
   const [district, setDistrict] = useState<District>('hill')
   const [cam, setCam] = useState<Camera>('street')
-  const sound = useCarSound()
+  const sound = useCarSound({ mountCues: mountCardCues })
   const [state, setUI] = useState<AnimeUpdate>({
     mode: 'review', playing: false, index: 0, total: 0, quiet: false,
   })

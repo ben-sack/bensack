@@ -6,6 +6,7 @@ import styles from '../../../components/WorldPreview.module.css'
 import { styled } from '../../../stitches.config'
 import { setChromeHidden } from '../../../lib/uiChrome'
 import { useCarSound } from '../../../lib/useCarSound'
+import { mountCardCues } from '../../../lib/anime-city/card-sound.mjs'
 import { plateCandidate } from '../../../lib/anime-city/plate.mjs'
 
 export const getStaticProps = async () =>
@@ -26,7 +27,7 @@ const Stage = styled('section', {
 type View = ReturnType<typeof import('../../../lib/anime-city/view.mjs').createView>
 
 export default function CoastOpening() {
-  const sound = useCarSound()
+  const sound = useCarSound({ mountCues: mountCardCues, startOnClick: '[data-explore]' })
   const intro = useRef<HTMLDivElement>(null)
   const drawing = useRef<HTMLCanvasElement>(null)
   const scene = useRef<HTMLCanvasElement>(null)
@@ -156,7 +157,7 @@ export default function CoastOpening() {
         <div className={styles.customize} style={{ pointerEvents: 'none' }}>
           <div className={styles.scenePicker}>
             <span className={styles.rowLabel} style={{ color: 'inherit' }}>scene</span>
-            <button type="button" data-car-audio-interaction="" disabled={!!status || !home}
+            <button type="button" data-explore="" data-car-audio-interaction="" disabled={!!status || !home}
               style={{ pointerEvents: 'auto', visibility: home ? 'visible' : 'hidden' }}
               onClick={() => view.current?.command('explore')}>explore</button>
           </div>
