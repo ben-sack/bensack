@@ -18,7 +18,7 @@ These files are for local review in the development labs. All sources were check
 
 [Databricks](https://brandguides.brandfolder.com/databricks-extended-brand-guidelines/terms-and-conditions) — permission confirmed by Ben, 2026-12-18.
 
-[NVIDIA’s guidelines](https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/) require express written authorization for logo use. Permission for this portfolio is unconfirmed. Keep the proposal in local review pending confirmation.
+[NVIDIA](https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/) — permission confirmed by Ben, 2026-12-18.
 
 ## Rendering
 
