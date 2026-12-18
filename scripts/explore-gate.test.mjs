@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
 const require = createRequire(import.meta.url)
-const { exploreReview } = require('../lib/explore/review.cjs')
+const { exploreReview, exploreBuild, shipped } = require('../lib/explore/review.cjs')
 const root = fileURLToPath(new URL('../', import.meta.url))
+const source = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 
 test('the local review switch can never be on in a Netlify build', () => {
   assert.equal(exploreReview({}), '')
@@ -16,15 +18,28 @@ test('the local review switch can never be on in a Netlify build', () => {
     assert.equal(exploreReview({ EXPLORE_REVIEW: '1', ...netlify }), '', JSON.stringify(netlify))
 })
 
-test('next.config inlines the review switch, empty under Netlify', () => {
-  const read = env => spawnSync(process.execPath, ['-e', "process.stdout.write(JSON.stringify(require('./next.config.js').env))"],
-    { cwd: root, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' })
-  assert.deepEqual(JSON.parse(read({}).stdout), { EXPLORE_REVIEW: '' })
-  assert.deepEqual(JSON.parse(read({ EXPLORE_REVIEW: '1' }).stdout), { EXPLORE_REVIEW: '1' })
-  assert.deepEqual(JSON.parse(read({ EXPLORE_REVIEW: '1', NETLIFY: 'true', CONTEXT: 'production' }).stdout), { EXPLORE_REVIEW: '' })
+test('the build value follows the one EXPLORE_PRODUCTION line, which ships off', () => {
+  assert.equal(shipped(), false, 'gate ships off')
+  const on = source('lib/explore/gate.mjs').replace('EXPLORE_PRODUCTION = false', 'EXPLORE_PRODUCTION = true')
+  assert.equal(exploreBuild({}, on), '1', 'flipping the constant ships Explore')
+  assert.equal(exploreBuild({ NETLIFY: 'true' }, on), '1', 'including on Netlify')
+  assert.equal(exploreBuild({}), '')
+  assert.equal(exploreBuild({ EXPLORE_REVIEW: '1', NETLIFY: 'true', CONTEXT: 'production' }), '')
+  assert.throws(() => shipped('export const EXPLORE_PRODUCTION = maybe'))
 })
 
-test('Explore is off in production unless shipped or locally reviewed; always on in development', () => {
+test('next.config inlines EXPLORE_BUILD, empty under Netlify', () => {
+  const read = env => spawnSync(process.execPath, ['-e', "process.stdout.write(JSON.stringify(require('./next.config.js').env))"],
+    { cwd: root, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' })
+  assert.deepEqual(JSON.parse(read({}).stdout), { EXPLORE_BUILD: '' })
+  assert.deepEqual(JSON.parse(read({ EXPLORE_REVIEW: '1' }).stdout), { EXPLORE_BUILD: '1' })
+  assert.deepEqual(JSON.parse(read({ EXPLORE_REVIEW: '1', NETLIFY: 'true', CONTEXT: 'production' }).stdout), { EXPLORE_BUILD: '' })
+})
+
+test('Home and the runtime test the same inlined literal (so it folds), development always on', () => {
+  const literal = /process\.env\.NODE_ENV\s*!==\s*'production'\s*\|\|\s*process\.env\.EXPLORE_BUILD\s*===\s*'1'/
+  assert.match(source('components/WorldHome.tsx'), literal)
+  assert.match(source('lib/world/runtime.mjs'), literal)
   for (const [NODE_ENV, EXPLORE_REVIEW, expected] of [['production', '', false], ['production', '1', true], ['development', '', true]]) {
     const script = `import {exploreEnabled,EXPLORE_PRODUCTION} from './lib/explore/gate.mjs'
       if (EXPLORE_PRODUCTION !== false) throw new Error('gate must ship off')

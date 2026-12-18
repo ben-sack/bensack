@@ -10,16 +10,16 @@ import { ACTIVE_SCENES, DEFAULT_SCENE } from '../lib/world/scene-config.mjs'
 import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
 import { useWorldAmbience } from '../lib/useWorldAmbience'
 import { worldFeatures } from '../lib/world/traversal-config.mjs'
-import { exploreEnabled } from '../lib/explore/gate.mjs'
 import type { ExploreHandover } from './ExploreStage'
 
 const WorldBehaviorReview=dynamic(()=>import('./WorldBehaviorReview'),{ssr:false})
 const WorldTraversalReview=dynamic(()=>import('./WorldTraversalReview'),{ssr:false})
 const WorldPreviewControls=dynamic(()=>import('./WorldPreviewControls'),{ssr:false})
-// Build-time gate: with EXPLORE_PRODUCTION off, production Home folds this
-// away entirely (no control, chunk request or listener).
-const EXPLORE = exploreEnabled()
-const ExploreStage = EXPLORE ? dynamic(() => import('./ExploreStage'), { ssr: false }) : null
+// Build-time gate (lib/explore/gate.mjs): with EXPLORE_PRODUCTION off, the
+// inlined literal folds Explore out of production Home entirely.
+const EXPLORE = process.env.NODE_ENV !== 'production' || process.env.EXPLORE_BUILD === '1'
+// Inlined (not via EXPLORE) so webpack drops the import itself when off: no chunk.
+const ExploreStage = process.env.NODE_ENV !== 'production' || process.env.EXPLORE_BUILD === '1' ? dynamic(() => import('./ExploreStage'), { ssr: false }) : null
 // This module is admitted only for Home or /dev. Discover its runtime chunk as
 // soon as that boundary loads, without adding Home requests to other routes.
 // The promise retains code only; decoded artwork still belongs to each world.
@@ -109,8 +109,9 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   // Explore: Home winds Ben down with its own transitions, the coast loads
   // meanwhile, then Home suspends (one loop) until the visitor comes back.
   function startExplore() {
+    if (!EXPLORE) return
     const world = runtime.current
-    if (!EXPLORE || preview || explore || !world?.exploreBegin || !world.exploreState) return
+    if (preview || explore || !world?.exploreBegin || !world.exploreState) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!world.exploreBegin({ walk: !reduced })) return
     const ticket = ++exploreTicket.current, begun = performance.now()
@@ -130,6 +131,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
     setExplore({ handover, alpine: (status.destination || status.scene) === 'alpine', reduced })
   }
   function endExplore() {
+    if (!EXPLORE) return
     exploreTicket.current++
     setExplore(null)
     runtime.current?.exploreEnd?.()
@@ -137,11 +139,12 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   }
   // Back leaves the city; the exit control and Esc go back through history.
   function leaveExplore() {
+    if (!EXPLORE) return
     if (window.history.state?.__explore) window.history.back()
     else endExplore()
   }
   useEffect(() => {
-    if (!explore) return
+    if (!EXPLORE || !explore) return
     const pop = () => { if (!window.history.state?.__explore) endExplore() }
     window.addEventListener('popstate', pop)
     return () => window.removeEventListener('popstate', pop)
