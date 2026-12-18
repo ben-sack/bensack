@@ -134,8 +134,7 @@ export default function CoastOpening() {
       const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden,
         query.get('from'), query.get('scene') === 'alpine', plate)
       if (ctl.signal.aborted) { coast.dispose(); return }
-      view.current = createView(scene.current, setStatus, update, { coast, sound: sound.current, plate,
-        ocean: query.get('ocean') === 'wasm' })
+      view.current = createView(scene.current, setStatus, update, { coast, sound: sound.current, plate })
       view.current.command('coast')
     }
     start().catch(error => {

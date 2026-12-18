@@ -1,17 +1,21 @@
-# Anime City ocean study
+# Anime City ocean
 
-Development only, pending Ben's review. The two existing labs still return 404
-in production. Neither Home nor the public Between Worlds exhibit opts in.
+Ben approved the FFT bay for Explore. It follows the existing
+`EXPLORE_PRODUCTION` build gate. Home admits the city only after a press of
+Explore. This change does not turn the gate on. The standalone labs still
+return 404 in production and the public Between Worlds exhibit is unchanged.
 
-- Open `/craft/playground/coast?ocean=wasm` and press **explore**. Watch the
-  drawn shore give way to the bay as the camera turns and the colour returns.
-- Open `/craft/playground/anime-city?ocean=wasm&cam=fly&palette=teal` or use
-  `district=waterfront` with the street camera. The other palettes are `fog`
-  and `indigo`. The NVIDIA panel is on the full city tour (`&tour`).
-- Remove `ocean=wasm` to compare. For a repeatable bridge view, call
-  `a.setView(.5,'fly'); a.play(false); a.seek(.18)` where `a` is the canvas's
-  existing `__animeCity` API. `a.inspect().ocean` reports the solver compile,
-  bake and GPU warm-up times in ms, plus the texture's byte count.
+- On a local `EXPLORE_REVIEW=1` build, press **explore** on Home. Watch the
+  illustrated shore give way to the bay as the camera turns and colour returns.
+- In development, use `/craft/playground/coast` or
+  `/craft/playground/anime-city?cam=fly&palette=teal`. The other palettes
+  are `fog` and `indigo`. The NVIDIA sign is on the full city tour (`?tour`).
+- Development only, `?ocean=flat` selects the original bay. `?ocean=wasm`
+  bypasses the device hints. Neither overrides reduced motion or load failure.
+  For a repeatable bridge view use the canvas's `__animeCity` API. Call
+  `setView(.5,'fly')`, `play(false)` and `seek(.18)` together. Once uploaded,
+  `inspect().ocean` includes worker compile and bake ms, bytes, triangles
+  and blend amount.
 
 ## Source and licence
 
@@ -33,27 +37,32 @@ There was no exact npm package. The solver lives in the zerolang repository.
   and licence are vendored. The worker, packing, geometry and WebGL shaders
   here are local code. No upstream shader, sky, camera or artwork is used.
 
-## Integration and limits
+## Runtime and fallback
 
-Only the two lab pages pass the switch. The coast waits for the gesture, then
-continues the illustrated idle scene while preparing the bay. The standalone
-city lab has no Explore gesture and admits the experiment on explicit entry.
-Reduced motion at entry, a failed fetch or an unsupported worker/SIMD path
-keeps the existing flat water. A later reduced-motion change freezes the new
-wave phase. The prototype compositor keeps its original three attachments.
+`loadCoast` starts the worker while Home winds down, in parallel with the
+artwork and the live handover. No command waits for the solver. The coast
+lab starts the worker at its own Explore gesture. The standalone city lab
+starts on entry. The journey's embedded view and the prototype study keep
+their old water.
 
-The worker samples 64 instants from the solver's repeating ten seconds. It
-packs height, cross-shore slope, short-wave slope and compression into a
-128 × 128 × 64 RGBA8 volume and transfers it once. Worker termination frees
-the 16 MiB Wasm memory. The 4 MiB CPU array stays available for WebGL context
-restoration. One trilinearly filtered 4 MiB texture drives displacement and
-cel shading on the city's clock. The fixed camera-independent grid carries
-the existing water surface. The shader uses the sky weights, haze, mist and
-coast sea tag. The flat bay and boardwalk box indices are removed from the
-local meshes only after warm-up. The fountain and illustrated foam stay intact.
+Reduced motion or a reported device memory of at most 2 GiB or at most
+four logical cores keeps the flat water. The hints avoid competing with
+the city on constrained devices. Missing hints are neutral. Failed or
+blocked downloads, unsupported SIMD and worker failures leave the original
+slabs visible. The fetch and bake share a 20 s timeout. Abort stops both.
+A motion preference change can restore the slabs without rebuilding meshes.
 
-The city owns scheduling, disposal and context release. Aborting load stops
-the fetch/worker and fences late installation. Mesh material disposal releases
-the volume. No new route, dependency, cache or animation loop is involved.
-Review the repeating pattern, crest shimmer, startup delay and phone cost
-before considering use elsewhere. Keep the original water available.
+The worker packs height, cross-shore slope, short-wave slope and compression
+at 64 samples of the 10 s loop into a single 128 × 128 × 64 RGBA8 volume.
+Its fixed 16 MiB Wasm memory goes away with the worker. The city owns one
+4 MiB GPU texture and its CPU copy for context restoration. Its normal
+warm draw compiles the program and allocates storage. When the result is
+late the city uploads it once, then eases from the original shading and
+height over 650 ms of simulation time, normally under the drawn opening.
+
+One grid covers the bay and boardwalk and carries the existing water
+surface. The coast uses 24,064 triangles, or 12,096 at a load width of
+600 CSS pixels or less. The shader uses the city clock, palette weights,
+mist, haze and sea tag. The fountain and illustrated foam stay intact.
+The city owns pause, visibility and disposal. No additional scheduler,
+audio context, retained route or dependency is involved.

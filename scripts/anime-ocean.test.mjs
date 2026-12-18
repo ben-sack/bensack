@@ -8,7 +8,19 @@ import { boardwalk } from '../lib/anime-city/boardwalk.mjs'
 import { buildMap } from '../lib/anime-city/map.mjs'
 import { low } from '../lib/anime-city/route.mjs'
 import { bake, size, frames, period } from '../lib/anime-city/ocean/bake.mjs'
-import { bayGrid, removeSlab } from '../lib/anime-city/ocean/bay.mjs'
+import { Scene } from 'three'
+import { wantsOcean } from '../lib/anime-city/ocean/load.mjs'
+import { bayGrid, installBay, prepareSlab } from '../lib/anime-city/ocean/bay.mjs'
+
+test('prefer waves unless motion, device hints or the lab select flat water', () => {
+  assert.ok(wantsOcean({},false))
+  assert.ok(wantsOcean({hardwareConcurrency:8,deviceMemory:4},false))
+  assert.ok(!wantsOcean({},false,'flat'))
+  assert.ok(!wantsOcean({deviceMemory:2},false))
+  assert.ok(!wantsOcean({hardwareConcurrency:4},false))
+  assert.ok(wantsOcean({hardwareConcurrency:2},false,'wasm'))
+  assert.ok(!wantsOcean({},true,'wasm'))
+})
 
 test('the pinned FFT solver has no imports and produces a bounded looping field', async () => {
   const bytes = readFileSync(new URL('../lib/anime-city/ocean/zerolang/ocean.wasm',import.meta.url))
@@ -31,8 +43,8 @@ test('the pinned FFT solver has no imports and produces a bounded looping field'
 
 test('the one-piece water grid covers both slab footprints at the existing sea level', () => {
   const water = SURFACES.water
-  for (const coast of [false,true]) {
-    const grid = bayGrid(coast)
+  for (const coast of [false,true]) for (const compact of [false,true]) {
+    const grid = bayGrid(coast,compact)
     const { position, aSurf, color } = grid.attributes
     grid.computeBoundingBox()
     const { min, max } = grid.boundingBox
@@ -40,6 +52,7 @@ test('the one-piece water grid covers both slab footprints at the existing sea l
     assert.equal(min.y,Math.fround(low-1.79))
     assert.equal(max.y,min.y)
     assert.ok(grid.index.count/3<=25000)
+    if (compact) assert.ok(grid.index.count/3<=12500)
     assert.ok(grid.index.array.every(i=>i<position.count))
     for (let i=0;i<position.count;i++) {
       assert.equal(aSurf.getX(i),water.mat)
@@ -57,8 +70,42 @@ test('installing the waves removes only the sea boxes and preserves the span and
     const geometry = surfaceGeometry(data)
     const dry = data.index.filter(i=>data.surf[3*i]!==SURFACES.water.mat)
     assert.equal(data.index.length-dry.length,36)
-    removeSlab(geometry)
+    const flat = prepareSlab(geometry)
+    flat(false)
     assert.deepEqual(geometry.index.array.subarray(0,geometry.drawRange.count),dry)
+    flat(true)
+    assert.equal(geometry.drawRange.count,data.index.length)
+    assert.ok(geometry.index.array.subarray(dry.length).every(i=>data.surf[3*i]===SURFACES.water.mat))
     geometry.dispose()
   }
+})
+
+test('a late bake uploads once and blends on the city clock, reduced motion restores flat water', () => {
+  const scene = new Scene(), camera = new Scene(), clock = { value:7 }, request = {}
+  let uploads = 0, disposed = false
+  const renderer = { domElement:{ clientWidth:390 }, initTexture(texture) {
+    uploads++
+    texture.addEventListener('dispose',()=>{ disposed = true })
+  } }
+  const bay = installBay({ renderer,camera,scene,common:{clock},coast:true,request })
+  const mesh = scene.getObjectByName('fft-bay')
+  bay.update(true,false,false)
+  assert.ok(mesh.visible)
+  bay.update(false,false,true)
+  assert.ok(!mesh.visible)
+  request.result = { data:new Uint8Array(4) }
+  bay.update(false,false,true)
+  assert.equal(bay.inspect().amount,0)
+  clock.value += .325
+  bay.update(false,false,true)
+  assert.ok(Math.abs(bay.inspect().amount-.5)<1e-6)
+  clock.value += .4
+  bay.update(false,false,true)
+  assert.equal(bay.inspect().amount,1)
+  bay.update(false,true,true)
+  assert.ok(!mesh.visible)
+  assert.equal(uploads,1)
+  mesh.geometry.dispose()
+  mesh.material.dispose()
+  assert.ok(disposed)
 })
