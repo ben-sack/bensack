@@ -3,6 +3,7 @@ import { CoastControls, type CoastState, type Story } from './CoastControls'
 import { styled } from '../stitches.config'
 import { setChromeHidden } from '../lib/uiChrome'
 import { useCarSound } from '../lib/useCarSound'
+import { mountCardCues } from '../lib/anime-city/card-sound.mjs'
 import { WORLD_AUDIO_INTENT } from '../lib/world/ambience.mjs'
 import { sackPlate } from '../lib/anime-city/plate.mjs'
 
@@ -40,7 +41,15 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
   onReady: () => void
   onExit: () => void
 }) {
-  const sound = useCarSound()
+  // Leaving with a card open still closes it for anything listening. Declared
+  // before the sound hook so this cleanup runs while the cue player listens.
+  const previousArt = useRef<string>()
+  useEffect(() => () => {
+    if (previousArt.current) window.dispatchEvent(new CustomEvent('anime-city:card', { detail: { open: false, art: previousArt.current } }))
+  }, [])
+  // Card cues share the car's one AudioContext. No startOnClick lock: the
+  // Explore press (before this mounts) is the gesture, authorised on mount.
+  const sound = useCarSound({ mountCues: mountCardCues })
   const stage = useRef<HTMLElement>(null)
   const drawing = useRef<HTMLCanvasElement>(null)
   const scene = useRef<HTMLCanvasElement>(null)
@@ -53,7 +62,6 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
   const automatic = state?.holding && state.stop !== dismissed ? state.stop : undefined
   const panel = story ?? automatic
   const art = panel?.art
-  const previousArt = useRef<string>()
   // As in the lab: one 'anime-city:card' event per logical open/close edge
   // (the card SFX listen for it); a direct switch closes the outgoing card first.
   useEffect(() => {
@@ -64,10 +72,6 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
     if (previous) emit(previous, false)
     if (art) emit(art, true)
   }, [art])
-  // Leaving with a card open still closes it for anything listening.
-  useEffect(() => () => {
-    if (previousArt.current) window.dispatchEvent(new CustomEvent('anime-city:card', { detail: { open: false, art: previousArt.current } }))
-  }, [])
   const [status, setStatus] = useState('Drawing the coast…')
   const [shown, setShown] = useState(false)
   const [fade, setFade] = useState(false)
