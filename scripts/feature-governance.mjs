@@ -38,7 +38,7 @@ export const releaseGates = Object.freeze([
     source: 'lib/explore/gate.mjs',
     owner: 'Home runtime maintainer',
     approved: '2026-12-18',
-    fallback: 'Approved Home without the explore control (no Anime City code, requests or assets)',
+    fallback: 'Approved Home without the explore control (no Anime City code, requests or assets) and with the approved first-visit welcome; the gate also admits the shorter, interruptible welcome',
     retireWhen: 'Production Explore from every Home state, exit/return, disposal, reduced-motion and mobile checks pass; no material Home regression or remaining need for the Explore-free Home',
   },
 ])
