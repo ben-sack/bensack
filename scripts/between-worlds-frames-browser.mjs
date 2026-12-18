@@ -11,9 +11,21 @@ import {worldBrowser} from './world-browser-session.mjs'
 // time (the runtime's dt cap). Between steps the runtime ticks with dt = 0, so the sequence time
 // lands exactly on each frame below. The wheel atlases (decoded in workers) are awaited before the
 // clock moves, so the runtime never holds at the change. Each frame is reduced to a 12 CSS px
-// block-mean luma grid (the compact fixture) plus a full-frame SHA-256 (exact match; reported only,
-// raster details can differ across CPUs).
+// block-mean luma grid (the compact fixture) plus a full-frame SHA-256 (exact match; reported only).
+// Each viewport runs twice and the runs must paint identical frames (nondeterminism fails loudly,
+// apart from drift against the recording).
+//
+// One recording per platform (`${process.platform}-${process.arch}`). Chrome's CPU rasterizer
+// composites partial alpha slightly differently on arm64 and x86-64: the hand-over at the swap
+// beat (drawing cut out by the hatch mask, render masked in, summed with 'lighter') lands up to
+// 15 levels per cell apart between macOS arm64 and the Linux x86-64 CI (measured 2026-12-18: same
+// instant, car aligned at 0,0 px, deterministic on each platform; every other beat within 1). The
+// linux-x64 entry is CI's own `observed.json` (uploaded with the browser artifacts on every run).
+// A platform without a recording must match one of the recorded ones.
 //   node scripts/between-worlds-frames-browser.mjs <base> [--update] [--runs=N]
+// --update re-records this platform only: for an approved visual change, or after a Chrome update
+// that moves only the swap beat on one platform (look at the failing PNGs first).
+
 const base=process.argv[2]||'http://127.0.0.1:3000'
 const update=process.argv.includes('--update')
 const runs=Number(process.argv.find(a=>a.startsWith('--runs='))?.slice(7)||2)
@@ -27,11 +39,11 @@ const FRAMES=[['rest',0],['launch',14200],['swap',17300],['drift',21000],['end',
 const VIEWPORTS=[{name:'1280x800',width:1280,height:800},{name:'390x844',width:390,height:844,mobile:true}]
 const CELL=12,STEP=100
 // Tolerance on the luma grid (0-255 per cell). Measured: repeated runs (3x dev, 1x production,
-// macOS arm64) are bit-identical, so local noise is 0. The smallest real change measured, the whole
-// frame 1 px to the side, moves some cell by 9-13; the clock one step (100 ms) late, by 13-76.
-// maxCell 6 sits below both and leaves room for anti-aliasing differences between CPUs/rasterizers
-// (CI is Linux x86-64), which spread over a 12 px cell stay within a few levels; meanCell 1.0 catches
-// broad low-amplitude changes (a paper or tone shift) that no single cell shows.
+// macOS arm64; 2x2 CI Linux x86-64) are bit-identical on each platform, so same-platform noise is 0.
+// The smallest real change measured, the whole frame 1 px to the side, moves some cell by 9-13; the
+// clock one step (100 ms) late, by 13-76. maxCell 6 sits below both, with room for raster details
+// (the non-swap beats differ by at most 1 even across platforms); meanCell 1.0 catches broad
+// low-amplitude changes (a paper or tone shift) that no single cell shows.
 const TOLERANCE={maxCell:6,meanCell:1}
 
 const CLOCK=`(()=>{const raf=window.requestAnimationFrame.bind(window);let now=1000,held=false
