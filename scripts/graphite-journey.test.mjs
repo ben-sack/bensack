@@ -254,3 +254,16 @@ test('the drive: flat out through the progression, then a 90° handbrake slide t
     if (!reduced && pace.mode === 'chain' && pace.morph === 3.6 / JOURNEY.chainSpeed) assert.ok(top * 3.6 > 160, `the default: flat out to ${(top * 3.6).toFixed(0)} km/h`)
   }
 })
+
+test('at top speed the car stays a solid presence: ≥ 70% of its cruise size on screen', async () => {
+  const { chaseFraming } = await import('../lib/graphite-city/chase.mjs')
+  // The City's chase (game.mjs CAMERAS.chase: 6.4 m back, 2 m up, looking 1 m up, 56° base field of view);
+  // the car's apparent size goes as 1 / (its distance from the camera × tan(fov / 2)).
+  const size = (speed, drama) => { const f = chaseFraming(speed, drama), d = Math.hypot(6.4 + f.dist, 1 + f.height); return 1 / (d * Math.tan((56 + f.fov) * Math.PI / 360)) }
+  const cruise = size(60 / 3.6, 1)
+  for (const kmh of [120, 150, 169, 200]) {
+    const r = size(kmh / 3.6, 1) / cruise
+    assert.ok(r >= .7, `${kmh} km/h, full drama: ${(r * 100).toFixed(0)}% of the cruise size`)
+    assert.ok(r < 1, 'it does pull back with speed')
+  }
+})

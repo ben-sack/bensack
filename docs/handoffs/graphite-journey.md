@@ -144,12 +144,17 @@ shrink with √speed, morphs with speed (`progressionPace`), so every style stay
   from every post, a 55–75° slide, stopped ≥ 0.5 s before the wheel.
 - Reduced motion: a gentler launch (half throttle, 34 m/s cap: 118 km/h), no rumble, no speed effect.
 
-Drama (City, embedding options, off by default): `setDrama(k)`: past 30 m/s the chase pulls back,
-rises and widens its view a little more, lags under hard acceleration (the car pulls away), and a low
-deterministic rumble (a function of simulated time) under hard acceleration and at the top;
-`post.setSpeedFx`: one pass after the composite, matched to the style around the camera: pencil
-streaks (graphite and drawn styles), white streaks (blueprint), a wet radial smear (watercolour), a
-radial motion blur (clay subtly, real fully), growing from ~95 km/h; `setTyreMarks`: rubber laid in
+Drama (City, embedding options, off by default; redesigned in round 9 after Ben's review: the round-8
+radial "speed tunnel" read as an artefact): `setDrama(k)`: past 30 m/s the chase pulls back, rises and
+widens a touch (chase.mjs, capped: at 169 km/h the car is still ≥ 70% of its 60 km/h size, tested),
+lags slightly under hard acceleration, and a very faint deterministic rumble; `post.setSpeedFx`: camera
+motion blur from the depth buffer, each pixel's world point (or the sky's direction) reprojected with
+the camera's pose 1/60 s earlier (carried back along the car's velocity and yaw rate: deterministic),
+over half that motion (a 180° shutter), capped at 24 px, so near facades at the sides streak along
+their true motion while the distant centre and the car (masked within ~3 m) stay crisp; taps nearer
+than the pixel are refused (no halos, no doubles); faint style accents only at the side edges (a few
+ink or white strokes along the motion in graphite and blueprint, a slightly longer soft drag in
+watercolour, nothing beyond the true blur in clay and real); it grows in from ~65 km/h; `setTyreMarks`: rubber laid in
 the fixed step where the rear tyres slide or spin up (deterministic, seeks lay the same), drawn in
 colour only. Rear squat on launch is the vehicle model's own pitch. Dev knob `?drama=0|0.5|1`.
 Warm-up adds the speed pass's program and uploads every block's geometry (a street first seen in the
@@ -213,6 +218,9 @@ Billboards/signs would be City geometry along the autopilot's route; nothing is 
 - Round 5 (Ben): the cascade was a bit too quick. Round 6: the chain, at 1.5×, is the default.
 - Round 6 (Ben): 1.5× still a bit slow. Round 7: 2.5× default, knob 1.25–4×, the last morph eased out.
 - Round 7 (Ben): likes 2.5×. Round 8: the launch, drama and the landing slide.
+- Round 8 (Ben, live): "the speed tunnel looks super off" (sky rays, a zoom blur doubling the
+  facades, streaks across the road, a tiny car). Round 9: camera motion blur from depth, edge-only
+  accents, the pull-back capped, a fainter rumble; drama 1 is now the tasteful level.
 - For Ben (round 8): top speed (169 km/h now; set by the 6.6 s launch), drama intensity (`?drama=`),
   how strong the real style's blur and the watercolour smear are, where the slide ends (in the
   junction, square to the cross street, rather than in its lane), exhaust shimmer (not done).
