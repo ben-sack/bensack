@@ -131,6 +131,17 @@ Metal compiler caches by translated source across processes and comments are str
 shrink with √speed, morphs with speed (`progressionPace`), so every style stays readable. 1× is the
 21.4 s timing; 3×, the default candidate, is 8.8 s (holds 0.81 s, morphs 1.2 s); 2× 12.1 s; 4× 7.1 s.
 
+**Cascade (round 5, development experiment).** `?progression=cascade` (or `?progression-mode=cascade`)
+and the dev "mode" control; `?cascade=0.4|0.7|1` (default 0.7 s). After graphite's hold, blueprint,
+clay, watercolour and real race out from the car at once, each ragged sphere 12% of the cascade after
+the one before (~5 frames at 0.7 s), nested, so the styles lie in rings for a moment; real covers
+everything at the end and holds (`progression.mjs` cascade timeline). Drawn by `post.renderStack`:
+one normals/depth and AO pass, then each visible style's colour and composite folded in by the
+blend's mix pass (ping-pong through a third target); a layer that already holds the whole view hides
+what is beneath it, which is then not rendered. Warmed with the rest (one stack draw at load).
+Real GPU, cold shaders: 0 frames > 20 ms at 0.4, 0.7 and 1 s (max 16.8); no new programs. The stepped
+3× progression stays the default.
+
 **Seams.** The autopilot is a function `(car, t) → input` evaluated every fixed step
 (`setAutopilot`); a navigating autopilot replaces `createAutopilot` without touching the runtime. The
 end state is explicit (`control`: the City's loop, the autopilot driving on until the visitor's first
@@ -160,5 +171,6 @@ Billboards/signs would be City geometry along the autopilot's route; nothing is 
   its change (around J + 3 s to J + 5 s, lab render 20–50 ms on an M2); the public exhibit shows the same.
 - Round 3 (Ben, live): the progression is smooth; the remaining lag at the 2D→3D car switch is fixed
   in round 4 (above).
+- Round 4 (Ben): liked the locked switch. Round 5: the cascade, as a dev option beside the 3× default.
 - Open: a junction enters the frame during the camera move (see Street): accept, slow the cruise
   after the cut, or give the avenue a longer block; the faint mid-fade double roofline.

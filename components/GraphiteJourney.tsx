@@ -23,6 +23,11 @@ const HANDOVERS: readonly Handover[] = ['reveal', 'dissolve', 'cut']
 // The progression's pace (× the City demo's 21.4 s; lib/graphite-journey/match.mjs JOURNEY): 3× is the candidate.
 type Speed = 1 | 2 | 3 | 4
 const SPEEDS: readonly Speed[] = [1, 2, 3, 4], DEFAULT_SPEED: Speed = 3
+// Development experiment: 'cascade' overlaps every change after graphite in 0.4 / 0.7 / 1 s.
+type Mode = 'steps' | 'cascade'
+const MODES: readonly Mode[] = ['steps', 'cascade']
+type Cascade = 0.4 | 0.7 | 1
+const CASCADES: readonly Cascade[] = [0.4, 0.7, 1]
 const BEATS: [string, string][] = [['drive', 'drive'], ['swap', 'change'], ['drift', 'drift'], ['handover', 'hand-over'], ['city', 'city'], ['progression', 'progression'], ['control', 'wheel']]
 
 // The Between Worlds stage (the drawing keeps its approved framing); the City draws in the same box, beneath.
@@ -57,6 +62,8 @@ export default function GraphiteJourney() {
   const [status, setStatus] = useState<Status>({ loading: true })
   const [handover, setHandover] = useState<Handover>('reveal')
   const [speed, setSpeed] = useState<Speed>(DEFAULT_SPEED)
+  const [mode, setMode] = useState<Mode>('steps')
+  const [cascade, setCascade] = useState<Cascade>(0.7)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -64,6 +71,11 @@ export default function GraphiteJourney() {
     if (q && HANDOVERS.includes(q)) setHandover(q)
     const sp = Number(params.get('progression-speed')) as Speed
     if (SPEEDS.includes(sp)) setSpeed(sp)
+    // ?progression=cascade or ?progression-mode=cascade; ?cascade=0.4|0.7|1
+    const md = (params.get('progression-mode') ?? params.get('progression')) as Mode | null
+    if (md && MODES.includes(md)) setMode(md)
+    const cd = Number(params.get('cascade')) as Cascade
+    if (CASCADES.includes(cd)) setCascade(cd)
   }, [])
 
   useEffect(() => {
@@ -72,10 +84,10 @@ export default function GraphiteJourney() {
     setStatus({ loading: true })
     import('../lib/graphite-journey/journey.mjs').then(({ createJourney }) => {
       if (cancelled || !bwCanvas.current || !cityCanvas.current) return
-      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, carCanvas: carCanvas.current, handover, speed, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
+      journey.current = createJourney({ bwCanvas: bwCanvas.current, cityCanvas: cityCanvas.current, carCanvas: carCanvas.current, handover, speed, mode, cascade, reducedMotion, onStatus: (s: Status) => { if (!cancelled) setStatus(s) } })
     }).catch(() => { if (!cancelled) setStatus({ error: 'The journey could not load (WebGL 2 is required).' }) })
     return () => { cancelled = true; journey.current?.dispose(); journey.current = null }
-  }, [handover, speed])
+  }, [handover, speed, mode, cascade])
 
   // Once the wheel is offered the City's keys act on its canvas: focus it.
   useEffect(() => { if (status.control) journey.current?.focusCity() }, [status.control])
@@ -126,6 +138,8 @@ export default function GraphiteJourney() {
         ))}</Items>
         <Choices label="hand-over" items={HANDOVERS} value={handover} onChange={v => setHandover(v)} />
         <Choices label="progression" items={SPEEDS} value={speed} onChange={v => setSpeed(v)} format={v => `${v}×`} />
+        <Choices label="mode" items={MODES} value={mode} onChange={v => setMode(v)} />
+        {mode === 'cascade' && <Choices label="cascade" items={CASCADES} value={cascade} onChange={v => setCascade(v)} format={v => `${v} s`} />}
       </Controls>
       <Note css={{ maxWidth: 640 }}>
         The approved Between Worlds plays unchanged up to its rear chase. There the live City takes the car&apos;s exact state (Graphite City&apos;s vehicle model drives both) and the camera&apos;s exact pose,

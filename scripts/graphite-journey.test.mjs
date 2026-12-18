@@ -179,3 +179,23 @@ test('the cut is where the lab camera has settled: the car does not move on scre
     }
   }
 })
+
+test('the cascade: every later style races out at once, nested, staggered, landing on real in its length', async () => {
+  const { CASCADE_LAG, CASCADE_DURATIONS } = await import('../lib/graphite-city/progression.mjs')
+  for (const cascade of CASCADE_DURATIONS) {
+    const p = progressionPace(JOURNEY.progressionSpeed), tl = progressionTimeline({ start: 'graphite', ...p, mode: 'cascade', cascade })
+    assert.equal(tl.duration, 2 * p.hold + cascade)
+    assert.equal(tl.at(p.hold - 1e-3).from, 'graphite'); assert.equal(tl.at(p.hold - 1e-3).amount, 0)
+    const end = tl.at(p.hold + cascade); assert.equal(end.from, 'real'); assert.equal(end.amount, 0)
+    let overlap = 0
+    for (let t = p.hold; t < p.hold + cascade; t += 1 / 240) {
+      const s = tl.at(t); assert.deepEqual(s.stack.map(l => l.style), ['blueprint', 'clay', 'watercolour', 'real'])
+      for (let i = 1; i < s.stack.length; i++) assert.ok(s.stack[i].radius <= s.stack[i - 1].radius, 'nested: each sphere inside the one before')
+      if (s.stack.filter(l => l.radius > 0 && l.radius < 1599).length >= 3) overlap++
+    }
+    assert.ok(overlap / (cascade * 240) > .4, `several rings on screen at once for much of it (${(overlap / (cascade * 240) * 100).toFixed(0)}%)`)
+    // Each sphere starts a few frames after the one before.
+    const starts = ['blueprint', 'clay', 'watercolour', 'real'].map((_, i) => { for (let t = p.hold; ; t += 1 / 1000) if (tl.at(t).stack[i].radius > 0) return t })
+    for (let i = 1; i < 4; i++) assert.ok(Math.abs(starts[i] - starts[i - 1] - CASCADE_LAG * cascade) < 2e-3, 'staggered by CASCADE_LAG of its length')
+  }
+})
