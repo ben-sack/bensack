@@ -5,6 +5,7 @@ import { buildCorner, road, parking } from '../lib/anime-city/corner.mjs'
 import { SURFACES, CAR_COLORS, MAT } from '../lib/graphite-city/surfaces.mjs'
 import { VEHICLES, paintFor } from '../lib/graphite-city/vehicles.mjs'
 
+import { buildVehicle, designs } from '../lib/anime-city/vehicles.mjs'
 import { buildLife } from '../lib/anime-city/life.mjs'
 import { anchors, buildMap } from '../lib/anime-city/map.mjs'
 import { flyView, loopLength, loopPoint, high, low } from '../lib/anime-city/route.mjs'
@@ -39,6 +40,29 @@ function verifyBatch(data, limit, lettered = true) {
     assert.ok(Math.abs(Math.hypot(normal[k], normal[k+1], normal[k+2]) - 1) < 1e-5)
   }
 }
+
+test('traffic candidates fit one instanced City mesh each, with all four tyres grounded', () => {
+  for (const [id,c] of Object.entries(designs)) {
+    const data = buildVehicle(id)
+    verifyBatch(data,4500,false)
+    assert.ok(Object.values(data).reduce((n,a)=>n+a.byteLength,0) < 512*1024)
+    const contacts = new Set(), finishes = new Set()
+    for (let i=0;i<data.position.length;i+=3) {
+      const x = data.position[i], y = data.position[i+1], z = data.position[i+2]
+      assert.ok(y>=0 && y<c.height+.2 && Math.abs(x)<c.w+.26 && Math.abs(z)<c.end+.13)
+      if (y===0) {
+        assert.ok(Math.abs(Math.abs(z)-c.axle)<.0001)
+        contacts.add([Math.sign(x),Math.sign(z)].join())
+      }
+      const effect = data.surf[i+2]
+      finishes.add(effect)
+      if (effect===-7) assert.ok(z>0 || (id==='taxi' && y>c.height))
+      if (effect===-8) assert.ok(z<0)
+    }
+    assert.equal(contacts.size,4)
+    for (const m of [-4,-5,-6,-7,-8,-9]) assert.ok(finishes.has(m))
+  }
+})
 
 test('one repeatable hill batch with City surfaces and finite geometry for every face', () => {
   const first = buildCorner()
