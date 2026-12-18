@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { PerspectiveCamera, Vector3 } from 'three'
+import { packMotion } from '../lib/anime-city/coast-car.mjs'
 import { coastAt, laneZ, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
+import { PX_PER_M } from '../lib/between-worlds/world.mjs'
 import { createDrive, follow, kerbs, telemetry } from '../lib/anime-city/drive.mjs'
 import { traffic } from '../lib/anime-city/life.mjs'
 import { stops } from '../lib/anime-city/tour-content.mjs'
@@ -24,7 +26,8 @@ test('the sand slide meets the last pack view before the chase lens opens', () =
   assert.ok(Math.abs(90-car.yaw*180/Math.PI-view.heading)<1e-8)
   assert.ok(Math.abs(dx)<1e-8 && dz>0)
   assert.ok(Math.abs(Math.atan2(dy,dz)*180/Math.PI-pack.camera.elevationDeg)<1e-8)
-  assert.equal(Math.abs(car.pitch)+Math.abs(car.roll)+Math.abs(car.steer),0)
+  assert.equal(car.steer,0)
+  assert.ok(car.pitch>0 && car.roll>0 && car.heave<0)
   assert.equal(swing+sand.perspective,0)
   assert.ok(car.z>laneZ && sand.zoom>1 && car.slip>0)
   let prev = coastAt(0)
@@ -38,6 +41,31 @@ test('the sand slide meets the last pack view before the chase lens opens', () =
   assert.equal(prev.car.z,laneZ)
   assert.equal(prev.sand.zoom,1)
   assert.deepEqual(coastAt(travelTime).rig,tourAt(legs[0].arrive).rig)
+})
+
+test('the two axles spin independently and the pack and mesh land on the same suspension', () => {
+  const {body} = JSON.parse(readFileSync(new URL('../public/graphite-3d/993-turbo/manifest.json',import.meta.url),'utf8'))
+  const early = coastAt(.65).car
+  assert.ok(early.rearSpin>early.wheelSpin && early.wheelSpin>0)
+  assert.ok(coastAt(.24).car.pitch<0 && coastAt(.24).car.heave<0)
+  assert.ok(coastAt(swap-.12).car.heave>0 && coastAt(swap+.04).car.heave<0)
+  assert.equal(coastAt(swap+.5).car.heave,0)
+  let prev = coastAt(swap-.2).car
+  for (let frame=-23;frame<=60;frame++) {
+    const car = coastAt(swap+frame/120).car
+    assert.ok(car.rearSpin>prev.rearSpin && car.wheelSpin>prev.wheelSpin)
+    assert.ok(Math.abs(car.heave-prev.heave)<.012)
+    assert.ok(Math.abs(car.roll-prev.roll)<.006 && Math.abs(car.pitch-prev.pitch)<.006)
+    const pose = packMotion(car,body)
+    // Independent comparison at the four axle corners. The pack's native
+    // displacement is positive down and heave is weighted to the tail.
+    for (const long of [-93,93]) for (const lat of [-61,61]) {
+      const down = pose.heave*(.725-.275*long/181)-pose.pitch*long/181-pose.roll*lat/(.85*body.nativePxPerUnit)
+      const up = car.heave*PX_PER_M-Math.sin(car.pitch)*long+Math.sin(car.roll)*lat
+      assert.ok(Math.abs(up+down)<1e-7)
+    }
+    prev = car
+  }
 })
 
 test('all stops dwell at rest with the panel corners inside the camera, also on reduced-motion cuts', () => {
