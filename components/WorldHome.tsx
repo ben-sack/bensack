@@ -246,7 +246,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
     </WorldBehaviorReview>}
     {legacyReview.traversal&&!legacyReview.behavior&&<WorldTraversalReview runtime={runtime} ready={status.ready&&!controls} paused={status.paused} supported={legacyReview.supported}/>}
     <div className={styles.world}>
-      {ExploreStage && explore && <ExploreStage handover={explore.handover} alpine={explore.alpine} reduced={explore.reduced}
+      {ExploreStage && explore && <ExploreStage handover={explore.handover} resync={() => runtime.current?.exploreState?.() ?? null} alpine={explore.alpine} reduced={explore.reduced}
         intro={intro.current} home={canvas.current} onExit={leaveExplore}
         onReady={() => { if (runtime.current?.suspend?.()) exploreHeld.current = true }} />}
       <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />

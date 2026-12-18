@@ -58,6 +58,8 @@ export const browserSuites = Object.freeze({
     // Explore from each of Ben's activities, both scenes: posture-ordered wind-down.
     ['explore-states-browser.mjs',[],900000],
     ['coast-interaction-browser.mjs',['--lab'],900000],
+    // Seamless Explore hand-over: Home's last frame vs the coast's first.
+    ['explore-handover-browser.mjs',[],900000],
   ],
   // Release-candidate soak: real wall-clock expiry and long mixed-route sessions.
   extended: [

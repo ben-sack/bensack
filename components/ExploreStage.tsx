@@ -34,8 +34,10 @@ const Stage = styled('section', {
 
 type View = ReturnType<typeof import('../lib/anime-city/view.mjs').createView>
 
-export default function ExploreStage({ handover, alpine, reduced, intro, home: homeCanvas, onReady, onExit }: {
+export default function ExploreStage({ handover, resync, alpine, reduced, intro, home: homeCanvas, onReady, onExit }: {
   handover: Promise<ExploreHandover>; alpine: boolean; reduced: boolean
+  /** Home's state at this instant (the hand-over frame), or null. */
+  resync: () => ExploreHandover | null
   intro: HTMLElement | null
   /** Home's canvas: its last frame is copied over the coast and dissolved. */
   home: HTMLCanvasElement | null
@@ -155,6 +157,7 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
 
   useEffect(() => {
     const ctl = new AbortController()
+    let coastRef: { resync: (next: ExploreHandover) => void } | null = null
     // Explore itself was the gesture: authorize audio now, not before.
     window.dispatchEvent(new Event(WORLD_AUDIO_INTENT))
     const opacity = intro?.style.opacity ?? ''
@@ -167,6 +170,7 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
       const coast = await loadCoast(drawing.current, intro, ctl.signal, setChromeHidden,
         { live: handover }, alpine, plate)
       if (ctl.signal.aborted) { coast.dispose(); return }
+      coastRef = coast
       // The view reports '' once WebGL and the city are ready; only then
       // does it accept commands. Hand over on that first ready report.
       let handed = false
@@ -180,23 +184,40 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
     }
     const handOver = async () => {
       const { dark } = await handover
-      // Reduced motion: no opening. Park at the first highlight.
-      view.current?.command(reduced ? 'tour' : 'coast')
+      if (reduced) {
+        // Reduced motion: no opening. Park at the first highlight.
+        view.current?.command('tour')
+        requestAnimationFrame(() => {
+          if (ctl.signal.aborted) return
+          if (stage.current) stage.current.style.visibility = 'visible'
+          setShown(true); onReady()
+        })
+        return
+      }
       requestAnimationFrame(() => {
         if (ctl.signal.aborted) return
-        // Home's last frame covers the first coast frame and dissolves while
-        // Ben stands still at his live place (no pan, so nothing doubles);
-        // dark Home dissolves into the light coast more slowly. Only then
-        // does the car come. Reduced motion cuts.
+        // One synchronous swap, inside a single frame: re-sync the coast to
+        // Home's state now (Andy, clouds, birds, its ambient clock for water
+        // and foam), paint it, show it, then suspend Home. The coast's frame
+        // continues Home's last one, so in light there is no cross-fade at all.
+        const now = resync()
+        if (now) coastRef?.resync(now)
+        view.current?.command('coast')
+        // Development: both frames of the swap, for the hand-over check.
+        const review = window as unknown as { __exploreSwap?: { home: string; coast: string } }
+        if (process.env.NODE_ENV !== 'production' && homeCanvas && drawing.current)
+          review.__exploreSwap = { home: homeCanvas.toDataURL('image/png'), coast: drawing.current.toDataURL('image/png') }
+        // Dark Home only: its last frame dissolves into the light coast.
         const v = veil.current
-        if (v && homeCanvas && !reduced) {
+        if (dark && v && homeCanvas) {
           v.width = homeCanvas.width; v.height = homeCanvas.height
           v.getContext('2d')?.drawImage(homeCanvas, 0, 0)
         }
+        if (stage.current) stage.current.style.visibility = 'visible'
         setShown(true)
         onReady()
-        if (!reduced) {
-          const hold = dark ? 650 : 250
+        {
+          const hold = dark ? 650 : 0
           if (v) v.style.transitionDuration = hold + 'ms'
           requestAnimationFrame(() => { if (!ctl.signal.aborted) setFade(true) })
           // Development review: `window.__exploreHold = true` keeps the held
