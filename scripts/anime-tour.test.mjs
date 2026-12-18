@@ -22,32 +22,47 @@ const spec = specFor(entry,manifest)
 
 function beach() {
   const load = dir=>JSON.parse(readFileSync(new URL('../public/'+dir+'/manifest.json',import.meta.url),'utf8'))
-  const [graphite,dog,sea,traversal,up,down] = ['graphite','dog','coastal','traversal','mantle-up','mantle-down']
+  const [graphite,dog,sea,traversal,up,down,expression] = ['graphite','dog','coastal','traversal','mantle-up','mantle-down','expression']
     .map(dir=>load('sprite-world/'+dir))
   const M = load('graphite-between-worlds/departure-v0.6')
-  return {sheets:{graphite,dog,sea,traversal,up,down},M,T:pickupTimeline(M)}
+  return {sheets:{graphite,dog,sea,traversal,up,down,expression},M,T:pickupTimeline(M)}
 }
 
 test('Explore finishes each supported action and meets the authored door pose', () => {
   const {sheets,M,T} = beach()
   const life = shoreLife(sheets,1280)
   const finish = {
-    up:['up','onLog','down'], ledgeSitDown:['ledgeSitDown','ledgeStandUp','down'],
-    ledgeDangle:['ledgeDangle','ledgeStandUp','down'],
-    reading:['reading','readPutAway','ledgeStandUp','down'],
-    readPutAway:['readPutAway','ledgeStandUp','down'],
-    ledgeStandUp:['ledgeStandUp','down'], down:['down'],
+    up:['up','onLog','wave','down'], ledgeSitDown:['ledgeSitDown','ledgeStandUp','wave','down'],
+    ledgeDangle:['ledgeDangle','ledgeStandUp','wave','down'],
+    reading:['reading','readPutAway','ledgeStandUp','wave','down'],
+    readPutAway:['readPutAway','ledgeStandUp','wave','down'],
+    ledgeStandUp:['ledgeStandUp','wave','down'], down:['down','wave'],
+    walking:['walking','wave'], standing:['standing','wave'],
   }
   for (const {start,end,kind} of life.parts) {
     for (const time of [start,(start+end)/2,end-.001]) {
       const here = life.ben(time)
       const take = cue(life,time,1280,M,T)
-      assert.ok(take.start>=6 && take.start<=8,kind+' '+take.start)
+      assert.ok(take.start>=7.3 && take.start<=8.5,kind+' '+take.start)
       const first = take.exit.at(0)
       assert.equal(first.kind,kind)
       for (const k of ['sheet','id','x','y','dir']) assert.equal(first[k],here[k],kind+' '+k)
       const parts = take.exit.parts
-      if (finish[kind]) assert.deepEqual(parts.slice(0,finish[kind].length).map(p=>p.kind),finish[kind])
+      const actions = [...finish[kind],'walking','standing']
+      if (parts[0].end<(kind==='walking' ? .32 : .16) && ['walking','standing','down'].includes(kind))
+        actions.splice(1,0,'notice')
+      assert.deepEqual(parts.map(p=>p.kind),actions)
+      const wave = parts.find(p=>p.kind==='wave')
+      assert.ok(wave.start<brakeTime && wave.end>brakeTime)
+      let elapsed = 0
+      for (const {frame,duration} of sheets.expression.animations.wave) {
+        const pose = wave.pose(elapsed+duration/2)
+        assert.equal(pose.id,frame)
+        assert.equal(pose.dir,1)
+        assert.ok(sheets[pose.sheet].frames[frame])
+        elapsed += duration
+      }
+      assert.ok(Math.abs(wave.end-wave.start-elapsed)<1e-8)
       for (const p of parts) {
         const pose = take.exit.at((p.start+p.end)/2)
         assert.ok(sheets[pose.sheet].frames[pose.id],pose.sheet+' '+pose.id)
@@ -57,14 +72,47 @@ test('Explore finishes each supported action and meets the authored door pose', 
       assert.equal(last.dir,-1)
       assert.equal(last.x,take.door)
       assert.equal(last.y,0)
-      assert.ok(Math.abs(take.start-take.approach-T.last.start/1000-1.31)<1e-8)
+      assert.ok(Math.abs(take.start-take.approach-T.last.start/1000-1)<1e-8)
     }
   }
   const asleep = life.andy(30)
   const take = cue(life,30,1280,M,T)
   assert.equal(asleep.kind,'sleep')
+  assert.equal(take.ride.at(0).kind,'sleep')
+  assert.ok(take.ride.parts.some(p=>p.kind==='wake'))
+  assert.equal(take.ride.at(take.start),null)
+  // Seeking back to the autonomous shore still finds Andy asleep.
   assert.equal(life.andy(take.time+take.start).kind,'sleep')
   assert.ok(Math.abs(life.andy(take.time+take.start).age-asleep.age-take.start)<1e-8)
+})
+
+test('Andy completes the seated or sleeping transition and lands behind the car before it closes', () => {
+  const {sheets,M,T} = beach()
+  for (const width of [320,1280,1920]) {
+    const life = shoreLife(sheets,width)
+    const seen = new Set()
+    for (let t=0;t<75;t+=.1) {
+      const take = cue(life,t,width,M,T)
+      const {parts,end,at} = take.ride
+      assert.equal(at(0).id,life.andy(t).id)
+      const action = life.andy(t+parts[0].end).kind
+      seen.add(action)
+      if (['sleep','lieDown','wake'].includes(action)) assert.ok(parts.some(p=>p.kind==='wake'))
+      if (['sit','sitDown'].includes(action)) assert.ok(parts.some(p=>p.kind==='standUp'))
+      const [trot,leap] = parts.slice(-2)
+      assert.equal(trot.kind,'trot')
+      assert.equal(leap.kind,'leap')
+      assert.ok(trot.end>trot.start && trot.start>take.exit.parts.at(-2).start)
+      assert.ok(leap.start>take.exit.end)
+      assert.ok(Math.abs(trot.pose(trot.end-trot.start).x-leap.pose(0).x)<1e-7)
+      assert.ok(leap.pose(0).x<take.stop-90 && leap.pose(.36).y< -39)
+      assert.ok(Math.abs(at(end-.001).x-take.stop)<5 && at(end-.001).y< -10)
+      assert.ok(end<take.approach+T.last.start/1000)
+      assert.equal(at(end),null)
+      assert.equal(at(take.start+swap),null)
+    }
+    for (const name of ['sitDown','sit','lieDown','sleep','wake','walk','idle','wag']) assert.ok(seen.has(name))
+  }
 })
 
 test('the 993 parks four strides from Ben and clears him throughout braking', () => {
@@ -77,6 +125,7 @@ test('the 993 parks four strides from Ben and clears him throughout braking', ()
       const {stop,exit,arrival,door} = take
       const walk = exit.parts.at(-2)
       assert.ok(walk.start>=brakeTime)
+      assert.ok(Math.abs(walk.end-walk.start-2.4)<1e-8)
       assert.ok(Math.abs(door-walk.pose(0).x-4*sheets.graphite.animations.walk.stride*M.siteScale)<1e-8)
       assert.ok(logX(width)+stop+arrival-91>width)
       assert.ok(logX(width)+stop+95<=width)
@@ -111,7 +160,7 @@ test('Explore retains every native step and door contact, with latch and shut on
     if (id!==poses.at(-1)) poses.push(id)
   }
   assert.deepEqual(poses,['read1','read5','seat0',...sheets.graphite.animations.ledgeStandUp.frames,
-    ...Object.keys(sheets.down.frames)])
+    ...sheets.expression.animations.wave.slice(1).map(p=>p.frame),...Object.keys(sheets.down.frames)])
   assert.equal(T.frames.length,original.frames.length)
   for (const [i,frame] of T.frames.entries()) {
     const native = original.frames[i]
@@ -141,12 +190,17 @@ test('the sand slide meets the last pack view before the chase lens opens', () =
   assert.equal(car.steer,0)
   assert.ok(car.pitch>0 && car.roll>0 && car.heave<0)
   assert.equal(swing+sand.perspective,0)
+  assert.equal(sand.reframe,0)
+  const first = coastAt(swap+1/60)
+  assert.ok(first.sand.reframe>.008 && first.sand.reframe<.02)
+  assert.ok(first.swing>0 && first.sand.perspective>0)
   assert.ok(car.z>laneZ && sand.zoom>1 && car.slip>0)
   let prev = coastAt(0)
   for (let frame=1;frame<=6*120;frame++) {
     const cur = coastAt(frame/120)
     assert.ok(Math.hypot(cur.car.x-prev.car.x,cur.car.z-prev.car.z)<.11)
     assert.ok(cur.sand.perspective>=prev.sand.perspective)
+    assert.ok(cur.sand.reframe>=prev.sand.reframe && cur.sand.reframe<=1)
     if (frame/120<swap) assert.ok(cur.car.z>=prev.car.z && cur.sand.zoom>=prev.sand.zoom)
     prev = cur
   }
