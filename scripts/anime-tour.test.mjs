@@ -172,7 +172,7 @@ test('city print contains exactly one title and date per card, in both placement
 test('each story carries its entire artwork at native proportions across both sets of signs', () => {
   const sizes = {
     databricks:[579,323], hulu:[1200,396], disney:[1920,1080], progressive:[923,261],
-    streets:[6570.4,715.4], fig:[1024,256], departure:[362,140],
+    streets:[6570.4,715.4], nvidia:[2560,1440], departure:[362,140],
   }
   const images = Object.fromEntries(Object.entries(sizes).map(([key,[naturalWidth,naturalHeight]])=>
     [key,{key,naturalWidth,naturalHeight}]))

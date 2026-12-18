@@ -1,6 +1,6 @@
 # Anime City billboard artwork
 
-These files are for local review in the development labs. All sources were checked on 2026-12-18. The five downloads in `public/anime-city/logos/` retain their original bytes. The other two images use existing site URLs. No third-party requests are made by the scene.
+These files are for local review in the development labs. All sources were checked on 2026-12-18. The six downloads in `public/anime-city/logos/` retain their original bytes. The exhibit image uses its existing site URL. No third-party requests are made by the scene.
 
 ## Sources and placement
 
@@ -11,12 +11,14 @@ These files are for local review in the development labs. All sources were check
 | Hulu on Disney+ | `disney-plus.jpg` from [Disney+ Press](https://press.disneyplus.com/about/logos), [full 1920 × 1080 image](https://lumiere-a.akamaihd.net/v1/images/disney_logo_march_2024_050fef2e.png?region=0%2C0%2C1920%2C1080) | Keep the entire gradient, arc and surrounding space. The CDN returns JPEG bytes at a PNG URL. The local extension reflects the downloaded format. Hulu sits above this image in a separate space. The proposed arrangement keeps each mark independent. |
 | Progressive | `progressive.png` from the [Progressive web kit](https://p.widencdn.net/rpfm2s/Progressive_Logos), `Progressive_Logos/Web/PGR_White_RGB_72dpi.png` | The [logo guide](https://brand.progressive.com/logo) calls for the complete wordmark and a surrounding margin of one logo height. Keep the transparent padding and original orientation. Avoid outlines, effects, enclosing shapes and the standalone P. The guide calls for separate approval for local agent advertising. |
 | Streets Ahead | `streets-ahead.svg` from the [storefront](https://www.streetsaheadinc.com/), [white header wordmark](https://www.streetsaheadinc.com/cdn/shop/files/streets-ahead-wordmark-white.svg?v=1793740447) | Use the white header file on dark stock. Preserve the full 6570.4 × 715.4 viewBox and surrounding space. No separate usage guide was linked in the header. |
-| Fig | [Site artwork](https://sack.sh/work/fig.png) at `public/work/fig.png` | The existing four-service image occupies the lower row. Its black margins and the relative sizes of the service marks are intact. The board title identifies Fig. |
+| NVIDIA | `nvidia.svg` from the [NVIDIA brand guide](https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/), [original vertical logo](https://www.nvidia.com/content/nvidiaGDC/us/en_US/about-nvidia/legal-info/logo-brand-usage/_jcr_content/root/responsivegrid/nv_container_392921705/nv_container/nv_image.coreimg.svg/1776076920288/nvidia-logo-vert.svg) | Use the preferred two-color vertical logo on white, with the complete eye and wordmark, original proportions and at least one “n” of clear space all around. NVIDIA specifies a 38 px digital minimum height for the vertical mark. Check the projected size when framing the board. |
 | Between Worlds | [Exhibit drawing](https://sack.sh/graphite-between-worlds/departure-v0.6/assets/parked.png) at `public/graphite-between-worlds/departure-v0.6/assets/parked.png` | Reuse the original transparent, left-facing parked car with its contact shadow. The plate selection applies to the moving car only. |
 
-## Review before publication
+## Permissions
 
-The [Databricks terms](https://brandguides.brandfolder.com/databricks-extended-brand-guidelines/terms-and-conditions) condition their license on approval for the requested use. Confirm that permission covers the portfolio before publishing. The source links document origin only. They do not establish permission to redistribute the artwork or imply endorsement.
+[Databricks](https://brandguides.brandfolder.com/databricks-extended-brand-guidelines/terms-and-conditions) — permission confirmed by Ben, 2026-12-18.
+
+[NVIDIA’s guidelines](https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/) require express written authorization for logo use. Permission for this portfolio is unconfirmed. Keep the proposal in local review pending confirmation.
 
 ## Rendering
 
