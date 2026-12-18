@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { packMotion } from '../lib/anime-city/coast-car.mjs'
+import { arrivalAt, cue, logX, shoreLife } from '../lib/anime-city/coast-home.mjs'
 import { coastAt, laneZ, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
+import { departureTimeline } from '../lib/between-worlds/departure.mjs'
 import { PX_PER_M } from '../lib/between-worlds/world.mjs'
 import { createDrive, follow, kerbs, telemetry } from '../lib/anime-city/drive.mjs'
 import { traffic } from '../lib/anime-city/life.mjs'
@@ -16,6 +18,73 @@ import { nearestView } from '../lib/graphite-3d/pack.mjs'
 const entry = VEHICLES['993-turbo']
 const manifest = JSON.parse(readFileSync(new URL('../public'+entry.asset+'manifest.json',import.meta.url),'utf8'))
 const spec = specFor(entry,manifest)
+
+function beach() {
+  const load = dir=>JSON.parse(readFileSync(new URL('../public/'+dir+'/manifest.json',import.meta.url),'utf8'))
+  const [graphite,dog,sea,traversal,up,down] = ['graphite','dog','coastal','traversal','mantle-up','mantle-down']
+    .map(dir=>load('sprite-world/'+dir))
+  const M = load('graphite-between-worlds/departure-v0.6')
+  return {sheets:{graphite,dog,sea,traversal,up,down},M,T:departureTimeline(M)}
+}
+
+test('Explore finishes each supported action and meets the authored door pose', () => {
+  const {sheets,M,T} = beach()
+  const life = shoreLife(sheets,1280)
+  const finish = {
+    up:['up','onLog','down'], ledgeSitDown:['ledgeSitDown','ledgeStandUp','down'],
+    ledgeDangle:['ledgeDangle','ledgeStandUp','down'],
+    reading:['reading','readPutAway','ledgeStandUp','down'],
+    readPutAway:['readPutAway','ledgeStandUp','down'],
+    ledgeStandUp:['ledgeStandUp','down'], down:['down'],
+  }
+  for (const {start,end,kind} of life.parts) {
+    for (const time of [start,(start+end)/2,end-.001]) {
+      const here = life.ben(time)
+      const take = cue(life,time,1280,M,T)
+      const first = take.exit.at(0)
+      assert.equal(first.kind,kind)
+      for (const k of ['sheet','id','x','y','dir']) assert.equal(first[k],here[k],kind+' '+k)
+      const parts = take.exit.parts
+      if (finish[kind]) assert.deepEqual(parts.slice(0,finish[kind].length).map(p=>p.kind),finish[kind])
+      for (const p of parts) {
+        const pose = take.exit.at((p.start+p.end)/2)
+        assert.ok(sheets[pose.sheet].frames[pose.id],pose.sheet+' '+pose.id)
+      }
+      assert.equal(parts.at(-2).kind,'walking')
+      const last = take.exit.at(take.exit.end-.01)
+      assert.equal(last.dir,-1)
+      assert.equal(last.x,take.door)
+      assert.equal(last.y,0)
+      assert.ok(Math.abs(take.start-take.approach-T.last.start/1000-1.31)<1e-8)
+    }
+  }
+  const asleep = life.andy(30)
+  const take = cue(life,30,1280,M,T)
+  assert.equal(asleep.kind,'sleep')
+  assert.equal(life.andy(take.time+take.start).kind,'sleep')
+  assert.ok(Math.abs(life.andy(take.time+take.start).age-asleep.age-take.start)<1e-8)
+})
+
+test('the 993 comes to rest clear of Ben before he walks up from all three starts', () => {
+  const {sheets,M,T} = beach()
+  for (const width of [320,390,1280]) for (const from of ['standing','walking','reading']) {
+    const life = shoreLife(sheets,width,from)
+    assert.equal(life.ben(0).kind,from)
+    const {stop,exit,arrival} = cue(life,0,width,M,T)
+    assert.ok(logX(width)+stop+arrival-91>width)
+    assert.ok(logX(width)+stop+95<=width)
+    let last = arrival
+    for (let i=0;i<140;i++) {
+      const {gap,distance} = arrivalAt(arrival,i/60)
+      assert.ok(gap<=last && gap>=0)
+      assert.ok(Math.abs(gap+distance-arrival)<1e-8)
+      assert.ok(exit.at(i/60).x<stop+gap-90)
+      last = gap
+    }
+    assert.equal(arrivalAt(arrival,2.32).gap,0)
+    assert.equal(arrivalAt(arrival,2.55).heave,0)
+  }
+})
 
 test('the sand slide meets the last pack view before the chase lens opens', () => {
   const pack = JSON.parse(readFileSync(new URL('../public/graphite-3d/993-turbo/manifest.json',import.meta.url),'utf8'))

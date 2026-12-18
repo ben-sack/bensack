@@ -30,10 +30,11 @@ export default function CoastOpening() {
   const scene = useRef<HTMLCanvasElement>(null)
   const view = useRef<View | null>(null)
   const running = useRef(false)
+  const [home, setHome] = useState(true)
   const [playing, setPlaying] = useState(false)
   const [status, setStatus] = useState('Drawing the coast…')
   function toggle() { view.current?.play(!running.current) }
-  function restart() { view.current?.command('replay') }
+  function restart() { view.current?.command('coast') }
 
   useEffect(() => {
     const ctl = new AbortController()
@@ -42,10 +43,11 @@ export default function CoastOpening() {
         import('../../../lib/anime-city/view.mjs'), import('../../../lib/anime-city/coast.mjs'),
       ])
       if (ctl.signal.aborted || !intro.current || !drawing.current || !scene.current) return
-      const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden)
+      const from = new URLSearchParams(location.search).get('from')
+      const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden, from)
       if (ctl.signal.aborted) { coast.dispose(); return }
-      sound.current?.setMarkers(coast.cues)
-      view.current = createView(scene.current, setStatus, ({ playing }: { playing: boolean }) => {
+      view.current = createView(scene.current, setStatus, ({ playing, home }: { playing: boolean, home: boolean }) => {
+        setHome(home)
         running.current = playing
         setPlaying(playing)
       }, { coast, sound: sound.current })
@@ -73,19 +75,23 @@ export default function CoastOpening() {
       <Head><title>Coast · dev</title><meta name="robots" content="noindex" /></Head>
       <canvas ref={scene} aria-hidden="true" onClick={toggle} />
       <canvas ref={drawing} role="img" aria-label="Ben walks to the 993 and drives along the coast into Anime City." onClick={toggle} />
-      <div className={styles.intro} ref={intro} aria-hidden="true" style={{ pointerEvents: 'none' }}>
+      <div className={styles.intro} ref={intro} aria-hidden={!home} style={{ pointerEvents: 'none' }}>
         <header className={styles.meta}><time /><span>·</span><span>venice, california</span></header>
         <p className={styles.copy} style={{ pointerEvents: 'none' }}>
           <span className={styles.name}>ben sack.</span> engineer at databricks. usually making <span className={styles.perch}>something.</span>
         </p>
         <div className={styles.customize} style={{ pointerEvents: 'none' }}>
-          <div className={styles.scenePicker} style={{ height: 32 }}>scene</div>
+          <div className={styles.scenePicker} style={{ height: 32 }}>
+            scene
+            {home && <button type="button" style={{ pointerEvents: 'auto' }} disabled={!!status}
+              onClick={() => view.current?.command('explore')}>explore</button>}
+          </div>
           <div className={styles.toggleRow} style={{ height: 32 }}><span className={styles.rowLabel}>↳</span>{status || 'coast'}</div>
         </div>
       </div>
       <div data-controls="" data-idle={!playing && !status}>
         <button onClick={toggle} disabled={!!status}>{playing ? 'pause' : 'play'}</button>
-        <button onClick={restart} disabled={!!status}>replay</button>
+        <button onClick={restart} disabled={!!status}>restart</button>
         <Link href="/craft/playground">playground</Link>
       </div>
     </Stage>
