@@ -125,7 +125,9 @@ async function run(width,height,touch){
   await b.close()
 }
 
-await run(1280,800,false)
-if(results.gate!==false)await run(390,844,true)
+// `--widths=390` (or 1280) runs one width, e.g. for repeated phone runs.
+const widths=(process.argv.find(a=>a.startsWith('--widths='))?.slice(9).split(',')??['1280','390']).map(Number)
+if(widths.includes(1280))await run(1280,800,false)
+if(results.gate!==false&&widths.includes(390))await run(390,844,true)
 writeFileSync(screenshotDirectory(`coast-interaction-${lab?'lab':'home'}.json`),JSON.stringify(results,null,2))
 console.log(JSON.stringify(results))
