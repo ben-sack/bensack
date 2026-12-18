@@ -4,15 +4,28 @@ The car's sound for the Graphite journey (`/craft/playground/journey`) and Graph
 (`/craft/playground/city`), both development-only routes. The public Between Worlds exhibit and the
 Garage are unchanged and make no sound (adding it there is a decision for Ben). Round 1, Dec 2026.
 
-## Approach: procedural Web Audio, no recordings
+## Approach: a hybrid (round 2): CC0 recordings with the synth for revs and turbo
 
-The engine, turbo, tyres and wind are synthesized from the car's state; nothing is downloaded and
-there is no licence to record. Why: the sound has to follow a simulated car exactly (RPM, load, boost,
-slip and seeks), and a synthesized engine moves continuously with those values, where recordings
-need RPM-crossfaded loop sets (several MB, CC0 flat-six turbo loops are rare and usually not clean
-enough to crossfade). It is deterministic, so the same journey gives the same audio and captures can
-be rendered offline. Trade-off: a synthesized engine is less photographic than a good recording; a
-hybrid (a CC0 idle/exhaust loop under the synth) stays open if Ben wants more realism.
+Round 1 was procedural only (Web Audio synthesis from the car's state). Ben (round 2): too clean in
+places and too squeely; go hybrid with CC0 recordings. Now a 1972 911's recorded idle loop carries
+idle and low revs, pitched with the engine speed (recorded at ~950 rpm, estimated from its spectrum:
+peaks at 95/126.5/158.5 Hz, even orders of a 15.8 Hz crank); the synth sits under it at low revs and
+carries the revs above it (the virtual gearbox) and the turbo (whistle, whoosh, blow-off). Real
+recordings replace the starter, the door's latch and shut, the handbrake on and off, and the tyre
+squeal (a skid loop). Until they load (or if they fail) the synth plays everything as in round 1.
+Why not recordings only: the sound must follow a simulated car exactly (revs, load, boost, slip,
+seeks), and CC0 flat-six turbo loop sets clean enough to crossfade by RPM do not exist; the synth's
+layers move continuously with the model. Everything stays deterministic: captures render offline.
+
+**Squeal (round 2).** Only in real slides: a slip angle past ~10° (full at ~26°), the handbrake slide
+above ~3 m/s, a hard launch's spin-up; ordinary cornering at the limit no longer squeals. Lower
+(the handbrake slide's synth squeal ≥ 12 dB under round 1, tested; the recorded skid that takes over
+from it sits at round 1's level or under), softer onset, a ~0.1 s tail, wider band, quieter tones.
+Scripted journey, the squeal layer alone (offline render, 100 ms RMS windows): round 1 peak −36.4 dBFS,
+0.8 s above −50 dBFS (both slides); round 2 peak −38.3 dBFS, 0.3 s above −50 dBFS, only in the two
+handbrake slides (the launch chirp is gone). Round 1's squeal was already ~27 dB under the engine;
+the loudest tonal high sound was the turbo whistle (peak −26.9 dBFS through the launch), which likely
+read as squeal: it is 5 dB lower (peak −32.0 dBFS). One knob each: `SQUEAL`, `recSkid`, `whistle` (model.mjs).
 
 ## Pieces (`lib/graphite-sound/`)
 - `model.mjs` (pure, tested): the car's audible state at a fixed 120 Hz step. None of the driving
@@ -52,6 +65,27 @@ hybrid (a CC0 idle/exhaust loop under the synth) stays open if Ben wants more re
 - Style: graphite (and the drawing before the cut) is low-passed at 3.2 kHz, opening through blueprint,
   clay and watercolour to full range in real, following the progression's blend.
 
+## Provenance (recorded layers)
+
+All sources are CC0 1.0 Universal (public domain dedication,
+https://creativecommons.org/publicdomain/zero/1.0/), verified on each sound's Freesound page on
+2026-12-17; no attribution is required (listed for provenance). Taken from the Freesound HQ previews
+(MP3), cut, made into cyclic loops or faded one-shots, level-normalized, mono 96 kbps MP3:
+`node scripts/prepare-graphite-sound.mjs <sources> <scratch>` (sources named `<id>.mp3`; ffmpeg).
+Served from `public/sounds/graphite-993/` (124 KB in all), fetched only by the development pages after
+audio is authorized.
+
+| Output | Source (Freesound) | Author | Licence | Cut |
+| --- | --- | --- | --- | --- |
+| idle.mp3 (loop) | [S07-11 1972 Porsche in fast; idle; stop.wav](https://freesound.org/people/craigsmith/sounds/675268/) | craigsmith | CC0 1.0 | 8.6–13.1 s, 4.0 s cycle |
+| skid.mp3 (loop) | [AE0090 Volvo 740 GLE handbrake turn 01.flac](https://freesound.org/people/audible-edge/sounds/76804/) | audible-edge | CC0 1.0 | 8.15–9.35 s, 1.0 s cycle |
+| crank.mp3 | [ignition turn car start.wav](https://freesound.org/people/greatsoundstube/sounds/629313/) | greatsoundstube | CC0 1.0 | 6.55–7.20 s (cranking, before it catches) |
+| latch.mp3, shut.mp3 | [Classic Car Porsche 911 Car Door Open And Close.wav](https://freesound.org/people/mincedbeats/sounds/630562/) | mincedbeats | CC0 1.0 | 4.86–5.28 s (open), 6.98–7.78 s (shut) |
+| brakeOn.mp3, brakeOff.mp3 | [Handbrake Engage, Disengage](https://freesound.org/people/microman502/sounds/818295/) | microman502 | CC0 1.0 | 0.86–1.41 s, 3.16–3.91 s |
+
+Considered, not used: a Porsche 911 rumble (mharo, 55727, CC0; no steady segment), a 912 (flat-four).
+No CC-BY or NC material.
+
 ## Rules kept
 - Nothing plays before an intentional gesture: a click or key inside the page (`data-car-audio-interaction`)
   or the dock's sound toggle (`WORLD_AUDIO_INTENT`); the AudioContext is created inside that gesture.
@@ -64,13 +98,20 @@ hybrid (a CC0 idle/exhaust loop under the synth) stays open if Ben wants more re
 - Visuals untouched: the City additions only read state; the journey's frames are unchanged.
 
 ## Checks
-- `node --test scripts/graphite-sound.test.mjs`: gearing, ignition, the shift schedule flat out,
+- `node --test scripts/graphite-sound.test.mjs`: the hybrid mapping, lazy loading after authorization
+  and fencing, the recorded files' size and CC0 provenance; gearing, ignition, the shift schedule flat out,
   turbo lag and blow-off, squeal and handbrake, clutch in the slide, limiter, the mix's mappings,
   determinism, the door cues against the manifest, authorization/mute/dispose, WAV encoding.
 - Captures: `__journey.soundCapture(fromMs, toMs)` (development) renders offline and returns a WAV;
   the review set is in `.screenshots/graphite-sound/`.
 
 ## Open (for Ben)
-- The sound itself (character, levels, how much squeal, the style muffling).
+- The sound itself (character, levels, how much squeal, the style muffling); the hybrid balance
+  (`recIdle`, `engineWithRec` in `mixFor`).
 - The public Between Worlds exhibit and the Garage: no sound; adding it there needs a gate and Ben's call.
-- Kerb/suspension thumps beyond contacts; a recorded idle/exhaust layer (hybrid) if the synth is too clean.
+- The idle loop is a 4 s cycle (the source's steady idle is ~4.5 s): a faint feature near 470 Hz
+  repeats with it; a longer CC0 911 idle would hide the loop.
+- Kerb/suspension thumps beyond contacts. A recorded drive/high-rev layer (no clean CC0 flat-six
+  found; the synth carries the revs above ~2,000 rpm).
+- The recordings sit in `public/`, so a production build ships the files (unlinked; only dev pages
+  request them).

@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import {
   ENGINE, IGNITION, DOOR, STEP, gearRpm, shiftPoints, pickGear, ignitionPhase, squealFor, createFrame, createCarModel,
-  createMix, mixFor, fidelityOf, styleCutoff, journeyCues,
+  createMix, mixFor, fidelityOf, styleCutoff, journeyCues, RECORDED_IDLE_RPM,
 } from '../lib/graphite-sound/model.mjs'
 import { createCarSound, encodeWav } from '../lib/graphite-sound/car-sound.mjs'
 
@@ -63,23 +63,32 @@ test('turbo: lag on the way up, a blow-off on lift-off, then it bleeds away', ()
   assert.ok(m.state.overrun > 0, 'the overrun burbles')
 })
 
-test('tyres: the squeal follows the slide the City lays marks for, nothing at rest', () => {
+test('tyres: the squeal only in real slides (handbrake, a drift, a hard launch), with short tails; nothing at rest', () => {
   assert.equal(squealFor({ speed: 0, handbrake: 1 }), 0)
+  assert.equal(squealFor({ speed: 2, vx: 2, handbrake: 1 }), 0, 'a crawl on the handbrake: silent')
   assert.equal(squealFor({ speed: 20, vx: 20, vy: 0 }), 0, 'straight and gripping: silent')
-  assert.ok(squealFor({ speed: 15, vx: 15, handbrake: 1 }) > .85)
-  assert.ok(squealFor({ speed: 15, vx: 12, vy: 9 }) > .9, 'a big slip angle')
-  assert.ok(squealFor({ speed: 15, vx: 15, vy: .2 }) < .01, 'a small slip angle is quiet')
+  assert.equal(squealFor({ speed: 20, vx: 20, vy: 0, slip: 1 }), 0, 'cornering at the limit is not a slide')
+  const deg = d => ({ speed: 15, vx: 15 * Math.cos(d * Math.PI / 180), vy: 15 * Math.sin(d * Math.PI / 180) })
+  assert.equal(squealFor(deg(8)), 0, 'a brisk corner (8°) is quiet')
+  assert.ok(squealFor(deg(15)) < .4, 'a small slide only hints')
+  assert.ok(squealFor(deg(30)) > .95, 'a drift squeals')
+  const hb = squealFor({ speed: 15, vx: 15, handbrake: 1 })
+  assert.ok(hb > .6 && hb < .8, 'the handbrake slide')
   const launch = squealFor({ speed: 18, vx: 18, ax: 6, throttle: 1 })
-  assert.ok(launch > .2 && launch < .5, 'a launch chirps, it does not scream')
+  assert.ok(launch > .15 && launch < .3, 'a launch chirps, it does not scream')
+  // Level: the handbrake slide's squeal gain is well under round 1's (0.11·0.9^1.2 ≈ 0.097): ≥ 12 dB down.
   const m = createCarModel(), f = frame({ speed: 15, vx: 15 })
   m.reset(f)
   const ev = []
   f.handbrake = 1
-  run(m, f, .3, () => m.drain(k => ev.push(k)))
-  assert.ok(ev.includes('ratchet') && m.state.squeal > .7)
+  run(m, f, .4, () => m.drain(k => ev.push(k)))
+  assert.ok(ev.includes('ratchet') && m.state.squeal > .6)
+  const gain = mixFor(m.state, f).squeal
+  assert.ok(gain > 0 && 20 * Math.log10(.097 / gain) >= 12, `squeal ${gain.toFixed(4)} not ≥ 12 dB under round 1`)
   f.handbrake = 0
-  run(m, f, .1, () => m.drain(k => ev.push(k)))
+  run(m, f, .15, () => m.drain(k => ev.push(k)))
   assert.ok(ev.includes('release'))
+  assert.ok(m.state.squeal < .06, 'a short tail: gone within 0.15 s')
   f.contact = 4
   run(m, f, .05, () => m.drain(k => ev.push(k)))
   assert.ok(ev.includes('thump'))
@@ -176,7 +185,7 @@ function fakeAudio() {
 test('no audio before an intentional gesture; muted while off, hidden or not playing; dispose releases everything', () => {
   const { made, Ctx } = fakeAudio()
   let clock = 0, timers = 0
-  const sound = createCarSound({ AudioContext: Ctx, now: () => clock, setInterval: () => ++timers, clearInterval: () => timers-- })
+  const sound = createCarSound({ AudioContext: Ctx, now: () => clock, setInterval: () => ++timers, clearInterval: () => timers--, recordings: false })
   const f = frame({ speed: 10, vx: 10, throttle: .3 })
   for (let i = 0; i < 30; i++) { clock += 16; f.t = clock; sound.frame(f) }
   assert.equal(made.contexts.length, 0, 'no context before authorization')
@@ -210,7 +219,7 @@ test('no audio before an intentional gesture; muted while off, hidden or not pla
 test('the City alone: the engine starts when sound first plays at rest', () => {
   const { Ctx } = fakeAudio()
   let clock = 0
-  const sound = createCarSound({ AudioContext: Ctx, now: () => clock, setInterval: () => 1, clearInterval: () => {} })
+  const sound = createCarSound({ AudioContext: Ctx, now: () => clock, setInterval: () => 1, clearInterval: () => {}, recordings: false })
   sound.interact()
   const f = frame({ speed: 0 })
   const phases = []
@@ -228,4 +237,68 @@ test('WAV encoding', () => {
   assert.equal(v.getUint16(22, true), 2); assert.equal(v.getUint32(24, true), 44100); assert.equal(v.getUint32(40, true), 16)
   assert.equal(b.length, 44 + 16)
   assert.equal(v.getInt16(44 + 4, true), 32767); assert.equal(v.getInt16(44 + 6, true), -16384); assert.equal(v.getInt16(44 + 10, true), 32767, 'clipped')
+})
+
+test('hybrid: the recorded idle carries idle and low revs, pitched with them, and gives way to the synth as they rise', () => {
+  const base = { phase: 'running', overrun: 0, boost: 0, limiter: 0, squeal: 0, roll: 0, wind: 0, brake: 0 }
+  const f = frame({ speed: 0 })
+  const idle = { ...mixFor({ ...base, rpm: 850, load: 0 }, f) }, high = mixFor({ ...base, rpm: 5500, load: 1 }, f)
+  assert.ok(Math.abs(idle.recRate - 850 / RECORDED_IDLE_RPM) < 1e-9)
+  assert.ok(high.recRate > 2 && high.recRate <= 2.6, 'pitched with the revs, within a natural range')
+  assert.ok(idle.recIdle > .45 && high.recIdle < idle.recIdle * .6, 'the recording leads at idle, recedes at high revs')
+  assert.ok(idle.engineWithRec < .4 && high.engineWithRec > .95, 'the synth sits under the idle, carries the revs')
+  assert.ok(high.recCut > idle.recCut)
+  assert.equal(mixFor({ ...base, phase: 'off', rpm: 0, load: 0 }, f).recIdle, 0)
+  assert.equal(mixFor({ ...base, phase: 'crank', rpm: 260, load: 0 }, f).recIdle, 0, 'the starter is its own recording')
+  assert.equal(idle.recSkid, 0)
+  const skid = mixFor({ ...base, rpm: 2000, load: 0, squeal: .75 }, frame({ speed: 15 })).recSkid
+  assert.ok(skid > .02 && skid < .04, "the recorded skid: present in a handbrake slide, well under the engine")
+})
+
+test('hybrid: recordings load only after authorization, attach once, are fenced after dispose and released by it', async () => {
+  const { made, Ctx } = fakeAudio()
+  let clock = 0, calls = 0, resolve
+  const buf = { duration: 1 }
+  const manifest = { files: { idle: { loopStart: .1, loopEnd: 4.1, rpm: 950 }, skid: { loopStart: .1, loopEnd: 1.1 }, shut: {}, latch: {}, crank: {}, brakeOn: {}, brakeOff: {} } }
+  const loader = () => { calls++; return new Promise(r => { resolve = r }) }
+  const sound = createCarSound({ AudioContext: Ctx, now: () => clock, setInterval: () => 1, clearInterval: () => {}, recordings: loader })
+  const f = frame({ speed: 0 })
+  for (let i = 0; i < 5; i++) { clock += 16; f.t = clock; sound.frame(f) }
+  assert.equal(calls, 0, 'nothing fetched before the gesture')
+  sound.interact(); sound.interact()
+  assert.equal(calls, 1)
+  assert.equal(sound.inspect().recordings, 'loading')
+  resolve({ manifest, buffers: Object.fromEntries(Object.keys(manifest.files).map(k => [k, buf])) })
+  await new Promise(r => setTimeout(r, 0))
+  assert.equal(sound.inspect().recordings, 'ready')
+  f.ignition = NaN
+  for (let i = 0; i < 10; i++) { clock += 16; f.t = clock; f.ignition = NaN; sound.frame(f) } // the City's start: the recorded crank
+  const started = made.started
+  sound.dispose()
+  assert.equal(made.stopped, started, 'every source stopped, recorded loops and one-shots included')
+  // A load that lands after dispose attaches nothing.
+  const late = createCarSound({ AudioContext: Ctx, now: () => clock, setInterval: () => 1, clearInterval: () => {}, recordings: loader })
+  late.interact(); late.dispose()
+  const nodes = made.nodes.length
+  resolve({ manifest, buffers: {} })
+  await new Promise(r => setTimeout(r, 0))
+  assert.equal(made.nodes.length, nodes)
+  assert.equal(late.inspect().recordings, 'loading')
+})
+
+test('recorded layers: small, all listed in the manifest, every source CC0 in the provenance note', () => {
+  const dir = new URL('../public/sounds/graphite-993/', import.meta.url)
+  const files = readdirSync(dir), manifest = JSON.parse(readFileSync(new URL('manifest.json', dir)))
+  const total = files.reduce((a, f) => a + statSync(new URL(f, dir)).size, 0)
+  assert.ok(total < 160 * 1024, `${total} bytes`)
+  assert.deepEqual(files.filter(f => f.endsWith('.mp3')).sort(), Object.values(manifest.files).map(f => f.src).sort())
+  for (const f of Object.values(manifest.files)) if (f.loopEnd) assert.ok(f.loopEnd - f.loopStart >= .8)
+  const doc = readFileSync(new URL('../docs/handoffs/graphite-sound.md', import.meta.url), 'utf8')
+  const prov = doc.slice(doc.indexOf('## Provenance'))
+  for (const f of Object.values(manifest.files)) {
+    const row = prov.split('\n').find(l => l.includes(`/sounds/${f.source}/`))
+    assert.ok(row, `source ${f.source} listed`)
+    assert.match(row, /CC0 1\.0/)
+    assert.doesNotMatch(row, /CC[- ]BY|NC/)
+  }
 })
