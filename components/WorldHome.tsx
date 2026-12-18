@@ -105,7 +105,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   useEffect(()=>{if(process.env.NODE_ENV==='production'&&preview){const q=new URLSearchParams(window.location.search);setLegacyReview({behavior:q.get('behaviors')==='1',traversal:q.get('traversal')==='1'||q.get('supported')==='1',supported:q.get('supported')==='1'})}},[preview])
   const [reviewRestart,setReviewRestart]=useState<{seed?:number;revision:number}>({revision:0})
   const [explore, setExplore] = useState<{ handover: Promise<ExploreHandover>; alpine: boolean; reduced: boolean } | null>(null)
-  const exploreHeld = useRef(false), exploreTicket = useRef(0)
+  const exploreHeld = useRef(false), exploreTicket = useRef(0), exploreLive = useRef(false)
   // Explore: Home winds Ben down with its own transitions, the coast loads
   // meanwhile, then Home suspends (one loop) until the visitor comes back.
   function startExplore() {
@@ -126,12 +126,14 @@ export default function WorldHome({ preview = false, active = true }: { preview?
       }
       poll()
     })
+    exploreLive.current = true
     window.history.pushState({ ...window.history.state, __explore: ticket }, '')
     setScenesOpen(false); setControls(false)
     setExplore({ handover, alpine: (status.destination || status.scene) === 'alpine', reduced })
   }
   function endExplore() {
     if (!EXPLORE) return
+    exploreLive.current = false
     exploreTicket.current++
     setExplore(null)
     runtime.current?.exploreEnd?.()
@@ -140,15 +142,25 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   // Back leaves the city; the exit control and Esc go back through history.
   function leaveExplore() {
     if (!EXPLORE) return
-    if (window.history.state?.__explore) window.history.back()
+    // Only this Explore's own entry: Forward can leave Home on an older one.
+    if (window.history.state?.__explore === exploreTicket.current) window.history.back()
     else endExplore()
   }
   useEffect(() => {
-    if (!EXPLORE || !explore) return
-    const pop = () => { if (!window.history.state?.__explore) endExplore() }
+    if (!EXPLORE || preview) return
+    // Back leaves the city. An Explore entry reached by Back/Forward that is
+    // not the live one never replays the city: it becomes a plain Home entry.
+    const pop = () => {
+      const entry = window.history.state?.__explore
+      if (exploreLive.current && entry !== exploreTicket.current) endExplore()
+      if (entry && entry !== exploreTicket.current) {
+        const { __explore, ...plain } = window.history.state
+        window.history.replaceState(plain, '')
+      }
+    }
     window.addEventListener('popstate', pop)
     return () => window.removeEventListener('popstate', pop)
-  }, [explore])
+  }, [])
   useEffect(()=>{setStudio(process.env.NODE_ENV!=='production'&&preview)},[preview])
   const selected = status.selected
   const additions = SCENE_ADDITIONS[status.destination || status.scene || 'coastal']
@@ -206,7 +218,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
       else runtime.current?.resume?.()
     } else {
       // Leaving Home for another route ends Explore; Home suspends below.
-      if (EXPLORE && exploreTicket.current) { exploreHeld.current = false; exploreTicket.current++; setExplore(null); runtime.current?.exploreEnd?.() }
+      if (EXPLORE && exploreLive.current) { exploreLive.current = false; exploreHeld.current = false; exploreTicket.current++; setExplore(null); runtime.current?.exploreEnd?.() }
       if (readyRef.current && !preview) homeMemory.established = true
       setControls(false); setScenesOpen(false)
       runtime.current?.suspend?.()

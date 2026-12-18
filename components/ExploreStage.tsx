@@ -88,8 +88,8 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
     const key = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return
       if (event.code === 'Escape') {
-        // The opening skips to the tour first; from the city Esc goes home.
-        if (!city && !home) act('tour')
+        // Anywhere in the opening Esc skips to the tour; from the city it goes home.
+        if (!city) act('tour')
         else exit.current()
         return
       }
@@ -189,7 +189,7 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
           if (item) read(item)
         }} />
       <canvas ref={drawing} role="img" aria-label="Ben walks to the 993 and drives along the coast into Anime City." onClick={() => { if (!home) act('pause') }} />
-      <canvas ref={veil} data-veil="" aria-hidden="true" style={{ opacity: fade ? 0 : 1 }}
+      <canvas ref={veil} data-veil="" aria-hidden="true" width={0} height={0} style={{ opacity: fade ? 0 : 1 }}
         onTransitionEnd={e => { e.currentTarget.width = e.currentTarget.height = 0 }} />
       {status && status !== 'Drawing the coast…' && <p role="status" className="vh">{status}</p>}
       {city && state
