@@ -6,10 +6,11 @@ import {inflateSync} from 'node:zlib'
 import {writeChanged,writeOpaque} from '../lib/graphite-3d/compose.mjs'
 
 // Candidate packs derived from an approved pack (development only, not served by any page).
-// public/graphite-3d-candidates/<id>/ is an approved public/graphite-3d/ pack with the licence plate
+// Plate packs (manifest.plate; promoted from *-candidates/ for Explore on Home, 2026-12-18) live
+// beside the approved packs: public/graphite-3d/<id>/ is an approved pack with the licence plate
 // spliced in: every pixel outside the manifest's plate regions — in the views and in every wheel and
 // lamp composite — must be the approved pack's, and body.png byte-identical.
-// public/graphite-city-candidates/<id>/ is a City car export that differs from the approved one only by
+// public/graphite-city/<id>/ (a plate car) is a City car export that differs from the approved one only by
 // the plate objects.
 const root=new URL('../',import.meta.url)
 const read=p=>readFileSync(new URL(p,root))
@@ -46,8 +47,16 @@ function frame(m){
  c.views.list=c.views.list.map(v=>({...v}));return c
 }
 
-for(const id of list('public/graphite-3d-candidates/')){
- const DIR=`public/graphite-3d-candidates/${id}/`,m=JSON.parse(read(DIR+'manifest.json')),P=m.plate
+const plated=dir=>list(dir).filter(id=>existsSync(new URL(dir+id+'/manifest.json',root))&&JSON.parse(read(dir+id+'/manifest.json')).plate)
+// City plate cars carry no plate record; every car beside the approved export is one.
+const cityPlated=()=>list('public/graphite-city/').filter(id=>id!=='993-turbo'&&existsSync(new URL('public/graphite-city/'+id+'/manifest.json',root)))
+test('the SACK plate packs are promoted: three elevations and the City car',()=>{
+ assert.deepEqual(plated('public/graphite-3d/'),['993-turbo-sack','993-turbo-sack-el0','993-turbo-sack-el5'])
+ assert.deepEqual(cityPlated(),['993-turbo-sack'])
+ assert.deepEqual(list('public/graphite-3d-candidates/'),[]);assert.deepEqual(list('public/graphite-city-candidates/'),[])
+})
+for(const id of plated('public/graphite-3d/')){
+ const DIR=`public/graphite-3d/${id}/`,m=JSON.parse(read(DIR+'manifest.json')),P=m.plate
  const ADIR=`public/graphite-3d/${P.derivedFrom}/`,am=JSON.parse(read(ADIR+'manifest.json'))
 
  test(id+': candidate files match the manifest, derived from the current approved pack',()=>{
@@ -99,9 +108,9 @@ for(const id of list('public/graphite-3d-candidates/')){
  })
 }
 
-for(const id of list('public/graphite-city-candidates/')){
+for(const id of cityPlated()){
  test(id+': City car candidate is the approved export plus the plate',()=>{
-  const DIR=`public/graphite-city-candidates/${id}/`,m=JSON.parse(read(DIR+'manifest.json')),am=JSON.parse(read('public/graphite-city/993-turbo/manifest.json'))
+  const DIR=`public/graphite-city/${id}/`,m=JSON.parse(read(DIR+'manifest.json')),am=JSON.parse(read('public/graphite-city/993-turbo/manifest.json'))
   assert.deepEqual(readdirSync(new URL(DIR,root)).sort(),['car.glb','manifest.json'])
   const glb=read(DIR+'car.glb');assert.equal(sha(glb),m.sha256)
   const strip=x=>{const c=structuredClone(x);delete c.sha256;delete c.triangles;delete c.source.blendSha256;c.materials=c.materials.filter(k=>k!=='plate');return c}

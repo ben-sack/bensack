@@ -18,7 +18,7 @@ const run = (s, seconds, input, world) => { for (let i = 0; i < Math.round(secon
 const beta = s => Math.atan2(s.vy, Math.abs(s.vx))
 
 test('the 993 mesh is the recorded export of Ben\'s build', () => {
-  assert.deepEqual(readdirSync(new URL('public/graphite-city/', root)).sort(), ['993-turbo', 'env'], 'the City serves one car (and the real style\'s skies)')
+  assert.deepEqual(readdirSync(new URL('public/graphite-city/', root)).sort(), ['993-turbo', '993-turbo-sack', 'env'], 'the City serves the 993 and its SACK-plate twin for Explore (and the real style\'s skies)')
   assert.deepEqual(readdirSync(new URL(DIR, root)).sort(), ['car.glb', 'manifest.json'])
   const glb = read(DIR + 'car.glb')
   assert.equal(glb.toString('ascii', 0, 4), 'glTF')

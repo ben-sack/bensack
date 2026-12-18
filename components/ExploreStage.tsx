@@ -131,13 +131,16 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
       }
       view.current = createView(scene.current, ready, setState, { coast, sound: sound.current, plate })
     }
-    const handOver = () => {
+    const handOver = async () => {
+      const { dark } = await handover
       // Reduced motion: no opening. Park at the first highlight.
       view.current?.command(reduced ? 'tour' : 'coast')
       requestAnimationFrame(() => {
         if (ctl.signal.aborted) return
-        // Home's last frame covers the first coast frame, then dissolves
-        // (dark Home into the light coast too). Reduced motion cuts.
+        // Home's last frame covers the first coast frame and dissolves while
+        // Ben stands still at his live place (no pan, so nothing doubles);
+        // dark Home dissolves into the light coast more slowly. Only then
+        // does the car come. Reduced motion cuts.
         const v = veil.current
         if (v && homeCanvas && !reduced) {
           v.width = homeCanvas.width; v.height = homeCanvas.height
@@ -146,8 +149,15 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
         setShown(true)
         onReady()
         if (!reduced) {
-          view.current?.command('explore')
+          const hold = dark ? 650 : 250
+          if (v) v.style.transitionDuration = hold + 'ms'
           requestAnimationFrame(() => { if (!ctl.signal.aborted) setFade(true) })
+          // Development review: `window.__exploreHold = true` keeps the held
+          // hand-over frame for comparison; `__exploreGo()` continues.
+          const go = () => { if (!ctl.signal.aborted) view.current?.command('explore') }
+          const w = window as unknown as { __exploreHold?: boolean; __exploreGo?: () => void }
+          if (process.env.NODE_ENV !== 'production' && w.__exploreHold) w.__exploreGo = go
+          else setTimeout(go, hold)
         }
       })
     }
