@@ -124,7 +124,8 @@ export default function CoastOpening() {
         <div className={styles.customize} style={{ pointerEvents: 'none' }}>
           <div className={styles.scenePicker} style={{ height: 32 }}>
             scene
-            {home && <button type="button" style={{ pointerEvents: 'auto' }} disabled={!!status}
+            {/* The click can unmount this button before the document audio listener runs. */}
+            {home && <button type="button" data-car-audio-interaction="" style={{ pointerEvents: 'auto' }} disabled={!!status}
               onClick={() => view.current?.command('explore')}>explore</button>}
           </div>
           <div className={styles.toggleRow} style={{ height: 32 }}><span className={styles.rowLabel}>↳</span>{status || 'coast'}</div>

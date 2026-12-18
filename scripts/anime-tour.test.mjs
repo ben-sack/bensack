@@ -7,6 +7,7 @@ import { arrivalAt, brakeTime, cue, logX, pickupTimeline, shoreLife } from '../l
 import { coastAt, laneZ, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { departureFrame, departureTimeline } from '../lib/between-worlds/departure.mjs'
 import { PX_PER_M } from '../lib/between-worlds/world.mjs'
+import { animeAudio } from '../lib/anime-city/audio.mjs'
 import { createDrive, follow, kerbs, telemetry } from '../lib/anime-city/drive.mjs'
 import { traffic } from '../lib/anime-city/life.mjs'
 import { buildMap } from '../lib/anime-city/map.mjs'
@@ -14,9 +15,9 @@ import { pickPanel } from '../lib/anime-city/panels.mjs'
 import { surfaceGeometry } from '../lib/graphite-city/graphite.mjs'
 import { stops, coastPanels, highlights } from '../lib/anime-city/tour-content.mjs'
 import { anchors, endTime, legs, tourAt, highlightEnd, highlightLegs, highlightsAt, nearbyPanel, trafficTime } from '../lib/anime-city/tour.mjs'
-import { bodyCircles } from '../lib/graphite-city/vehicle.mjs'
+import { bodyCircles, createCollisionWorld } from '../lib/graphite-city/vehicle.mjs'
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
-import { journeyCues } from '../lib/graphite-sound/model.mjs'
+import { createCarModel, createFrame, journeyCues } from '../lib/graphite-sound/model.mjs'
 import { nearestView } from '../lib/graphite-3d/pack.mjs'
 
 const entry = VEHICLES['993-turbo']
@@ -216,7 +217,15 @@ test('the sand slide meets the last pack view before the chase lens opens', () =
   }
   assert.equal(prev.car.z,laneZ)
   assert.equal(prev.sand.zoom,1)
-  assert.deepEqual(coastAt(travelTime).rig,tourAt(legs[0].arrive).rig)
+  const last = coastAt(travelTime)
+  assert.deepEqual(last.rig,highlightsAt(0).rig)
+  assert.equal(last.colour,1)
+  assert.ok(coastAt(travelTime-.01).colour<1)
+  assert.ok(last.car.speed>7 && last.car.x>0)
+  for (let t=0;t<highlightLegs[0].arrive;t+=1/60) {
+    const s = highlightsAt(t).car
+    assert.ok(s.z<=-26.49 && s.speed>0 && Math.abs(s.yaw+Math.PI/2)<.1)
+  }
 })
 
 test('the two axles spin independently and the pack and mesh land on the same suspension', () => {
@@ -280,10 +289,10 @@ test('one continuous lap reaches night without hitting kerbs, traffic or the cam
 })
 
 test('coast joins three highlights in place and ends at night, clear of traffic', () => {
-  const first = highlightsAt(0), parked = coastAt(travelTime)
-  for (const key of ['x','z','yaw','speed']) assert.ok(Math.abs(first.car[key]-parked.car[key])<1e-6)
-  for (const key of ['eye','aim']) assert.ok(first.rig[key].every((x,i)=>Math.abs(x-parked.rig[key][i])<1e-6))
-  assert.equal(first.rig.fov,parked.rig.fov)
+  const first = highlightsAt(0), approach = coastAt(travelTime)
+  for (const key of ['x','z','yaw','speed']) assert.ok(Math.abs(first.car[key]-approach.car[key])<1e-6)
+  assert.ok(travelTime+highlightLegs[0].arrive<20)
+  assert.equal(first.rig.fov,approach.rig.fov)
   assert.deepEqual(highlights.map(s=>s.title),['Databricks','Hulu on Disney+','Between Worlds'])
   assert.deepEqual(coastPanels.filter(s=>s.highlight).map(s=>s.title),highlights.map(s=>s.title))
   assert.ok(highlightEnd>=30 && highlightEnd<=45)
@@ -298,6 +307,27 @@ test('coast joins three highlights in place and ends at night, clear of traffic'
   }
   assert.ok(highlightsAt(highlightEnd).done)
   checkRoute(kerbs(),highlightsAt,highlightEnd,trafficTime)
+})
+
+test('the live gearbox settles before full colour and holds across the first takeover', () => {
+  const model = createCarModel(), f = createFrame()
+  for (let i=-300;i<=0;i++) {
+    const {car,rig} = coastAt(travelTime+i/60)
+    animeAudio(f,car,rig,1.6,i*1000/60,true,false)
+    if (i===-300) model.reset(f)
+    else model.advance(f,1/60)
+    if (i>=-12) assert.equal(model.state.shiftLeft,0)
+  }
+  const {gear,rpm} = model.state
+  const shot = highlightsAt(0), drive = createDrive(manifest)
+  drive.reset(traffic.map((_,i)=>trafficTime(i,0)),shot.car)
+  assert.equal(gear,2)
+  for (const s of [shot.car,drive.s]) {
+    animeAudio(f,{...s,y:shot.car.y},shot.rig,1.6,0,true,false)
+    model.advance(f,1/60)
+    assert.equal(model.state.gear,gear)
+    assert.ok(Math.abs(model.state.rpm-rpm)<5)
+  }
 })
 
 test('the visible faces of all six city signs pick their own story, with occlusion', () => {
@@ -330,7 +360,7 @@ test('the visible faces of all six city signs pick their own story, with occlusi
 
 test('early takeover keeps the pose, wheel phase, speed and traffic clocks', () => {
   const drive = createDrive(manifest)
-  for (const t of [3,highlightLegs[0].arrive,17.6,highlightEnd]) {
+  for (const t of [0,3,highlightLegs[0].arrive,17.6,highlightEnd]) {
     const shot = highlightsAt(t), {car} = shot
     const clocks = traffic.map((_,i)=>trafficTime(i,t))
     drive.reset(clocks,car)
@@ -371,6 +401,8 @@ function checkRoute(world,sample,end,clock) {
 
 test('free drive uses fixed steps, stops at the seawall and resets with no stuck input', () => {
   const a = createDrive(manifest), b = createDrive(manifest)
+  const model = createCarModel(), frame = createFrame()
+  model.reset(frame)
   for (const d of [a,b]) {
     d.reset(endTime)
     d.press('gas','finger')
@@ -378,21 +410,28 @@ test('free drive uses fixed steps, stops at the seawall and resets with no stuck
   for (let i=0;i<120;i++) {
     a.step(1/60,false)
     b.step(1/120,false); b.step(1/120,false)
+    model.advance(Object.assign(frame,a.s),1/60)
   }
   assert.deepEqual(a.s,b.s)
-  assert.ok(telemetry(a.s).gear>1 && a.s.z<5 && a.s.throttle===1)
+  // Still pulling in first here. The old 6 m/s gear guess misreported second.
+  assert.equal(telemetry(a.s,model.state).gear,1)
+  assert.ok(a.s.speed>9 && a.s.z<5 && a.s.throttle===1)
   let peak = 0
   // Contact resets on each physics step. Sample both halves of each 60 Hz frame.
   for (let i=0;i<600;i++) {
     a.step(1/120,false)
+    model.advance(Object.assign(frame,a.s),1/120)
     peak = Math.max(peak,a.s.contact)
     assert.ok(a.s.z>=-31+spec.front-.01)
   }
   assert.ok(peak>5)
   a.release('gas','finger')
   a.press('brake','key')
-  for (let i=0;i<90;i++) a.step(1/60,false)
-  assert.equal(telemetry(a.s).gear,-1)
+  for (let i=0;i<90;i++) {
+    a.step(1/60,false)
+    model.advance(Object.assign(frame,a.s),1/60)
+  }
+  assert.equal(telemetry(a.s,model.state).gear,-1)
   a.reset()
   const times = [...a.times]
   a.step(1/60,true)
@@ -401,6 +440,54 @@ test('free drive uses fixed steps, stops at the seawall and resets with no stuck
   assert.equal(a.s.z,14)
   assert.equal(a.s.throttle,0)
   assert.ok(follow(a.s,true).eye.every(Number.isFinite))
+})
+
+test('held gas on the straight shifts under load, then cruises in a higher gear', () => {
+  // Include the east approach for a sustained pull beyond the last city block.
+  const straight = createCollisionWorld({bounds:{x0:-82.5,x1:150,z0:-31,z1:-22}})
+  const drive = createDrive(manifest,straight), f = createFrame(), model = createCarModel()
+  drive.reset(traffic.map((_,i)=>trafficTime(i,0)),
+    { x:144,z:-26.5,yaw:-Math.PI/2,speed:0,steer:0,wheelSpin:0 })
+  model.reset(f)
+  drive.press('gas','key')
+  const shifts = []
+  let steady = 0, rpm = 0
+  for (let i=1;i<=12*60;i++) {
+    drive.step(1/60,false)
+    const s = drive.s
+    animeAudio(f,{...s,y:0},follow(s,false),1.6,i*1000/60,true,false)
+    const car = telemetry(s,model.advance(f,1/60))
+    assert.equal(car.gear,model.state.gear)
+    assert.equal(car.rpm,Math.round(model.state.rpm))
+    assert.equal(s.contact,0)
+    if (car.gear!==shifts.at(-1)?.gear) shifts.push({gear:car.gear,metres:144-s.x})
+    if (s.speed>15 && Math.abs(s.ax)<.1) {
+      assert.ok(car.rpm<6000 && car.gear>=4 && f.throttle<.15)
+      steady++
+      rpm = car.rpm
+    }
+  }
+  assert.deepEqual(shifts.slice(0,4).map(v=>v.gear),[1,2,3,4])
+  assert.ok(shifts[3].metres<90)
+  assert.ok(steady>90 && rpm<3200 && drive.s.speed>22 && drive.s.speed<25)
+})
+
+test('the city quay has room for four gears and a stop before the kerb', () => {
+  const drive = createDrive(manifest), f = createFrame(), model = createCarModel()
+  drive.reset(traffic.map((_,i)=>trafficTime(i,0)),highlightsAt(0).car)
+  model.reset(Object.assign(f,drive.s))
+  drive.press('gas','finger')
+  for (let i=0;i<360 && drive.s.x> -38;i++) {
+    drive.step(1/60,false)
+    model.advance(Object.assign(f,drive.s),1/60)
+    assert.ok(!drive.s.contact && drive.s.speed>7)
+  }
+  assert.ok(drive.s.x<=-38 && model.state.gear>=4)
+  drive.release('gas','finger')
+  drive.press('brake','finger')
+  const startX = drive.s.x
+  for (let i=0;i<180 && drive.s.speed>.4;i++) drive.step(1/60,false)
+  assert.ok(drive.s.speed<=.4 && startX-drive.s.x<30 && !drive.s.contact)
 })
 
 test('junction mouths are open, parked cars, blocks and road ends are solid', () => {
