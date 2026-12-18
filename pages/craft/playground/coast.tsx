@@ -171,7 +171,10 @@ export default function CoastOpening() {
           <button onClick={() => act('coast')} disabled={!!status}>restart</button>
           <Link href="/craft/playground">playground</Link>
         </div>}
-      {panel && <StoryCard key={panel.art} story={panel} close={close} />}
+      {city && state && <StoryCard story={panel} close={close}
+        step={mode === 'tour' && panel === state.stop
+          ? [state.index + 1, state.total].map(n => String(n).padStart(2, '0')).join(' / ')
+          : undefined} />}
     </Stage>
   )
 }

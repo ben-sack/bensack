@@ -552,7 +552,7 @@ test('coast joins three highlights in place and ends at night, clear of traffic'
   checkRoute(kerbs(),highlightsAt,highlightEnd,trafficTime)
 })
 
-test('the three pauses leave their signs and car clear of the side panel or phone sheet', () => {
+test('the three pauses leave their signs and car clear of the floating story card', () => {
   assert.equal(highlightsAt(0).framing,0)
   for (const {i,arrive,leave,depart} of highlightLegs) {
     const a = anchors.find(x=>x.id===highlights[i].anchor)
@@ -563,7 +563,7 @@ test('the three pauses leave their signs and car clear of the side panel or phon
     assert.equal(highlightsAt(leave-.001).framing,1)
     assert.ok(Math.abs(leave-arrive-3.65)<1e-6)
     const {rig,car} = shot
-    for (const [w,h] of [[1280,800],[768,1024],[390,844],[320,568]]) {
+    for (const [w,h] of [[1710,848],[1280,800],[768,1024],[844,390],[601,800],[390,844],[320,568]]) {
       const layout = {}
       panelFrame(w,h,layout)
       const tan = Math.tan(rig.fov*Math.PI/360)*Math.max(1,1.63*h/w)*layout.zoom
@@ -575,8 +575,8 @@ test('the three pauses leave their signs and car clear of the side panel or phon
       function visible(p) {
         p.project(camera)
         const x = (p.x+1)*w/2, y = (1-p.y)*h/2
-        assert.ok(x>0 && x<w-2*layout.x && y>(w<=600 ? 110 : 60)
-          && y<h-(w<=600 ? Math.min(292,h*.45) : 0),a.id+' '+w+' '+[x,y])
+        assert.ok(x>0 && x<w-2*layout.x && y>(w<=720 ? 110 : 66)
+          && y<h-(w<=600 ? Math.min(346,h*.54) : 0),a.id+' '+w+' '+[x,y])
       }
       for (const dx of [-a.width/2,a.width/2]) for (const dy of [-a.height/2,a.height/2])
         visible(new Vector3(...a.centre).add(new Vector3(dx*Math.cos(a.yaw),dy,-dx*Math.sin(a.yaw))))

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { styled } from '../stitches.config'
 import panel from './CoastStory.module.css'
 import { DrivePad } from './AnimeControls'
@@ -47,33 +47,74 @@ const Hint = styled('button', {
 const Pad = styled('div', {
   position: 'absolute', bottom: 'max(16px, env(safe-area-inset-bottom))', left: 14, right: 14,
 })
-// Non-modal so the tour controls remain available while a story is open.
-export function StoryCard({ story, close }: { story: Story; close: () => void }) {
+// Leave the tour controls interactive. Only the visual shell survives
+// dismissal, for one short exit animation (including the reduced fade).
+export function StoryCard({ story, step, close }: {
+  story?: Story; step?: string; close: () => void
+}) {
   const button = useRef<HTMLButtonElement>(null)
-  useEffect(() => { button.current?.focus({ preventScroll: true }) }, [story])
+  const [last, setLast] = useState<{ story: Story; step?: string }>()
+  useEffect(() => {
+    if (!story) return
+    setLast({ story, step })
+    button.current?.focus({ preventScroll: true })
+  }, [story, step])
+
+  const item = story ?? last?.story
+  if (!item) return null
+  const badge = story ? step : last?.step
   return (
-    <aside className={panel.story} role="dialog" aria-labelledby="panel-title" aria-describedby="panel-role"
-      data-art={story.art}>
-      <div className={panel.face}>
-        <div className={panel.sign}>
-          <img src={story.mark} alt="" />
-          <button ref={button} type="button" aria-label="Close" onClick={close}>
+    <aside key={item.art} className={panel.story} data-art={item.art} data-exit={!story || undefined}
+      role={story ? 'dialog' : undefined} aria-hidden={!story || undefined}
+      aria-labelledby="panel-title" aria-describedby="panel-role"
+      onPointerMove={e => {
+        if (e.pointerType !== 'mouse') return
+        const box = e.currentTarget.getBoundingClientRect()
+        const x = (e.clientX - box.left) / box.width - .5
+        const y = (e.clientY - box.top) / box.height - .5
+        e.currentTarget.style.setProperty('--turn', (x * 5).toFixed(1) + 'deg')
+        e.currentTarget.style.setProperty('--pitch', (-y * 5).toFixed(1) + 'deg')
+      }}
+      onPointerLeave={e => {
+        e.currentTarget.style.removeProperty('--turn')
+        e.currentTarget.style.removeProperty('--pitch')
+      }}>
+      <div className={panel.pop} onAnimationEnd={e => {
+        if (!story && e.target === e.currentTarget) setLast(undefined)
+      }}>
+        <div className={panel.tilt}>
+          {badge && <span className={panel.badge} aria-hidden="true">{badge}</span>}
+          <button ref={button} type="button" disabled={!story} aria-label="Close" onClick={close}>
             <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
-              <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2.5" />
+              <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2.75" />
             </svg>
           </button>
-        </div>
-        <div className={panel.copy}>
-          <h2 id="panel-title">{story.title}</h2>
-          <div id="panel-role">
-            <small>{story.date}</small>
-            <strong>{story.role}</strong>
+          <div className={panel.face}>
+            <div className={panel.sign}>
+              <img src={item.mark} alt="" />
+            </div>
+            <div className={panel.copy}>
+              <div className={panel.details}>
+                <h2 id="panel-title">{item.title}</h2>
+                <div id="panel-role">
+                  <small>{item.date}</small>
+                  <strong>{item.role}</strong>
+                </div>
+                <ul>{item.more.split(' · ').map(text => (
+                  <li key={text}>
+                    <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
+                      <path d="M2 2h11l5 8-5 8H2l5-8z" stroke="currentColor" strokeWidth="2" />
+                    </svg>
+                    {text}
+                  </li>
+                ))}</ul>
+                <a href={story?.link}>
+                  {item.link === '/work' ? 'View work history' : 'Visit ' + item.title}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
           </div>
-          <ul>{story.more.split(' · ').map(text => <li key={text}>{text}</li>)}</ul>
-          <a href={story.link}>
-            {story.link === '/work' ? 'View work history' : 'Visit ' + story.title}
-            <span aria-hidden="true">↗</span>
-          </a>
         </div>
       </div>
     </aside>
