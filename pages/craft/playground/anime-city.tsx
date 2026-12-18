@@ -2,7 +2,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Back, Intro } from '../../../components/CraftExhibits'
-import { Choices } from '../../../components/PlaygroundControls'
+import { Choices, Items, Row } from '../../../components/PlaygroundControls'
 import { styled } from '../../../stitches.config'
 
 export const getStaticProps = async () =>
@@ -16,42 +16,57 @@ const Stage = styled('div', {
 })
 
 const palettes = ['teal', 'fog', 'indigo'] as const
-const cameras = ['street', 'chase', 'close'] as const
-type Palette = typeof palettes[number]
+const cameras = ['street', 'chase', 'close', 'fly'] as const
+const districts = ['hill', 'waterfront', 'lane', 'downtown'] as const
 type Camera = typeof cameras[number]
-type View = { setView: (palette: Palette, cam: Camera) => void, dispose: () => void }
+type District = typeof districts[number]
+type View = {
+  setView: (tod: number, cam: Camera, district: District) => void
+  play: (playing: boolean) => void
+  dispose: () => void
+}
 
 export default function AnimeCityDev() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const view = useRef<View | null>(null)
-  const [palette, setPalette] = useState<Palette>('teal')
+  const [timeOfDay, setTimeOfDay] = useState(0)
+  const [district, setDistrict] = useState<District>('hill')
   const [cam, setCam] = useState<Camera>('street')
-  const [status, setStatus] = useState('Drawing the corner…')
+  const [playing, setPlaying] = useState(false)
+  const [status, setStatus] = useState('Drawing the city…')
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search)
-    const look = palettes.find(p => p === query.get('palette')) ?? 'teal'
+    const preset = Math.max(0, palettes.findIndex(p => p === query.get('palette'))) / 2
+    const raw = Number(query.get('tod') || NaN)
+    const time = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : preset
     const shot = cameras.find(c => c === query.get('cam')) ?? 'street'
-    setPalette(look)
+    const area = districts.find(d => d === query.get('district')) ?? 'hill'
+    setTimeOfDay(time)
     setCam(shot)
+    setDistrict(area)
     let cancelled = false
     import('../../../lib/anime-city/view.mjs').then(({ createView }) => {
       if (cancelled || !canvas.current) return
-      view.current = createView(canvas.current, setStatus)
-      view.current.setView(look, shot)
+      view.current = createView(canvas.current, setStatus, setPlaying)
+      view.current.setView(time, shot, area)
     }).catch(() => {
       if (!cancelled) setStatus('The scene needs WebGL 2.')
     })
     return () => { cancelled = true; view.current?.dispose(); view.current = null }
   }, [])
 
-  function show(look: Palette, shot: Camera) {
-    setPalette(look)
+  function show(time: number, shot: Camera, area: District) {
+    setTimeOfDay(time)
     setCam(shot)
-    view.current?.setView(look, shot)
+    setDistrict(area)
+    view.current?.setView(time, shot, area)
     const url = new URL(window.location.href)
-    url.searchParams.set('palette', look)
+    const name = palettes[time * 2]
+    url.searchParams.delete(name ? 'tod' : 'palette')
+    url.searchParams.set(name ? 'palette' : 'tod', name ?? String(time))
     url.searchParams.set('cam', shot)
+    url.searchParams.set('district', area)
     window.history.replaceState(window.history.state, '', url)
   }
 
@@ -61,11 +76,23 @@ export default function AnimeCityDev() {
       <Back aria-label="Breadcrumb"><Link href="/craft/playground">← playground</Link></Back>
       <Intro css={{ mb: '$4' }}><h1>Anime City · dev</h1></Intro>
       <Stage>
-        <canvas ref={canvas} role="img" aria-label="A silver 993 on a steep street between a Tokyo coffee shop and San Francisco bay windows." />
+        <canvas ref={canvas} role="img" aria-label="An illustrated hillside city with bay windows, a waterfront, a shopping lane and a downtown crossing." />
         {status && <span role="status">{status}</span>}
       </Stage>
-      <Choices label="palette" items={palettes} value={palette} disabled={!!status} onChange={p => show(p, cam)} />
-      <Choices label="camera" items={cameras} value={cam} disabled={!!status} onChange={c => show(palette, c)} />
+      <Choices label="palette" items={palettes} value={palettes[timeOfDay*2]} disabled={!!status} onChange={p => show(palettes.indexOf(p)/2, cam, district)} />
+      <Row as="label">
+        <span data-label="">time</span>
+        <input type="range" aria-label="Time of day" min={0} max={1} step={.005} value={timeOfDay} disabled={!!status}
+          style={{ width: 'min(230px, 50vw)', accentColor: '#656155' }}
+          onChange={e => show(e.currentTarget.valueAsNumber, cam, district)} />
+        <output>{timeOfDay.toFixed(3)}</output>
+      </Row>
+      <Choices label="district" items={districts} value={cam === 'street' ? district : ''} disabled={!!status}
+        onChange={d => { if (d) show(timeOfDay, 'street', d) }} />
+      <Choices label="camera" items={cameras} value={cam} disabled={!!status} onChange={c => show(timeOfDay, c, district)} />
+      {cam === 'fly' && <Items label="flight">{[
+        <button key="play" type="button" disabled={!!status} onClick={() => view.current?.play(!playing)}>{playing ? 'pause' : 'play'}</button>,
+      ]}</Items>}
     </div>
   )
 }

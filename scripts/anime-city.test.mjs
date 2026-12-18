@@ -2,8 +2,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { buildCorner, road, parking } from '../lib/anime-city/corner.mjs'
-import { SURFACES, CAR_COLORS } from '../lib/graphite-city/surfaces.mjs'
+import { SURFACES, CAR_COLORS, MAT } from '../lib/graphite-city/surfaces.mjs'
 import { VEHICLES, paintFor } from '../lib/graphite-city/vehicles.mjs'
+
+import { anchors, buildMap } from '../lib/anime-city/map.mjs'
+import { flyView, loopLength, loopPoint, high, low } from '../lib/anime-city/route.mjs'
+import { lightingAt, palettes, presets } from '../lib/anime-city/sky.mjs'
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 
@@ -14,19 +18,18 @@ test('the corner stays unlinked from the public exhibit and lazy on a production
   assert.doesNotMatch(read('pages/craft/playground/between-worlds.tsx'), /anime-city/)
 })
 
-test('one repeatable batch with City surfaces and finite geometry for every face', () => {
-  const first = buildCorner()
-  assert.deepEqual(first, buildCorner())
-  const { position, normal, color, surf, index, uv } = first
+function verifyBatch(data, limit, lettered = true) {
+  const { position, normal, color, surf, index, uv } = data
   const vertices = position.length / 3
-  assert.ok(index.length > 0 && index.length / 3 < 60000)
+  assert.ok(index.length > 0 && index.length / 3 < limit)
   assert.ok(index.every(i => i < vertices))
   assert.ok(position.every(Number.isFinite))
   assert.equal(normal.length, position.length)
   assert.equal(color.length, position.length)
   assert.equal(surf.length, position.length)
   assert.equal(uv.length, vertices * 2)
-  assert.ok(uv.every(u => u >= 0 && u <= 1) && uv.some(u => u > 0))
+  assert.ok(uv.every(u => u >= 0 && u <= 1))
+  assert.equal(uv.some(u => u > 0), lettered)
   const allowed = new Set(Object.values(SURFACES).map(s =>
     [s.mat, Math.fround(s.tone), ...s.color.map(c => Math.round(c * 255))].join()))
   for (let k = 0; k < position.length; k += 3) {
@@ -34,6 +37,12 @@ test('one repeatable batch with City surfaces and finite geometry for every face
     assert.ok(allowed.has(key), 'unknown City surface ' + key)
     assert.ok(Math.abs(Math.hypot(normal[k], normal[k+1], normal[k+2]) - 1) < 1e-5)
   }
+}
+
+test('one repeatable hill batch with City surfaces and finite geometry for every face', () => {
+  const first = buildCorner()
+  assert.deepEqual(first, buildCorner())
+  verifyBatch(first, 60000)
 })
 
 test('the 993 sits on the grade at all four hubs, clear of the kerb and crossing', () => {
@@ -52,4 +61,91 @@ test('the 993 sits on the grade at all four hubs, clear of the kerb and crossing
   assert.ok(z + c * car.extents.front - s * car.extents.height < 3)
   assert.equal(road(3), road(9))
   assert.ok(road(-10) < road(0) - 1.5)
+})
+
+test('all three light keys are exact, with continuous transitions through dusk', () => {
+  for (const [name,t] of Object.entries(presets)) {
+    const sample = lightingAt(t)
+    for (const k of ['light','shade','mist','bounce','haze','glow','sun','ink','asphalt']) {
+      assert.deepEqual(sample[k],palettes[name][k])
+    }
+  }
+  let prev = lightingAt(0)
+  for (let i=1;i<=1000;i++) {
+    const sample = lightingAt(i/1000)
+    assert.ok(Math.abs(sample.weights.reduce((x,y)=>x+y)-1)<1e-9)
+    assert.ok(sample.glow>=prev.glow && Math.hypot(...sample.sun)>.5)
+    for (const k of Object.keys(sample)) {
+      const a = [sample[k]].flat(), b = [prev[k]].flat()
+      assert.ok(a.every((v,j)=>Math.abs(v-b[j])<.004), k)
+    }
+    prev = sample
+  }
+})
+
+const map = buildMap()
+test('bounded district batches, including a reserved panel for every district', () => {
+  const ids = map.map(b=>b.id)
+  assert.deepEqual(ids, ['hill','waterfront','lane','downtown','bay'])
+  let bytes = 0, triangles = 0
+  for (const {id,data} of map) {
+    verifyBatch(data,id==='hill' ? 60000 : 110000,id!=='bay')
+    bytes += Object.values(data).reduce((sum,a)=>sum+a.byteLength,0)
+    triangles += data.index.length/3
+    if (id==='bay') continue
+    const [slot] = anchors.filter(a=>a.district===id)
+    assert.ok(slot.width>0 && slot.height>0 && slot.centre.every(Number.isFinite))
+    // A blank sign inset, ready for content at the declared world transform.
+    const [x,y,z] = slot.centre
+    let corners = 0
+    for (let k=0;k<data.position.length;k+=3) {
+      const u = data.position[k]-x, v = data.position[k+1]-y, w = data.position[k+2]-z
+      if (data.normal[k]*Math.sin(slot.yaw)+data.normal[k+2]*Math.cos(slot.yaw)<.999) continue
+      if (Math.abs(u*Math.sin(slot.yaw)+w*Math.cos(slot.yaw)-.008) > .0001) continue
+      if (Math.abs(Math.abs(v)-slot.height/2) > .0001 || Math.abs(Math.abs(u*Math.cos(slot.yaw)-w*Math.sin(slot.yaw))-slot.width/2) > .0001) continue
+      assert.equal(data.surf[k],MAT.sign)
+      assert.equal(data.uv[k/3*2],0)
+      corners++
+    }
+    assert.equal(corners,4,id)
+  }
+  assert.ok(bytes < 34*1024*1024 && triangles < 310000, JSON.stringify({bytes,triangles}))
+})
+
+test('one closed, paved loop clears the parked car and carries a full 993 through all bends', () => {
+  // Test the actual triangles, independently of the profile used by the flight.
+  const paving = []
+  for (const {data:{index,position:p,surf}} of map) {
+    for (let i=0;i<index.length;i+=3) {
+      const a = index[i]*3, b = index[i+1]*3, c = index[i+2]*3
+      if (surf[a]!==MAT.asphalt) continue
+      const dx = p[b]-p[a], dz = p[b+2]-p[a+2], ex = p[c]-p[a], ez = p[c+2]-p[a+2]
+      const det = dx*ez-dz*ex
+      if (Math.abs(det)<1e-7) continue
+      paving.push((x,y,z,margin)=>{
+        const u = ((x-p[a])*ez-(z-p[a+2])*ex)/det
+        const v = (dx*(z-p[a+2])-dz*(x-p[a]))/det
+        if (u<-.00001 || v<-.00001 || u+v>1.00001) return false
+        return Math.abs(y-(p[a+1]+u*(p[b+1]-p[a+1])+v*(p[c+1]-p[a+1])))<margin
+      })
+    }
+  }
+  const { extents } = JSON.parse(read('public/graphite-city/993-turbo/manifest.json'))
+  assert.deepEqual(loopPoint(0),loopPoint(loopLength))
+  assert.ok(high-low>7.5)
+  let steepest = 0
+  for (let s=0;s<loopLength;s+=.15) {
+    const a = loopPoint(s), b = loopPoint(s+.1), v = flyView(s)
+    const dx = (b.x-a.x)*10, dz = (b.z-a.z)*10
+    assert.ok(Math.abs(Math.hypot(dx,dz)-1)<.001 && Math.abs(a.y-b.y)<.033)
+    steepest = Math.max(steepest,(a.y-b.y)*10)
+    assert.ok(paving.some(has=>has(a.x,a.y,a.z,.016)), 'road at '+s)
+    for (const along of [-extents.rear,0,extents.front]) for (const side of [-.5,.5]) {
+      const x = a.x+along*dx+side*extents.width*dz, z = a.z+along*dz-side*extents.width*dx
+      assert.ok(paving.some(has=>has(x,a.y,z,.73)), 'corner off road at '+s)
+      assert.ok(Math.abs(z)>extents.rear || Math.abs(x-parking.x)>extents.width*.5)
+    }
+    assert.ok(v.eye[1]-a.y>2 && Math.hypot(...v.aim.map((q,j)=>q-v.eye[j]))>2.8)
+  }
+  assert.ok(steepest>.3)
 })
