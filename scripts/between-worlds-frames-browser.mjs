@@ -16,7 +16,7 @@ import {worldBrowser} from './world-browser-session.mjs'
 //   node scripts/between-worlds-frames-browser.mjs <base> [--update] [--runs=N]
 const base=process.argv[2]||'http://127.0.0.1:3000'
 const update=process.argv.includes('--update')
-const runs=Number(process.argv.find(a=>a.startsWith('--runs='))?.slice(7)||1)
+const runs=Number(process.argv.find(a=>a.startsWith('--runs='))?.slice(7)||2)
 const FIXTURE=new URL('./fixtures/between-worlds-v01-frames.json',import.meta.url)
 const out=join(process.env.WORLD_ARTIFACT_DIR||'.screenshots/world-preview','between-worlds-frames');mkdirSync(out,{recursive:true})
 
@@ -62,7 +62,9 @@ async function capture(vp){
   for(const [name,at] of FRAMES){
    for(;t<at;t+=STEP)await b.evaluate(`window.__frozenClock.step(${STEP})`)
    const f=await b.evaluate(GRID);frames.push({name,ms:at,...f})
-   if(update||process.env.BW_FRAMES_PNG==='1'){const png=await b.evaluate(`${CANVAS}.toDataURL('image/png')`);writeFileSync(join(out,`${vp.name}-${name}.png`),Buffer.from(png.split(',')[1],'base64'))}
+   // Kept for diagnosis: written for --update/BW_FRAMES_PNG=1, and for any frame that fails (CI uploads them).
+   f.png=await b.evaluate(`${CANVAS}.toDataURL('image/png')`)
+   if(update||process.env.BW_FRAMES_PNG==='1')writeFileSync(join(out,`${vp.name}-${name}.png`),Buffer.from(f.png.split(',')[1],'base64'))
   }
   assert.equal(await b.evaluate('window.__frozenClock.held()'),false,'the runtime never held for the wheel atlases')
   assert.equal(await b.evaluate(`${BW}.dataset.playing`),'false','the sequence ended')
@@ -91,16 +93,21 @@ if(update){
  writeFileSync(FIXTURE,JSON.stringify(fixture,null,1)+'\n');console.log('wrote',FIXTURE.pathname)
 }else{
  const fixture=JSON.parse(readFileSync(FIXTURE,'utf8')),bad=[]
+ // The runs of one viewport must agree with each other exactly (separates nondeterminism from drift).
+ const unstable=[]
+ for(const vp of VIEWPORTS){const [first,...rest]=observed[vp.name];for(const other of rest)first.forEach((f,i)=>{if(f.sha!==other[i].sha)unstable.push(`${vp.name} ${f.name} ${JSON.stringify(compare(f,other[i]))}`)})}
+ result.unstable=unstable
  for(const vp of VIEWPORTS){
   const ref=fixture.viewports[vp.name];result.viewports[vp.name]=[]
   for(const run of observed[vp.name])run.forEach((f,i)=>{
    assert.equal(f.name,ref[i].name);assert.deepEqual([f.width,f.height],[ref[i].width,ref[i].height],`${vp.name} ${f.name} canvas size`)
-   const m=compare(f,ref[i]);result.viewports[vp.name].push({frame:f.name,...m})
-   if(m.maxCell>TOLERANCE.maxCell||m.meanCell>TOLERANCE.meanCell)bad.push(`${vp.name} ${f.name} ${JSON.stringify(m)}`)
+   const m=compare(f,ref[i]);result.viewports[vp.name].push({frame:f.name,sha:f.sha.slice(0,12),...m})
+   if(m.maxCell>TOLERANCE.maxCell||m.meanCell>TOLERANCE.meanCell){bad.push(`${vp.name} ${f.name} ${JSON.stringify(m)}`);writeFileSync(join(out,`fail-${vp.name}-${f.name}-${f.sha.slice(0,8)}.png`),Buffer.from(f.png.split(',')[1],'base64'));writeFileSync(join(out,`fail-${vp.name}-${f.name}-${f.sha.slice(0,8)}.json`),JSON.stringify({cols:f.cols,rows:f.rows,luma:f.luma}))}
   })
  }
  writeFileSync(join(out,'report.json'),JSON.stringify(result,null,1))
+ if(unstable.length)console.log('unstable:',unstable)
  for(const [vp,rows] of Object.entries(result.viewports))console.log(vp,rows.map(r=>`${r.frame}:${r.exact?'exact':`max ${r.maxCell} mean ${r.meanCell}`}`).join(' '))
- assert.deepEqual(bad,[],'frozen frames changed beyond tolerance (BW_FRAMES_PNG=1 writes the frames to '+out+')')
+ assert.deepEqual(unstable,[],'repeated runs must paint identical frames');assert.deepEqual(bad,[],'frozen frames changed beyond tolerance (BW_FRAMES_PNG=1 writes the frames to '+out+')')
  console.log('ok - between worlds v0.1: frozen frames at 1280x800 and 390x844 within tolerance')
 }
