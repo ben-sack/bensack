@@ -28,19 +28,19 @@ try {
       try{await b.waitFor(`!!${home}.dataset.activity&&!/Down$|^lieDown$/.test(${home}.dataset.activity)`,90000)}catch{}
       await sleep(1200)
     }
-    const seen=[]
+    const seen=[];let last=null
     await b.evaluate(`window.__exploreHold=true`)
     await b.evaluate(`${exploreButton}.click()`)
     const t0=Date.now()
     while(Date.now()-t0<120000){
       const s=await b.evaluate(`({a:${home}.dataset.activity||'',t:${home}.dataset.traversal||'',x:${home}.dataset.actor,ready:document.querySelector('[data-explore]')?.dataset.explore==='ready'})`)
       if(seen.at(-1)?.a!==s.a)seen.push(s)
+      last=s
       if(s.ready)break
       await sleep(60)
     }
     const activities=seen.map(s=>s.a).filter(Boolean)
     for(let i=1;i<activities.length;i++)if(order[activities[i-1]])assert.ok(order[activities[i-1]].includes(activities[i]),`${scene}/${intention}: ${activities[i-1]} → ${activities[i]}`)
-    const last=seen.at(-1)
     assert.ok(last.ready,`${scene}/${intention}: handed over`)
     const [,y,pose]=last.x.split(',')
     assert.equal(Number(y),490,`${scene}/${intention}: on the ground`);assert.ok(['idle','walk'].includes(pose),`${scene}/${intention}: on his feet`)
