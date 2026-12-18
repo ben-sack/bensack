@@ -32,18 +32,18 @@ test('Explore finishes each supported action and meets the authored door pose', 
   const {sheets,M,T} = beach()
   const life = shoreLife(sheets,1280)
   const finish = {
-    up:['up','onLog','wave','down'], ledgeSitDown:['ledgeSitDown','ledgeStandUp','wave','down'],
-    ledgeDangle:['ledgeDangle','ledgeStandUp','wave','down'],
-    reading:['reading','readPutAway','ledgeStandUp','wave','down'],
-    readPutAway:['readPutAway','ledgeStandUp','wave','down'],
-    ledgeStandUp:['ledgeStandUp','wave','down'], down:['down','wave'],
-    walking:['walking','wave'], standing:['standing','wave'],
+    up:['up','onLog','stretch','down'], ledgeSitDown:['ledgeSitDown','ledgeStandUp','stretch','down'],
+    ledgeDangle:['ledgeDangle','ledgeStandUp','stretch','down'],
+    reading:['reading','readPutAway','ledgeStandUp','stretch','down'],
+    readPutAway:['readPutAway','ledgeStandUp','stretch','down'],
+    ledgeStandUp:['ledgeStandUp','stretch','down'], down:['down','stretch'],
+    walking:['walking','stretch'], standing:['standing','stretch'],
   }
   for (const {start,end,kind} of life.parts) {
     for (const time of [start,(start+end)/2,end-.001]) {
       const here = life.ben(time)
       const take = cue(life,time,1280,M,T)
-      assert.ok(take.start>=7.3 && take.start<=8.5,kind+' '+take.start)
+      assert.ok(take.start>=7.9 && take.start<=10,kind+' '+take.start)
       const first = take.exit.at(0)
       assert.equal(first.kind,kind)
       for (const k of ['sheet','id','x','y','dir']) assert.equal(first[k],here[k],kind+' '+k)
@@ -52,17 +52,17 @@ test('Explore finishes each supported action and meets the authored door pose', 
       if (parts[0].end<(kind==='walking' ? .32 : .16) && ['walking','standing','down'].includes(kind))
         actions.splice(1,0,'notice')
       assert.deepEqual(parts.map(p=>p.kind),actions)
-      const wave = parts.find(p=>p.kind==='wave')
-      assert.ok(wave.start<brakeTime && wave.end>brakeTime)
+      const stretch = parts.find(p=>p.kind==='stretch')
+      assert.ok(stretch.start<brakeTime && stretch.end>brakeTime)
       let elapsed = 0
-      for (const {frame,duration} of sheets.expression.animations.wave) {
-        const pose = wave.pose(elapsed+duration/2)
+      for (const {frame,duration} of sheets.expression.animations.stretch) {
+        const pose = stretch.pose(elapsed+duration/2)
         assert.equal(pose.id,frame)
         assert.equal(pose.dir,1)
         assert.ok(sheets[pose.sheet].frames[frame])
         elapsed += duration
       }
-      assert.ok(Math.abs(wave.end-wave.start-elapsed)<1e-8)
+      assert.ok(Math.abs(stretch.end-stretch.start-elapsed)<1e-8)
       for (const p of parts) {
         const pose = take.exit.at((p.start+p.end)/2)
         assert.ok(sheets[pose.sheet].frames[pose.id],pose.sheet+' '+pose.id)
@@ -153,6 +153,13 @@ test('Explore retains every native step and door contact, with latch and shut on
   const life = shoreLife(sheets,1280,'reading')
   const take = cue(life,0,1280,M,T)
   const {exit,approach,cues} = take
+  const length = kind=>{
+    const part = exit.parts.find(p=>p.kind===kind)
+    return part.end-part.start
+  }
+  assert.ok(take.start>=9.5 && take.start<=10)
+  assert.ok(length('readPutAway')>=.5 && length('ledgeStandUp')>=.4 && length('down')>=1)
+  assert.ok(Math.abs(length('stretch')-2.24)<1e-8)
   const poses = []
   for (let t=0;t<exit.end;t+=1/30) {
     const {kind,id} = exit.at(t)
@@ -160,7 +167,7 @@ test('Explore retains every native step and door contact, with latch and shut on
     if (id!==poses.at(-1)) poses.push(id)
   }
   assert.deepEqual(poses,['read1','read5','seat0',...sheets.graphite.animations.ledgeStandUp.frames,
-    ...sheets.expression.animations.wave.slice(1).map(p=>p.frame),...Object.keys(sheets.down.frames)])
+    ...sheets.expression.animations.stretch.slice(1).map(p=>p.frame),...Object.keys(sheets.down.frames)])
   assert.equal(T.frames.length,original.frames.length)
   for (const [i,frame] of T.frames.entries()) {
     const native = original.frames[i]
