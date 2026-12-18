@@ -98,6 +98,14 @@ that interaction before it is implemented. See
 
 ## Approved first-visit welcome and retained Home
 
+Candidate (with `EXPLORE_PRODUCTION`, not yet approved): a shorter welcome made
+of the same approved clips and speeds. Andy's run overlaps Ben's dock climb and
+greet (the dock plans against her destination), the holds are 0.3 s, and her
+spot sits a little nearer the dock: about 13.8 s at 1440 instead of 22–24 s. It is
+interruptible. Explore grounds Ben and keeps Andy in place under a 0.3 s
+dissolve, then winds down as usual. A scene click lands on the end state (Ben
+beside Andy, facing her) under the same dissolve. Gate off: the welcome above, unchanged.
+
 On 2026-12-12 the first-visit Home sequence was approved for production as is.
 The landscape reveal completes with both characters hidden, then holds for 0.6 s.
 Andy runs in from beyond the left edge on her native trot/walk, and settles where

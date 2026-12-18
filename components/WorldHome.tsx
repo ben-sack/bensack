@@ -178,6 +178,8 @@ export default function WorldHome({ preview = false, active = true }: { preview?
         runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, perchElement: perch.current, dark: dark.current,
           ...features,
           ...(!preview ? { established: homeMemory.established, memento: homeMemory.memento } : {}),
+          // The Explore gate also admits the shorter, interruptible welcome.
+          ...(EXPLORE && !preview ? { exploreWelcome: true } : {}),
           ...(features.previewStudio&&reviewRestart.seed!==undefined?{livingSeed:reviewRestart.seed,welcomeAutoplay:false}:{}),
           // Development review chrome (present only in the /dev studio) is avoided like
           // other page chrome, so the scenery toolbar never lands beneath its launcher.
