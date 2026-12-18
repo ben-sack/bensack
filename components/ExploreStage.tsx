@@ -47,6 +47,11 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
   const view = useRef<View | null>(null)
   const [state, setState] = useState<CoastState>()
   const [story, setStory] = useState<Story>()
+  // As in the lab: each held tour stop opens its card once; closing it
+  // dismisses it for that hold only.
+  const [dismissed, setDismissed] = useState<Story>()
+  const automatic = state?.holding && state.stop !== dismissed ? state.stop : undefined
+  const panel = story ?? automatic
   const [status, setStatus] = useState('Drawing the coast…')
   const [shown, setShown] = useState(false)
   const [fade, setFade] = useState(false)
@@ -58,24 +63,40 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
   const { home = true, playing, mode = 'review' } = state ?? {}
   const city = mode !== 'review'
 
+  function update(next: CoastState) {
+    setDismissed(last => next.holding && next.stop === last ? last : undefined)
+    setState(next)
+  }
   function act(action: string) {
+    if (story) {
+      setStory(undefined)
+      view.current?.readPanel(false)
+      if (state?.holding) setDismissed(state.stop)
+      if (action === 'next' && resume.current) view.current?.play(true)
+    }
     view.current?.command(action)
     if (city) scene.current?.focus()
   }
   function read(item: Story) {
-    trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    resume.current = !!playing
-    view.current?.play(false)
+    if (!story) {
+      trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      resume.current = !!playing
+      view.current?.readPanel(true)
+    }
     setStory(item)
   }
   function close() {
+    if (state?.holding) setDismissed(state.stop)
     setStory(undefined)
-    if (trigger.current?.isConnected) trigger.current.focus()
+    if (story && mode !== 'drive' && trigger.current?.isConnected) trigger.current.focus()
     else scene.current?.focus()
-    if (resume.current) view.current?.play(true)
+    if (story) view.current?.readPanel(false)
+    if (story && resume.current) view.current?.play(true)
   }
 
-  useEffect(() => { if (city) scene.current?.focus() }, [city])
+  useEffect(() => {
+    if (city && !panel && document.activeElement === document.body) scene.current?.focus()
+  }, [city, panel])
   // In the city Home's intro is faded out by the coast; take it out of the
   // hit-testing and focus order too, so it never sits over the city controls.
   useEffect(() => {
@@ -84,9 +105,12 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
     return () => { intro.style.visibility = '' }
   }, [city, intro])
   useEffect(() => {
-    if (!state || story) return
+    if (!state) return
     const key = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return
+      // Esc closes an open card first.
+      if (event.code === 'Escape' && panel) { event.preventDefault(); close(); return }
+      if (story) return
       if (event.code === 'Escape') {
         // Anywhere in the opening Esc skips to the tour; from the city it goes home.
         if (!city) act('tour')
@@ -105,7 +129,7 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [state, story, city, home])
+  }, [state, story, panel, city, home])
 
   useEffect(() => {
     const ctl = new AbortController()
@@ -130,7 +154,7 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
         handed = true
         handOver()
       }
-      view.current = createView(scene.current, ready, setState, { coast, sound: sound.current, plate })
+      view.current = createView(scene.current, ready, update, { coast, sound: sound.current, plate })
     }
     const handOver = async () => {
       const { dark } = await handover
@@ -193,12 +217,15 @@ export default function ExploreStage({ handover, alpine, reduced, intro, home: h
         onTransitionEnd={e => { e.currentTarget.width = e.currentTarget.height = 0 }} />
       {status && status !== 'Drawing the coast…' && <p role="status" className="vh">{status}</p>}
       {city && state
-        ? <CoastControls state={state} act={act} read={read} target={() => view.current} exit={() => exit.current()} />
+        ? <CoastControls state={state} act={act} read={read} reading={!!panel} target={() => view.current} exit={() => exit.current()} />
         : <div data-controls="">
           {!home && <button onClick={() => act('tour')}>skip opening</button>}
           <button onClick={() => exit.current()}>home</button>
         </div>}
-      {story && <StoryCard story={story} close={close} />}
+      {city && state && <StoryCard story={panel} close={close}
+        step={mode === 'tour' && panel === state.stop
+          ? [state.index + 1, state.total].map(n => String(n).padStart(2, '0')).join(' / ')
+          : undefined} />}
     </Stage>
   )
 }

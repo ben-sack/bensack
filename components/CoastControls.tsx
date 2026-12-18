@@ -1,11 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { styled } from '../stitches.config'
+import panel from './CoastStory.module.css'
 import { DrivePad } from './AnimeControls'
 
-export type Story = { title: string; subtitle: string; more: string; link: string }
+export type Story = {
+  title: string; role: string; date: string; more: string; link: string
+  art: string; mark: string
+}
 export type CoastState = {
   mode: 'review' | 'tour' | 'drive' | 'offer'
-  home: boolean; playing: boolean; quiet: boolean
+  home: boolean; playing: boolean; quiet: boolean; holding: boolean
   index: number; total: number; stop: Story; near?: Story
 }
 
@@ -43,40 +47,82 @@ const Hint = styled('button', {
 const Pad = styled('div', {
   position: 'absolute', bottom: 'max(16px, env(safe-area-inset-bottom))', left: 14, right: 14,
 })
-const Card = styled('dialog', {
-  ...paper, position: 'fixed', inset: 0, margin: 'auto', border: 0, padding: 0,
-  width: 'min(390px, calc(100% - 32px))', maxHeight: 'calc(100% - 32px)',
-  '&::backdrop': { background: 'rgba(13, 23, 39, .36)' },
-  '& article': { padding: 24, fontSize: 15, lineHeight: 1.55 },
-  '& header': { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-  '& h2': { fontSize: 20, fontWeight: 500, margin: 0, lineHeight: 1.3, letterSpacing: '-.025em' },
-  '& button': { ...button, fontSize: 13, margin: '-6px -10px -6px 8px' },
-  '& small': { display: 'block', fontSize: 13, color: '$gray11', mt: 3 },
-  '& p': { margin: '18px 0' },
-  '& a': { fontSize: 14, color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 4 },
-})
+// Leave the tour controls interactive. Only the visual shell survives
+// dismissal, for one short exit animation (including the reduced fade).
+export function StoryCard({ story, step, close }: {
+  story?: Story; step?: string; close: () => void
+}) {
+  const button = useRef<HTMLButtonElement>(null)
+  const [last, setLast] = useState<{ story: Story; step?: string }>()
+  useEffect(() => {
+    if (!story) return
+    setLast({ story, step })
+    button.current?.focus({ preventScroll: true })
+  }, [story, step])
 
-export function StoryCard({ story, close }: { story: Story; close: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => { ref.current?.showModal() }, [])
+  const item = story ?? last?.story
+  if (!item) return null
+  const badge = story ? step : last?.step
   return (
-    <Card ref={ref} aria-labelledby="panel-title" onClose={close}
-      onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close() }}>
-      <article>
-        <header>
-          <h2 id="panel-title">{story.title}</h2>
-          <button onClick={() => ref.current?.close()}>close</button>
-        </header>
-        <small>{story.subtitle}</small>
-        <p>{story.more}</p>
-        <a href={story.link}>{story.link === '/work' ? 'View work history' : 'Visit ' + story.title} ↗</a>
-      </article>
-    </Card>
+    <aside key={item.art} className={panel.story} data-art={item.art} data-exit={!story || undefined}
+      role={story ? 'dialog' : undefined} aria-hidden={!story || undefined}
+      aria-labelledby="panel-title" aria-describedby="panel-role"
+      onPointerMove={e => {
+        if (e.pointerType !== 'mouse') return
+        const box = e.currentTarget.getBoundingClientRect()
+        const x = (e.clientX - box.left) / box.width - .5
+        const y = (e.clientY - box.top) / box.height - .5
+        e.currentTarget.style.setProperty('--turn', (x * 5).toFixed(1) + 'deg')
+        e.currentTarget.style.setProperty('--pitch', (-y * 5).toFixed(1) + 'deg')
+      }}
+      onPointerLeave={e => {
+        e.currentTarget.style.removeProperty('--turn')
+        e.currentTarget.style.removeProperty('--pitch')
+      }}>
+      <div className={panel.pop} onAnimationEnd={e => {
+        if (!story && e.target === e.currentTarget) setLast(undefined)
+      }}>
+        <div className={panel.tilt}>
+          {badge && <span className={panel.badge} aria-hidden="true">{badge}</span>}
+          <button ref={button} type="button" disabled={!story} aria-label="Close" onClick={close}>
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+              <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2.75" />
+            </svg>
+          </button>
+          <div className={panel.face}>
+            <div className={panel.sign}>
+              <img src={item.mark} alt="" />
+            </div>
+            <div className={panel.copy}>
+              <div className={panel.details}>
+                <h2 id="panel-title">{item.title}</h2>
+                <div id="panel-role">
+                  <small>{item.date}</small>
+                  <strong>{item.role}</strong>
+                </div>
+                <ul>{item.more.split(' · ').map(text => (
+                  <li key={text}>
+                    <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
+                      <path d="M2 2h11l5 8-5 8H2l5-8z" stroke="currentColor" strokeWidth="2" />
+                    </svg>
+                    {text}
+                  </li>
+                ))}</ul>
+                <a href={story?.link}>
+                  {item.link === '/work' ? 'View work history' : 'Visit ' + item.title}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
   )
 }
 
-export function CoastControls({ state, act, read, target, exit }: {
-  state: CoastState; act: (action: string) => void; read: (story: Story) => void
+export function CoastControls({ state, act, read, target, reading, exit }: {
+  state: CoastState; reading: boolean; act: (action: string) => void; read: (story: Story) => void
   target: Parameters<typeof DrivePad>[0]['target']
   /** On Home: leave the city instead of replaying the coast. */
   exit?: () => void
@@ -102,7 +148,7 @@ export function CoastControls({ state, act, read, target, exit }: {
       {exit && <button onClick={exit}>home</button>}
       {mode !== 'drive' && <button data-take="" onClick={() => act('drive')}>take the wheel</button>}
     </Bar>
-    {mode === 'drive' && <>
+    {mode === 'drive' && !reading && <>
       {near && <Hint onClick={() => read(near)}><kbd>E</kbd>Read about {near.title}</Hint>}
       <Pad><DrivePad playing={playing} target={target} /></Pad>
     </>}

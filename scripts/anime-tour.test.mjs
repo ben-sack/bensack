@@ -16,10 +16,10 @@ import { traffic } from '../lib/anime-city/life.mjs'
 import { buildMap } from '../lib/anime-city/map.mjs'
 import { extensions } from '../lib/anime-city/districts.mjs'
 import { east, rail, bluff } from '../lib/anime-city/network.mjs'
-import { pickPanel, printPanels } from '../lib/anime-city/panels.mjs'
+import { pickPanel, printPanels, panelFrame } from '../lib/anime-city/panels.mjs'
 import { surfaceGeometry } from '../lib/graphite-city/graphite.mjs'
 import { stops, coastPanels, highlights } from '../lib/anime-city/tour-content.mjs'
-import { anchors, endTime, legs, tourAt, highlightEnd, highlightLegs, highlightsAt, nearbyPanel, trafficTime } from '../lib/anime-city/tour.mjs'
+import { anchors, endTime, legs, positionAt, tourAt, highlightEnd, highlightLegs, highlightsAt, nearbyPanel, trafficTime } from '../lib/anime-city/tour.mjs'
 import { bodyCircles, createCollisionWorld } from '../lib/graphite-city/vehicle.mjs'
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
 import { createCarModel, createFrame, journeyCues } from '../lib/graphite-sound/model.mjs'
@@ -158,49 +158,89 @@ test('the alpine pickup and beach skid share one accelerating drive and axle pha
   }
 })
 
-test('city print contains exactly one title and date per card, in both placements', () => {
+test('cards keep their dates and missing artwork prints only the title in both placements', () => {
   const printed = []
   const g = { save(){}, restore(){}, fillRect(){}, translate(){}, beginPath(){}, arc(){}, clip(){},
     fillText(text){ printed.push(text) } }
   for (const list of [stops,coastPanels]) {
-    for (const item of list) assert.match(item.date,/^\d{4}(–(\d{4}|present))?$/)
+    for (const item of list) {
+      assert.match(item.date,/^\d{4}(–(\d{4}|present))?$/)
+      assert.equal(item.subtitle,item.role+' · '+item.date)
+      assert.ok(item.mark && item.role)
+    }
+    assert.equal(list.find(item=>item.art==='streaming').subtitle,'Senior ML Platform Engineer · 2024–2025')
     printPanels(list,{getContext:()=>g})
-    assert.deepEqual(printed.splice(0),list.flatMap(({title,date})=>[title,date]))
+    assert.deepEqual(printed.splice(0),list.map(({title})=>title))
   }
 })
 
-test('each story carries its entire artwork at native proportions across both sets of signs', () => {
+test('each sign prints its title or wordmark once without dates and preserves native proportions', () => {
+  const banner = readFileSync(new URL('../lib/anime-city/disney-streaming.png',import.meta.url))
+  assert.deepEqual([banner.readUInt32BE(16),banner.readUInt32BE(20)],[640,160])
   const sizes = {
-    databricks:[579,323], hulu:[1200,396], disney:[1920,1080], progressive:[923,261],
+    databricks:[579,323], streaming:[640,160], progressive:[923,261],
     streets:[6570.4,715.4], nvidia:[2560,1440], departure:[362,140],
   }
   const images = Object.fromEntries(Object.entries(sizes).map(([key,[naturalWidth,naturalHeight]])=>
     [key,{key,naturalWidth,naturalHeight}]))
-  for (const list of [stops,coastPanels]) {
+  for (const list of [stops,coastPanels]) for (const skyline of [false,true]) {
     const draws = [], printed = [], fallback = []
-    let board
+    let board, scaleY
     const g = {
-      save(){}, restore(){}, fillRect(){}, beginPath(){}, clip(){},
-      translate(x,y){ board = x/1024+y/256 },
-      arc(){ fallback.push(board) },
+      save(){}, restore(){}, fillRect(){}, beginPath(){}, clip(){}, rect(){},
+      lineTo(){}, closePath(){}, fill(){}, stroke(){},
+      createLinearGradient(){ return {addColorStop(){}} },
+      translate(x,y){ board = x/1024+y/256; scaleY=1 },
+      scale(x,y){ assert.equal(x,1); scaleY=y },
+      arc(x,y,r){ if (x===878 && y===208 && r===95) fallback.push(board) },
       fillText(text){ printed.push(text) },
       drawImage(image,...rect){
+        if (image.key==='side') {
+          const frame = JSON.parse(readFileSync(new URL('../public/graphite-3d/993-turbo-el0/manifest.json',import.meta.url)))
+            .views.list.find(v=>v.heading===180)
+          assert.deepEqual(rect.slice(0,4),frame.rect)
+          assert.ok(Math.abs(rect[6]/rect[7]-frame.rect[2]/frame.rect[3])<1e-12)
+          assert.equal(list[board].art,'departure')
+          draws.push([board,image.key])
+          return
+        }
         assert.equal(rect.length,4,'draw the whole file without a source crop')
         const [x,y,w,h] = rect, {width,height} = anchors[board]
-        assert.ok(x>=0 && x+w<=1024 && y>=0 && y+h<=512)
+        assert.ok(y>=0 && (y+h)*scaleY<=512)
+        if (image.key==='nvidia') {
+          // The transparent SVG wings overhang. Visible ink plus a full
+          // lowercase n on each side must fit inside the white field.
+          const margin=230*w/2560
+          assert.ok(x+642*w/2560-margin>5 && x+1918*w/2560+margin<580)
+          assert.ok(y+250*h/1440-margin>3 && (y+1190*h/1440+margin)*scaleY<509)
+        } else assert.ok(x>=0 && x+w<=1024)
+        if (image.key==='streaming') {
+          assert.equal(width/height,4)
+          assert.equal(w,1024*.99)
+          assert.equal(x+w/2,512)
+          assert.equal((y+h/2)*scaleY,256)
+        }
+        if (image.key==='databricks') {
+          const margin = w*66.6/579 // width of the wordmark's a
+          const left = skyline ? 350 : 166, right = skyline ? 1018 : 858
+          assert.ok(x-left>=margin && right-x-w>=margin)
+          assert.ok((y-margin)*scaleY>=3 && (y+h+margin)*scaleY<=509)
+        }
         const [iw,ih] = sizes[image.key]
-        assert.ok(Math.abs(w*width/(2*h*height)-iw/ih)<1e-6,image.key)
+        assert.ok(Math.abs(w*width/(2*h*scaleY*height)-iw/ih)<1e-6,image.key)
         draws.push([board,image.key])
       },
     }
-    printPanels(list,{getContext:()=>g},images)
-    assert.deepEqual(printed,list.flatMap(({title,date})=>[title,date]))
-    assert.deepEqual(draws,list.flatMap(({art},i)=>art==='streaming' ? [[i,'hulu'],[i,'disney']] : [[i,art]]))
+    const sheet=printPanels(list,{getContext:()=>g},{...images,side:{key:'side'}},skyline)
+    assert.deepEqual([sheet.width,sheet.height],[2048,2048])
+    assert.deepEqual(printed,['Between Worlds'])
+    assert.deepEqual(draws,list.flatMap(({art},i)=>art==='departure' ? [[i,art],[i,'side']] : [[i,art]]))
     assert.deepEqual(fallback,[])
-    draws.length = 0
-    printPanels(list,{getContext:()=>g},{...images,disney:null})
-    assert.deepEqual(fallback,[list.findIndex(s=>s.title==='Hulu on Disney+')])
-    assert.equal(draws.length,5,'both marks are required for the pair')
+    draws.length = printed.length = 0
+    printPanels(list,{getContext:()=>g},{...images,streaming:null},skyline)
+    assert.deepEqual(fallback,[list.findIndex(s=>s.title==='Disney Streaming')])
+    assert.deepEqual(printed,['Disney Streaming','Between Worlds'])
+    assert.equal(draws.length,5,'a missing banner leaves the other five boards intact')
   }
 })
 
@@ -394,9 +434,37 @@ test('the sand slide meets the last pack view before the chase lens opens', () =
   assert.equal(last.colour,1)
   assert.ok(coastAt(travelTime-.01).colour<1)
   assert.ok(last.car.speed>7 && last.car.x>0)
+})
+
+test('the rolling approach passes the pier and bay on the straight before climbing the lane', () => {
+  const pier = anchors.find(a=>a.id==='pier-shed')
+  const rail = anchors.find(a=>a.id==='bay-rail')
+  const start = highlightsAt(0)
+  const pierTime = (pier.distance-start.distance)/start.car.speed
+  assert.ok(travelTime+pierTime<20)
+  assert.ok(Math.abs(highlightsAt(pierTime).distance-pier.distance)<1e-6)
+  // No look toward the rail. The eye and target stay on the travelling
+  // line, including the lane change and the approach to the market bend.
+  const pass = (rail.distance-start.distance)/start.car.speed
+  const {car,rig} = highlightsAt(pass)
+  assert.equal(rig.eye[2],car.z)
+  assert.equal(rig.aim[2],car.z)
+  assert.equal(coastPanels[nearbyPanel(car)].art,'nvidia')
+  for (let t=pass-3.5;t<pass+2.3;t+=1/240) {
+    const {rig:a,distance}=highlightsAt(t), b=highlightsAt(t+1/240).rig
+    const rear=positionAt(distance-5.85,false,true), front=positionAt(distance+2.67,false,true)
+    assert.deepEqual(a.eye,[rear.x,rear.y+2.51,rear.z])
+    assert.deepEqual(a.aim,[front.x,front.y+1.06,front.z])
+    for (const key of ['eye','aim'])
+      assert.ok(Math.hypot(...a[key].map((x,i)=>x-b[key][i]))<.06,key+' jumps at '+t)
+  }
   for (let t=0;t<highlightLegs[0].arrive;t+=1/60) {
-    const s = highlightsAt(t).car
-    assert.ok(s.z<=-26.49 && s.speed>0 && Math.abs(s.yaw+Math.PI/2)<.1)
+    const {car:s,distance,holding} = highlightsAt(t)
+    assert.ok(!holding && s.speed>0)
+    if (distance<=rail.distance) {
+      assert.ok(s.z<=-26.49 && Math.abs(s.yaw+Math.PI/2)<.1)
+      assert.ok(Math.abs(s.speed-start.car.speed)<1e-6)
+    }
   }
 })
 
@@ -464,11 +532,13 @@ test('one continuous lap reaches night without hitting kerbs, traffic or the cam
 test('coast joins three highlights in place and ends at night, clear of traffic', () => {
   const first = highlightsAt(0), approach = coastAt(travelTime)
   for (const key of ['x','z','yaw','speed']) assert.ok(Math.abs(first.car[key]-approach.car[key])<1e-6)
-  assert.ok(travelTime+highlightLegs[0].arrive<20)
+  assert.ok(highlightLegs[0].arrive<13.5)
   assert.equal(first.rig.fov,approach.rig.fov)
-  assert.deepEqual(highlights.map(s=>s.title),['Databricks','Hulu on Disney+','Between Worlds'])
+  assert.deepEqual(highlights.map(s=>[s.title,s.anchor]),[
+    ['Disney Streaming','shop'],['Databricks','viaduct'],['Between Worlds','cinema'],
+  ])
   assert.deepEqual(coastPanels.filter(s=>s.highlight).map(s=>s.title),highlights.map(s=>s.title))
-  assert.ok(highlightEnd>=30 && highlightEnd<=45)
+  assert.ok(highlightEnd>=30 && highlightEnd<=40.55)
   assert.equal(highlightLegs.length,3)
   for (const {i,arrive,leave} of highlightLegs) {
     const cut = highlightsAt(arrive,true), hold = highlightsAt(leave-.01)
@@ -480,6 +550,39 @@ test('coast joins three highlights in place and ends at night, clear of traffic'
   }
   assert.ok(highlightsAt(highlightEnd).done)
   checkRoute(kerbs(),highlightsAt,highlightEnd,trafficTime)
+})
+
+test('the three pauses leave their signs and car clear of the floating story card', () => {
+  assert.equal(highlightsAt(0).framing,0)
+  for (const {i,arrive,leave,depart} of highlightLegs) {
+    const a = anchors.find(x=>x.id===highlights[i].anchor)
+    const shot = highlightsAt(arrive)
+    assert.equal(highlightsAt((depart+arrive)/2).framing,0)
+    assert.equal(shot.framing,1)
+    assert.equal(highlightsAt(arrive,true).framing,1)
+    assert.equal(highlightsAt(leave-.001).framing,1)
+    assert.ok(Math.abs(leave-arrive-3.65)<1e-6)
+    const {rig,car} = shot
+    for (const [w,h] of [[1710,848],[1280,800],[768,1024],[844,390],[601,800],[390,844],[320,568]]) {
+      const layout = {}
+      panelFrame(w,h,layout)
+      const tan = Math.tan(rig.fov*Math.PI/360)*Math.max(1,1.63*h/w)*layout.zoom
+      const camera = new PerspectiveCamera(360/Math.PI*Math.atan(tan),w/h,.1,175)
+      camera.setViewOffset(w,h,layout.x,layout.y,w,h)
+      camera.position.set(...rig.eye)
+      camera.lookAt(...rig.aim)
+      camera.updateMatrixWorld()
+      function visible(p) {
+        p.project(camera)
+        const x = (p.x+1)*w/2, y = (1-p.y)*h/2
+        assert.ok(x>0 && x<w-2*layout.x && y>(w<=720 ? 110 : 66)
+          && y<h-(w<=600 ? Math.min(346,h*.54) : 0),a.id+' '+w+' '+[x,y])
+      }
+      for (const dx of [-a.width/2,a.width/2]) for (const dy of [-a.height/2,a.height/2])
+        visible(new Vector3(...a.centre).add(new Vector3(dx*Math.cos(a.yaw),dy,-dx*Math.sin(a.yaw))))
+      visible(new Vector3(car.x,car.y,car.z))
+    }
+  }
 })
 
 test('the live gearbox settles before full colour and holds across the first takeover', () => {
@@ -519,8 +622,11 @@ test('the visible faces of all six city signs pick their own story, with occlusi
     camera.position.set(...a.eye)
     camera.lookAt(...a.aim)
     camera.updateMatrixWorld()
-    const p = new Vector3(...a.centre).project(camera)
-    assert.equal(pickPanel(scene,camera,(p.x+1)/2,(1-p.y)/2),item,item.title)
+    for (const u of [-.4,0,.4]) for (const v of [-.4,0,.4]) {
+      const p = new Vector3(...a.centre).add(new Vector3(
+        u*a.width*Math.cos(a.yaw),v*a.height,-u*a.width*Math.sin(a.yaw))).project(camera)
+      assert.equal(pickPanel(scene,camera,(p.x+1)/2,(1-p.y)/2),item,item.title+' '+u+','+v)
+    }
     camera.position.set(...a.centre)
     camera.position.x -= Math.sin(a.yaw)
     camera.position.z -= Math.cos(a.yaw)

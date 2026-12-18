@@ -1,0 +1,287 @@
+.story {
+  --ink: #101b31;
+  --paper: #fff8e7;
+  --signal: #ff4029;
+  --ground: #102639;
+  --yaw: -12deg;
+  --rise: 3deg;
+  --roll: -1.6deg;
+  --cut: polygon(0 25px, 25px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 26px), calc(100% - 26px) 100%, 10px 100%, 0 calc(100% - 10px));
+  position: absolute;
+  top: calc(50% + 18px);
+  right: clamp(28px, 4.5vw, 84px);
+  width: clamp(248px, 25.5vw, 348px);
+  transform: translateY(-50%);
+  perspective: 940px;
+  color: var(--ink);
+  font: 500 15px/1.35 "Helvetica Neue", Arial, sans-serif;
+}
+.story[data-art="streaming"] { --signal: #26efae; --ground: #000; }
+.story[data-art="departure"] { --signal: #ff5437; --ground: #f4ead0; }
+.story[data-art="progressive"] { --signal: #65d5ff; --ground: #0068d9; }
+.story[data-art="streets"] { --signal: #f2b965; --ground: #4f221a; }
+.story[data-art="nvidia"] { --signal: #76b900; --ground: #fff; }
+
+.pop {
+  transform-style: preserve-3d;
+  animation: arrive 335ms both;
+}
+.story[data-exit] { pointer-events: none; }
+.story[data-exit] .pop { animation: leave 165ms ease-in both; }
+.tilt {
+  position: relative;
+  transform: rotateZ(var(--roll)) rotateY(calc(var(--yaw) + var(--turn, 0deg))) rotateX(calc(var(--rise) + var(--pitch, 0deg)));
+  transition: transform 160ms ease-out;
+  animation: hover 3.8s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+.pop::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  transform: translateZ(-56px);
+  box-shadow: -10px 15px 28px 10px #0a122d69;
+}
+.tilt::after, .tilt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-8px, 9px, -2px);
+  clip-path: var(--cut);
+  background: var(--ink);
+}
+.tilt::after {
+  transform: translate3d(-6px, 7px, -1px);
+  background: linear-gradient(45deg, var(--ink) 12px, #334467 12px 38px, var(--signal) 38px 52px, #334467 52px 60%, #7d8dab 60%);
+}
+.face {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  position: relative;
+  padding: 4px;
+  max-height: calc(100dvh - 192px);
+}
+/* Clip the backing plates alone so the lettering stays sharp under perspective. */
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--cut);
+  background: var(--ink);
+}
+.sign {
+  position: relative;
+  display: grid;
+  grid-template-rows: 100%;
+  place-items: center;
+  height: clamp(122px, 17vh, 148px);
+  background: var(--ground);
+  clip-path: polygon(0 22px, 22px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 14px), 0 100%);
+}
+.sign::before, .sign::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14%;
+  background: linear-gradient(32deg, transparent 13%, var(--signal) 13.5% 29%, transparent 29.5% 34%, var(--signal) 34.5% 38%, transparent 38.5%);
+}
+.sign::after { left: auto; right: 0; transform: scaleX(-1); bottom: 11px; }
+.sign img {
+  width: 50%;
+  height: 60%;
+  object-fit: contain;
+  padding-bottom: 4px;
+}
+.story[data-art="streaming"] img { width: 76%; }
+.story[data-art="streets"] img, .story[data-art="progressive"] img { width: 70%; }
+.story[data-art="departure"] img { width: 61%; height: 72%; }
+.story[data-art="nvidia"] img { width: 58%; height: 82%; }
+.badge {
+  position: absolute;
+  top: -10px;
+  left: 24px;
+  padding: 5px 13px;
+  transform: translateZ(5px) skewX(-14deg);
+  background: var(--ink);
+  color: var(--paper);
+  border-left: 7px solid var(--signal);
+  box-shadow: 3px 3px 0 var(--signal);
+  font: 800 13px/1.1 Menlo, monospace;
+}
+.tilt button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid;
+  border-radius: 50%;
+  transform: translateZ(4px);
+  cursor: pointer;
+  box-shadow: -2px 3px 0 var(--ink);
+}
+.tilt button:hover { background: var(--signal); }
+.story :focus-visible { outline: 3px solid #258bff; outline-offset: 2px; }
+.copy {
+  position: relative;
+  margin-top: -10px;
+  display: grid;
+  min-height: 0;
+}
+.details {
+  position: relative;
+  padding: 31px 21px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.copy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 14px, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 8px 100%, 0 calc(100% - 8px));
+  background:
+    linear-gradient(113deg, var(--paper) 30%, #fff8e7e6 68%, #fff8e736),
+    radial-gradient(#95836687 1px, transparent 1.4px) 0 0 / 5px 5px,
+    var(--paper);
+}
+.copy::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 20px;
+  background: var(--signal);
+  clip-path: polygon(0 14px, 100% 0, 100% 6px, 0 20px);
+  transform-origin: left;
+  animation: stripe 290ms 60ms ease-out both;
+}
+.copy h2::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  right: 13px;
+  width: 24px;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 5px, transparent 5px 8px);
+  transform: skewX(-28deg);
+}
+.copy h2 {
+  margin: 0 0 8px;
+  font: 850 clamp(23px, 2.2vw, 31px)/1.02 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -.047em;
+}
+.copy small {
+  display: inline-block;
+  font: 700 12px/1.35 Menlo, monospace;
+  padding: 1px 6px;
+  border-left: 4px solid var(--signal);
+  background: #1421380e;
+}
+.copy strong { display: block; margin-top: 14px; font-size: 15px; }
+.copy ul { list-style: none; padding: 0; margin: 7px 0 20px; }
+.copy li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.copy li svg { flex: none; fill: var(--signal); }
+.copy a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--paper);
+  padding: 0 13px 0 16px;
+  border-radius: 4px;
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--ink);
+  box-shadow: -3px 4px 0 var(--signal);
+}
+.copy a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.copy a span { font-size: 21px; color: var(--signal); }
+
+@keyframes arrive {
+  0% { opacity: 0; transform: translate3d(9%, 7%, -100px) rotateY(56deg) rotateZ(6deg) scale(.55); }
+  24% { opacity: 1; }
+  64% { transform: translate3d(0, -1%, 10px) rotateY(-4deg) rotateZ(-1deg) scale(1.035); }
+  85% { transform: scale(.994); }
+  100% { transform: none; }
+}
+@keyframes leave {
+  0% { transform: none; }
+  28% { transform: scale(1.015); }
+  100% { opacity: 0; transform: translate3d(6%, 4%, -80px) rotateY(49deg) scale(.61); }
+}
+@keyframes stripe {
+  from { transform: scaleX(0); }
+}
+@keyframes hover {
+  0%, 100% { translate: 0 2px; }
+  50% { translate: 0 -3px; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dissolve {
+  to { opacity: 0; }
+}
+@media (max-height: 610px), (max-width: 600px) {
+  .sign { height: 86px; }
+  .sign img { width: 36%; }
+  .badge { left: 21px; font-size: 11px; padding: 4px 9px; }
+  .details { padding: 26px 17px 16px; }
+  .copy h2 { font-size: 21px; margin-bottom: 5px; }
+  .copy strong { font-size: 14px; margin-top: 5px; }
+  .copy ul { margin: 4px 0 9px; }
+  .copy li { padding-block: 1px; font-size: 13px; }
+  .copy li svg { width: 15px; height: 15px; }
+  .copy h2::after { top: 13px; width: 16px; height: 6px; }
+}
+@media (max-width: 600px) {
+  .story {
+    --yaw: -4deg;
+    --rise: -6deg;
+    --roll: -.9deg;
+    top: auto;
+    right: 50%;
+    bottom: max(30px, env(safe-area-inset-bottom));
+    transform: translateX(50%);
+    width: min(420px, calc(100% - 42px));
+  }
+  .face { max-height: min(300px, calc(54dvh - 50px)); }
+  .sign::before, .sign::after { width: 12%; }
+  .sign img { max-width: 230px; }
+  .story[data-art="streaming"] img { width: 66%; }
+  .copy h2 { float: left; margin-right: 10px; margin-bottom: 6px; }
+  .copy strong { clear: left; }
+  .copy small { vertical-align: middle; }
+}
+@media (max-width: 370px), (min-width: 601px) and (max-height: 500px) {
+  .sign { height: 78px; }
+  .details { padding: 23px 13px 15px; }
+  .copy h2 { font-size: 18px; margin-right: 6px; }
+  .copy small { font-size: 10.5px; }
+  .copy strong { font-size: 13px; }
+  .copy li { font-size: 12.5px; }
+  .copy ul { margin-bottom: 6px; }
+}
+@media (min-width: 601px) and (max-height: 610px) {
+  .story { --yaw: -8deg; top: calc(50% + 24px); }
+  .face { max-height: calc(100dvh - 126px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt { transform: none; transition: none; animation: none; }
+  .copy::after { animation: none; }
+  .pop { animation: fade 100ms both; }
+  .story[data-exit] .pop { animation: dissolve 90ms both; }
+}
