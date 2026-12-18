@@ -6,6 +6,7 @@ import {
   createMix, mixFor, fidelityOf, styleCutoff, journeyCues, RECORDED_IDLE_RPM,
 } from '../lib/graphite-sound/model.mjs'
 import { createCarSound, encodeWav } from '../lib/graphite-sound/car-sound.mjs'
+import { cardBuffer, mountCardCues } from '../lib/anime-city/card-sound.mjs'
 
 const frame = o => Object.assign(createFrame(), { ignition: Infinity, playing: true }, o)
 const run = (model, f, seconds, each) => { for (let i = 0; i < Math.round(seconds * 60); i++) { if (each) each(f, i / 60); model.advance(f, 1 / 60) } }
@@ -184,12 +185,12 @@ function fakeAudio() {
   const made = { contexts: [], nodes: [], waves: [], started: 0, stopped: 0, disconnected: 0 }
   class Param { constructor(v = 0) { this.value = v } setTargetAtTime(v) { this.value = v; return this } setValueAtTime(v) { this.value = v; return this } linearRampToValueAtTime(v) { this.value = v; return this } exponentialRampToValueAtTime(v) { this.value = v; return this } cancelScheduledValues() { return this } }
   class Node {
-    constructor(ctx, o = {}) { made.nodes.push(this); for (const k of ['gain', 'frequency', 'detune', 'Q', 'pan', 'playbackRate', 'threshold', 'knee', 'ratio', 'attack', 'release']) this[k] = new Param(o[k] ?? 0) }
+    constructor(ctx, o = {}) { made.nodes.push(this); this.buffer = o.buffer; for (const k of ['gain', 'frequency', 'detune', 'Q', 'pan', 'playbackRate', 'threshold', 'knee', 'ratio', 'attack', 'release']) this[k] = new Param(o[k] ?? 0) }
     connect(n) { return n } disconnect() { made.disconnected++ } start() { made.started++ } stop() { made.stopped++ }
   }
   class Ctx {
     constructor() { made.contexts.push(this); this.state = 'suspended'; this.currentTime = 0; this.sampleRate = 8000; this.destination = {} }
-    createBuffer(c, n) { const d = new Float32Array(n); return { getChannelData: () => d } }
+    createBuffer(c, n, rate) { const d = new Float32Array(n); return { duration: n / rate, sampleRate: rate, getChannelData: () => d } }
     createPeriodicWave(re, im) { const wave = { re, im }; made.waves.push(wave); return wave }
     resume() { this.state = 'running'; return Promise.resolve() } close() { this.state = 'closed'; return Promise.resolve() }
   }
@@ -245,6 +246,90 @@ test('no audio before an intentional gesture; muted while off, hidden or not pla
   assert.equal(timers, 0, 'the watchdog is cleared')
   sound.interact(); clock += 16; f.t = clock; sound.frame(f)
   assert.equal(made.contexts.length, 1, 'nothing after dispose')
+})
+
+test('Anime City card accents meet the overshoot and exit, with shorter reduced fades', () => {
+  const { Ctx } = fakeAudio(), ctx = new Ctx()
+  for (const paper of [false, true]) {
+    let openLevel
+    for (const open of [true, false]) {
+      const buf = cardBuffer(ctx, paper, open, false), d = buf.getChannelData(0)
+      assert.equal(buf.duration, open ? .335 : .165)
+      assert.ok(d[0] === 0 && d.at(-1) === 0)
+      let peak = 0, at = 0
+      const step = buf.sampleRate / 100
+      for (let i = 0; i < d.length; i += step) {
+        const power = d.subarray(i, i + step).reduce((sum, x) => sum + x*x, 0)
+        if (power > peak) { peak = power; at = i / buf.sampleRate + .005 }
+      }
+      assert.ok(Math.abs(at - buf.duration * (open ? .64 : .28)) < .02)
+      if (open) openLevel = peak
+      else assert.ok(peak < openLevel * .55, 'exit at least 2.6 dB softer')
+      assert.equal(cardBuffer(ctx, paper, open, true).duration, open ? .1 : .09)
+    }
+  }
+})
+
+test('Anime City card events share the gesture, pause, mute, visibility and disposal gates', async () => {
+  const { made, Ctx } = fakeAudio(), target = new EventTarget()
+  target.location = { search: '?cardSound=paper' }
+  const duck = []
+  const sound = createCarSound({ AudioContext: Ctx, setInterval: () => 0, recordings: false,
+    mountCues(ctx, synth) {
+      synth.carGain.setTargetAtTime = (...args) => duck.push(args)
+      return mountCardCues(ctx, synth, target)
+    } })
+  const card = (open, art = 'streaming') => target.dispatchEvent(new CustomEvent('anime-city:card', { detail: { open, art } }))
+  const f = frame({ speed: 0 })
+  sound.frame(f)
+  card(true)
+  await Promise.resolve()
+  assert.equal(made.contexts.length, 0)
+  sound.interact()
+  sound.interact()
+  assert.equal(made.contexts.length, 1)
+  const initial = made.started
+  card(false)
+  card(true, 'databricks')
+  await Promise.resolve()
+  assert.equal(made.started, initial + 1, 'one voice for a direct swap')
+  assert.equal(made.nodes.at(-2).buffer.duration, .335)
+  const [[depth, start, attack], [unity, release, decay]] = duck
+  assert.ok(depth >= .63 && depth <= .8 && start === 0 && attack < .02)
+  assert.ok(unity === 1 && release > .2 && decay * 4 >= .3 && decay * 4 <= .5)
+  const firstGain = made.nodes.at(-1)
+  card(false)
+  await Promise.resolve()
+  assert.equal(firstGain.gain.value, 0, 'rapid close fades out the open')
+  assert.equal(made.nodes.at(-2).buffer.duration, .165)
+  const secondGain = made.nodes.at(-1)
+  sound.update({ enabled: false })
+  assert.equal(secondGain.gain.value, 0)
+  card(true)
+  await Promise.resolve()
+  sound.update({ enabled: true, visible: false })
+  card(true)
+  await Promise.resolve()
+  sound.update({ visible: true })
+  f.playing = false
+  sound.frame(f)
+  card(true)
+  await Promise.resolve()
+  assert.equal(made.started, initial + 2, 'no hidden, muted or paused cues')
+  f.reduced = true
+  sound.frame(f, true)
+  card(true)
+  await Promise.resolve()
+  assert.equal(sound.inspect().level, 0, 'reading holds keep the engine silent')
+  assert.equal(made.nodes.at(-2).buffer.duration, .1)
+  made.nodes.at(-2).onended()
+  card(false)
+  sound.dispose()
+  card(true)
+  await Promise.resolve()
+  assert.equal(made.started, initial + 3, 'no late cues')
+  assert.equal(made.disconnected, made.nodes.length)
+  assert.equal(made.contexts[0].state, 'closed')
 })
 
 test('the City alone: the engine starts when sound first plays at rest', () => {
