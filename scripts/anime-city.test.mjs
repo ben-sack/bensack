@@ -9,6 +9,7 @@ import { VEHICLES, paintFor } from '../lib/graphite-city/vehicles.mjs'
 
 import { avenues, crossings, ground, roads, rows } from '../lib/anime-city/network.mjs'
 import { boardwalk } from '../lib/anime-city/boardwalk.mjs'
+import { forestTime } from '../lib/anime-city/coast-alpine.mjs'
 import { coastAt, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { batch, details, extensions } from '../lib/anime-city/districts.mjs'
 import { localTrain, trainPose } from '../lib/anime-city/rail.mjs'
@@ -290,14 +291,17 @@ test('the coast entry, tour and free-drive asphalt clear static scenery', () => 
 
   // The opening extends past the free-drive boundary. Sweep the entire
   // boardwalk road plus the car's footprint as it skids across the sand.
-  const entry = [], coast = [...buildMap(true),...extensions(true),boardwalk(),...late]
-  const paving = asphalt(coast)
-  for (let i=0;i<=Math.ceil(travelTime*60);i++) {
-    const {car:{x,y,z}} = coastAt(i/60)
-    assert.ok(paving.some(has=>has(x,y,z,.016)),'missing asphalt at '+x+','+z)
-    entry.push(corridor(x-2.5,x+2.5,Math.min(bay-half,z-2.5),Math.max(bay+half,z+2.5),y))
+  const city = [...buildMap(true),...extensions(true),...late]
+  for (const lead of [0,forestTime]) {
+    const entry = [], coast = [...city,boardwalk(lead>0)]
+    const paving = asphalt(coast)
+    for (let i=-Math.round(lead*60);i<=Math.ceil(travelTime*60);i++) {
+      const {car:{x,y,z}} = coastAt(i/60,lead)
+      assert.ok(paving.some(has=>has(x,y,z,.016)),'missing asphalt at '+x+','+z)
+      entry.push(corridor(x-2.5,x+2.5,Math.min(bay-half,z-2.5),Math.max(bay+half,z+2.5),y))
+    }
+    assertClear(coast,[entry,...network])
   }
-  assertClear(coast,[entry,...network])
 })
 
 test('every link is drivable in both directions, with one connected grid and no dead ends', () => {

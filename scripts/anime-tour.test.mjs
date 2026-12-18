@@ -71,7 +71,7 @@ test('the coastal clock and opening frames retain the approved Round 16 path', (
   }
 })
 
-test('the alpine pickup changes scenery in motion before the existing skid and swap', () => {
+test('the alpine pickup and beach skid share one accelerating drive and axle phase', () => {
   const {sheets,M,T} = beach()
   const forest = {at:forestAt,duration:forestTime}
   for (const width of [390,1280]) for (const from of ['standing','walking','reading']) {
@@ -79,31 +79,47 @@ test('the alpine pickup changes scenery in motion before the existing skid and s
     const take = cue(life,0,width,M,T)
     const sample = t=>openingAt(t,life,take,forest,width)
     const land = take.start+forestTime
-    assert.ok(forestTime<4)
+    assert.ok(forestTime>0 && forestTime<=3.1)
     assert.equal(sample(0).ben.kind,from)
     assert.equal(sample(0).leg.base,alpineX(width))
     assert.ok(take.exit.parts.some(p=>p.kind==='stretch'))
     assert.equal(take.ride.parts.at(-1).kind,'leap')
     assert.ok(take.ride.end<take.start)
     const parked = sample(take.start)
-    assert.ok(parked.leg.x+95<=width)
-    assert.ok(parked.leg.progress<0)
+    const [trot,leap] = take.ride.parts.slice(-2)
+    assert.equal(trot.kind,'trot')
+    assert.ok(trot.end>trot.start)
+    assert.ok(Math.abs(take.ride.at(leap.start-1e-6).x-leap.pose(0).x)<.01)
+    assert.ok(sample(0).leg.base-take.stop-take.arrival+95<0)
+    assert.ok(parked.leg.x>=95 && parked.leg.x+95<=width)
+    assert.equal(parked.leg.progress,0)
+    assert.ok(parked.car.speed<1e-9)
     let prev = parked
-    for (let i=1;i<180;i++) {
-      const shot = sample(take.start+forestTime*i/180)
-      assert.ok(!shot.mesh && shot.leg.x<=prev.leg.x && shot.car.speed>0)
-      assert.ok(shot.distance>prev.distance && shot.leg.progress>prev.leg.progress)
+    for (let i=1;i/120<forestTime+swap;i++) {
+      const shot = sample(take.start+i/120)
+      assert.ok(!shot.mesh && shot.leg.x>prev.leg.x)
+      assert.ok(shot.distance>prev.distance && shot.car.speed>prev.car.speed)
+      assert.ok(shot.car.rearSpin>prev.car.rearSpin && shot.car.wheelSpin>prev.car.wheelSpin)
+      assert.ok(Math.abs((shot.distance-prev.distance)*120-(shot.car.speed+prev.car.speed)/2)<1e-5)
+      if (shot.drive<0) assert.ok(shot.leg.progress>prev.leg.progress)
+      else assert.equal(shot.leg.progress,1)
       assert.equal(shot.colour,0)
       prev = shot
     }
-    const last = sample(land-1e-6)
-    assert.ok(last.leg.progress>.999 && Math.abs(last.leg.x-last.leg.landing)<.001)
-    assert.ok(last.car.speed<.001)
-    assert.equal(sample(land).leg,null)
+    assert.ok(sample(land).car.speed>7)
+    const before = sample(land-1e-6), after = sample(land+1e-6)
+    assert.ok(before.leg.progress>.999 && after.leg.progress===1)
+    for (const key of ['speed','ax','wheelSpin','rearSpin','pitch','heave','roll','throttle'])
+      assert.ok(Math.abs(before.car[key]-after.car[key])<.0001,key)
     assert.equal(sample(land+swap-.001).mesh,false)
     assert.equal(sample(land+swap).mesh,true)
-    assert.deepEqual(sample(land+swap).car,coastAt(land+swap-land).car)
-    assert.equal(sample(land+travelTime).done,true)
+    assert.deepEqual(sample(land+swap).car,coastAt(land+swap-land,forestTime).car)
+    const end = sample(land+travelTime)
+    assert.equal(end.done,true)
+    const original = coastAt(travelTime)
+    for (const key of ['x','z','speed','yaw']) assert.ok(Math.abs(end.car[key]-original.car[key])<1e-8)
+    assert.deepEqual(end.rig,original.rig)
+    assert.ok(end.car.wheelSpin>original.car.wheelSpin)
     assert.deepEqual(sample(take.start),parked)
   }
 })
