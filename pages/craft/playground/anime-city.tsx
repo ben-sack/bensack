@@ -96,8 +96,9 @@ export default function AnimeCityDev() {
     view.current?.command(action)
     if (action === 'tour' || action === 'drive') {
       const url = new URL(window.location.href)
-      const plate = plateCandidate(url.searchParams)
-      url.search = '?' + action + (plate ? '&plate=sack' : '')
+      const plate = url.searchParams.get('plate')
+      url.search = '?' + action
+      if (plate === 'blank' || plate === 'sack') url.searchParams.set('plate', plate)
       window.history.replaceState(window.history.state, '', url)
     }
     focus()

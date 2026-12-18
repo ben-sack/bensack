@@ -37,16 +37,19 @@ function beach() {
   return {sheets:{graphite,dog,sea,traversal,up,down,expression},M,T:pickupTimeline(M)}
 }
 
-test('the SACK review is opt-in and the two approaches use opposite, readable views', () => {
+test('the labs default to SACK in development only and use opposite, readable views', () => {
   const original = process.env.NODE_ENV
   const query = new URLSearchParams('scene=alpine&plate=sack')
   try {
     process.env.NODE_ENV = 'production'
     assert.equal(plateCandidate(query),null)
+    assert.equal(plateCandidate(new URLSearchParams()),null)
     process.env.NODE_ENV = 'development'
-    for (const params of ['', 'plate', 'plate=stock', 'plate=../sack', 'sack=plate'])
-      assert.equal(plateCandidate(new URLSearchParams(params)),null)
-    const {drawings,model} = plateCandidate(query)
+    assert.equal(plateCandidate(new URLSearchParams('plate=blank')),null)
+    const candidate = plateCandidate(query)
+    for (const params of ['', 'scene=alpine', 'drive', 'tour', 'plate', 'plate=../sack', 'sack=plate'])
+      assert.deepEqual(plateCandidate(new URLSearchParams(params)),candidate)
+    const {drawings,model} = candidate
     const read = path=>JSON.parse(readFileSync(new URL('../public'+path+'manifest.json',import.meta.url)))
     assert.ok(read(model).materials.includes('plate'))
     for (const [suffix,elevation] of [['-el0',0],['-el5',5],['',10]]) {
@@ -163,6 +166,41 @@ test('city print contains exactly one title and date per card, in both placement
     for (const item of list) assert.match(item.date,/^\d{4}(–(\d{4}|present))?$/)
     printPanels(list,{getContext:()=>g})
     assert.deepEqual(printed.splice(0),list.flatMap(({title,date})=>[title,date]))
+  }
+})
+
+test('each story carries its entire artwork at native proportions across both sets of signs', () => {
+  const sizes = {
+    databricks:[579,323], hulu:[1200,396], disney:[1920,1080], progressive:[923,261],
+    streets:[6570.4,715.4], fig:[1024,256], departure:[362,140],
+  }
+  const images = Object.fromEntries(Object.entries(sizes).map(([key,[naturalWidth,naturalHeight]])=>
+    [key,{key,naturalWidth,naturalHeight}]))
+  for (const list of [stops,coastPanels]) {
+    const draws = [], printed = [], fallback = []
+    let board
+    const g = {
+      save(){}, restore(){}, fillRect(){}, beginPath(){}, clip(){},
+      translate(x,y){ board = x/1024+y/256 },
+      arc(){ fallback.push(board) },
+      fillText(text){ printed.push(text) },
+      drawImage(image,...rect){
+        assert.equal(rect.length,4,'draw the whole file without a source crop')
+        const [x,y,w,h] = rect, {width,height} = anchors[board]
+        assert.ok(x>=0 && x+w<=1024 && y>=0 && y+h<=512)
+        const [iw,ih] = sizes[image.key]
+        assert.ok(Math.abs(w*width/(2*h*height)-iw/ih)<1e-6,image.key)
+        draws.push([board,image.key])
+      },
+    }
+    printPanels(list,{getContext:()=>g},images)
+    assert.deepEqual(printed,list.flatMap(({title,date})=>[title,date]))
+    assert.deepEqual(draws,list.flatMap(({art},i)=>art==='streaming' ? [[i,'hulu'],[i,'disney']] : [[i,art]]))
+    assert.deepEqual(fallback,[])
+    draws.length = 0
+    printPanels(list,{getContext:()=>g},{...images,disney:null})
+    assert.deepEqual(fallback,[list.findIndex(s=>s.title==='Hulu on Disney+')])
+    assert.equal(draws.length,5,'both marks are required for the pair')
   }
 })
 
