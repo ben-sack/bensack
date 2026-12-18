@@ -5,6 +5,10 @@ import { buildCorner, road, parking } from '../lib/anime-city/corner.mjs'
 import { SURFACES, CAR_COLORS, MAT } from '../lib/graphite-city/surfaces.mjs'
 import { VEHICLES, paintFor } from '../lib/graphite-city/vehicles.mjs'
 
+import { avenues, crossings, ground, roads, rows } from '../lib/anime-city/network.mjs'
+import { batch, details, extensions } from '../lib/anime-city/districts.mjs'
+import { localTrain, trainPose } from '../lib/anime-city/rail.mjs'
+import { kerbs } from '../lib/anime-city/drive.mjs'
 import { buildVehicle, designs } from '../lib/anime-city/vehicles.mjs'
 import { buildLife } from '../lib/anime-city/life.mjs'
 import { anchors, buildMap } from '../lib/anime-city/map.mjs'
@@ -156,10 +160,10 @@ test('bounded city and ambient kit, with a printed panel for every stop', () => 
   assert.ok(bytes < 34*1024*1024 && triangles < 310000, JSON.stringify({bytes,triangles}))
 })
 
-test('one closed, paved loop clears the parked car and carries a full 993 through all bends', () => {
+function asphalt(batches) {
   // Test the actual triangles, independently of the profile used by the flight.
   const paving = []
-  for (const {data:{index,position:p,surf}} of map) {
+  for (const {data:{index,position:p,surf}} of batches) {
     for (let i=0;i<index.length;i+=3) {
       const a = index[i]*3, b = index[i+1]*3, c = index[i+2]*3
       if (surf[a]!==MAT.asphalt) continue
@@ -174,6 +178,11 @@ test('one closed, paved loop clears the parked car and carries a full 993 throug
       })
     }
   }
+  return paving
+}
+
+test('one closed, paved loop clears the parked car and carries a full 993 through all bends', () => {
+  const paving = asphalt(map)
   const { extents } = JSON.parse(read('public/graphite-city/993-turbo/manifest.json'))
   assert.deepEqual(loopPoint(0),loopPoint(loopLength))
   assert.ok(high-low>7.5)
@@ -192,4 +201,62 @@ test('one closed, paved loop clears the parked car and carries a full 993 throug
     assert.ok(v.eye[1]-a.y>2 && Math.hypot(...v.aim.map((q,j)=>q-v.eye[j]))>2.8)
   }
   assert.ok(steepest>.3)
+})
+
+const districts = extensions()
+test('all districts, late props and train use bounded City geometry and leave the roadway clear', () => {
+  assert.ok(details.length<=6)
+  const train = localTrain()
+  verifyBatch(train,3000)
+  for (let i=0;i<60;i++) {
+    const p = trainPose(i)
+    assert.ok(p.y-high>6 && p.x>=-140 && p.x<=40 && p.z===68)
+  }
+  let bytes = 0, triangles = 0
+  for (const {id,data} of [...districts,...details.map(d=>({id:'prop',data:batch(d.draw)}))]) {
+    verifyBatch(data,id==='prop'?6500:30000,data.uv.some(u=>u!==0))
+    bytes += Object.values(data).reduce((n,a)=>n+a.byteLength,0)
+    triangles += data.index.length/3
+    const p = data.position
+    for (let i=0;i<p.length;i+=3) {
+      const x=p[i], z=p[i+2], h=p[i+1]-ground(x,z)
+      if (h<.18 || h>1.7) continue
+      assert.ok(!roads.some(([a,b,c,d])=>x>a+.05 && x<b-.05 && z>c+.05 && z<d-.05),
+        id+' intrusion at '+x+','+z)
+    }
+  }
+  assert.ok(bytes<19*1024*1024 && triangles<170000,JSON.stringify({bytes,triangles}))
+})
+
+test('every link is drivable in both directions, with one connected grid and no dead ends', () => {
+  const world = kerbs(), paving = asphalt([...map,...districts])
+  const nodes = rows.flatMap(row=>crossings(row).map(a=>({x:a.x,z:row.z,row,links:[]})))
+  let length = 0, edges = 0
+  function connect(list) {
+    for (let i=1;i<list.length;i++) {
+      const a = list[i-1], b = list[i]
+      a.links.push(b)
+      b.links.push(a)
+      const dx = b.x-a.x, dz = b.z-a.z, dist = Math.hypot(dx,dz)
+      edges++
+      length += dist
+      // Check a 2.2 m driving corridor against the actual asphalt faces
+      // and the collision system, including the former end walls.
+      for (let j=0;j<=Math.ceil(dist*4);j++) {
+        const t = j/Math.ceil(dist*4), x = a.x+t*dx, z = a.z+t*dz
+        assert.equal(world.contact({x,z,r:1.1}),null,'blocked at '+x+','+z)
+        for (const d of [-1.1,0,1.1]) {
+          const u = x-d*dz/dist, v = z+d*dx/dist
+          assert.ok(paving.some(has=>has(u,ground(u,v),v,.016)),'missing asphalt at '+u+','+v)
+        }
+      }
+    }
+  }
+  for (const row of rows) connect(nodes.filter(n=>n.row===row))
+  for (const a of avenues) connect(nodes.filter(n=>n.x===a.x))
+  const visited = new Set([nodes[0]])
+  for (const n of visited) for (const next of n.links) visited.add(next)
+  assert.equal(visited.size,nodes.length)
+  assert.deepEqual(nodes.filter(n=>n.links.length<2),[])
+  assert.ok(edges-nodes.length+1>=11 && length>=990)
 })

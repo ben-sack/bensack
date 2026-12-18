@@ -329,12 +329,12 @@ test('free drive uses fixed steps, stops at the seawall and resets with no stuck
   assert.ok(follow(a.s,true).eye.every(Number.isFinite))
 })
 
-test('junction mouths are open, parked cars, blocks and road ends are solid', () => {
+test('through streets are open past the former ends, parking, blocks and outer kerbs are solid', () => {
   const world = kerbs()
-  for (const [x,z] of [[-60,32],[-60,-22],[0,-22],[-28,32],[-28,42],[3.68,6],[0,32]]) {
+  for (const [x,z] of [[-60,32],[-60,-22],[0,-22],[-28,32],[-28,42],[3.68,6],[0,32],[-28,59.2],[-82.4,-26.5]]) {
     assert.equal(world.contact({x,z,r:.9}),null)
   }
-  for (const [x,z] of [[-60,45],[4,0],[8.4,7.78],[-28,59.2],[-1,-30.8],[-82.4,-26.5],[22,37]]) {
+  for (const [x,z] of [[-60,45],[4,0],[8.4,7.78],[-54,70.93],[-28,71.8],[-1,-30.8],[-122.4,-26.5],[22,37]]) {
     assert.ok(world.contact({x,z,r:.9}))
   }
 })
