@@ -79,6 +79,11 @@ try {
     await b.waitFor(`!!document.querySelector('nav[aria-label="Anime City"]')`,30000)
     results.reduced=await b.evaluate(`({drawing:[...document.querySelectorAll('[data-explore] canvas')][1]?.hidden,veil:document.querySelector('[data-veil]').width})`)
     assert.equal(results.reduced.veil,0,'reduced motion cuts without a dissolve')
+    // The first hold uses the same local banner in the atlas and the card.
+    // A development-only URL used to leave both blank in production.
+    const banner=`document.querySelector('aside[data-art="streaming"] img')`
+    await b.waitFor(`${banner}?.complete`)
+    assert.equal(await b.evaluate(`${banner}.naturalWidth`),640,'the Disney Streaming crop decoded in the built site')
     await b.screenshot(screenshotDirectory('explore-reduced.png'))
     await b.evaluate(`[...document.querySelectorAll('[data-explore] button')].find(b=>b.textContent==='home').click()`);await left(b,'reduced')
     await b.command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]})
@@ -86,8 +91,14 @@ try {
     for(const [w,h] of [[390,844],[320,568]]){
       await open(b,w,h);await enter(b);await key(b,'Escape')
       await b.waitFor(`!!document.querySelector('nav[aria-label="Anime City"]')`,60000)
-      const fit=await b.evaluate(`(()=>{const r=document.querySelector('nav[aria-label="Anime City"]').getBoundingClientRect();return {scroll:document.scrollingElement.scrollWidth-innerWidth,left:r.left,right:innerWidth-r.right}})()`)
+      const fit=await b.evaluate(`(()=>{
+        const bar=document.querySelector('nav[aria-label="Anime City"]'), r=bar.getBoundingClientRect()
+        const targets=[...bar.querySelectorAll('button')].map(b=>b.getBoundingClientRect())
+        return {scroll:document.scrollingElement.scrollWidth-innerWidth,left:r.left,right:innerWidth-r.right,
+          height:r.height,minTarget:Math.min(...targets.map(t=>Math.min(t.width,t.height)))}
+      })()`)
       assert.ok(fit.scroll<=0&&fit.left>=0&&fit.right>=0,w+' px: '+JSON.stringify(fit))
+      assert.ok(fit.height<65&&fit.minTarget>=42,w+' px: one row with touch targets '+JSON.stringify(fit))
       await b.screenshot(screenshotDirectory(`explore-${w}.png`))
       await b.evaluate('history.back()');results[w]=await left(b,w+' px')
     }

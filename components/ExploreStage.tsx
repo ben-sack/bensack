@@ -241,7 +241,7 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
   }, [sound])
 
   return (
-    <section ref={stage} className={exploreStage()} data-car-audio-interaction="" data-explore={shown ? 'ready' : 'loading'}
+    <section ref={stage} className={exploreStage()} data-car-audio-interaction="" data-explore={shown ? 'ready' : 'loading'} data-city={city || undefined}
       style={{ visibility: shown ? 'visible' : 'hidden' }}>
       <canvas ref={scene} aria-hidden={!city} tabIndex={city ? 0 : undefined}
         aria-label="Anime City. Select a billboard to read more. Drive with the arrow keys or WASD."
