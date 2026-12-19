@@ -1,6 +1,15 @@
 import { slugify } from './utils'
 
 // ─── Resume ──────────────────────────────────────────────────────────────────
+// The substitutions are the short phrases available to the development tour.
+// Keep the complete description and the phrases in one place.
+function workDescription(parts: TemplateStringsArray, ...highlights: string[]) {
+  return {
+    description: String.raw(parts, ...highlights),
+    ...(process.env.NODE_ENV !== 'production' && { highlights }),
+  }
+}
+
 export const resume = {
   name: 'Ben Sack',
   location: 'Venice, CA',
@@ -18,40 +27,35 @@ export const resume = {
       title: 'Specialist Solutions Architect',
       start: '2025',
       end: 'Current',
-      description:
-        'Support Fortune 500 manufacturers on Databricks, focusing on streaming architecture, DevOps pipelines, and stabilizing production workloads.',
+      ...workDescription`Support ${'Fortune 500 manufacturers'} on Databricks, focusing on ${'streaming architecture'}, ${'DevOps pipelines'}, and ${'stabilizing production workloads'}.`,
     },
     {
       company: 'Disney Streaming',
       title: 'Senior ML Platform Engineer',
       start: '2024',
       end: '2025',
-      description:
-        'Built parts of the recommendation backend and real-time feature store for the Hulu on Disney+ integration.',
+      ...workDescription`Built parts of the ${'recommendation backend'} and ${'real-time feature store'} for the ${'Hulu on Disney+ integration'}.`,
     },
     {
       company: 'Disney Streaming',
       title: 'Senior Data Engineer',
       start: '2022',
       end: '2024',
-      description:
-        'Built subscriber metrics pipelines across Disney+, Hulu, and ESPN. Designed Fig, a config-driven ETL framework adopted org-wide.',
+      ...workDescription`Built ${'subscriber metrics pipelines'} across ${'Disney+, Hulu, and ESPN'}. Designed ${'Fig, a config-driven ETL framework'} adopted org-wide.`,
     },
     {
       company: 'Progressive Insurance',
       title: 'Senior Data Engineer',
       start: '2020',
       end: '2022',
-      description:
-        "Led key parts of Progressive's migration from on-prem to cloud and helped design the big data platform still in use.",
+      ...workDescription`Led key parts of Progressive's ${'migration from on-prem to cloud'} and helped design the ${'big data platform'} still in use.`,
     },
     {
       company: 'Progressive Insurance',
       title: 'Systems Engineer',
       start: '2018',
       end: '2020',
-      description:
-        'Managed on-prem and cloud infrastructure, resolved production issues, and automated recurring operational tasks.',
+      ...workDescription`Managed ${'on-prem and cloud infrastructure'}, resolved ${'production issues'}, and automated ${'recurring operational tasks'}.`,
     },
   ],
   education: [
