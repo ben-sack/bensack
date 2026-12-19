@@ -153,20 +153,26 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
 
   useEffect(() => {
     const ctl = new AbortController()
-    let coastRef: { resync: (next: ExploreHandover) => void } | null = null
+    let coastRef: { resync: (next: ExploreHandover) => void; prefetch: () => void } | null = null
     // Explore itself was the gesture: authorize audio now, not before.
     window.dispatchEvent(new Event(WORLD_AUDIO_INTENT))
     const opacity = intro?.style.opacity ?? ''
     const start = async () => {
-      const [{ createView }, { loadCoast }] = await Promise.all([
+      const [{ createView, prefetchCity }, { loadCoast }] = await Promise.all([
         import('../lib/anime-city/view.mjs'), import('../lib/anime-city/coast.mjs'),
       ])
       if (ctl.signal.aborted || !intro || !drawing.current || !scene.current) return
       const plate = sackPlate()
+      // Everything the car's arrival needs, at once: the coast's art and the
+      // city's model and panels. The packs for the turn follow (below).
+      const early = prefetchCity(ctl.signal, plate)
       const coast = await loadCoast(drawing.current, intro, ctl.signal, setChromeHidden,
         { live: handover }, alpine, plate)
       if (ctl.signal.aborted) { coast.dispose(); return }
       coastRef = coast
+      // The arrival's art is in: start the turn's coast packs (~5 MB) now,
+      // beside the city, so they are in before the launch.
+      if (!reduced) coast.prefetch()
       // The view reports '' once WebGL and the city are ready; only then
       // does it accept commands. Hand over on that first ready report.
       let handed = false
@@ -176,7 +182,7 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
         handed = true
         handOver()
       }
-      view.current = createView(scene.current, ready, update, { coast, sound: sound.current, plate })
+      view.current = createView(scene.current, ready, update, { coast, sound: sound.current, plate, early })
     }
     const handOver = async () => {
       const { dark } = await handover

@@ -76,6 +76,17 @@
 .customize button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; min-height: 32px; cursor: pointer; }
 .customize button:hover, .customize button[aria-pressed="true"], .toggle[aria-expanded="true"] { color: var(--colors-gray12); }
 .customize button:disabled { opacity: .4; cursor: default; }
+/* Explore pressed: within a frame the label takes the picker's selected
+   state and its underline is drawn in, pencil-like, while the coast loads. */
+/* Finger down already shows it: the selected tone before the click lands. */
+.explore:active:not(:disabled) { color: var(--colors-gray12); }
+.explore[aria-busy="true"] {
+  color: var(--colors-gray12); cursor: default;
+  background: linear-gradient(var(--colors-gray6), var(--colors-gray6)) 0 calc(50% + 9px) / 0 1px no-repeat;
+  animation: exploreDraw 1.2s cubic-bezier(.3, .6, .4, 1) forwards;
+}
+@keyframes exploreDraw { to { background-size: 100% 1px; } }
+@media (prefers-reduced-motion: reduce) { .explore[aria-busy="true"] { animation: none; background-size: 100% 1px; } }
 .customize :focus-visible, .selectionTools :focus-visible { outline: 1px solid var(--colors-gray11); outline-offset: 3px; }
 .canvas:focus-visible { outline: 1px solid var(--colors-gray5); outline-offset: -4px; }
 .toggleRow, .controlRow { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; }
