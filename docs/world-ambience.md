@@ -17,6 +17,14 @@ movement cannot authorize it. This permission lasts only for the mounted world;
 returning from another route or reloading needs fresh intent. Howler is loaded in
 the same asynchronous chunk as use-sound; recordings load only when needed.
 
+On browsers with the Audio Session API, `lib/audio-session.mjs` asks for
+`playback` after an audio gesture while sound is enabled. This lets iPhone
+visitors request audible sound with the silent switch on. The Dock, Home,
+Explore, car labs and arcade share this one document setting. Playback can
+interrupt other apps, so mute, page hiding and leaving the active world or
+route restore `auto`. Returning to a visible page restores playback only for
+an authorized visit. Unsupported browsers keep their existing audio routing.
+
 Each scene owns one reusable looping sound. The outgoing track stays audible
 until the incoming sound emits `play`, then both fade over the runtime's existing
 2.2-second transition duration. Rapid reversals start from current gains. The
@@ -34,6 +42,7 @@ See [asset provenance and preparation](../public/sounds/ambience/LICENSES.md).
 ## Repeatable validation
 
 ```sh
+node --test scripts/audio-session.test.mjs
 node --test scripts/world-ambience.test.mjs
 node --test scripts/*.test.mjs
 npm run build
@@ -70,6 +79,9 @@ the staged files passes all 81 unit tests. The 12 new audio controller tests pas
 
 ## Listening and device approval still required
 
+- With iPhone silent mode on and media volume up, try the Dock enable sound,
+  Home ambience, Explore engine and card chime in Safari and Chrome. Test
+  mute, app switching and leaving Explore with another app's music playing.
 - Audition the supplied WAVs and complete encoded MP3s. Check amplified source
   noise, birds, surf harshness, and transient interpolation artifacts.
 - Listen across several wraps of each encoded loop, at normal in-world volume

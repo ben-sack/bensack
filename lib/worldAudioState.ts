@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { playbackSession } from './audio-session.mjs'
 
 // The saved sound preference and the world's per-visit playback permission are
 // separate. The dock shows off until this visit has an intentional audio gesture.
@@ -18,14 +19,18 @@ function publish(next: typeof snapshot) {
 
 export function registerWorldAudio() {
   const token = Symbol('world audio')
+  playbackSession.dispose()
   owner = token
   publish({ mounted: true, authorized: false })
   return {
     authorize() {
-      if (owner === token) publish({ mounted: true, authorized: true })
+      if (owner !== token) return
+      playbackSession.authorize()
+      publish({ mounted: true, authorized: true })
     },
     dispose() {
       if (owner !== token) return
+      playbackSession.dispose()
       owner = undefined
       publish(outsideWorld)
     },

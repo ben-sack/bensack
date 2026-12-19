@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSiteTheme } from '../lib/useSiteTheme'
 import { useColorState } from '../lib/useColor'
 import { useSoundEnabled } from '../lib/useSound'
+import { playbackSession } from '../lib/audio-session.mjs'
 import { setChromeHidden } from '../lib/uiChrome'
 import { shuffleLetters } from '../lib/utils'
 import { BUDDY_BODIES, BUDDY_NAMES, buddyBounds } from '../lib/buddies'
@@ -236,6 +237,7 @@ export default function AsciiGame() {
     if (phaseRef.current !== 'playing') return
     releaseInputRef.current()
     setPhase('paused')
+    playbackSession.dispose()
     audioRef.current?.suspend().catch(() => {})
   }, [setPhase])
 
@@ -280,6 +282,7 @@ export default function AsciiGame() {
     if (!soundRef.current) return
     const ctx = audioRef.current
     if (!ctx) return
+    playbackSession.authorize()
     const t = ctx.currentTime
     const osc = ctx.createOscillator()
     const g = ctx.createGain()
