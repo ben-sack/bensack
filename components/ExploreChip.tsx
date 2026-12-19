@@ -6,7 +6,24 @@ const finishes = new Map([
   ['chip-b', styles.graphite],
   ['chip-c', styles.arcade],
   ['chip-d', styles.horizon],
+  ['chip-e', styles.graphite],
 ])
+
+// Assemble the whole miniature before the first touch. The real button's
+// text remains its accessible name, even after the sky covers the lettering.
+function prepareCity(face: HTMLElement, label: string) {
+  const layer = (parent: HTMLElement, style: string) => {
+    const span = document.createElement('span')
+    span.className = style
+    parent.append(span)
+    return span
+  }
+  layer(face, styles.word).dataset.label = label
+  const sky = layer(face, styles.sky)
+  for (const style of [styles.night, styles.moon, styles.west, styles.east,
+    styles.spire, styles.harbour, styles.roofs, styles.lamps, styles.windows,
+    styles.north, styles.twinkle, styles.venus]) layer(sky, style)
+}
 
 // Decorate the existing text button. Home still owns its name, disabled
 // state, focus, audio gesture and click. The inert row signals a real launch.
@@ -23,8 +40,10 @@ export default function ExploreChip({ nav, cue, pressFeedback }: {
     const face = document.createElement('span')
     face.className = styles.face
     face.setAttribute('aria-hidden', 'true')
+    const key = cue === 'chip-e' ? styles.cityKey : styles.chip
+    if (cue === 'chip-e') prepareCity(face, button.textContent || '')
     button.append(face)
-    button.classList.add(styles.chip, finish)
+    button.classList.add(key, finish)
     const release = pressFeedback(button)
     const sync = () => button.classList.toggle(styles.paused, document.hidden)
     sync()
@@ -32,7 +51,7 @@ export default function ExploreChip({ nav, cue, pressFeedback }: {
     return () => {
       document.removeEventListener('visibilitychange', sync)
       release()
-      button.classList.remove(styles.chip, finish, styles.paused)
+      button.classList.remove(key, finish, styles.paused)
       face.remove()
     }
   }, [nav, cue, pressFeedback])

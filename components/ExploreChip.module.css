@@ -1,6 +1,6 @@
 /* The button keeps Home's 32 / 44px row height. Reserve a little paper
    around the key for the light, including on the compact desktop row. */
-div button.chip {
+div button.chip, div button.cityKey {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -162,7 +162,7 @@ div button.arcade:enabled:is(:active, [data-held]) { padding-top: 4px; }
 [inert] > .chip::before { opacity: .8; }
 /* Override the inline hide only while launching. Inherit the coast's
    eventual fade and visibility together with the rest of Home's intro. */
-[inert] > button.chip { visibility: inherit !important; }
+[inert] > button.chip, [inert] > button.cityKey { visibility: inherit !important; }
 [inert] > .chip:enabled .face::before { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -207,8 +207,160 @@ div button.arcade:enabled:is(:active, [data-held]) { padding-top: 4px; }
 @keyframes glint { to { background-position-x: 0; } }
 @keyframes turn { from { transform: rotate(-180deg) scale(1.7); } }
 
+/* E · Same key and idle light as B. The face carries the lettering so a
+   finger can depress both without changing padding or moving the target.
+   Suppress the plain label's busy underline when that treatment is present. */
+div button.cityKey, div button.cityKey:is(:hover, :active, [aria-busy]) {
+  color: transparent;
+  background: none;
+  animation: none;
+}
+.cityKey .face {
+  z-index: 1;
+  will-change: transform;
+}
+.word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+.word::before { content: attr(data-label); }
+.cityKey:enabled:is(:active, [data-held]) .face { transform: translateY(2px); }
+.cityKey:enabled:is(:active, [data-held]) .face::before { opacity: .75; }
+.sky {
+  position: absolute;
+  inset: 0 0 3px;
+  overflow: hidden;
+  background: linear-gradient(#8560ca, #fb819e 58%, #ffda96);
+  transform: translateY(130%);
+  will-change: transform;
+}
+.sky > span { position: absolute; }
+.night {
+  inset: 0;
+  background: linear-gradient(#17114e, #3445b4 40%, #8560ca 65%, #fb819e 90%, #ffda96);
+}
+.moon {
+  top: 3px;
+  left: 61%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fffce0;
+  box-shadow: 0 0 4px #ffda96aa;
+}
+
+/* Five independent strips start on the same ground line. All the pixel
+   shapes, including the window banks, are static within their layers. */
+.west, .east, .spire, .harbour, .roofs { bottom: 0; }
+.west {
+  left: 0;
+  width: 15px;
+  height: 12px;
+  background: #29256d;
+  clip-path: polygon(0 35%, 4px 35%, 4px 0, 9px 0, 9px 54%, 100% 54%, 100% 100%, 0 100%);
+}
+.east {
+  right: 0;
+  width: 14px;
+  height: 13px;
+  background: #232057;
+  clip-path: polygon(0 52%, 4px 52%, 4px 15%, 6px 15%, 6px 0, 9px 0, 9px 34%, 100% 34%, 100% 100%, 0 100%);
+}
+.spire {
+  left: 21px;
+  width: 12px;
+  height: 16px;
+  background: #17114e;
+  clip-path: polygon(0 100%, 0 50%, 3px 50%, 3px 32%, 5px 32%, 5px 19%, 7px 19%, 7px 0, 8px 0, 8px 19%, 9px 19%, 9px 32%, 11px 32%, 11px 100%);
+}
+.harbour {
+  left: 31px;
+  right: 11px;
+  height: 9px;
+  background: #302876;
+  clip-path: polygon(0 34%, 14% 34%, 14% 0, 33% 0, 33% 56%, 67% 56%, 67% 33%, 83% 33%, 83% 64%, 100% 64%, 100% 100%, 0 100%);
+}
+.roofs {
+  inset-inline: 0;
+  height: 10px;
+  background: linear-gradient(#110f3b 0 0) 1px 100% / 6px 5px,
+    linear-gradient(#17114e 0 0) 12px 100% / 6px 10px,
+    linear-gradient(#110f3b 0 0) 16px 100% / 6px 6px,
+    linear-gradient(#17114e 0 0) 69% 100% / 7px 3px,
+    linear-gradient(#110f3b 0 0) 86% 100% / 5px 5px,
+    linear-gradient(transparent 80%, #110f3b 80%);
+  background-repeat: no-repeat;
+}
+.sky .lamps, .sky .windows, .north, .twinkle, .venus {
+  width: 1px;
+  height: 1px;
+  background: #fffce0;
+}
+.lamps {
+  bottom: 3px;
+  left: 3px;
+  box-shadow: 2px -6px #ffda96, 10px -4px #fffce0, 12px -4px #ffda96,
+    23px -5px #ffda96, 25px -5px #fb819e, 32px -3px #fffce0, 44px 0 #ffda96;
+}
+.windows {
+  bottom: 4px;
+  right: 3px;
+  box-shadow: -4px -4px #ffda96, -6px -4px #fffce0, -4px -2px #fb819e,
+    -9px 1px #ffda96, -33px -1px #ffda96, -35px -1px #fffce0, -43px 1px #fb819e;
+}
+.north { left: 22%; top: 3px; }
+.twinkle { left: 53%; top: 5px; }
+.venus { left: 79%; top: 3px; box-shadow: 0 0 2px white; }
+
+[inert] > .cityKey .sky { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cityKey:enabled:is(:active, [data-held]) .sky { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cityKey:enabled .face::before { animation: breathe 13s ease-in-out infinite; }
+  .cityKey:enabled .face::after { animation: arc 13s ease-in-out infinite; }
+  .cityKey:enabled:is(:active, [data-held]) .face::before,
+  [inert] > .cityKey:enabled .face::before, [inert] > .cityKey:enabled .face::after { animation: none; }
+  @media (hover: hover) {
+    .cityKey:enabled:hover .face::before { animation: none; opacity: .38; }
+  }
+  /* Only the row becoming inert starts the build. Each piece rests in its
+     final pose once its animation ends, releasing its temporary layer. */
+  [inert] > .cityKey .word { animation: lift 310ms ease-out; }
+  [inert] > .cityKey .sky { animation: dawn 370ms ease-out backwards; }
+  [inert] > .cityKey .night { animation: light 1120ms 310ms ease-in-out backwards; }
+  [inert] > .cityKey :is(.west, .east, .spire, .harbour, .roofs) {
+    animation: build 390ms var(--at) cubic-bezier(.22,.73,.31,1) backwards;
+  }
+  .west { --at: 220ms; }
+  .east { --at: 380ms; }
+  .spire { --at: 530ms; }
+  .harbour { --at: 690ms; }
+  .roofs { --at: 850ms; }
+  [inert] > .cityKey .moon { animation: moonrise 660ms 610ms ease-out backwards; }
+  [inert] > .cityKey .lamps { animation: light 170ms 1140ms backwards; }
+  [inert] > .cityKey .windows { animation: light 140ms 1310ms backwards; }
+  [inert] > .cityKey :is(.north, .twinkle, .venus) { animation: pop 330ms var(--at) ease-out backwards; }
+  .north { --at: 1230ms; }
+  .twinkle { --at: 1410ms; }
+  .venus { --at: 1590ms; }
+  .cityKey.paused .face::before, .cityKey.paused .face::after,
+  .cityKey.paused .word, .cityKey.paused .sky, .cityKey.paused .sky > span { animation-play-state: paused !important; }
+}
+@keyframes lift { to { transform: translateY(-110%); } }
+@keyframes dawn { from { transform: translateY(130%); } }
+@keyframes build { from { transform: translateY(100%); } }
+@keyframes light { from { opacity: 0; } }
+@keyframes moonrise { from { transform: translateY(17px); } }
+@keyframes pop { 0% { transform: scale(0); } 52% { transform: scale(2.4); } }
+
 @media (forced-colors: active) {
   div button.chip { color: ButtonText; text-shadow: none; }
+  div button.cityKey { color: ButtonText; }
+  .cityKey .face { display: none; }
   .face { border-color: ButtonText; }
   .chip::before, .chip::after, .face::before, .face::after { display: none; }
 }
