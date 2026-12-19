@@ -56,6 +56,7 @@
   outline-offset: 0;
 }
 .bar small { margin: 0 14px 0 7px; font-size: 13px; }
+.home { display: none; }
 .bar [data-story] {
   padding: 0 16px 0 7px;
   min-width: 244px;
@@ -167,6 +168,67 @@
 }
 @media (pointer: coarse) {
   .bar small { display: none; }
+}
+/* The tour keeps one row on phones. Labels stay in the accessible name
+   when only the transport icons, step and wheel fit. */
+@media (max-width: 480px), (max-width: 960px) and (max-height: 480px) {
+  .bar {
+    top: calc(env(safe-area-inset-top) + 7px);
+    max-width: calc(100% - 2 * max(9px, env(safe-area-inset-left), env(safe-area-inset-right)));
+    padding: 5px 8px;
+    gap: 0;
+  }
+  .bar button { min-height: 44px; min-width: 43px; }
+  .bar[data-mode="tour"] { width: max-content; flex-wrap: nowrap; }
+  .bar[data-mode="tour"] button { flex: none; padding: 0 4px; }
+  .bar[data-mode="tour"] button:not([data-take]) svg { display: block; width: 17px; height: 17px; }
+  .bar[data-mode="tour"] button .home { scale: 1.2; }
+  .bar[data-mode="tour"] [data-story] {
+    width: auto;
+    min-width: 65px;
+    padding: 0 4px 0 2px;
+    font-size: 13px;
+    gap: 4px;
+    justify-content: center;
+  }
+  .bar [data-story]::after { display: none; }
+  .bar [data-story][data-pass]::before { width: 20px; }
+  .step { margin-right: 4px; font-size: 11px; padding: 5px 6px; border-left-width: 4px; word-spacing: -3px; }
+  .bar[data-mode="tour"] [data-take] {
+    min-width: 48px;
+    padding: 0 10px;
+    font-size: 13px;
+    gap: 5px;
+    margin-left: 0;
+  }
+  .bar[data-mode="tour"] [data-take] svg { width: 22px; height: 22px; }
+  .bar[data-mode="tour"] .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+@media (max-width: 480px), (max-width: 610px) and (max-height: 480px) {
+  .bar[data-mode="tour"] .caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .bar [data-story]:not([data-pass]) [aria-hidden] { display: none; }
+  .bar[data-mode="tour"] .wheel { white-space: normal; width: 52px; line-height: 1.05; }
+}
+@media (max-width: 373px) {
+  .bar[data-mode="tour"] .wheel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .bar { transform: translateX(-50%); }

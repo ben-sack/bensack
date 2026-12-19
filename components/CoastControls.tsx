@@ -115,11 +115,11 @@ const symbols = {
   skip: 'M0 2l8 6-8 6zm8 0l8 6-8 6z',
 }
 function SymbolButton({ name, onClick }: { name: keyof typeof symbols; onClick: () => void }) {
-  return <button type="button" onClick={onClick}>
+  return <button type="button" title={name} onClick={onClick}>
     <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
       <path fill="currentColor" d={symbols[name]} />
     </svg>
-    {name}
+    <span className={hud.label}>{name}</span>
   </button>
 }
 
@@ -200,10 +200,10 @@ export function CoastControls({ state, act, read, target, card, close, exit }: {
   if (mode === 'offer') return <EndPrompt act={act} target={target} exit={exit} />
   return <>
     <nav className={panel.palette + ' ' + hud.bar} aria-label="Anime City" data-mode={mode} data-art={accent?.art}>
-      {mode === 'tour' && <button data-story="" data-pass={!step || undefined} onClick={() => read(focus)} aria-live="polite"
+      {mode === 'tour' && <button data-story="" data-pass={!step || undefined} title={focus.title} onClick={() => read(focus)} aria-live="polite"
         aria-atomic="true" aria-haspopup="dialog" aria-expanded={!!card}>
         {step && <span className={hud.step}>{step}</span>}
-        {focus.title} <span aria-hidden="true">↗</span>
+        <span className={hud.caption}>{focus.title}</span> <span aria-hidden="true">↗</span>
       </button>}
       {mode === 'drive' && <small>WASD or arrows · space to drift</small>}
       {(mode === 'drive' || (mode === 'tour' && !quiet)) &&
@@ -217,14 +217,19 @@ export function CoastControls({ state, act, read, target, card, close, exit }: {
         {!exit && <button onClick={() => act('coast')}>coast</button>}
         <button onClick={() => act('tour')}>replay tour</button>
       </>}
-      {exit && <button onClick={exit}>home</button>}
-      {mode !== 'drive' && <button data-take="" onClick={() => act('drive')}>
+      {exit && <button title="home" onClick={exit}>
+        <svg className={hud.home} width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path fill="currentColor" d="M1 9.5 10 2l9 7.5-1.6 1.9L16 10.2V18h-4.5v-5.5h-3V18H4v-7.8l-1.4 1.2z" />
+        </svg>
+        <span className={hud.label}>home</span>
+      </button>}
+      {mode !== 'drive' && <button data-take="" title="take the wheel" onClick={() => act('drive')}>
         <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="10" cy="10" r="8" />
           <circle cx="10" cy="10" r="2" />
           <path d="M2 9l6 1m4 0 6-1m-8 3v6" />
         </svg>
-        take the wheel
+        <span className={hud.wheel}>take the wheel</span>
       </button>}
     </nav>
     {mode === 'drive' && !card && <>

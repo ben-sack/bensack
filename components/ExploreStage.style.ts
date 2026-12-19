@@ -10,6 +10,11 @@ export const exploreStage = /*#__PURE__*/ css({
   // Above Home's (suspended, transparent) canvas, which follows in the DOM;
   // Home's intro (z-index 1, later in the DOM) still paints over the opening.
   position: 'absolute', inset: 0, zIndex: 1, background: '$gray1', overflow: 'hidden',
+  // Home and the opening share a scrollable 400px minimum. Once in the
+  // city, frame the car and controls in the actual landscape viewport.
+  '@media (max-width: 960px) and (max-height: 400px)': {
+    '&[data-city]': { position: 'fixed' },
+  },
   '& canvas': { position: 'absolute', inset: 0, width: '100%', height: '100%' },
   '& [data-veil]': { pointerEvents: 'none', transition: 'opacity .6s ease-out' },
   '& [data-controls]': {
