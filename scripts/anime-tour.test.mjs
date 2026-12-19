@@ -7,7 +7,7 @@ import { plateCandidate } from '../lib/anime-city/plate.mjs'
 import { forestAt, forestTime } from '../lib/anime-city/coast-alpine.mjs'
 import { alpineX, arrivalAt, brakeTime, cue, logX, openingAt, pickupTimeline, shoreLayout, shoreLife } from '../lib/anime-city/coast-home.mjs'
 import { projection } from '../lib/world/projection.mjs'
-import { coastAt, laneZ, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
+import { coastAt, laneZ, launchAt, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { departureFrame, departureTimeline } from '../lib/between-worlds/departure.mjs'
 import { PX_PER_M } from '../lib/between-worlds/world.mjs'
 import { animeAudio } from '../lib/anime-city/audio.mjs'
@@ -19,7 +19,7 @@ import { east, rail, bluff } from '../lib/anime-city/network.mjs'
 import { pickPanel, printPanels, panelFrame } from '../lib/anime-city/panels.mjs'
 import { surfaceGeometry } from '../lib/graphite-city/graphite.mjs'
 import { stops, coastPanels, highlights } from '../lib/anime-city/tour-content.mjs'
-import { anchors, endTime, legs, positionAt, tourAt, highlightEnd, highlightLegs, highlightsAt, nearbyPanel, trafficTime } from '../lib/anime-city/tour.mjs'
+import { anchors, endTime, legs, positionAt, tourAt, highlightEnd, highlightLegs, highlightsAt, nearbyPanel, trafficTime, quayEntry, bendIn, bendOut, tourPose } from '../lib/anime-city/tour.mjs'
 import { bodyCircles, createCollisionWorld } from '../lib/graphite-city/vehicle.mjs'
 import { VEHICLES, specFor } from '../lib/graphite-city/vehicles.mjs'
 import { createCarModel, createFrame, journeyCues } from '../lib/graphite-sound/model.mjs'
@@ -421,7 +421,8 @@ test('the sand slide meets the last pack view before the chase lens opens', () =
   let prev = coastAt(0)
   for (let frame=1;frame<=6*120;frame++) {
     const cur = coastAt(frame/120)
-    assert.ok(Math.hypot(cur.car.x-prev.car.x,cur.car.z-prev.car.z)<.11)
+    // No jumps: never more than the launch's top speed allows in a frame.
+    assert.ok(Math.hypot(cur.car.x-prev.car.x,cur.car.z-prev.car.z)<Math.max(.11,quayEntry.speed/120+.01))
     assert.ok(cur.sand.perspective>=prev.sand.perspective)
     assert.ok(cur.sand.reframe>=prev.sand.reframe && cur.sand.reframe<=1)
     if (frame/120<swap) assert.ok(cur.car.z>=prev.car.z && cur.sand.zoom>=prev.sand.zoom)
@@ -440,32 +441,86 @@ test('the rolling approach passes the pier and bay on the straight before climbi
   const pier = anchors.find(a=>a.id==='pier-shed')
   const rail = anchors.find(a=>a.id==='bay-rail')
   const start = highlightsAt(0)
-  const pierTime = (pier.distance-start.distance)/start.car.speed
+  // Time the car reaches a plan distance on the first leg.
+  const timeAt = d => { let a = 0, b = highlightLegs[0].arrive
+    for (let i=0;i<60;i++) { const m = (a+b)/2; if (highlightsAt(m).distance<d) a = m; else b = m }
+    return (a+b)/2 }
+  const pierTime = timeAt(pier.distance)
   assert.ok(travelTime+pierTime<20)
   assert.ok(Math.abs(highlightsAt(pierTime).distance-pier.distance)<1e-6)
   // No look toward the rail. The eye and target stay on the travelling
   // line, including the lane change and the approach to the market bend.
-  const pass = (rail.distance-start.distance)/start.car.speed
+  const pass = timeAt(rail.distance)
   const {car,rig} = highlightsAt(pass)
   assert.equal(rig.eye[2],car.z)
   assert.equal(rig.aim[2],car.z)
   assert.equal(coastPanels[nearbyPanel(car)].art,'nvidia')
-  for (let t=pass-3.5;t<pass+2.3;t+=1/240) {
+  // From the end of the 1.5 s seam blend out of the coast rig.
+  for (let t=Math.max(1.5,pass-3.5);t<pass+2.3;t+=1/240) {
     const {rig:a,distance}=highlightsAt(t), b=highlightsAt(t+1/240).rig
     const rear=positionAt(distance-5.85,false,true), front=positionAt(distance+2.67,false,true)
     assert.deepEqual(a.eye,[rear.x,rear.y+2.51,rear.z])
     assert.deepEqual(a.aim,[front.x,front.y+1.06,front.z])
     for (const key of ['eye','aim'])
-      assert.ok(Math.hypot(...a[key].map((x,i)=>x-b[key][i]))<.06,key+' jumps at '+t)
+      assert.ok(Math.hypot(...a[key].map((x,i)=>x-b[key][i]))<quayEntry.speed/240+.01,key+' jumps at '+t)
   }
+  // Arrives from the launch at speed, holds it past the pier, then only
+  // slows (for the bend and the stop); never stops short of the sign.
+  let last = start.car.speed
   for (let t=0;t<highlightLegs[0].arrive;t+=1/60) {
     const {car:s,distance,holding} = highlightsAt(t)
     assert.ok(!holding && s.speed>0)
-    if (distance<=rail.distance) {
-      assert.ok(s.z<=-26.49 && Math.abs(s.yaw+Math.PI/2)<.1)
-      assert.ok(Math.abs(s.speed-start.car.speed)<1e-6)
-    }
+    assert.ok(s.speed<=last+1e-9)
+    last = s.speed
+    if (distance<=pier.distance) assert.ok(Math.abs(s.speed-start.car.speed)<1e-6)
+    if (distance<=rail.distance) assert.ok(s.z<=-26.49 && Math.abs(s.yaw+Math.PI/2)<.1)
   }
+})
+
+test('after the spin-out the car launches hard and reaches the grid at speed', () => {
+  // Pace: from the swap to the first card is much shorter than the old
+  // 27 s cruise (13.85 s of coast plus a 13.36 s quay leg).
+  assert.ok(travelTime+highlightLegs[0].arrive<18)
+  // The spin-out is untouched: the launch starts after the slide has caught.
+  assert.ok(launchAt>4.09)
+  const before = coastAt(launchAt-.01).car, pull = coastAt(launchAt+.6).car
+  assert.ok(Math.abs(before.speed-10)<.05)
+  // Rear squat, wheelspin and full throttle through the first gears.
+  assert.ok(pull.pitch<-.03 && pull.heave<0 && pull.throttle>.95 && pull.ax>6)
+  const spin = t=>{ const c = coastAt(t).car; return c.rearSpin-c.wheelSpin*.3213/.3241 }
+  assert.ok(spin(launchAt+.6)-spin(launchAt-.01)>Math.PI)
+  // Whole extra revolutions once traction returns: the rolling pose resumes.
+  const extra = spin(launchAt+1.2)-spin(launchAt-.01)
+  assert.ok(Math.abs(extra-4*Math.PI)<1e-9)
+  // Colour-in overlaps the pull; the car keeps its speed to the grid.
+  const late = coastAt(launchAt+2.2)
+  assert.ok(late.colour>0 && late.colour<1 && late.car.ax>1)
+  assert.ok(Math.abs(coastAt(travelTime).car.speed-quayEntry.speed)<1e-6)
+})
+
+test('the first bend is a drift into the first sign, calm with reduced motion', () => {
+  const leg = highlightLegs[0]
+  let peak = {slide:0}, counter = false
+  for (let t=0;t<=leg.arrive;t+=1/120) {
+    const live = highlightsAt(t), calm = highlightsAt(t,true)
+    const path = tourPose(live.distance,false,true)
+    const slide = live.car.yaw-path.yaw
+    if (slide>peak.slide) peak = {slide,distance:live.distance}
+    if (slide>.2) {
+      // Oversteer: the nose leads the path, the front wheels point back out.
+      counter ||= live.car.steer<0
+      assert.ok(live.car.slip>.2 && live.car.vy>0 && live.car.roll>0)
+    }
+    // Reduced motion follows the path with no slide.
+    assert.ok(Math.abs(calm.car.yaw-tourPose(calm.distance,false,true).yaw)<1e-12)
+    assert.equal(calm.car.slip,0)
+  }
+  assert.ok(counter && peak.slide>.35 && peak.slide<.5)
+  assert.ok(peak.distance>bendIn && peak.distance<bendOut+2)
+  // Caught and settled before the stop: the framing at the sign is unchanged.
+  const stop = highlightsAt(leg.arrive), path = tourPose(stop.distance,false,true)
+  assert.equal(stop.car.yaw,path.yaw)
+  assert.deepEqual(stop.rig,highlightsAt(leg.arrive,true).rig)
 })
 
 test('the two axles spin independently and the pack and mesh land on the same suspension', () => {
@@ -597,7 +652,8 @@ test('the live gearbox settles before full colour and holds across the first tak
   const {gear,rpm} = model.state
   const shot = highlightsAt(0), drive = createDrive(manifest)
   drive.reset(traffic.map((_,i)=>trafficTime(i,0)),shot.car)
-  assert.equal(gear,2)
+  // The launch has pulled through the lower gears by the grid.
+  assert.ok(gear>=3)
   for (const s of [shot.car,drive.s]) {
     animeAudio(f,{...s,y:shot.car.y},shot.rig,1.6,0,true,false)
     model.advance(f,1/60)
@@ -651,7 +707,7 @@ test('early takeover keeps the pose, wheel phase, speed and traffic clocks', () 
     assert.deepEqual(follow(drive.s,true,shot,0),follow(drive.s,true))
     for (const key of ['x','z','yaw','speed','steer','wheelSpin']) assert.equal(drive.s[key],car[key])
     drive.step(1/60,false)
-    assert.ok(Math.hypot(drive.s.x-car.x,drive.s.z-car.z)<.2)
+    assert.ok(Math.hypot(drive.s.x-car.x,drive.s.z-car.z)<Math.max(.2,car.speed/60+.05))
   }
 })
 
@@ -659,7 +715,7 @@ function checkRoute(world,sample,end,clock) {
   let prev = sample(0)
   for (let t=0;t<end;t+=1/30) {
     const a = sample(t), s = a.car
-    assert.ok(a.timeOfDay>=prev.timeOfDay-1e-10 && s.speed<=7.91)
+    assert.ok(a.timeOfDay>=prev.timeOfDay-1e-10 && s.speed<=Math.max(7.91,quayEntry.speed+.01))
     assert.ok(Math.abs(s.speed-prev.car.speed)<.36)
     assert.ok(Math.hypot(...a.rig.eye.map((v,i)=>v-prev.rig.eye[i]))<.8,'eye at '+t)
     assert.ok(Math.hypot(s.x-a.rig.eye[0],s.z-a.rig.eye[2])>3.5)
