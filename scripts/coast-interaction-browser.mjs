@@ -23,6 +23,10 @@ const results={lab,widths:{}}
 async function run(width,height,touch){
   const b=await worldBrowser({consoleErrors:true,args,width,height,mobile:touch})
   if(touch)await b.command('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
+  // Exercise session routing on the real trusted Explore path in muted Chrome.
+  await b.command('Page.addScriptToEvaluateOnNewDocument',{source:`
+    Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}})
+  `})
   // Every activation, for diagnosing a failure.
   await b.command('Page.addScriptToEvaluateOnNewDocument',{source:`window.__presses=[];addEventListener('click',e=>__presses.push((e.target.closest?.('button,a')?.textContent||e.target.tagName).trim().slice(0,24)),true)`})
   const log=results.widths[width]={}
@@ -54,8 +58,10 @@ async function run(width,height,touch){
     // Tag this document: leaving the city must never traverse into an earlier
     // load of the same URL (bfcache would restore that page mid-drive).
     log.document=await b.evaluate('window.__coastDocument=Math.random()')
+    assert.equal(await b.evaluate('navigator.audioSession.type'),'auto','no playback request before Explore')
     await press('document','explore')
     if(!lab)await b.waitFor(`${stage}?.dataset.explore==='ready'`,180000)
+    assert.equal(await b.evaluate('navigator.audioSession.type'),'playback','Explore requests playback')
     return true
   }
   async function home(){
@@ -63,6 +69,7 @@ async function run(width,height,touch){
     await sleep(300)
     assert.equal(await b.evaluate('window.__coastDocument'),log.document,`${width}px: leaving stays in the same document (no history traversal into an earlier load)`)
     await b.waitFor(`!document.querySelector('[data-explore]')&&document.querySelector('canvas[data-world-audio-interaction]').dataset.suspended==='false'`,20000)
+    assert.equal(await b.evaluate('navigator.audioSession.type'),'auto','leaving the city releases playback')
   }
   // 1. The opening: both controls hit-test at every stage; skip and home act.
   if(!await open()){results.gate=false;await b.close();return}

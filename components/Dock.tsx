@@ -6,6 +6,7 @@ import useSound from 'use-sound'
 import { CSS } from '@stitches/react'
 import { css, config } from '../stitches.config'
 import { useSoundEnabled } from '../lib/useSound'
+import { playbackSession } from '../lib/audio-session.mjs'
 import { WORLD_AUDIO_INTENT } from '../lib/world/ambience.mjs'
 import { useWorldAudioState } from '../lib/worldAudioState'
 import { useChromeHidden } from '../lib/uiChrome'
@@ -320,6 +321,7 @@ function ThemeToggle() {
 
 // ─── Sound toggle ───────────────────────────────────────────────────────────
 function SoundToggle() {
+  const { pathname } = useRouter()
   const [mounted, setMounted] = useState(false)
   const [soundEnabled, toggleSound] = useSoundEnabled()
   const worldAudio = useWorldAudioState()
@@ -328,6 +330,10 @@ function SoundToggle() {
   const [playEnable]  = useSound('/sounds/enable-sound.mp3',  { soundEnabled })
   const [playDisable] = useSound('/sounds/disable-sound.mp3', { soundEnabled })
 
+  // The Dock also handles preference changes from storage and visits to
+  // pages without a world. It stays mounted across client-side navigation.
+  useEffect(() => { playbackSession.setEnabled(soundEnabled) }, [soundEnabled])
+  useEffect(() => () => playbackSession.dispose(), [pathname])
   useEffect(() => setMounted(true), [])
   if (!mounted) return <DockItem label=""><div /></DockItem>
 
@@ -336,10 +342,15 @@ function SoundToggle() {
       label="Toggle sound"
       pressed={soundOn}
       onClick={(event) => {
-        if (!soundOn && event.isTrusted) window.dispatchEvent(new Event(WORLD_AUDIO_INTENT))
+        if (!soundOn && event.isTrusted) {
+          playbackSession.setEnabled(true)
+          playbackSession.authorize()
+          window.dispatchEvent(new Event(WORLD_AUDIO_INTENT))
+        }
         setHasToggled(true)
         if (soundOn) playDisable()
-        else playEnable()
+        // The preference still has its pre-click value until React commits.
+        else playEnable({ forceSoundEnabled: event.isTrusted })
         // A saved enabled preference can still be waiting for this visit's
         // permission. The first click starts ambience instead of muting it.
         if (soundOn || !soundEnabled) toggleSound()

@@ -15,6 +15,7 @@ try {
   const send=(method,params={},root=false)=>browser.command(method,params,!root)
   if(mobile)await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1})
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+    Object.defineProperty(navigator,'audioSession',{value:{type:'auto'}})
     window.__ambient=[];
     const connect=AudioNode.prototype.connect;
     AudioNode.prototype.connect=function(to,...args){this.__to=to;return connect.call(this,to,...args)};
@@ -36,12 +37,14 @@ try {
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:500,y:400})
   await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:500,y:400,deltaY:100,deltaX:0})
   await sleep(200);assert.equal(requests.length,0);console.log('PASS: passive movement and scroll do not authorize ambience')
+  assert.equal(await evaluate('navigator.audioSession.type'),'auto')
   assert.equal(await evaluate(`${sceneToggle}.getAttribute('aria-expanded')`),'false')
   assert.equal(await evaluate(`${byLabel('beach scene')}.getClientRects().length`),0)
   if (!development) {
     assert.equal(await evaluate(`!!(${customize})`),false)
     assert.equal(await evaluate(`!!document.querySelector('#world-settings')`),false)
     await click(byLabel('Toggle sound'));await until(`${active}.length===1`)
+    assert.equal(await evaluate('navigator.audioSession.type'),'playback','Dock authorizes the ambience session')
     assert.equal(await evaluate(`${byLabel('Toggle sound')}.getAttribute('aria-pressed')`),'true')
     await click(sceneToggle)
     assert.equal(await evaluate(`${sceneToggle}.getAttribute('aria-expanded')`),'true')
@@ -55,6 +58,7 @@ try {
     assert.equal(await evaluate(`${byLabel('beach scene')}.getClientRects().length`),0)
     await click(byLabel('Toggle sound'));await sleep(400)
     assert.equal((await stats()).length,0)
+    assert.equal(await evaluate('navigator.audioSession.type'),'auto','Dock mute releases the session')
     await evaluate(`void(window.__previousWorldCanvas=document.querySelector('canvas'))`)
     await click(byLabel('Home'));await until(`location.pathname==='/' && document.querySelector('canvas')!==window.__previousWorldCanvas && !!document.querySelector('canvas')?.dataset.scene && !!(${sceneToggle})`)
     assert.equal(await evaluate(`!!(${customize})`),false)
