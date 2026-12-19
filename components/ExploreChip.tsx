@@ -1,30 +1,6 @@
-import { useLayoutEffect, type RefObject } from 'react'
+import { useEffect, useRef, type ComponentPropsWithoutRef } from 'react'
 import { useChromeHidden } from '../lib/uiChrome'
 import styles from './ExploreChip.module.css'
-
-const finishes = new Map([
-  ['chip-a', styles.pearl],
-  ['chip-b', styles.graphite],
-  ['chip-c', styles.arcade],
-  ['chip-d', styles.horizon],
-  ['chip-e', styles.graphite],
-])
-
-// Assemble the whole miniature before the first touch. The real button's
-// text remains its accessible name, even after the sky covers the lettering.
-function prepareCity(face: HTMLElement, label: string) {
-  const layer = (parent: HTMLElement, style: string) => {
-    const span = document.createElement('span')
-    span.className = style
-    parent.append(span)
-    return span
-  }
-  layer(face, styles.word).dataset.label = label
-  const sky = layer(face, styles.sky)
-  for (const style of [styles.night, styles.moon, styles.west, styles.east,
-    styles.spire, styles.harbour, styles.roofs, styles.lamps, styles.windows,
-    styles.north, styles.twinkle, styles.venus]) layer(sky, style)
-}
 
 // Give the compositor the timeline on contact, before Explore can occupy
 // the main thread. Keep it running across pointerup → click, including the
@@ -92,47 +68,45 @@ function bindCity(button: HTMLButtonElement) {
   }
 }
 
-// Decorate the existing text button. Home still owns its name, disabled
-// state, focus, audio gesture and click. The inert row signals a real launch.
-export default function ExploreChip({ nav, cue, pressFeedback }: {
-  nav: RefObject<HTMLDivElement>
-  cue: string
-  pressFeedback: (button: Element) => () => void
-}) {
+// The label and every part of the skyline are present on Home before
+// contact. The real text remains the button's name throughout the build.
+export default function ExploreChip({ active, ...props }: ComponentPropsWithoutRef<'button'> & { active: boolean }) {
+  const ref = useRef<HTMLButtonElement>(null)
   const hidden = useChromeHidden()
-  useLayoutEffect(() => {
-    const button = nav.current?.querySelector<HTMLButtonElement>('button[data-car-audio-interaction]')
-    const finish = finishes.get(cue)
-    if (!button || !finish) return
 
-    const face = document.createElement('span')
-    face.className = styles.face
-    face.setAttribute('aria-hidden', 'true')
-    const key = cue === 'chip-e' ? styles.cityKey : styles.chip
-    if (cue === 'chip-e') prepareCity(face, button.textContent || '')
-    button.append(face)
-    button.classList.add(key, finish)
-    const release = cue === 'chip-e' ? bindCity(button) : pressFeedback(button)
-    return () => {
-      release()
-      button.classList.remove(key, finish)
-      face.remove()
-    }
-  }, [nav, cue, pressFeedback])
+  useEffect(() => {
+    const button = ref.current
+    if (active && button && !props.disabled) return bindCity(button)
+  }, [active, props.disabled])
 
-  // Once the coast hides Home's chrome, stop the stars too. Pausing must
-  // not remount the miniature or reset its build during the header fade.
-  useLayoutEffect(() => {
-    const button = nav.current?.querySelector('button[data-car-audio-interaction]')
-    if (!button || !finishes.has(cue)) return
-    const sync = () => button.classList.toggle(styles.paused, document.hidden || hidden)
+  // Retained Home, hidden tabs and the coast all pause the miniature.
+  // Keep the timeline mounted through the fade of Home's intro.
+  useEffect(() => {
+    const button = ref.current
+    if (!button) return
+    const sync = () => button.classList.toggle(styles.paused, document.hidden || hidden || !active)
     sync()
     document.addEventListener('visibilitychange', sync)
-    return () => {
-      document.removeEventListener('visibilitychange', sync)
-      button.classList.remove(styles.paused)
-    }
-  }, [nav, cue, hidden])
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [active, hidden])
 
-  return null
+  return <button {...props} ref={ref} className={styles.cityKey}>
+    <span className={styles.face}>
+      <span className={styles.word}>explore</span>
+      <span className={styles.sky} aria-hidden="true">
+        <span className={styles.night} />
+        <span className={styles.moon} />
+        <span className={styles.west} />
+        <span className={styles.east} />
+        <span className={styles.spire} />
+        <span className={styles.harbour} />
+        <span className={styles.roofs} />
+        <span className={styles.lamps} />
+        <span className={styles.windows} />
+        <span className={styles.north} />
+        <span className={styles.twinkle} />
+        <span className={styles.venus} />
+      </span>
+    </span>
+  </button>
 }

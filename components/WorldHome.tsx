@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import type { BehaviorStatus } from './WorldBehaviorReview'
 import type { PreviewOverview } from './WorldPreviewControls'
 import SEO from './SEO'
+import ExploreChip from './ExploreChip'
 import WorkChooser from './WorkChooser'
 import styles from './WorldPreview.module.css'
 import WorldEditorToolbar, { WorldIcon } from './WorldEditorToolbar'
@@ -120,7 +121,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   useEffect(()=>{if(process.env.NODE_ENV==='production'&&preview){const q=new URLSearchParams(window.location.search);setLegacyReview({behavior:q.get('behaviors')==='1',traversal:q.get('traversal')==='1'||q.get('supported')==='1',supported:q.get('supported')==='1'})}},[preview])
   const [reviewRestart,setReviewRestart]=useState<{seed?:number;revision:number}>({revision:0})
   const [explore, setExplore] = useState<{ handover: Promise<ExploreHandover>; alpine: boolean; reduced: boolean } | null>(null)
-  // The coast covers Home: the pressed label hides only now (see .explore).
+  // Clear busy when the coast takes over. The lit chip fades with the intro.
   const [exploreShown, setExploreShown] = useState(false)
   useEffect(() => {
     if (!explore) { setExploreShown(false); return }
@@ -307,10 +308,9 @@ export default function WorldHome({ preview = false, active = true }: { preview?
           // Gate on: "explore" sits beside "scene"; inert while exploring.
           return <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} {...(explore ? { inert: '' } as object : {})}>
             {picker}
-            <button type="button" className={styles.explore} data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
+            <ExploreChip active={active} type="button" data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
               aria-busy={explore && !exploreShown ? true : undefined}
-              style={{ visibility: exploreShown ? 'hidden' : undefined }} onClick={startExplore}
-              onPointerEnter={warmExplore} onTouchStart={warmExplore} onFocus={warmExplore}>explore</button>
+              onClick={startExplore} onPointerEnter={warmExplore} onTouchStart={warmExplore} onFocus={warmExplore} />
           </div>
         })()}
         {status.error && <p className={styles.error} role="status">{status.error}</p>}

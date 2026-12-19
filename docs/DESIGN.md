@@ -76,6 +76,19 @@ There is no greeting, wave or added travel. Unsafe layouts and reduced motion ke
 the instant seat. The review panel stays development-only. See
 [implementation evidence](world-preview/WORK-ENTRANCE.md).
 
+## Explore beside the scene picker
+
+The graphite key keeps its lowercase label and a thin strip of colour at
+rest. On touch, the key sinks on contact so it answers before the coast
+loads. The pixel skyline builds inside the key. On devices with a fine
+pointer and hover, hovering or tabbing to the key previews that same build.
+Leaving reverses the slide, and returning mid-slide continues the build.
+
+The stars twinkle independently while the city is visible. Activating
+Explore keeps the city lit until the whole intro fades. The scene picker and
+the 44 px phone target stay in place. Reduced motion shows the finished
+skyline immediately with still stars.
+
 ## Work in the Dock on Home
 
 With Explore enabled, the Work icon opens a small chooser anchored to the
