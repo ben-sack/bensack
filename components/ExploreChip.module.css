@@ -297,6 +297,8 @@ div button.cityKey, div button.cityKey:is(:hover, :active, [aria-busy]) {
 .sky .lamps, .sky .windows, .north, .twinkle, .venus {
   width: 1px;
   height: 1px;
+}
+.sky .lamps, .sky .windows, .north::before, .twinkle::before, .venus::before {
   background: #fffce0;
 }
 .lamps {
@@ -311,25 +313,38 @@ div button.cityKey, div button.cityKey:is(:hover, :active, [aria-busy]) {
   box-shadow: -4px -4px #ffda96, -6px -4px #fffce0, -4px -2px #fb819e,
     -9px 1px #ffda96, -33px -1px #ffda96, -35px -1px #fffce0, -43px 1px #fb819e;
 }
-.north { left: 22%; top: 3px; }
-.twinkle { left: 53%; top: 5px; }
-.venus { left: 79%; top: 3px; box-shadow: 0 0 2px white; }
+.north { left: 22%; top: 3px; --at: 1230ms; --cycle: 4.7s; --delay: 2s; }
+.twinkle { left: 53%; top: 5px; --at: 1410ms; --cycle: 6.1s; --delay: 2.83s; }
+.venus { left: 79%; top: 3px; --at: 1590ms; --cycle: 5.3s; --delay: 3.67s; }
+.north::before, .twinkle::before, .venus::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.venus::before { box-shadow: 0 0 2px white; }
 
-:is([inert] > .cityKey, .cityKey[data-held]) .sky { transform: none; }
+:is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview="open"]) .sky { transform: none; }
+:is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview="open"]) .word { transform: translateY(-110%); }
 @media (prefers-reduced-motion: no-preference) {
   .cityKey:enabled .face::before { animation: breathe 13s ease-in-out infinite; }
   .cityKey:enabled .face::after { animation: arc 13s ease-in-out infinite; }
-  :is([inert] > .cityKey, .cityKey[data-held]):enabled .face::before,
-  :is([inert] > .cityKey, .cityKey[data-held]):enabled .face::after { animation: none; }
-  @media (hover: hover) {
-    .cityKey:enabled:hover .face::before { animation: none; opacity: .38; }
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]):enabled .face::before,
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]):enabled .face::after { animation: none; }
+  /* Transitions reverse from the current position. Only the outer slide
+     changes direction, so neither re-entry nor a click replays the skyline. */
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]) .word {
+    transition: transform 280ms ease-out var(--lead, 125ms);
   }
-  /* The first beat belongs to the press. The same animation continues
-     when the row becomes inert. Keyboard activation uses the row alone. */
-  :is([inert] > .cityKey, .cityKey[data-held]) .word { animation: lift 280ms 125ms ease-out; }
-  :is([inert] > .cityKey, .cityKey[data-held]) .sky { animation: dawn 320ms 125ms ease-out backwards; }
-  :is([inert] > .cityKey, .cityKey[data-held]) .night { animation: light 1020ms 410ms ease-in-out backwards; }
-  :is([inert] > .cityKey, .cityKey[data-held]) :is(.west, .east, .spire, .harbour, .roofs) {
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]) .sky {
+    transition: transform 320ms ease-out var(--lead, 125ms);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cityKey[data-preview] { --lead: 0ms; }
+    .cityKey[data-preview="closing"] :is(.word, .sky) { transition-duration: 170ms; }
+  }
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]) .night { animation: light 1020ms 410ms ease-in-out backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]) :is(.west, .east, .spire, .harbour, .roofs) {
     animation: build 390ms var(--at) cubic-bezier(.22,.73,.31,1) backwards;
   }
   .west { --at: 330ms; }
@@ -337,18 +352,25 @@ div button.cityKey, div button.cityKey:is(:hover, :active, [aria-busy]) {
   .spire { --at: 590ms; }
   .harbour { --at: 720ms; }
   .roofs { --at: 850ms; }
-  :is([inert] > .cityKey, .cityKey[data-held]) .moon { animation: moonrise 660ms 610ms ease-out backwards; }
-  :is([inert] > .cityKey, .cityKey[data-held]) .lamps { animation: light 170ms 1140ms backwards; }
-  :is([inert] > .cityKey, .cityKey[data-held]) .windows { animation: light 140ms 1310ms backwards; }
-  :is([inert] > .cityKey, .cityKey[data-held]) :is(.north, .twinkle, .venus) { animation: pop 330ms var(--at) ease-out backwards; }
-  .north { --at: 1230ms; }
-  .twinkle { --at: 1410ms; }
-  .venus { --at: 1590ms; }
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]) .moon { animation: moonrise 660ms 610ms ease-out backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]) .lamps { animation: light 170ms 1140ms backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]) .windows { animation: light 140ms 1310ms backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]) :is(.north, .twinkle, .venus) {
+    animation: pop 330ms var(--at) ease-out backwards;
+  }
+  :is([inert] > .cityKey, .cityKey[data-held], .cityKey[data-preview]) :is(.north, .twinkle, .venus)::before {
+    animation: glimmer var(--cycle) var(--delay) ease-in-out infinite;
+  }
   .cityKey.paused .face::before, .cityKey.paused .face::after,
-  .cityKey.paused .word, .cityKey.paused .sky, .cityKey.paused .sky > span { animation-play-state: paused !important; }
+  .cityKey.paused .sky > span, .cityKey.paused .sky > span::before { animation-play-state: paused !important; }
 }
-@keyframes lift { to { transform: translateY(-110%); } }
-@keyframes dawn { from { transform: translateY(130%); } }
+@keyframes glimmer {
+  0%, 16%, 47%, 71%, 100% { opacity: 1; transform: scale(1); }
+  6% { opacity: .48; transform: scale(.85); }
+  10% { opacity: 1; transform: scale(1.85); }
+  56% { opacity: .32; transform: scale(.8); }
+  63% { opacity: 1; transform: scale(1.35); }
+}
 @keyframes build { from { transform: translateY(100%); } }
 @keyframes light { from { opacity: 0; } }
 @keyframes moonrise { from { transform: translateY(17px); } }

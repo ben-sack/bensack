@@ -1,4 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react'
+import { useChromeHidden } from '../lib/uiChrome'
 import styles from './ExploreChip.module.css'
 
 const finishes = new Map([
@@ -28,9 +29,39 @@ function prepareCity(face: HTMLElement, label: string) {
 // Give the compositor the timeline on contact, before Explore can occupy
 // the main thread. Keep it running across pointerup → click, including the
 // implicit capture loss on touch. Only a real click makes the row inert.
-function pressCity(button: HTMLButtonElement) {
+function bindCity(button: HTMLButtonElement) {
   const events = new AbortController()
   const options = { signal: events.signal }
+  const desktop = window.matchMedia('(hover: hover) and (pointer: fine)')
+  let hovering = false
+  let retreat: number | undefined
+  const preview = () => {
+    window.clearTimeout(retreat)
+    if (!desktop.matches || button.disabled || button.parentElement?.inert) {
+      button.removeAttribute('data-preview')
+    } else if (hovering || button.matches(':focus-visible')) {
+      button.dataset.preview = 'open'
+    } else if (button.hasAttribute('data-preview')) {
+      // Keep the buildings on their timeline until the sky slides out.
+      // Re-entry reverses just the slide, even midway through construction.
+      button.dataset.preview = 'closing'
+      retreat = window.setTimeout(() => button.removeAttribute('data-preview'), 190)
+    }
+  }
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'touch' || event.buttons || !desktop.matches) return
+    hovering = true
+    preview()
+  }, options)
+  button.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch') return
+    hovering = false
+    preview()
+  }, options)
+  button.addEventListener('focus', preview, options)
+  button.addEventListener('blur', preview, options)
+  desktop.addEventListener('change', () => { hovering = false; preview() }, options)
+
   let release: number | undefined
   const cancel = () => {
     window.clearTimeout(release)
@@ -53,7 +84,12 @@ function pressCity(button: HTMLButtonElement) {
   button.addEventListener('lostpointercapture', leave, options)
   button.addEventListener('pointercancel', cancel, options)
   window.addEventListener('blur', cancel, options)
-  return () => { events.abort(); cancel() }
+  return () => {
+    events.abort()
+    cancel()
+    window.clearTimeout(retreat)
+    button.removeAttribute('data-preview')
+  }
 }
 
 // Decorate the existing text button. Home still owns its name, disabled
@@ -63,6 +99,7 @@ export default function ExploreChip({ nav, cue, pressFeedback }: {
   cue: string
   pressFeedback: (button: Element) => () => void
 }) {
+  const hidden = useChromeHidden()
   useLayoutEffect(() => {
     const button = nav.current?.querySelector<HTMLButtonElement>('button[data-car-audio-interaction]')
     const finish = finishes.get(cue)
@@ -75,17 +112,27 @@ export default function ExploreChip({ nav, cue, pressFeedback }: {
     if (cue === 'chip-e') prepareCity(face, button.textContent || '')
     button.append(face)
     button.classList.add(key, finish)
-    const release = cue === 'chip-e' ? pressCity(button) : pressFeedback(button)
-    const sync = () => button.classList.toggle(styles.paused, document.hidden)
+    const release = cue === 'chip-e' ? bindCity(button) : pressFeedback(button)
+    return () => {
+      release()
+      button.classList.remove(key, finish)
+      face.remove()
+    }
+  }, [nav, cue, pressFeedback])
+
+  // Once the coast hides Home's chrome, stop the stars too. Pausing must
+  // not remount the miniature or reset its build during the header fade.
+  useLayoutEffect(() => {
+    const button = nav.current?.querySelector('button[data-car-audio-interaction]')
+    if (!button || !finishes.has(cue)) return
+    const sync = () => button.classList.toggle(styles.paused, document.hidden || hidden)
     sync()
     document.addEventListener('visibilitychange', sync)
     return () => {
       document.removeEventListener('visibilitychange', sync)
-      release()
-      button.classList.remove(key, finish, styles.paused)
-      face.remove()
+      button.classList.remove(styles.paused)
     }
-  }, [nav, cue, pressFeedback])
+  }, [nav, cue, hidden])
 
   return null
 }
