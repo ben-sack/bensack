@@ -4,7 +4,7 @@ import Moonrise from './Moonrise'
 import { Night } from './MoonriseCoin'
 import { pressFeedback, type Options } from './WorkChooser'
 import { Desk, Skyline } from './WorkPathArt'
-import WorkPeek from './WorkPeek'
+import WorkExperience from './WorkExperience'
 import styles from './WorkPaths.module.css'
 
 type Variant = 'chooser-a' | 'chooser-b' | 'chooser-c'
@@ -30,6 +30,7 @@ function keys(event: KeyboardEvent<HTMLDialogElement>) {
 export default function WorkPaths({ variant, home, ready, onIntent, onExplore }: Options & { variant: Variant }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [button, setButton] = useState<HTMLButtonElement | null>(null)
+  const [open, setOpen] = useState(false)
   const entry = useId()
   const pending = useRef<(() => void) | null>(null)
   const coin = variant === 'chooser-b'
@@ -63,6 +64,7 @@ export default function WorkPaths({ variant, home, ready, onIntent, onExplore }:
         menu.style.setProperty('--from', String(width / 36))
       }
       menu.showModal()
+      setOpen(true)
       trigger.setAttribute('aria-expanded', 'true')
     }
     trigger.setAttribute('aria-haspopup', 'dialog')
@@ -77,6 +79,7 @@ export default function WorkPaths({ variant, home, ready, onIntent, onExplore }:
     }, options)
     menu.addEventListener('close', () => {
       if (menu.open) return
+      setOpen(false)
       trigger.setAttribute('aria-expanded', 'false')
       trigger.focus({ preventScroll: true })
     }, options)
@@ -117,7 +120,7 @@ export default function WorkPaths({ variant, home, ready, onIntent, onExplore }:
               if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dialog.current?.close()
             }}>
             {variant === 'chooser-a'
-              ? <span aria-hidden="true" className={styles.art}><WorkPeek /></span>
+              ? <span aria-hidden="true" className={styles.art}><WorkExperience open={open} /></span>
               : <Desk />}
             <span className={styles.caption}>
               <strong>Work History</strong><span>{coin ? 'Roles and projects' : 'Roles, projects and education'}</span>
