@@ -227,8 +227,8 @@ div button.cityKey, div button.cityKey:is(:hover, :active, [aria-busy]) {
   color: var(--ink);
 }
 .word::before { content: attr(data-label); }
-.cityKey:enabled:is(:active, [data-held]) .face { transform: translateY(2px); }
-.cityKey:enabled:is(:active, [data-held]) .face::before { opacity: .75; }
+:not([inert]) > .cityKey:enabled[data-held] .face { transform: translateY(2px); }
+.cityKey:enabled[data-held] .face::before { opacity: .75; }
 .sky {
   position: absolute;
   inset: 0 0 3px;
@@ -315,35 +315,32 @@ div button.cityKey, div button.cityKey:is(:hover, :active, [aria-busy]) {
 .twinkle { left: 53%; top: 5px; }
 .venus { left: 79%; top: 3px; box-shadow: 0 0 2px white; }
 
-[inert] > .cityKey .sky { transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .cityKey:enabled:is(:active, [data-held]) .sky { transform: none; }
-}
+:is([inert] > .cityKey, .cityKey[data-held]) .sky { transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   .cityKey:enabled .face::before { animation: breathe 13s ease-in-out infinite; }
   .cityKey:enabled .face::after { animation: arc 13s ease-in-out infinite; }
-  .cityKey:enabled:is(:active, [data-held]) .face::before,
-  [inert] > .cityKey:enabled .face::before, [inert] > .cityKey:enabled .face::after { animation: none; }
+  :is([inert] > .cityKey, .cityKey[data-held]):enabled .face::before,
+  :is([inert] > .cityKey, .cityKey[data-held]):enabled .face::after { animation: none; }
   @media (hover: hover) {
     .cityKey:enabled:hover .face::before { animation: none; opacity: .38; }
   }
-  /* Only the row becoming inert starts the build. Each piece rests in its
-     final pose once its animation ends, releasing its temporary layer. */
-  [inert] > .cityKey .word { animation: lift 310ms ease-out; }
-  [inert] > .cityKey .sky { animation: dawn 370ms ease-out backwards; }
-  [inert] > .cityKey .night { animation: light 1120ms 310ms ease-in-out backwards; }
-  [inert] > .cityKey :is(.west, .east, .spire, .harbour, .roofs) {
+  /* The first beat belongs to the press. The same animation continues
+     when the row becomes inert. Keyboard activation uses the row alone. */
+  :is([inert] > .cityKey, .cityKey[data-held]) .word { animation: lift 280ms 125ms ease-out; }
+  :is([inert] > .cityKey, .cityKey[data-held]) .sky { animation: dawn 320ms 125ms ease-out backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held]) .night { animation: light 1020ms 410ms ease-in-out backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held]) :is(.west, .east, .spire, .harbour, .roofs) {
     animation: build 390ms var(--at) cubic-bezier(.22,.73,.31,1) backwards;
   }
-  .west { --at: 220ms; }
-  .east { --at: 380ms; }
-  .spire { --at: 530ms; }
-  .harbour { --at: 690ms; }
+  .west { --at: 330ms; }
+  .east { --at: 460ms; }
+  .spire { --at: 590ms; }
+  .harbour { --at: 720ms; }
   .roofs { --at: 850ms; }
-  [inert] > .cityKey .moon { animation: moonrise 660ms 610ms ease-out backwards; }
-  [inert] > .cityKey .lamps { animation: light 170ms 1140ms backwards; }
-  [inert] > .cityKey .windows { animation: light 140ms 1310ms backwards; }
-  [inert] > .cityKey :is(.north, .twinkle, .venus) { animation: pop 330ms var(--at) ease-out backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held]) .moon { animation: moonrise 660ms 610ms ease-out backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held]) .lamps { animation: light 170ms 1140ms backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held]) .windows { animation: light 140ms 1310ms backwards; }
+  :is([inert] > .cityKey, .cityKey[data-held]) :is(.north, .twinkle, .venus) { animation: pop 330ms var(--at) ease-out backwards; }
   .north { --at: 1230ms; }
   .twinkle { --at: 1410ms; }
   .venus { --at: 1590ms; }
