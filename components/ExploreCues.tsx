@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
+import DockHint, { isDockHint } from './DockHint'
 import styles from './ExploreCues.module.css'
 
 type Options = { ready: boolean; onExplore: () => void }
@@ -42,7 +43,12 @@ export default function ExploreCues({ nav, exploring, ...options }: Options & {
     }
   }, [nav, cue, exploring])
 
-  return cue === 'dock' && !exploring ? <WorkChoice {...options} /> : null
+  if (exploring) return null
+  if (isDockHint(cue)) return <>
+    <WorkChoice {...options} />
+    {options.ready && <DockHint cue={cue} />}
+  </>
+  return cue === 'dock' ? <WorkChoice {...options} /> : null
 }
 
 function WorkChoice({ ready, onExplore }: Options) {
