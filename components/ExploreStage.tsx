@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { CoastControls, type CoastState, type Story } from './CoastControls'
-import { styled } from '../stitches.config'
+import type { CoastControls as Controls, CoastState, Story } from './CoastControls'
+import { exploreStage } from './ExploreStage.style'
 import { setChromeHidden } from '../lib/uiChrome'
 import { useCarSound } from '../lib/useCarSound'
 import { mountCardCues } from '../lib/anime-city/card-sound.mjs'
@@ -16,21 +16,6 @@ export type ExploreHandover = {
   andy: { x: number; facing: number; state: string; elapsed: number }
   ground: unknown[]; rocks: unknown[]; clouds: unknown[]
 }
-
-const Stage = styled('section', {
-  // Above Home's (suspended, transparent) canvas, which follows in the DOM;
-  // Home's intro (z-index 1, later in the DOM) still paints over the opening.
-  position: 'absolute', inset: 0, zIndex: 1, background: '$gray1', overflow: 'hidden',
-  '& canvas': { position: 'absolute', inset: 0, width: '100%', height: '100%' },
-  '& [data-veil]': { pointerEvents: 'none', transition: 'opacity .6s ease-out' },
-  '& [data-controls]': {
-    // Top right: the Dock owns the bottom edge on Home, the intro the top centre.
-    position: 'absolute', right: 'max(12px, env(safe-area-inset-right))', top: 'max(12px, env(safe-area-inset-top))', zIndex: 2, background: '$gray1', color: '$gray11',
-    px: 12, py: 6, borderRadius: 4, fontFamily: '$body', fontSize: 13,
-    '& button': { font: 'inherit', border: 0, color: 'inherit', background: 'none', padding: 5, cursor: 'pointer', '@touch': { minHeight: 42 } },
-  },
-  '& nav, & [data-pad], & button': { zIndex: 2 },
-})
 
 type View = ReturnType<typeof import('../lib/anime-city/view.mjs').createView>
 
@@ -86,6 +71,17 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
   exit.current = onExit
   const { home = true, playing, mode = 'review' } = state ?? {}
   const city = mode !== 'review'
+  // The city controls (and their stylesheets) load only once the city covers
+  // the page. Activating a new stylesheet makes Chrome re-match fonts and
+  // repaint the whole document; done at the Explore press, that repaint showed
+  // on Home as a one-frame shift of the page's paper (the bar isn't needed before).
+  const [CoastControls, setCoastControls] = useState<typeof Controls | null>(null)
+  useEffect(() => {
+    if (!city || CoastControls) return
+    let live = true
+    import('./CoastControls').then(m => { if (live) setCoastControls(() => m.CoastControls) })
+    return () => { live = false }
+  }, [city, CoastControls])
 
   function update(next: CoastState) {
     setDismissed(last => next.holding && next.stop === last ? last : undefined)
@@ -245,7 +241,7 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
   }, [sound])
 
   return (
-    <Stage ref={stage} data-car-audio-interaction="" data-explore={shown ? 'ready' : 'loading'}
+    <section ref={stage} className={exploreStage()} data-car-audio-interaction="" data-explore={shown ? 'ready' : 'loading'}
       style={{ visibility: shown ? 'visible' : 'hidden' }}>
       <canvas ref={scene} aria-hidden={!city} tabIndex={city ? 0 : undefined}
         aria-label="Anime City. Select a billboard to read more. Drive with the arrow keys or WASD."
@@ -259,12 +255,12 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
       <canvas ref={veil} data-veil="" aria-hidden="true" width={0} height={0} style={{ opacity: fade ? 0 : 1 }}
         onTransitionEnd={e => { e.currentTarget.width = e.currentTarget.height = 0 }} />
       {status && status !== 'Drawing the coast…' && <p role="status" className="vh">{status}</p>}
-      {city && state
+      {city && state && CoastControls
         ? <CoastControls state={state} act={act} read={read} close={close} card={panel} target={() => view.current} exit={() => exit.current()} />
         : <div data-controls="">
           {!home && <button onClick={() => act('tour')}>skip opening</button>}
           <button onClick={() => exit.current()}>home</button>
         </div>}
-    </Stage>
+    </section>
   )
 }

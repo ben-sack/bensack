@@ -20,10 +20,11 @@ export function screenshotDirectory(...parts){
 
 // Chrome chooses its own debug port; no probing, reserved constants or race
 // between releasing a test port and starting another browser.
-export async function launchChrome({args=[],env=process.env,timeoutMs=15000}={}){
+// headed: a real window on the real GPU (frame-timing checks); default headless.
+export async function launchChrome({args=[],env=process.env,timeoutMs=15000,headed=false}={}){
   const executable=chromeExecutable({env}),profile=mkdtempSync(join(tmpdir(),'sack-chrome-'))
   let failure,stderr='',closed=false
-  const chrome=spawn(executable,['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--hide-scrollbars',
+  const chrome=spawn(executable,[...(headed?[]:['--headless=new','--disable-gpu']),'--no-first-run','--no-default-browser-check','--hide-scrollbars',
     '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',`--user-data-dir=${profile}`,
     ...(env.CHROME_NO_SANDBOX==='1'?['--no-sandbox']:[]),...args,'about:blank'],{env,stdio:['ignore','ignore','pipe']})
   chrome.on('error',error=>{failure=error})

@@ -11,6 +11,7 @@ import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
 import { useWorldAmbience } from '../lib/useWorldAmbience'
 import { worldFeatures } from '../lib/world/traversal-config.mjs'
 import type { ExploreHandover } from './ExploreStage'
+import { exploreStage } from './ExploreStage.style'
 
 const WorldBehaviorReview=dynamic(()=>import('./WorldBehaviorReview'),{ssr:false})
 const WorldTraversalReview=dynamic(()=>import('./WorldTraversalReview'),{ssr:false})
@@ -20,6 +21,9 @@ const WorldPreviewControls=dynamic(()=>import('./WorldPreviewControls'),{ssr:fal
 const EXPLORE = process.env.NODE_ENV !== 'production' || process.env.EXPLORE_BUILD === '1'
 // Inlined (not via EXPLORE) so webpack drops the import itself when off: no chunk.
 const ExploreStage = process.env.NODE_ENV !== 'production' || process.env.EXPLORE_BUILD === '1' ? dynamic(() => import('./ExploreStage'), { ssr: false }) : null
+// The Explore stage's styles load with Home, never at the press (see
+// ExploreStage.style): inserting them then repainted the whole page.
+if (process.env.NODE_ENV !== 'production' || process.env.EXPLORE_BUILD === '1') exploreStage()
 // This module is admitted only for Home or /dev. Discover its runtime chunk as
 // soon as that boundary loads, without adding Home requests to other routes.
 // The promise retains code only; decoded artwork still belongs to each world.

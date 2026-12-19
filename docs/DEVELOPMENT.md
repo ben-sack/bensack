@@ -253,7 +253,10 @@ checks: `explore-browser` (production suite; gate-off isolation or, on a review
 build, admission, exit/Back/Esc disposal, reduced motion, 390/320 px),
 `explore-states-browser` (development suite; wind-down from each activity, both
 scenes) and `node scripts/explore-parity-browser.mjs <main-url> <candidate-url>`
-for gate-off parity against a main build. Rejected candidates are removed or archived with
+for gate-off parity against a main build. `node scripts/explore-handover-browser.mjs <url>
+[--headed]` checks every frame from the press to the swap (intro shown, no
+stylesheet or font reload, header unchanged, no whole-frame luma step) and, on a
+dev server, the swap's continuity; `--headed` uses a real window and GPU. Rejected candidates are removed or archived with
 rationale; deferred is not rejected.
 
 ## Handoff and release

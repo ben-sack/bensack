@@ -28,9 +28,9 @@ function armTeardownWatchdog(){
  teardownWatchdog.unref()
 }
 
-export async function worldBrowser({width=1440,height=900,dpr=1,mobile=false,consoleErrors=false,args=[]}={}) {
+export async function worldBrowser({width=1440,height=900,dpr=1,mobile=false,consoleErrors=false,args=[],headed=false}={}) {
  clearTimeout(teardownWatchdog);teardownWatchdog=null
- const launched=await launchChrome({args}),errors=[],failures=[],requests=[]
+ const launched=await launchChrome({args,headed}),errors=[],failures=[],requests=[]
  let socket,sessionId,seq=0,requestClose,closed=false
  const pending=new Map(),handlers=new Set()
  const close=async()=>{

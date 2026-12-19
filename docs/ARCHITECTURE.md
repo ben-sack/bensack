@@ -64,6 +64,12 @@ city's one AudioContext; a card closed by leaving is silent by design (leaving i
 its own transition). The gate is a
 build-time literal (`EXPLORE_BUILD`, from `lib/explore/gate.mjs`) so a gate-off
 build contains no Explore chunk or adapter.
+Until the swap nothing may restyle the whole page: the stage's Stitches rules
+(`ExploreStage.style`) are generated with Home, and the city controls and their
+CSS modules load only once the city covers the page. Inserting an `@media` rule or
+activating a stylesheet makes Chrome reload fonts and re-raster the document,
+which macOS showed on Home as a one-frame shift of the paper. The coast also
+leaves Home's intro and chrome alone until the view is handed over.
 
 ## Route lifecycle and resource ownership
 
