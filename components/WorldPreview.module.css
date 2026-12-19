@@ -16,6 +16,8 @@
   touch-action: pan-y pinch-zoom;
 }
 .canvas[data-editing="true"] { touch-action: none; }
+/* World play: a held touch picks scenery up; no callout or text selection. */
+.canvas[data-play] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .nameTag {
   position: absolute;
   z-index: 3;

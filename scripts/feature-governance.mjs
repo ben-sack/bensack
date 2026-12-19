@@ -41,4 +41,12 @@ export const releaseGates = Object.freeze([
     fallback: 'Rollback: EXPLORE_PRODUCTION=false restores the approved Home without the explore control (no Anime City code, requests or assets) and with the approved first-visit welcome; the gate also admits the shorter, interruptible welcome',
     retireWhen: 'Production Explore from every Home state, exit/return, disposal, reduced-motion and mobile checks pass; no material Home regression or remaining need for the Explore-free Home',
   },
+  {
+    name: 'WORLD_PLAY_PRODUCTION',
+    source: 'lib/world/play-gate.mjs',
+    owner: 'Home runtime maintainer',
+    approved: '2026-12-19', // development prototype only (?play=1); production off
+    fallback: 'Approved Home with fixed scenery: no direct drag, no "+" and the scene editor development-only',
+    retireWhen: 'Desktop drag, touch long-press without scroll capture, persistence, explore hand-over with moved scenery, retention and reduced-motion checks pass in production; no material Home regression',
+  },
 ])

@@ -12,12 +12,16 @@ import { ACTIVE_SCENES, DEFAULT_SCENE } from '../lib/world/scene-config.mjs'
 import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
 import { useWorldAmbience } from '../lib/useWorldAmbience'
 import { worldFeatures } from '../lib/world/traversal-config.mjs'
+import { worldPlayEnabled, WORLD_PLAY_KEY } from '../lib/world/play-gate.mjs'
 import type { ExploreHandover } from './ExploreStage'
 import { exploreStage } from './ExploreStage.style'
 
 const WorldBehaviorReview=dynamic(()=>import('./WorldBehaviorReview'),{ssr:false})
 const WorldTraversalReview=dynamic(()=>import('./WorldTraversalReview'),{ssr:false})
 const WorldPreviewControls=dynamic(()=>import('./WorldPreviewControls'),{ssr:false})
+// World play's "+" and tools: fetched on the first pick-up, never with Home.
+const loadPlay = () => import('./WorldPlay')
+const WorldPlay = dynamic(loadPlay, { ssr: false })
 // Build-time gate (lib/explore/gate.mjs): with EXPLORE_PRODUCTION off, the
 // inlined literal folds Explore out of production Home entirely.
 const EXPLORE = process.env.NODE_ENV !== 'production' || process.env.EXPLORE_BUILD === '1'
@@ -62,6 +66,8 @@ type Runtime = {
   updateObject: (id: string, patch: Partial<WorldObject>) => void
   addObject: (kind: string) => void
   removeObject: (id: string) => void
+  resetScene: () => boolean
+  playAnchor: () => { x: number; y: number } | null
   dispose: () => void
   suspend?: () => boolean
   resume?: () => boolean
@@ -114,6 +120,10 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   activeRef.current = active
   readyRef.current = !!status.ready
   const [controls, setControls] = useState(false)
+  // World play (gated): 'no' until the visitor first moves something; 'fresh'
+  // reveals the "+" once with a quiet fade; 'yes' for a returning visitor.
+  const [played, setPlayed] = useState<'no' | 'fresh' | 'yes'>('no')
+  const [playing, setPlaying] = useState(false)
   const [scenesOpen, setScenesOpen] = useState(false)
   const [studio,setStudio]=useState(false)
   const [legacyReview,setLegacyReview]=useState({behavior:false,traversal:false,supported:false})
@@ -204,11 +214,16 @@ export default function WorldHome({ preview = false, active = true }: { preview?
       const create = () => {
         pendingCreate.current = null
         if (cancelled || !canvas.current || !perch.current) return
+        const play = !preview && worldPlayEnabled(window.location.search)
+        setPlaying(play)
+        if (play) { try { if (window.localStorage.getItem(WORLD_PLAY_KEY) === '1') setPlayed('yes') } catch { /* reveal again */ } }
         runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, perchElement: perch.current, dark: dark.current,
           ...features,
           ...(!preview ? { established: homeMemory.established, memento: homeMemory.memento } : {}),
           // The Explore gate also admits the shorter, interruptible welcome.
           ...(EXPLORE && !preview ? { exploreWelcome: true } : {}),
+          ...(play ? { play: true, onPlayIntent: () => { loadPlay().catch(() => {}) },
+            onPlay: () => { if (cancelled) return; setPlayed(value => value === 'no' ? 'fresh' : value); try { window.localStorage.setItem(WORLD_PLAY_KEY, '1') } catch { /* session only */ } } } : {}),
           ...(features.previewStudio&&reviewRestart.seed!==undefined?{livingSeed:reviewRestart.seed,welcomeAutoplay:false}:{}),
           // Development review chrome (present only in the /dev studio) is avoided like
           // other page chrome, so the scenery toolbar never lands beneath its launcher.
@@ -280,9 +295,11 @@ export default function WorldHome({ preview = false, active = true }: { preview?
       {ExploreStage && explore && <ExploreStage handover={explore.handover} resync={() => runtime.current?.exploreState?.() ?? null} alpine={explore.alpine} reduced={explore.reduced}
         intro={intro.current} home={canvas.current} onExit={leaveExplore}
         onReady={() => { setExploreShown(true); if (runtime.current?.suspend?.()) exploreHeld.current = true }} />}
-      <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
+      <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} data-play={playing || undefined} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
       <p id="world-edit-help" className="vh" hidden={!controls}>Press Enter to select the next scene object, or Shift and Enter for the previous one. Arrow keys move the selection. Delete removes it. Escape deselects.</p>
       <span ref={nameTag} className={styles.nameTag} role="tooltip" hidden />
+      {playing && played !== 'no' && active && !explore && status.ready && !controls &&
+        <WorldPlay runtime={runtime} scene={status.destination || status.scene || DEFAULT_SCENE} busy={!!status.destination} fresh={played === 'fresh'} />}
       <WorldEditorToolbar ref={selection} selected={selected} disabled={!controls || !!status.destination}
         onScale={size => selected && runtime.current?.updateObject(selected.id, { size })}
         onFlip={() => selected && runtime.current?.updateObject(selected.id, { mirror: !selected.mirror })}

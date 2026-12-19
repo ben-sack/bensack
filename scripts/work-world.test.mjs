@@ -76,5 +76,10 @@ test('Home scroll containment is route-derived and declarative',()=>{
   assert.match(css,/overscrollBehavior: 'none'/)
   assert.match(css,/'@media \(min-height: 400px\)': \{\s*\[`html:has\(\$\{CONTAINED\}\)`\]: \{ overflow: 'hidden' \}/)
   const runtime=readFileSync(new URL('../lib/world/runtime.mjs',import.meta.url),'utf8')
-  assert.doesNotMatch(runtime,/'wheel'|'touchmove'|preventDefault\(\)[^;]*wheel/,'no global wheel/touch interception')
+  assert.doesNotMatch(runtime,/'wheel'|preventDefault\(\)[^;]*wheel/,'no wheel interception')
+  // The one touch exception: gated world play holds a touch only on the
+  // canvas, and only once a long-press has picked scenery up.
+  const touchmove=[...runtime.matchAll(/'touchmove'/g)]
+  assert.equal(touchmove.length,1,'no global touch interception')
+  assert.match(runtime,/if\(play\)\{[\s\S]{0,240}listen\(canvas,'touchmove',event=>\{if\(sceneryDrag\?\.touch\)event\.preventDefault\(\)\},\{passive:false\}\)/,'touch is held only on the canvas, only for picked-up scenery')
 })
