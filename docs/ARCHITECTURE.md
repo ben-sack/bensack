@@ -73,10 +73,18 @@ leaves Home's intro and chrome alone until the view is handed over.
 
 `WorldHome` mounts `WorkChooser` only on active Home while Explore is enabled
 and the hand-over has not begun. Its city action shares the nav control's
-intent warm-up and `startExplore`. The chooser releases the Work button and
-Moonrise on departure so other routes keep direct Work navigation. Moonrise
-uses a portal into the existing button and a single timeout for the next
-reveal or return. CSS owns the turn. No city art is needed at this stage.
+intent warm-up and `startExplore`. Opening the dialog adds one same-URL
+history entry. The Work link replaces it, while the city action consumes it
+before Explore creates its own entry. One Back returns to Home from either path.
+The chooser releases the Work button and Moonrise on departure so other routes
+keep direct Work navigation.
+
+Opening the dialog loads `WorkClimb`. It copies the approved poses from
+Home’s graphite atlas into a small strip and a separately clipped grip,
+then steps through Work’s timing with finite Web Animations. Closing the
+dialog releases both canvas stores. Moonrise uses a portal into the existing
+button, reversible transform and opacity tracks, and one timeout for the
+next reveal or return. Both skylines use inline art, so no city packs load.
 
 `CoastStory` belongs to those lazy city controls. More Info pauses the view
 and expands the mounted card into a modal, full screen on phones or beside

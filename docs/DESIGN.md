@@ -91,13 +91,17 @@ skyline immediately with still stars.
 
 ## Work in the Dock on Home
 
-With Explore enabled, the Work icon opens a small chooser anchored to the
-icon. Work history remains graphite and goes to `/work`. Explore the city
-shows sunset colour immediately so it reads on touch screens. Hover, focus
-and press deepen the colour. Each row is at least 44 px tall, inset 5 px
-from the inside of the border. Escape or an outside tap returns focus to Work.
+With Explore enabled, Work opens a centered Choose Your Path dialog. The
+two cards sit side by side on desktop and stack on phones. Work History
+shows three employers on Home’s paper. Ben climbs onto the Databricks rule
+at Work’s usual scale and stays seated. Explore the City shows a night
+skyline with twinkling stars. Hover or keyboard focus starts each scene
+on desktop. On touch both start when the dialog opens. Reduced motion
+shows Ben seated and the city still. Escape, Back, Close or an outside
+tap returns focus to Work.
 
-Moonrise turns the circle over to a skyline without moving the hit target.
+Moonrise lifts and turns the Work icon like a coin. A highlight crosses
+its rim as the Explore skyline comes into view. The hit target stays put.
 The first automatic turn waits 3.2 seconds after the welcome finishes,
 then repeats at irregular intervals of about 23–40 seconds. Hover, keyboard
 focus and the open chooser hold the skyline. Reduced motion shows it still.

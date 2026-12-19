@@ -138,9 +138,11 @@ try {
   await screenshot('home-coastal-landed')
   const loadable=JSON.parse(readFileSync(join(process.env.WORLD_BUILD_DIR||join(process.cwd(),'.next'),'react-loadable-manifest.json')))
   const asciiFiles=Object.entries(loadable).filter(([key])=>key.includes('SignalField')).flatMap(([,value])=>value.files)
+  const climbFiles=Object.entries(loadable).filter(([key])=>key.includes('WorkClimb')).flatMap(([,value])=>value.files)
   const resources=await evaluate(`performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname)`)
   assert.ok(asciiFiles.length>0)
   assert.equal(asciiFiles.some(f=>resources.includes('/_next/'+f)),false,'ASCII code loads only on routes that use it')
+  assert.equal(climbFiles.some(f=>resources.includes('/_next/'+f)),false,'the Work climb waits for the chooser')
   results.push({label:'real homepage: coastal default, first-visit welcome, single canvas, no pause or ASCII load, canonical metadata'})
   // The homepage intentionally excludes the optional development controls.
   await command('Page.navigate',{url:root+'?behaviors=1'});await waitFor(ready)
@@ -158,9 +160,12 @@ try {
   if (offersExplore) {
     assert.equal(await evaluate(`${workTrigger}.getAttribute('aria-expanded')`), 'true')
     assert.equal(await evaluate(`document.activeElement===document.querySelector('${workHistory}')`), true, 'Work history has initial focus')
+    await waitFor(`document.querySelector('${workHistory} canvas')?.width > 0`)
+    assert.equal(await evaluate('!!history.state?.__workChoice'),true,'the chooser owns one Back entry')
     await evaluate(`document.querySelector('${workHistory}').click()`)
   }
   await waitFor(`location.pathname==='/work'&&document.querySelector('[data-retained-home]')?.hidden===true&&document.querySelector('canvas[data-phase]')?.dataset.suspended==='true'`)
+  assert.equal(await evaluate('!!history.state?.__workChoice'),false,'Work replaces the chooser history entry')
   assert.equal(await evaluate(`!!document.querySelector('#work-choices') || ${workTrigger}.hasAttribute('aria-haspopup') || ${workTrigger}.hasAttribute('data-dock-reveal')`), false, 'inactive Home releases the Work button')
   assert.deepEqual(await evaluate(`(()=>{const r=document.querySelector('[data-retained-home]'),c=r.querySelector('canvas');return [r.hasAttribute('inert'),getComputedStyle(r).display,c.width,c.height,r.querySelectorAll('header').length,document.querySelectorAll('link[rel="canonical"]').length]})()`),[true,'none',0,0,0,1],'suspended Home is inert, hidden, releases its backing store and metadata')
   await waitFor('window.__worldReview.frames.size===0&&window.__worldReview.listeners.length===0')

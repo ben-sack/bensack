@@ -1,66 +1,99 @@
-/* The original gradient and SVG form the front. Keep the actual button
-   untransformed so its hit area stays a circle even halfway through. */
-button:has(> .sky) {
-  perspective: 155px;
+/* Leave the circular target, focus ring and spring entirely with the Dock.
+   Pass its actual gradient down to both faces without drawing it twice. */
+button:has(> .mount) {
   background-color: transparent;
   background-size: 0 0;
 }
-button:has(> .sky)::before, .sky {
+button:has(> .mount) > svg { visibility: hidden; }
+button:has(> .mount):focus-visible { outline: 2px solid var(--colors-gray10); outline-offset: 2px; }
+.mount, .lift, .rotor, .facet, .front, .back, .shine, .glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mount, .lift, .rotor, .front, .back { background-image: inherit; }
+.mount, .lift, .rotor { background-size: 0 0; }
+.mount { perspective: 230px; }
+.lift, .rotor { transform-style: preserve-3d; }
+.rotor { translate: 0 0 -2px; }
+[data-dock-reveal] .rotor { transform: rotateY(-180deg); }
+.shadow {
+  position: absolute;
+  inset: 84% 4% -9%;
+  background: radial-gradient(ellipse closest-side, #292338, #29233873 58%, transparent);
+  opacity: 0;
+}
+.front, .back {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  overflow: hidden;
+  background-size: 200% 100%;
+  box-shadow: inset 0 1px 1px #ffffffb0, inset 0 -1px 1.5px #31283d28;
+}
+.front { transform: translateZ(2px); }
+.back { transform: rotateY(180deg) translateZ(2px); }
+
+/* Each chord paints just the central 4px. Translate relative to the full
+   diameter so the rim follows the Dock spring with no resize handler. */
+.mount:not([data-turning]) .facet { visibility: hidden; }
+.facet {
+  inset: 42.5% 0;
+  transform: rotateZ(var(--angle)) translateX(49%) rotateY(90deg);
+  --shade: rgb(63 60 85 / calc(1 - var(--light)));
+  background:
+    linear-gradient(var(--shade), var(--shade)) center / 4px 100% no-repeat,
+    linear-gradient(90deg, #eeeaff, #7c7998 21%, #ebe9fa 59%, #fff 80%, #8f8ba6) center / 4px 100% no-repeat;
+}
+.shine, .glint {
+  opacity: 0;
+  background: linear-gradient(113deg, transparent 21%, #ffffff19 32%, #ffffffc9 47%, #ffffff43 53%, transparent 65%);
+}
+.glint {
+  background: linear-gradient(115deg, transparent 22%, #ffffff12 32%, #fffa 46%, #ffffff38 50%, #ffffff0c 62%, transparent 79%);
+}
+.inlay, .dial {
+  position: absolute;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.inlay {
+  inset: 1.5px;
+  background: linear-gradient(100deg, #36cabe, #93deff 18%, #7867fa 42%, #ec88fa 66%, #fb819e 81%, #ffda96);
+  box-shadow: 0 -1px 1px #17142e88, 0 1px #fff9;
+}
+.dial {
+  inset: 0 0 2px;
+  background: #110f3b;
+}
+.dial > span { position: absolute; }
+.dial .night { bottom: 17%; }
+.dial .moon { left: 55%; top: 19%; width: 21%; height: 22%; }
+.dial .north { left: 25%; top: 31%; }
+.dial .twinkle { left: 43%; top: 15%; }
+.dial .venus { left: 82%; top: 37%; }
+.dial .city {
+  inset: auto auto 17% 50%;
+  width: 65px;
+  height: 19px;
+  overflow: visible;
+  background: transparent;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) scale(.84, .78);
+  will-change: auto;
+}
+.inlay::after {
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  pointer-events: none;
+  background: linear-gradient(#15132580, transparent 29%, transparent 84%, #17142e22);
+  box-shadow: inset 0 1px 1px #fcf9ffb3, inset 0 2px 4px #0e0c29aa, inset 0 -1px 2px #14132380;
 }
-button:has(> .sky)::before {
-  content: '';
-  background-image: inherit;
-  background-size: 200% 100%;
-}
-button:has(> .sky)::before, button:has(> .sky) > svg, .sky {
-  backface-visibility: hidden;
-  transform: rotateY(0);
-}
-button:has(> .sky)[data-dock-reveal]::before,
-button:has(> .sky)[data-dock-reveal] > svg { transform: rotateY(-180deg); }
-button:has(> .sky):focus-visible { outline: 2px solid var(--colors-gray10); outline-offset: 2px; }
-.sky {
-  overflow: hidden;
-  transform: rotateY(180deg);
-  background: linear-gradient(#373088 2%, #915ed4 26%, #ff889e 46%, #ffce87 63%, #563185 80%);
-}
-[data-dock-reveal] .sky { transform: rotateY(0); }
-button .sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.moon, .streak { position: absolute; }
-.moon {
-  top: 15%;
-  left: 55%;
-  width: 24%;
-  height: 24%;
-  border-radius: 50%;
-  background: #fff9cd;
-  box-shadow: 0 0 5px #ffe3a8;
-  transform: translateY(90%);
-}
-[data-dock-reveal] .moon { transform: translateY(0); }
-.streak {
-  top: 17%;
-  left: 17%;
-  width: 28%;
-  height: 1px;
-  background: linear-gradient(90deg, #fff7cd, transparent);
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  button:has(> .sky)::before, button:has(> .sky) > svg, .sky {
-    transition: transform 540ms cubic-bezier(.42,0,.22,1);
+  /* Fit the first three glints into the automatic 2.6-second visit. */
+  [data-dock-reveal] .mount:not([data-paused]) .star::before {
+    animation: var(--glimmer) var(--cycle) calc(var(--delay) * .75 - 1.14s) ease-in-out infinite;
   }
-  .moon { transition: transform 230ms ease-in; }
-  [data-dock-reveal] .moon { transition: transform 950ms 170ms cubic-bezier(.2,.6,.3,1); }
-  [data-dock-reveal] .streak { animation: shootingStar 780ms 750ms ease-out; }
-}
-@keyframes shootingStar {
-  from { opacity: 0; transform: rotate(-34deg) translateX(80%); }
-  32% { opacity: 1; }
-  to { opacity: 0; transform: rotate(-34deg) translateX(-90%); }
 }

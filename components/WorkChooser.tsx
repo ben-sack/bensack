@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import dynamic from 'next/dynamic'
-import { useRouter } from 'next/router'
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import Moonrise from './Moonrise'
+import WorkExperience from './WorkExperience'
+import WorkSkyline from './WorkSkyline'
 import styles from './WorkChooser.module.css'
 
-export type Options = {
+type Options = {
   home: RefObject<HTMLCanvasElement>
   ready: boolean
   onIntent?: () => void
@@ -16,122 +16,135 @@ const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLay
 
 // Touch browsers may defer :active until release. Reflect the actual hold
 // without claiming the pointer, so a scroll or cancelled tap still wins.
-export function pressFeedback(element: Element) {
-  const events = new AbortController()
+function pressFeedback(element: Element, signal: AbortSignal) {
   for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) {
-    element.addEventListener(type, () => element.toggleAttribute('data-held', type === 'pointerdown'),
-      { signal: events.signal })
+    element.addEventListener(type, () => element.toggleAttribute('data-held', type === 'pointerdown'), { signal })
   }
-  return () => {
-    events.abort()
-    element.removeAttribute('data-held')
-  }
+}
+
+function Arrow() {
+  return <svg className={styles.arrow} aria-hidden="true" viewBox="0 0 24 24" fill="none">
+    <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+}
+
+function keys(event: KeyboardEvent<HTMLDialogElement>) {
+  event.stopPropagation()
+  const { key, currentTarget } = event
+  const tab = key === 'Tab'
+  if (!tab && !['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(key)) return
+  event.preventDefault()
+  const selector = tab ? 'a, button:enabled' : `.${styles.path}:not(:disabled)`
+  const controls = Array.from(currentTarget.querySelectorAll<HTMLElement>(selector))
+  const index = controls.indexOf(document.activeElement as HTMLElement)
+  const step = event.shiftKey || key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1
+  controls[(index + step + controls.length) % controls.length].focus()
 }
 
 // Home owns both entrances to Explore. Inactive and retained Homes release
 // the shared Work button so the other routes keep direct navigation.
-function WorkChooser({ home, ready, onIntent, onExplore }: Options) {
+export default function WorkChooser({ home, ready, onIntent, onExplore }: Options) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [button, setButton] = useState<HTMLButtonElement | null>(null)
+  const [open, setOpen] = useState(false)
+  const entry = useId()
+  const pending = useRef<(() => void) | null>(null)
+
+  // Consume just the modal's history entry before Explore creates its own.
+  // A normal Work link replaces that entry directly, so Back always lands on Home.
+  function dismiss(then?: () => void) {
+    if (!dialog.current?.open) return
+    dialog.current.close()
+    if (history.state?.__workChoice === entry) {
+      pending.current = then ?? null
+      history.back()
+    } else then?.()
+  }
+
   useClientLayoutEffect(() => {
     const trigger = document.querySelector<HTMLButtonElement>('#footer button[aria-label="Work"]')
     const menu = dialog.current
-    if (!trigger || !menu || !menu.showModal) return
+    if (!trigger || !menu?.showModal) return
     setButton(trigger)
-    const track = trigger.closest('[data-dock-track]')
-    const release = Array.from(menu.querySelectorAll('a, button'), pressFeedback)
-    const place = () => {
-      const { left, width, top } = trigger.getBoundingClientRect()
-      const centre = left + width / 2
-      const x = Math.max(10, Math.min(centre - menu.offsetWidth / 2, window.innerWidth - menu.offsetWidth - 10))
-      menu.style.left = x + 'px'
-      menu.style.top = Math.max(8, top - menu.offsetHeight - 12) + 'px'
-      menu.style.setProperty('--pin', centre - x + 'px')
-    }
-    // Use the top layer to clear the phone Dock's scroll clip. Track its
-    // spring settling with layout notifications, only while open.
-    const observer = new ResizeObserver(place)
-    const stopTracking = () => {
-      observer.disconnect()
-      window.removeEventListener('resize', place)
-      track?.removeEventListener('scroll', place)
-    }
-    const close = () => {
+    const events = new AbortController()
+    const options = { signal: events.signal }
+    menu.querySelectorAll('a, button').forEach(control => pressFeedback(control, events.signal))
+    const show = () => {
       if (menu.open) return
-      stopTracking()
-      trigger.setAttribute('aria-expanded', 'false')
-      trigger.focus({ preventScroll: true })
-    }
-    const show = (event: MouseEvent) => {
-      // Intercept just this icon before React delegates its normal /work
-      // click. Leave the shared Dock and every other route alone.
-      event.stopPropagation()
       trigger.focus({ preventScroll: true })
       menu.showModal()
+      setOpen(true)
       trigger.setAttribute('aria-expanded', 'true')
-      place()
-      observer.observe(trigger)
-      window.addEventListener('resize', place)
-      track?.addEventListener('scroll', place)
     }
-    const skipBounce = (event: MouseEvent) => event.stopPropagation()
     trigger.setAttribute('aria-haspopup', 'dialog')
     trigger.setAttribute('aria-controls', menu.id)
     trigger.setAttribute('aria-expanded', 'false')
-    trigger.addEventListener('mousedown', skipBounce)
-    trigger.addEventListener('click', show)
-    menu.addEventListener('close', close)
-    return () => {
-      release.forEach(dispose => dispose())
-      menu.removeEventListener('close', close)
+    trigger.addEventListener('mousedown', event => event.stopPropagation(), options)
+    trigger.addEventListener('click', event => {
+      event.stopPropagation()
+      if (menu.open) return
+      history.pushState({ ...history.state, __workChoice: entry }, '')
+      show()
+    }, options)
+    menu.addEventListener('close', () => {
+      if (menu.open) return
+      menu.querySelectorAll('[data-held]').forEach(control => control.removeAttribute('data-held'))
+      setOpen(false)
+      trigger.setAttribute('aria-expanded', 'false')
+      trigger.focus({ preventScroll: true })
+    }, options)
+    window.addEventListener('popstate', () => {
+      if (history.state?.__workChoice === entry) return show()
       if (menu.open) menu.close()
-      stopTracking()
-      trigger.removeEventListener('mousedown', skipBounce)
-      trigger.removeEventListener('click', show)
-      for (const attr of ['aria-controls', 'aria-expanded', 'aria-haspopup']) trigger.removeAttribute(attr)
+      const launch = pending.current
+      pending.current = null
+      launch?.()
+    }, options)
+    const visibility = () => menu.toggleAttribute('data-paused', document.hidden)
+    visibility()
+    document.addEventListener('visibilitychange', visibility, options)
+    return () => {
+      events.abort()
+      pending.current = null
+      if (menu.open) menu.close()
+      for (const name of ['aria-haspopup', 'aria-controls', 'aria-expanded']) trigger.removeAttribute(name)
     }
-  }, [])
+  }, [entry])
 
   return <>
     {ready && button && home.current && <Moonrise button={button} canvas={home.current} />}
-    <dialog ref={dialog} id="work-choices" className={styles.choices} aria-label="View my work"
-      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
-      onKeyDown={event => {
-        // Leave Escape to the native modal, outside Home's activity shortcuts.
-        if (event.key === 'Escape') { event.stopPropagation(); return }
-        if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return
-        event.preventDefault()
-        const choices = event.currentTarget.querySelectorAll<HTMLElement>('a, button:enabled')
-        const next = choices.length === 2 && document.activeElement === choices[0] ? 1 : 0
-        choices[next].focus()
-      }}>
-      <div>
-        <Link href="/work" scroll={false} onClick={() => dialog.current?.close()}>
-          <svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-            <path d="M5 2.5h8l4.5 4.6v12.4H5z" fill="currentColor" fillOpacity=".07" />
-            <path d="M13 2.5V7h4.5M8 11h6.5M8 14.5h5" />
+    <dialog ref={dialog} id="work-choices" aria-labelledby="paths-title" className={styles.dialog}
+      onKeyDown={keys} onCancel={event => { event.preventDefault(); dismiss() }}
+      onClick={event => { if (event.target === event.currentTarget) dismiss() }}>
+      <div className={styles.sheet}>
+        <h2 id="paths-title">Choose Your Path</h2>
+        <div className={styles.paths}>
+          <Link className={`${styles.path} ${styles.history}`} href="/work" scroll={false} replace
+            onClick={event => {
+              if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dialog.current?.close()
+            }}>
+            <span aria-hidden="true" className={styles.art}>{open && <WorkExperience />}</span>
+            <span className={styles.caption}>
+              <strong>Work History</strong><span>Roles, projects and education</span>
+              <Arrow />
+            </span>
+          </Link>
+          <button type="button" className={`${styles.path} ${styles.city}`} data-car-audio-interaction=""
+            disabled={!ready} onFocus={onIntent} onPointerEnter={onIntent} onTouchStart={onIntent}
+            onClick={({ currentTarget }) => dismiss(() => onExplore({ currentTarget }))}>
+            <span aria-hidden="true" className={styles.art}>{open && <WorkSkyline />}</span>
+            <span className={styles.caption}>
+              <strong>Explore the City</strong><span>A 3D tour of career highlights</span>
+              <Arrow />
+            </span>
+          </button>
+        </div>
+        <button type="button" aria-label="Close" className={styles.close} onClick={() => dismiss()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8">
+            <path d="m7 7 10 10M17 7 7 17"/>
           </svg>
-          work history
-        </Link>
-        <button type="button" disabled={!ready} data-car-audio-interaction=""
-          onPointerEnter={onIntent} onTouchStart={onIntent} onFocus={onIntent}
-          onClick={event => { dialog.current?.close(); onExplore(event) }}>
-          <span aria-hidden="true" className={styles.city} />
-          explore the city
         </button>
       </div>
     </dialog>
   </>
 }
-
-const Paths = process.env.NODE_ENV === 'development'
-  ? dynamic(() => import('./WorkPaths'), { ssr: false }) : null
-
-function Review(props: Options) {
-  const { cue } = useRouter().query
-  return Paths && (cue === 'chooser-a' || cue === 'chooser-b' || cue === 'chooser-c')
-    ? <Paths {...props} variant={cue} />
-    : <WorkChooser {...props} />
-}
-
-export default process.env.NODE_ENV === 'development' ? Review : WorkChooser

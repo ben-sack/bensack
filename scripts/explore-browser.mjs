@@ -32,13 +32,15 @@ async function enter(b,fromDock=false){
     await b.evaluate(`${workButton}.click()`)
     assert.equal(await b.evaluate(`${chooser}?.open`),true,'Work opens the chooser on Home')
     await b.waitFor(`${workButton}.hasAttribute('data-dock-reveal')`)
-    await b.evaluate(`${chooser}.querySelector('button').click()`)
+    assert.ok(await b.evaluate('!!history.state?.__workChoice'),'Back can dismiss the chooser')
+    await b.evaluate(`${chooser}.querySelector('button[data-car-audio-interaction]').click()`)
   }else await b.evaluate(`${exploreButton}.click()`)
   await b.waitFor(`document.querySelector('[data-explore]')?.dataset.explore==='ready'`,180000)
   assert.equal(await b.evaluate(`!!${chooser} || ${workButton}.hasAttribute('data-dock-reveal')`),false,'Explore releases the chooser and Moonrise')
   const s=await b.evaluate(state)
   assert.equal(s.suspended,'true','one loop: Home suspends at the hand-over');assert.equal(s.width,0,'Home released its backing store')
   assert.ok(s.explore,'Back has an entry to leave by')
+  assert.equal(await b.evaluate('!!history.state?.__workChoice'),false,'Explore owns its own entry')
   return s
 }
 async function left(b,how){
@@ -75,6 +77,7 @@ try {
     // Work's city choice uses the same hand-over and Back entry.
     await enter(b,true);await sleep(1500);await b.evaluate('history.back()');results.back=await left(b,'Back')
     await b.waitFor(`${workButton}.getAttribute('aria-expanded')==='false'`)
+    assert.equal(await b.evaluate(`${chooser}.open || !!history.state?.__workChoice`),false,'one Back returns to plain Home')
     // Forward does not replay the city.
     await b.evaluate('history.forward()');await sleep(1500)
     assert.equal(await b.evaluate(`!!document.querySelector('[data-explore]')`),false,'Forward lands on Home')
