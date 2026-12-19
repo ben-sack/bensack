@@ -35,7 +35,6 @@ const COPY = { name: 'ben sack.', role: 'engineer at', ending: 'usually making',
 type WorldObject = { id: string; kind: string; size: number; mirror: boolean }
 type WorldStatus = { ready?: boolean; paused?: boolean; scene?: string; destination?: string; selected?: WorldObject; notice?: string; error?: string; behavior?: BehaviorStatus; phase?: string; preview?: PreviewOverview }
 type Runtime = {
-  reviewCue?: (cue: ReturnType<typeof import('../lib/explore/cue-review.mjs').createCueReview> | null) => void
   requestAction: (name: string, options?: Record<string, unknown>) => Promise<boolean>
   spawnProp: (kind: string) => Promise<boolean>
   cancelAction: () => void
@@ -92,7 +91,6 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   const selection = useRef<HTMLDivElement>(null)
   const intro = useRef<HTMLDivElement>(null)
   const customize = useRef<HTMLDivElement>(null)
-  const exploreButton = useRef<HTMLButtonElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const perch = useRef<HTMLSpanElement>(null)
   const runtime = useRef<Runtime | null>(null)
@@ -261,10 +259,9 @@ export default function WorldHome({ preview = false, active = true }: { preview?
         intro={intro.current} home={canvas.current} onExit={leaveExplore}
         onReady={() => { if (runtime.current?.suspend?.()) exploreHeld.current = true }} />}
       <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
-      {ExploreCues && !preview && status.ready && runtime.current?.reviewCue && exploreButton.current &&
-        new URLSearchParams(window.location.search).has('cue') &&
-        <ExploreCues register={runtime.current.reviewCue} label={exploreButton.current} onExplore={startExplore}
-          blocked={!active || controls || scenesOpen || !!explore || !!status.destination} />}
+      {ExploreCues && active && !preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('cue') &&
+        <ExploreCues nav={customize} onExplore={startExplore} exploring={!!explore}
+          ready={!!status.ready && !status.destination} />}
       <p id="world-edit-help" className="vh" hidden={!controls}>Press Enter to select the next scene object, or Shift and Enter for the previous one. Arrow keys move the selection. Delete removes it. Escape deselects.</p>
       <span ref={nameTag} className={styles.nameTag} role="tooltip" hidden />
       <WorldEditorToolbar ref={selection} selected={selected} disabled={!controls || !!status.destination}
@@ -292,7 +289,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
           // Gate on: "explore" sits beside "scene"; inert while exploring.
           return <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} {...(explore ? { inert: '' } as object : {})}>
             {picker}
-            <button ref={exploreButton} type="button" data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
+            <button type="button" data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
               style={{ visibility: explore ? 'hidden' : undefined }} onClick={startExplore}>explore</button>
           </div>
         })()}
