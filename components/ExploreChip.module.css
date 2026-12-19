@@ -1,4 +1,4 @@
-/* Keep Home's 32 / 44px row and the scene picker's 12px visual gap.
+/* Align the face with the intro copy while keeping its padded hit area.
    Clip the light to the hit area. Only the face moves on contact. */
 div button.cityKey {
   display: grid;

@@ -64,8 +64,12 @@ try {
     assert.equal(await b.evaluate(`document.querySelector('[data-explore]')`),null)
     assert.equal(await b.evaluate(`!!${chooser}`),false)
   } else {
-    // Keep the nav entrance beside "scene" alongside the Work entrance.
-    assert.equal(await b.evaluate(`${exploreButton}.previousElementSibling.querySelector('button').textContent`),'scene')
+    // The nav entrance stays on its own row above the scene picker.
+    assert.ok(await b.evaluate(`(()=>{
+      const chip=${exploreButton},scene=document.querySelector('button[aria-controls="world-scene-options"]')
+      return scene?.textContent==='scene'&&chip.getBoundingClientRect().bottom<=scene.getBoundingClientRect().top&&
+        !document.querySelector('button[aria-controls="world-settings"]')
+    })()`),'Explore above scene, customization remains development-only')
     const before=b.requests.length
     await enter(b)
     results.requestsOnExplore=b.requests.slice(before).length

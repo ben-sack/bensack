@@ -158,6 +158,7 @@ try {
   const workTrigger = `document.querySelector('#footer button[aria-label="Work"]')`
   await evaluate(`${workTrigger}.click()`)
   if (offersExplore) {
+    assert.equal(await evaluate(`document.querySelector('#work-choices').getAttribute('aria-label')`), 'Choose your path')
     assert.equal(await evaluate(`${workTrigger}.getAttribute('aria-expanded')`), 'true')
     assert.equal(await evaluate(`document.activeElement===document.querySelector('${workHistory}')`), true, 'Work history has initial focus')
     await waitFor(`document.querySelector('${workHistory} canvas')?.width > 0`)

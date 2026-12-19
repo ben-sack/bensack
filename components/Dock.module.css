@@ -1,0 +1,22 @@
+.face {
+  --dock-relief: inset 0 1px 1px #ffffffb0, inset 0 -1px 1.5px #31283d28;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(45deg, var(--gradient-color-1), var(--gradient-color-2),
+    var(--gradient-color-1), var(--gradient-color-2)) 0 0 / 200% 100% var(--colors-gray3);
+  box-shadow: var(--dock-relief);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .face {
+    transform: var(--tilt, none);
+    transition: transform 130ms ease-out;
+  }
+  button:is([data-held], :active) > .face { transition-duration: 60ms; }
+}
+button:is([data-held], :active) > .face {
+  transform: translateY(1.5px) scale(.91);
+}

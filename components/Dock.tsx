@@ -12,6 +12,7 @@ import { useWorldAudioState } from '../lib/worldAudioState'
 import { useChromeHidden } from '../lib/uiChrome'
 import { useColorToggle } from '../lib/useColor'
 import Box from './Box'
+import styles from './Dock.module.css'
 
 // ─── Mouse position context ────────────────────────────────────────────────
 const MouseContext = createContext<number | null>(null)
@@ -19,7 +20,6 @@ const MouseContext = createContext<number | null>(null)
 // ─── Animation constants ───────────────────────────────────────────────────
 const springConfig = { mass: 3, damping: 35, stiffness: 250 }
 const itemSpring = { damping: 40, stiffness: 500, mass: 1 }
-const jumpSpring = { damping: 19, stiffness: 250 }
 
 const INPUT_RANGE = [-240, -192, -120, 0, 120, 192, 240]
 const ITEM_SIZE = 36
@@ -47,15 +47,12 @@ const dockButtonCss = css({
   ai: 'center',
   jc: 'center',
   borderRadius: 9999,
-  background: '$gray3',
+  background: 'transparent',
   position: 'relative',
   color: '$gray10',
   cursor: 'pointer',
   flexShrink: 0,
   '-webkit-tap-highlight-color': 'transparent',
-  backgroundImage:
-    'linear-gradient(45deg, var(--gradient-color-1), var(--gradient-color-2), var(--gradient-color-1), var(--gradient-color-2))',
-  backgroundSize: '200% 100%',
   '.dark &': {
     '--gradient-color-1': '$colors$gray2',
     '--gradient-color-2': '$colors$gray3',
@@ -114,7 +111,48 @@ function DockItem({ href, label, pressed, onClick, children, css: cssProp }: Doc
   }, [isInternal, href, router])
 
   const size = useSpring(ITEM_SIZE, itemSpring)
-  const y = useSpring(0, jumpSpring)
+
+  // Keep the button stationary. Sample only the hovered face, at most once
+  // per frame, independently of the Dock's existing magnification spring.
+  useEffect(() => {
+    const button = ref.current!
+    const face = button.querySelector<HTMLElement>('[data-dock-face]')!
+    const tilt = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+    const events = new AbortController()
+    const options = { signal: events.signal }
+    let frame = 0, x = 0, y = 0
+    const apply = () => {
+      frame = 0
+      const rect = button.getBoundingClientRect()
+      const angle = (p: number) => Math.round(Math.max(-1, Math.min(1, p)) * 11)
+      const pitch = angle(1 - 2 * (y - rect.top) / rect.height)
+      const yaw = angle(2 * (x - rect.left) / rect.width - 1)
+      face.style.setProperty('--tilt', `perspective(120px) rotateX(${pitch}deg) rotateY(${yaw}deg)`)
+    }
+    const release = () => button.removeAttribute('data-held')
+    const reset = () => {
+      if (frame) cancelAnimationFrame(frame)
+      frame = 0
+      face.style.removeProperty('--tilt')
+      release()
+    }
+    button.addEventListener('pointermove', e => {
+      if (!tilt.matches || e.pointerType !== 'mouse') return
+      x = e.clientX
+      y = e.clientY
+      if (!frame) frame = requestAnimationFrame(apply)
+    }, options)
+    button.addEventListener('pointerdown', e => {
+      if (e.isPrimary && e.button === 0) button.setAttribute('data-held', '')
+    }, options)
+    button.addEventListener('pointerup', release, options)
+    button.addEventListener('lostpointercapture', release, options)
+    button.addEventListener('pointerleave', reset, options)
+    button.addEventListener('pointercancel', reset, options)
+    tilt.addEventListener('change', reset, options)
+    window.addEventListener('blur', reset, options)
+    return () => { events.abort(); reset() }
+  }, [])
 
   async function handleClick(e: React.MouseEvent) {
     setHovered(false)
@@ -126,8 +164,6 @@ function DockItem({ href, label, pressed, onClick, children, css: cssProp }: Doc
       }
     }
     onClick?.(e)
-    y.set(window.innerWidth < 700 ? -20 : -40)
-    setTimeout(() => y.set(0), 300)
   }
 
   useEffect(() => {
@@ -210,9 +246,7 @@ function DockItem({ href, label, pressed, onClick, children, css: cssProp }: Doc
         aria-label={label}
         aria-pressed={pressed}
         className={dockButtonCss({ css: cssProp })}
-        style={{ width: size, height: size, top: y, position: 'relative' }}
-        onMouseDown={() => y.set(8)}
-        onMouseLeave={() => y.set(0)}
+        style={{ width: size, height: size, position: 'relative' }}
         onClick={handleClick}
       >
         <Box
@@ -230,7 +264,7 @@ function DockItem({ href, label, pressed, onClick, children, css: cssProp }: Doc
             },
           }}
         />
-        {children}
+        <span className={styles.face} data-dock-face>{children}</span>
         <AnimatePresence>
           {isActive && (
             <motion.div
@@ -242,6 +276,7 @@ function DockItem({ href, label, pressed, onClick, children, css: cssProp }: Doc
                 borderRadius: 9999,
                 bottom: -6,
                 zIndex: 1,
+                pointerEvents: 'none',
               }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1, transition: { delay: 0.2 } }}
@@ -582,7 +617,7 @@ export default function Dock() {
           py: 6,
           '@mobile': {
             // Keep horizontal scrolling, with room above it for magnification,
-            // click bounce and labels. The footer's visible shell stays 50px.
+            // coin movement and labels. The footer's visible shell stays 50px.
             height: '152px',
             marginTop: '-80px',
             overflowX: 'auto',

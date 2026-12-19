@@ -79,7 +79,6 @@ export default function WorkChooser({ home, ready, onIntent, onExplore }: Option
     trigger.setAttribute('aria-haspopup', 'dialog')
     trigger.setAttribute('aria-controls', menu.id)
     trigger.setAttribute('aria-expanded', 'false')
-    trigger.addEventListener('mousedown', event => event.stopPropagation(), options)
     trigger.addEventListener('click', event => {
       event.stopPropagation()
       if (menu.open) return
@@ -113,11 +112,10 @@ export default function WorkChooser({ home, ready, onIntent, onExplore }: Option
 
   return <>
     {ready && button && home.current && <Moonrise button={button} canvas={home.current} />}
-    <dialog ref={dialog} id="work-choices" aria-labelledby="paths-title" className={styles.dialog}
+    <dialog ref={dialog} id="work-choices" aria-label="Choose your path" className={styles.dialog}
       onKeyDown={keys} onCancel={event => { event.preventDefault(); dismiss() }}
       onClick={event => { if (event.target === event.currentTarget) dismiss() }}>
       <div className={styles.sheet}>
-        <h2 id="paths-title">Choose Your Path</h2>
         <div className={styles.paths}>
           <Link className={`${styles.path} ${styles.history}`} href="/work" scroll={false} replace
             onClick={event => {

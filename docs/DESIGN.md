@@ -76,7 +76,11 @@ There is no greeting, wave or added travel. Unsafe layouts and reduced motion ke
 the instant seat. The review panel stays development-only. See
 [implementation evidence](world-preview/WORK-ENTRANCE.md).
 
-## Explore beside the scene picker
+## Explore and the scene picker
+
+Explore sits alone under the intro copy. A second row begins with ↳ and
+the scene picker. Development adds “· customize world” on that same row.
+The chip and the copy keep their positions as the scene options open.
 
 The graphite key keeps its lowercase label and a thin strip of colour at
 rest. On touch, the key sinks on contact so it answers before the coast
@@ -85,14 +89,20 @@ pointer and hover, hovering or tabbing to the key previews that same build.
 Leaving reverses the slide, and returning mid-slide continues the build.
 
 The stars twinkle independently while the city is visible. Activating
-Explore keeps the city lit until the whole intro fades. The scene picker and
-the 44 px phone target stay in place. Reduced motion shows the finished
+Explore keeps the city lit until the whole intro fades. The phone target
+remains 44 px tall. Reduced motion shows the finished
 skyline immediately with still stars.
 
-## Work in the Dock on Home
+## Dock and Work on Home
 
-With Explore enabled, Work opens a centered Choose Your Path dialog. The
-two cards sit side by side on desktop and stack on phones. Work History
+The Dock buttons share Moonrise’s rim, top highlight and inner shadow.
+Only the face tilts toward a fine pointer and presses in on contact. The
+target, active dot and tooltip stay put. Reduced motion keeps the press
+and skips the tilt. Only Work flips.
+
+With Explore enabled, Work opens a centered dialog named “Choose your path”
+for assistive technology. The two cards sit side by side on desktop and
+stack in a shorter sheet on phones to leave more of Home visible. Work History
 shows three employers on Home’s paper. Ben climbs onto the Databricks rule
 at Work’s usual scale and stays seated. Explore the City shows a night
 skyline with twinkling stars. Hover or keyboard focus starts each scene

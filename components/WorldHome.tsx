@@ -296,30 +296,27 @@ export default function WorldHome({ preview = false, active = true }: { preview?
           <span ref={perch} data-world-perch className={styles.perch}>{COPY.perch}</span>
         </p>
         <h1 className="vh">Ben Sack — Engineer at Databricks. Venice, California.</h1>
-      <div ref={customize} className={styles.customize} data-world-audio-interaction>
-        {(() => {
-          const picker = <div className={styles.scenePicker} role="group" aria-label="scene">
-          <button className={styles.rowLabel} type="button" aria-expanded={scenesOpen} aria-controls="world-scene-options" onClick={() => setScenesOpen(value => !value)}>scene</button>
-          <div id="world-scene-options" className={styles.sceneOptions} hidden={!scenesOpen}>
-            {ACTIVE_SCENES.map(scene => <button key={scene} type="button" disabled={!status.ready} aria-label={(scene === 'coastal' ? 'beach' : scene) + ' scene'} aria-pressed={status.ready ? (status.destination || status.scene) === scene : undefined} onClick={() => runtime.current?.setScene(scene)}>{scene === 'coastal' ? 'beach' : scene}</button>)}
+      <div ref={customize} className={styles.customize} data-world-audio-interaction
+        {...(explore ? { inert: '' } as object : {})}>
+        {EXPLORE && !preview && <ExploreChip active={active} type="button" data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
+          aria-busy={explore && !exploreShown ? true : undefined}
+          onClick={startExplore} onPointerEnter={warmExplore} onTouchStart={warmExplore} onFocus={warmExplore} />}
+        <div className={styles.toggleRow}>
+          {EXPLORE && <span aria-hidden="true" className={styles.rowLabel}>↳</span>}
+          <div className={styles.scenePicker} role="group" aria-label="scene">
+            <button className={styles.rowLabel} type="button" aria-expanded={scenesOpen} aria-controls="world-scene-options" onClick={() => setScenesOpen(value => !value)}>scene</button>
+            <div id="world-scene-options" className={styles.sceneOptions} hidden={!scenesOpen}>
+              {ACTIVE_SCENES.map(scene => <button key={scene} type="button" disabled={!status.ready} aria-label={(scene === 'coastal' ? 'beach' : scene) + ' scene'} aria-pressed={status.ready ? (status.destination || status.scene) === scene : undefined} onClick={() => runtime.current?.setScene(scene)}>{scene === 'coastal' ? 'beach' : scene}</button>)}
+            </div>
           </div>
-        </div>
-          if (!EXPLORE || preview) return picker
-          // Gate on: "explore" sits beside "scene"; inert while exploring.
-          return <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} {...(explore ? { inert: '' } as object : {})}>
-            {picker}
-            <ExploreChip active={active} type="button" data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
-              aria-busy={explore && !exploreShown ? true : undefined}
-              onClick={startExplore} onPointerEnter={warmExplore} onTouchStart={warmExplore} onFocus={warmExplore} />
-          </div>
-        })()}
-        {status.error && <p className={styles.error} role="status">{status.error}</p>}
-        {status.ready && process.env.NODE_ENV === 'development' && <>
-          <div className={styles.toggleRow}>
-            <span className={styles.rowLabel} aria-hidden="true">↳</span>
+          {status.ready && process.env.NODE_ENV === 'development' && <>
+            <span aria-hidden="true">·</span>
             <button ref={trigger} className={styles.toggle} type="button" aria-expanded={controls} aria-controls="world-settings" onClick={() => setControls(value => !value)}>customize world</button>
             {preview && !studio && <button className={styles.pause} type="button" aria-label={status.paused ? 'resume world' : 'pause world'} title={status.paused ? 'resume world' : 'pause world'} onClick={() => runtime.current?.setPaused(!status.paused)}><WorldIcon name={status.paused ? 'play' : 'pause'} /></button>}
-          </div>
+          </>}
+        </div>
+        {status.error && <p className={styles.error} role="status">{status.error}</p>}
+        {status.ready && process.env.NODE_ENV === 'development' && <>
           {controls && <div id="world-settings" className={styles.editorRows}>
             <div className={styles.controlRow} role="group" aria-label="landscape">
               <span className={styles.rowLabel}>scene</span>

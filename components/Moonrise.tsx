@@ -151,5 +151,5 @@ export default function Moonrise({ button, canvas }: { button: HTMLButtonElement
         </span>
       </span>
     </span>
-  </span>, button)
+  </span>, button.querySelector('[data-dock-face]')!)
 }
