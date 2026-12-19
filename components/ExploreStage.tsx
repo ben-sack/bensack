@@ -153,16 +153,19 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
 
   useEffect(() => {
     const ctl = new AbortController()
-    let coastRef: { resync: (next: ExploreHandover) => void } | null = null
+    let coastRef: { resync: (next: ExploreHandover) => void; prefetch: () => void } | null = null
     // Explore itself was the gesture: authorize audio now, not before.
     window.dispatchEvent(new Event(WORLD_AUDIO_INTENT))
     const opacity = intro?.style.opacity ?? ''
     const start = async () => {
-      const [{ createView }, { loadCoast }] = await Promise.all([
+      const [{ createView, prefetchCity }, { loadCoast }] = await Promise.all([
         import('../lib/anime-city/view.mjs'), import('../lib/anime-city/coast.mjs'),
       ])
       if (ctl.signal.aborted || !intro || !drawing.current || !scene.current) return
       const plate = sackPlate()
+      // Everything the car's arrival needs, at once: the coast's art and the
+      // city's model and panels. The packs for the turn follow (below).
+      const early = prefetchCity(ctl.signal, plate)
       const coast = await loadCoast(drawing.current, intro, ctl.signal, setChromeHidden,
         { live: handover }, alpine, plate)
       if (ctl.signal.aborted) { coast.dispose(); return }
@@ -174,9 +177,11 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
         setStatus(text)
         if (text || handed || ctl.signal.aborted || !view.current) return
         handed = true
+        // The arrival is loaded: the packs may have the network now.
+        if (!reduced) coast.prefetch()
         handOver()
       }
-      view.current = createView(scene.current, ready, update, { coast, sound: sound.current, plate })
+      view.current = createView(scene.current, ready, update, { coast, sound: sound.current, plate, early })
     }
     const handOver = async () => {
       const { dark } = await handover

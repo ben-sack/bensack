@@ -256,7 +256,13 @@ scenes) and `node scripts/explore-parity-browser.mjs <main-url> <candidate-url>`
 for gate-off parity against a main build. `node scripts/explore-handover-browser.mjs <url>
 [--headed]` checks every frame from the press to the swap (intro shown, no
 stylesheet or font reload, header unchanged, no whole-frame luma step) and, on a
-dev server, the swap's continuity; `--headed` uses a real window and GPU. Rejected candidates are removed or archived with
+dev server, the swap's continuity; `--headed` uses a real window and GPU.
+Press-to-car timing: `node scripts/explore-start-browser.mjs <url> [--label=…]
+[--profiles=fast4g,slow4g] [--widths=390,1440]` (cold cache, DevTools network
+presets, 4× CPU; writes the requests before the hand-over). Load order: the
+car's arrival needs only the coast and city art; the 993 packs for the turn
+(~44 MB) and the billboard's side render load after the view is ready, and the
+opening holds at the launch, engine running, until the packs are in. Rejected candidates are removed or archived with
 rationale; deferred is not rejected.
 
 ## Handoff and release
