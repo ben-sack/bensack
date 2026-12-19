@@ -1,13 +1,10 @@
 import { slugify } from './utils'
 
 // ─── Resume ──────────────────────────────────────────────────────────────────
-// The substitutions are the short phrases available to the development tour.
+// The tour uses the substitutions as short highlights.
 // Keep the complete description and the phrases in one place.
 function workDescription(parts: TemplateStringsArray, ...highlights: string[]) {
-  return {
-    description: String.raw(parts, ...highlights),
-    ...(process.env.NODE_ENV !== 'production' && { highlights }),
-  }
+  return { description: String.raw(parts, ...highlights), highlights }
 }
 
 export const resume = {

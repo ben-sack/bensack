@@ -4,17 +4,9 @@ import panel from './CoastStory.module.css'
 import hud from './CoastBar.module.css'
 import ending from './CoastPrompt.module.css'
 import { DrivePad } from './AnimeControls'
-import type { CardReview } from './CoastStoryReview'
+import { StoryCard, type Story } from './CoastStory'
 
-// Already behind the lazy city controls. Exclude the review, its stylesheet
-// and its work/exhibit data from the shipped Explore chunk altogether.
-const StoryReview: typeof import('./CoastStoryReview').StoryReview | null =
-  process.env.NODE_ENV !== 'production' ? require('./CoastStoryReview').StoryReview : null
-
-export type Story = {
-  title: string; role: string; date: string; more: string; link: string
-  art: string; mark: string
-}
+export type { Story }
 export type CoastState = {
   mode: 'review' | 'tour' | 'drive' | 'offer'
   home: boolean; playing: boolean; quiet: boolean; holding: boolean
@@ -40,86 +32,6 @@ const Hint = styled('button', {
 const Pad = styled('div', {
   position: 'absolute', bottom: 'max(16px, env(safe-area-inset-bottom))', left: 14, right: 14,
 })
-// Leave the tour controls interactive. Only the visual shell survives
-// dismissal, for one short exit animation (including the reduced fade).
-function StoryCard({ story, step, close, pause }: {
-  story?: Story; step?: string; close: () => void; pause: () => void
-}) {
-  const button = useRef<HTMLButtonElement>(null)
-  const [last, setLast] = useState<{ story: Story; step?: string }>()
-  useEffect(() => {
-    if (!story) return
-    setLast({ story, step })
-    button.current?.focus({ preventScroll: true })
-  }, [story, step])
-
-  const item = story ?? last?.story
-  if (!item) return null
-  const badge = story ? step : last?.step
-  const render = (review?: CardReview) => (
-    <aside key={item.art} className={panel.palette + ' ' + panel.story} data-art={item.art} data-exit={!story || undefined}
-      role={story && !review?.expanded ? 'dialog' : undefined} aria-hidden={!story || undefined}
-      aria-labelledby="panel-title" aria-describedby="panel-role"
-      onPointerMove={e => {
-        if (review?.expanded || e.pointerType !== 'mouse') return
-        const box = e.currentTarget.getBoundingClientRect()
-        const x = (e.clientX - box.left) / box.width - .5
-        const y = (e.clientY - box.top) / box.height - .5
-        e.currentTarget.style.setProperty('--turn', (x * 5).toFixed(1) + 'deg')
-        e.currentTarget.style.setProperty('--pitch', (-y * 5).toFixed(1) + 'deg')
-      }}
-      onPointerLeave={e => {
-        e.currentTarget.style.removeProperty('--turn')
-        e.currentTarget.style.removeProperty('--pitch')
-      }}>
-      <div className={panel.pop} data-pop={review?.expanded || undefined} onAnimationEnd={e => {
-        if (!story && e.target === e.currentTarget) setLast(undefined)
-      }}>
-        <div className={panel.tilt} data-tilt={review?.expanded || undefined}>
-          {badge && <span className={panel.badge} aria-hidden="true">{badge}</span>}
-          <button ref={button} type="button" disabled={!story} aria-label={review?.expanded ? 'Close Details' : 'Close'}
-            onClick={review?.expanded ? review.collapse : close}>
-            <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
-              <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2.75" />
-            </svg>
-          </button>
-          <div className={panel.face} data-face={review?.expanded || undefined}>
-            <div className={panel.sign} data-sign={review?.expanded || undefined}>
-              <img src={item.mark} alt="" />
-            </div>
-            <div className={panel.copy} data-copy={review?.expanded || undefined}>
-              <div className={panel.details} data-details={review?.expanded || undefined}>
-                <h2 id="panel-title">{item.title}</h2>
-                {review?.details ?? <>
-                  <div id="panel-role">
-                    <small>{item.date}</small>
-                    <strong>{item.role}</strong>
-                  </div>
-                  <ul>{item.more.split(' · ').map(text => (
-                    <li key={text}>
-                      <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
-                        <path d="M2 2h11l5 8-5 8H2l5-8z" stroke="currentColor" strokeWidth="2" />
-                      </svg>
-                      {text}
-                    </li>
-                  ))}</ul>
-                  {review?.action ?? <a href={story?.link}>
-                    {item.link === '/work' ? 'View work history' : 'Visit ' + item.title}
-                    <span aria-hidden="true">↗</span>
-                  </a>}
-                </>}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </aside>
-  )
-  return StoryReview
-    ? <StoryReview key={item.art} item={item} active={!!story} pause={pause}>{render}</StoryReview>
-    : render()
-}
-
 const symbols = {
   pause: 'M3 2h4v12H3zm6 0h4v12H9z',
   resume: 'M3 1l11 7-11 7z',

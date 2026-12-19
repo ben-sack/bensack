@@ -259,14 +259,10 @@ stylesheet or font reload, header unchanged, no whole-frame luma step) and, on a
 dev server, the swap's continuity; `--headed` uses a real window and GPU. Rejected candidates are removed or archived with
 rationale; deferred is not rejected.
 
-In development, Explore on Home and `/craft/playground/coast` share the
-story card review. More Info pauses the tour. Phones use the full screen.
-On larger screens the default is beside the scene (B), and `?card=full`
-selects full screen (A). Close, Back or Esc returns to the same paused card.
-Expansion keeps the same logical card open, so `anime-city:card` retains
-its `{ open, art }` edges and the chime plays once. Run
-`node scripts/coast-story-browser.mjs <dev-url>` for the interaction check
-and captures. Production keeps the original direct links.
+`coast-story-browser` (production suite) exercises More Info through the tour
+controls, checks the highlights, focus, pause, history, link targets and card
+events, and captures the three stops. Run it directly with
+`node scripts/coast-story-browser.mjs <url> [--headed]` for a local review.
 
 ## Handoff and release
 

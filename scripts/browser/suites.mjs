@@ -38,6 +38,9 @@ export const browserSuites = Object.freeze({
     // Explore on Home: gate-off isolation, or (EXPLORE_REVIEW=1 build) lazy
     // admission, hand-over, exit/Back/Esc disposal, reduced motion, phones.
     ['explore-browser.mjs',[],600000],
+    // More Info at all three tour stops, including new tabs and the return
+    // to the paused floating card by Back, Escape and the close control.
+    ['coast-story-browser.mjs',[],300000],
     // Trusted clicks/taps over the coast: opening skip/home, tour bar after 20+ s
     // of driving, end-of-tour prompt (desktop and phone). Gate-off: nothing to do.
     ['coast-interaction-browser.mjs',[],900000],

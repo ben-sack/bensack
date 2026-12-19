@@ -71,6 +71,14 @@ activating a stylesheet makes Chrome reload fonts and re-raster the document,
 which macOS showed on Home as a one-frame shift of the paper. The coast also
 leaves Home's intro and chrome alone until the view is handed over.
 
+`CoastStory` belongs to those lazy city controls. More Info pauses the view
+and expands the mounted card into a modal, full screen on phones or beside
+the scene on larger screens. A same-URL history entry preserves the live
+Explore ticket. Close, Back and Esc return focus to the paused card. Links
+open in new tabs so the tour survives a visit to Work or the exhibit.
+Expansion keeps the same `anime-city:card` open edge and plays no second chime.
+The work highlights are phrases from the existing résumé descriptions.
+
 ## Route lifecycle and resource ownership
 
 Only the active route advances ordinary simulation. The shared contract is small
