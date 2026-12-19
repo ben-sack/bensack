@@ -1,0 +1,977 @@
+{
+ "schemaVersion": 1,
+ "kind": "graphite-3d-pack",
+ "vehicleId": "993-turbo-sack-el0",
+ "displayName": "Porsche 911 Turbo (993) · SACK plate · 0° · coastal coast subset",
+ "modelYears": [
+  1997
+ ],
+ "version": "0.3.0",
+ "approval": "development candidate: pixel-identical coastal coast subset of 993-turbo-sack-el0 (Ben approved building it, 2026-12-19). Only the headings and steers the beach turn draws, sliced from the approved PNGs; every crop and tile decodes to the same RGBA.",
+ "source": {
+  "model": "993 Turbo, sack.sh graphite build",
+  "pipeline": "graphite-3d: blender/graphite_lookdev.py + build_site_pack.py",
+  "blender": "5.3.1",
+  "configSha256": "c6b4dc84ea2761bcedfcca88a49df0fb5a09ae7ca1e4883e0a545ad1dd8ccd23"
+ },
+ "headingConvention": "0 faces screen-right, 90 faces the viewer, 180 faces screen-left, 270 faces away (Garage)",
+ "coordinateSpace": "native pixels; top-left origin per view crop; anchor = lowest tyre contact under the wheelbase centre; ground = projected ground point under the wheelbase centre",
+ "displayScale": {
+  "samePlane": 0.5,
+  "nativePxPerUnit": 58.45,
+  "wheelbasePx": 186,
+  "note": "wheelbase matched to the approved 993 side sprite (186 native px)"
+ },
+ "camera": {
+  "projection": "orthographic",
+  "elevationDeg": 0,
+  "lighting": "camera-relative; identical at every heading"
+ },
+ "views": {
+  "atlas": "views.png",
+  "list": [
+   {
+    "heading": 170,
+    "rect": [
+     0,
+     0,
+     381,
+     141
+    ],
+    "anchor": [
+     185,
+     124
+    ],
+    "ground": [
+     185,
+     123.68
+    ]
+   },
+   {
+    "heading": 180,
+    "rect": [
+     382,
+     0,
+     380,
+     141
+    ],
+    "anchor": [
+     185,
+     124
+    ],
+    "ground": [
+     185,
+     123.68
+    ]
+   }
+  ]
+ },
+ "wheels": {
+  "atlas": "wheels.png",
+  "tiles": [
+   {
+    "src": [
+     440,
+     254,
+     5,
+     5
+    ],
+    "dst": [
+     291,
+     109
+    ]
+   },
+   {
+    "src": [
+     821,
+     0,
+     109,
+     58
+    ],
+    "dst": [
+     228,
+     70
+    ]
+   },
+   {
+    "src": [
+     230,
+     0,
+     108,
+     59
+    ],
+    "dst": [
+     228,
+     69
+    ]
+   },
+   {
+    "src": [
+     339,
+     0,
+     75,
+     59
+    ],
+    "dst": [
+     241,
+     69
+    ]
+   },
+   {
+    "src": [
+     415,
+     0,
+     75,
+     59
+    ],
+    "dst": [
+     241,
+     69
+    ]
+   },
+   {
+    "src": [
+     491,
+     0,
+     75,
+     59
+    ],
+    "dst": [
+     241,
+     69
+    ]
+   },
+   {
+    "src": [
+     0,
+     77,
+     106,
+     58
+    ],
+    "dst": [
+     43,
+     70
+    ]
+   },
+   {
+    "src": [
+     107,
+     77,
+     106,
+     58
+    ],
+    "dst": [
+     43,
+     70
+    ]
+   },
+   {
+    "src": [
+     214,
+     77,
+     113,
+     58
+    ],
+    "dst": [
+     36,
+     70
+    ]
+   },
+   {
+    "src": [
+     328,
+     77,
+     93,
+     58
+    ],
+    "dst": [
+     45,
+     70
+    ]
+   },
+   {
+    "src": [
+     422,
+     77,
+     108,
+     58
+    ],
+    "dst": [
+     42,
+     70
+    ]
+   },
+   {
+    "src": [
+     531,
+     77,
+     106,
+     58
+    ],
+    "dst": [
+     43,
+     70
+    ]
+   },
+   {
+    "src": [
+     0,
+     254,
+     93,
+     57
+    ],
+    "dst": [
+     43,
+     71
+    ]
+   },
+   {
+    "src": [
+     638,
+     77,
+     106,
+     58
+    ],
+    "dst": [
+     43,
+     70
+    ]
+   },
+   {
+    "src": [
+     745,
+     77,
+     114,
+     58
+    ],
+    "dst": [
+     36,
+     70
+    ]
+   },
+   {
+    "src": [
+     860,
+     77,
+     114,
+     58
+    ],
+    "dst": [
+     36,
+     70
+    ]
+   },
+   {
+    "src": [
+     0,
+     136,
+     71,
+     58
+    ],
+    "dst": [
+     60,
+     70
+    ]
+   },
+   {
+    "src": [
+     72,
+     136,
+     114,
+     58
+    ],
+    "dst": [
+     36,
+     70
+    ]
+   },
+   {
+    "src": [
+     187,
+     136,
+     115,
+     58
+    ],
+    "dst": [
+     36,
+     70
+    ]
+   },
+   {
+    "src": [
+     303,
+     136,
+     114,
+     58
+    ],
+    "dst": [
+     36,
+     70
+    ]
+   },
+   {
+    "src": [
+     0,
+     0,
+     114,
+     76
+    ],
+    "dst": [
+     37,
+     52
+    ]
+   },
+   {
+    "src": [
+     115,
+     0,
+     114,
+     76
+    ],
+    "dst": [
+     37,
+     52
+    ]
+   },
+   {
+    "src": [
+     418,
+     136,
+     114,
+     58
+    ],
+    "dst": [
+     36,
+     70
+    ]
+   },
+   {
+    "src": [
+     398,
+     254,
+     41,
+     30
+    ],
+    "dst": [
+     258,
+     98
+    ]
+   },
+   {
+    "src": [
+     567,
+     0,
+     62,
+     59
+    ],
+    "dst": [
+     250,
+     69
+    ]
+   },
+   {
+    "src": [
+     630,
+     0,
+     63,
+     59
+    ],
+    "dst": [
+     247,
+     69
+    ]
+   },
+   {
+    "src": [
+     694,
+     0,
+     62,
+     59
+    ],
+    "dst": [
+     250,
+     69
+    ]
+   },
+   {
+    "src": [
+     757,
+     0,
+     63,
+     59
+    ],
+    "dst": [
+     247,
+     69
+    ]
+   },
+   {
+    "src": [
+     533,
+     136,
+     62,
+     58
+    ],
+    "dst": [
+     250,
+     70
+    ]
+   },
+   {
+    "src": [
+     596,
+     136,
+     74,
+     58
+    ],
+    "dst": [
+     64,
+     70
+    ]
+   },
+   {
+    "src": [
+     671,
+     136,
+     93,
+     58
+    ],
+    "dst": [
+     45,
+     70
+    ]
+   },
+   {
+    "src": [
+     765,
+     136,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     858,
+     136,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     0,
+     195,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     93,
+     195,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     355,
+     254,
+     42,
+     44
+    ],
+    "dst": [
+     77,
+     82
+    ]
+   },
+   {
+    "src": [
+     280,
+     254,
+     74,
+     56
+    ],
+    "dst": [
+     64,
+     71
+    ]
+   },
+   {
+    "src": [
+     94,
+     254,
+     92,
+     57
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     187,
+     254,
+     92,
+     57
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     186,
+     195,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     279,
+     195,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     372,
+     195,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     465,
+     195,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     558,
+     195,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     651,
+     195,
+     95,
+     58
+    ],
+    "dst": [
+     45,
+     70
+    ]
+   },
+   {
+    "src": [
+     747,
+     195,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   },
+   {
+    "src": [
+     840,
+     195,
+     92,
+     58
+    ],
+    "dst": [
+     46,
+     70
+    ]
+   }
+  ],
+  "phases": 6,
+  "periodDeg": 72,
+  "rollingRadiusPx": 26.53,
+  "steers": [
+   -15,
+   0,
+   15
+  ],
+  "steerConvention": "degrees; + steers toward the car's left",
+  "hiddenInRenders": [],
+  "patchMode": "write the pixels where the tile differs from the view (exact; axles compose in either order); -1 = not visible",
+  "views": {
+   "170": {
+    "rear": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "front": {
+     "0": [
+      -1,
+      12,
+      13,
+      14,
+      15,
+      16
+     ],
+     "15": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+     ],
+     "-15": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    }
+   },
+   "180": {
+    "rear": [
+     23,
+     24,
+     25,
+     26,
+     27,
+     28
+    ],
+    "front": {
+     "0": [
+      35,
+      36,
+      37,
+      38,
+      39,
+      40
+     ],
+     "15": [
+      41,
+      42,
+      43,
+      44,
+      45,
+      46
+     ],
+     "-15": [
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+     ]
+    }
+   }
+  },
+  "rgbaSha256": {
+   "170": {
+    "rear": [
+     "562ea3d7d012ef88c1a164bde3887af7877dc078c7f6e702d8d28e1b011a58ff",
+     "6d5f5cd70a26f9e323a179649011670c2e74f2a3cfedd6e2b0101d316d51c892",
+     "da693a0a40ded55ca499a0aefd73276d1cfef6810d5efe933b2bf335d5028e25",
+     "4badc5973fce4cac705eaf285a2b49a003dc5028311721d2a388209e17de6a05",
+     "50f98783a0fb42f2f4da522fea5c5337b8ccb7ee7935bd85e97b7dc6753c33e0",
+     "dc8a4b6591b05ce20e0daa17ec0e8e8a654622109bcef4bf8e4cdc97ad38e2db"
+    ],
+    "front": {
+     "0": [
+      null,
+      "affdc521dcb96669a548eaeba1e399c404c18cf9c2d0d246ce56314f0cac182f",
+      "e386ba8e8b1492a75d6cfc6660ef4608e3e642a16c21a0ab1cb198fa88997382",
+      "cd4ad223f878d9041fe84fd169f8a9f51561802ef8a6990d93649db9dcc95d86",
+      "8c9bddf82cacd8996d30bc6ae1cbbe89357a45c866a4dd726e79f6ec58e771a2",
+      "78ff90b4ab9320d758676eea688c0abc59ee3728ce7766dbc2e90ff4c83b37b8"
+     ],
+     "15": [
+      "72dca0a48d81e29175a3b419154f5678f249e6d85887cfb3ac0828bbd67d2b8d",
+      "0acd96d8d5445f7ece84224ea02ac4a2ff096aaab61f269889675f58932576bd",
+      "3ae172f72dba0212fe05d71e2bca5e73fee60f62ff219b734c6a696de11cb17d",
+      "3ad24465f55c883db1af8bde091bf0ab78c668740adc2bba432b6bfdcf715b83",
+      "ceace25ca9d040e5f6ce229b169b7e203577e834cd50a1804ab01579a2f233ce",
+      "15f6c3cadff13ae154b461420f42de5580e4d898bca6012ae4a8d50f5291c01d"
+     ],
+     "-15": [
+      "23c2a62e145b0c6155aa4e355b273d16b2918ad8024d205f4fd201d6a6aa601b",
+      "cd61bf4b562ef65971f07fbd37d16f30128de2d313f70c3a8b0b2d84d7ffbf99",
+      "e6fc2a3696ff6b53105252e38c91f1297c998cf7eb4f7a4a17d4e0fa2a392398",
+      "cc244d30dec110f521a1c5c117b439b6dbc923a54ffd1676946cb7126df63c7c",
+      "c3ec341f6dcef55ba84f193aaf82211029b84d31fff6cb534382858eb4fb044d",
+      "cc36bb091b71a93923083bfe000fb84703f40f89c688a062989e533c9d4c9a51"
+     ]
+    }
+   },
+   "180": {
+    "rear": [
+     "8a05ad8b9a5f33c4884fc4963087269d921dc8ead933a244cf5273a7a59fd8fc",
+     "d25c99dac91a695dde5d41c8308c46927c87fd20a27272aeea9da5a97f68c846",
+     "bedba07bc4b67d21ea5da11dfb8871ca24614b740d09064b5fadd18aa1c402ab",
+     "d1a9abb7852f4cc88564002ec07e47692ef918668d06523d974b7a60563a0c25",
+     "9d2ba7e82a0949311d046410739a6810f5a2ecf6d184fdf632184d608964e729",
+     "3e588067bdfe3293703bae1741cb7ed62f89a047397a226594d813cca0e0fa65"
+    ],
+    "front": {
+     "0": [
+      "0dc322b7c5beff4916a526bd6802cb42d77f0c54696aeec7911b7c212f3b73ae",
+      "b98019361c2d96106b713620fadf7d78229ae0e37a489b2267f9e090b09b63fc",
+      "29eb9119cba314ed0af95a51e6b26459c10947eba110f4912bfe556517faf451",
+      "37d2abeb338485a1c7e00e4453a2b4f82a224870c4a49988fa0fce3ba542a376",
+      "35d6d3e7d1ae546d90b27c7fed66861a9a94fc35091724262f953a619a32c03f",
+      "be8c058d69bd1e01326a2c6d82b6a3582cb8f8911287ca427cc2a7ceac11ff12"
+     ],
+     "15": [
+      "641531cd4524bcb76b5f78102551f5b4c8c07fe0c2acdc857e593d4e06df74d3",
+      "78841a754b3881c8a357ed215038018c7eaa47280f37e625f8ea77dbf45c0031",
+      "46212554eb7e0d1c84451a07e4b725d2b1f52daaa91f58eab38e381dc0b6c79d",
+      "177c6e659b8e0082bb0cee3b37718ac8d59c9d329139a4993acb5ea7c6d5e20a",
+      "9e8f41f105ce302e4ef7aefc5732fd89d1a313aedd678dcedd0fea64ddca7a19",
+      "6b0c04a523334144a2937e7acf301253352592d2ed36f2576afc66538ad37e9f"
+     ],
+     "-15": [
+      "d4d85143f93e63fc096a79b8fefa375c5f4e73a170aeffddfc967fdd3b76727b",
+      "d3897fbbafcdf672a6afa15a74faba7a46e842de6221f9b83dbced1e8224b224",
+      "58ce6a6835130a62d3d98295c266d3f35e4e4c36e12004f35f30c77ca73f030c",
+      "091f2860650802fad1b9d4fc845c1ffdafd45a8cdd2592b585ff7f595595ac1b",
+      "7f47da6feec6fbee8c8bef9b93559d2020006ce1ef3b72d4578a327579e13e5b",
+      "1d4287287da285be7ce08e3d70309b041cc5a07eacf6f46bee3f65edc6205150"
+     ]
+    }
+   }
+  }
+ },
+ "lamps": {
+  "atlas": "lamps.png",
+  "tiles": [
+   {
+    "src": [
+     0,
+     0,
+     42,
+     28
+    ],
+    "dst": [
+     24,
+     56
+    ]
+   },
+   {
+    "src": [
+     43,
+     0,
+     25,
+     29
+    ],
+    "dst": [
+     30,
+     54
+    ]
+   },
+   {
+    "src": [
+     69,
+     0,
+     29,
+     19
+    ],
+    "dst": [
+     335,
+     64
+    ]
+   },
+   {
+    "src": [
+     99,
+     0,
+     39,
+     19
+    ],
+    "dst": [
+     327,
+     64
+    ]
+   },
+   {
+    "src": [
+     139,
+     0,
+     40,
+     31
+    ],
+    "dst": [
+     330,
+     58
+    ]
+   },
+   {
+    "src": [
+     180,
+     0,
+     48,
+     31
+    ],
+    "dst": [
+     322,
+     58
+    ]
+   }
+  ],
+  "glow": {
+   "head": {
+    "sigmaPx": 3,
+    "strength": 0.55
+   },
+   "tail": {
+    "sigmaPx": 2.5,
+    "strength": 0.35
+   },
+   "brake": {
+    "sigmaPx": 4,
+    "strength": 0.85
+   }
+  },
+  "patchMode": "write where tile alpha > 0 (equivalent to canvas source-over by construction)",
+  "note": "Light is the only colour in Graphite art. brake replaces tail when both apply.",
+  "states": {
+   "head": {
+    "170": {
+     "tile": 0,
+     "rgbaSha256": "c0af127e906ab1ef655a83251c225045ef2c04e66623a30a52b6914c5afb9ec2"
+    },
+    "180": {
+     "tile": 1,
+     "rgbaSha256": "6e006b1d34f99bf7fd1881336cb63258d7bd806b0ebaf078f65939733f2c69b5"
+    }
+   },
+   "tail": {
+    "170": {
+     "tile": 2,
+     "rgbaSha256": "36b136219517b2ab5841970937a12c47978807b1606047e4a07cc17a2be447dd"
+    },
+    "180": {
+     "tile": 3,
+     "rgbaSha256": "72f3720d1a84f96280da2466f80982bba3a02a634d4cf3cdbec0406ae2b957c3"
+    }
+   },
+   "brake": {
+    "170": {
+     "tile": 4,
+     "rgbaSha256": "64ee573a01fc407c9bed282f62f7502981a408c60e79843643cca87275e71712"
+    },
+    "180": {
+     "tile": 5,
+     "rgbaSha256": "af81257364219fc01140fab6af9e22eb2d5c6daade2a657a7950f2449d1c9fd8"
+    }
+   }
+  }
+ },
+ "body": {
+  "atlas": "body.png",
+  "rects": "same as views",
+  "longHalf": 3.5,
+  "latHalf": 1.5,
+  "nativePxPerUnit": 58.45,
+  "encoding": "R = sprung weight 0..255 (wheels and off-car 0; the map extends 4 px past the silhouette so outlines move with their panel); G = 128 + 127.5*long/longHalf, long + toward the nose; B = 128 + 127.5*lat/latHalf, lat + toward the car's left (car-space units); opaque"
+ },
+ "subset": {
+  "of": "993-turbo-sack-el0",
+  "ofIntegrity": {
+   "views.png": "e6f4b7d353c612a1ea12a677125585cfcb6c78d1da3929b1e6850795eb9c8bfc",
+   "body.png": "aebcde0998fdabb4e6d4de75c2e748855412a66d096057e7ea73340a72b60a2d",
+   "wheels.png": "075562e597e4f753313d7483f119fe40f679a6894563b6b1685da09417d64d4a",
+   "lamps.png": "2bfea38a405ca00ac5aaf2b59c401c764648c7627e5ec9ea895899d11c51e355"
+  },
+  "scene": "coastal",
+  "coastRange": [
+   170,
+   180
+  ],
+  "headingMap": "coast heading = pack heading",
+  "headings": [
+   170,
+   180
+  ],
+  "steers": [
+   -15,
+   0,
+   15
+  ],
+  "generator": "scripts/build-coast-packs.mjs",
+  "note": "tile ids are renumbered; src rects point into this pack's atlases, dst and anchors are unchanged"
+ },
+ "integrity": {
+  "views.png": "443113495c8bf5a34523711917964a2218202e8696614dc0b7b6b40111933432",
+  "body.png": "9d5d7220edada1d5f4026c81f6e84c928f2ad593ef024d906859b824552aac0a",
+  "wheels.png": "9cd8f106a028fa39cd59dcd8197435d0e22dcf777fac19e05dabb897850bdb1d",
+  "lamps.png": "c0e70819eb6e32d6ff983bab029d3dfa0dc2d44363505686efa6f84580bde4ba"
+ },
+ "plate": {
+  "derivedFrom": "993-turbo-el0",
+  "derivedFromIntegrity": {
+   "views.png": "acd1cef31c7adeefbc410bc8d19e4abccaa48ab4b2c559511b61e32e5d06179f",
+   "body.png": "aebcde0998fdabb4e6d4de75c2e748855412a66d096057e7ea73340a72b60a2d",
+   "wheels.png": "a83eab86c29833913e5aec6ad981165df52a25857fbdc03462a29f37dbb64c9f",
+   "lamps.png": "4112c56767a33c02b771ae704b98634414362fc74dc7a235d62f33feed53babe"
+  },
+  "note": "Every pixel outside regions[heading] (view-crop coordinates) is the approved pack's, in every view and composite; body.png is byte-identical.",
+  "style": "California plate, 1990s issue (the 993's era): white reflective plate, embossed dark-blue characters, red 'California' script. Fonts are stand-ins: DIN Condensed Bold for the plate characters, Brush Script for the script line.",
+  "characters": "SACK",
+  "specSha256": "c9587d5747e7e6df199f241dfd735569f6e6ce41d8f6263e5f7f9a1b2ac51996",
+  "configSha256": "6c60da3980f1bf33eaff95405aad48fb47b620eccb2797a9938ffdc57ffb6bbe",
+  "regions": {}
+ }
+}

@@ -25,6 +25,16 @@ const ExploreStage = process.env.NODE_ENV !== 'production' || process.env.EXPLOR
 // The Explore stage's styles load with Home, never at the press (see
 // ExploreStage.style): inserting them then repainted the whole page.
 if (process.env.NODE_ENV !== 'production' || process.env.EXPLORE_BUILD === '1') exploreStage()
+// Intent (pointer over, touch or focus on "explore"): fetch Explore's code
+// only, once, so the press starts on art rather than on scripts. No art and
+// no idle prefetch: Home's own load is untouched until the visitor reaches.
+let warmed = false
+const warmExplore = process.env.NODE_ENV !== 'production' || process.env.EXPLORE_BUILD === '1' ? () => {
+  if (warmed) return
+  warmed = true
+  const quiet = (p: Promise<unknown>) => { p.catch(() => { warmed = false }) }
+  quiet(import('./ExploreStage')); quiet(import('../lib/anime-city/view.mjs')); quiet(import('../lib/anime-city/coast.mjs'))
+} : undefined
 // This module is admitted only for Home or /dev. Discover its runtime chunk as
 // soon as that boundary loads, without adding Home requests to other routes.
 // The promise retains code only; decoded artwork still belongs to each world.
@@ -110,17 +120,28 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   useEffect(()=>{if(process.env.NODE_ENV==='production'&&preview){const q=new URLSearchParams(window.location.search);setLegacyReview({behavior:q.get('behaviors')==='1',traversal:q.get('traversal')==='1'||q.get('supported')==='1',supported:q.get('supported')==='1'})}},[preview])
   const [reviewRestart,setReviewRestart]=useState<{seed?:number;revision:number}>({revision:0})
   const [explore, setExplore] = useState<{ handover: Promise<ExploreHandover>; alpine: boolean; reduced: boolean } | null>(null)
+  // The coast covers Home: the pressed label hides only now (see .explore).
+  const [exploreShown, setExploreShown] = useState(false)
+  useEffect(() => {
+    if (!explore) { setExploreShown(false); return }
+    // The pressed state paints on the next frame (explore-start-browser).
+    const frame = requestAnimationFrame(() => performance.mark('explore:ack'))
+    return () => cancelAnimationFrame(frame)
+  }, [explore])
   // Tickets key Explore's history entries; random per page load, so an entry
   // left by an earlier load (same URL) is never mistaken for the live one.
   const exploreHeld = useRef(false), exploreTicket = useRef(1 + Math.floor(Math.random() * 1e9)), exploreLive = useRef(false)
   // Explore: Home winds Ben down with its own transitions, the coast loads
   // meanwhile, then Home suspends (one loop) until the visitor comes back.
-  function startExplore() {
+  function startExplore(event: { currentTarget: HTMLElement }) {
     if (!EXPLORE) return
     const world = runtime.current
     if (preview || explore || !world?.exploreBegin || !world.exploreState) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!world.exploreBegin({ walk: !reduced })) return
+    // The pressed label paints with this task's frame, ahead of React's
+    // commit (which then renders the same attribute).
+    event.currentTarget.setAttribute('aria-busy', 'true')
     const ticket = ++exploreTicket.current, begun = performance.now()
     const handover = new Promise<ExploreHandover>(resolve => {
       const poll = () => {
@@ -257,7 +278,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
     <div className={styles.world}>
       {ExploreStage && explore && <ExploreStage handover={explore.handover} resync={() => runtime.current?.exploreState?.() ?? null} alpine={explore.alpine} reduced={explore.reduced}
         intro={intro.current} home={canvas.current} onExit={leaveExplore}
-        onReady={() => { if (runtime.current?.suspend?.()) exploreHeld.current = true }} />}
+        onReady={() => { setExploreShown(true); if (runtime.current?.suspend?.()) exploreHeld.current = true }} />}
       <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
       {ExploreCues && active && !preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('cue') &&
         <ExploreCues nav={customize} onExplore={startExplore} exploring={!!explore}
@@ -289,8 +310,10 @@ export default function WorldHome({ preview = false, active = true }: { preview?
           // Gate on: "explore" sits beside "scene"; inert while exploring.
           return <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} {...(explore ? { inert: '' } as object : {})}>
             {picker}
-            <button type="button" data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
-              style={{ visibility: explore ? 'hidden' : undefined }} onClick={startExplore}>explore</button>
+            <button type="button" className={styles.explore} data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
+              aria-busy={explore && !exploreShown ? true : undefined}
+              style={{ visibility: exploreShown ? 'hidden' : undefined }} onClick={startExplore}
+              onPointerEnter={warmExplore} onTouchStart={warmExplore} onFocus={warmExplore}>explore</button>
           </div>
         })()}
         {status.error && <p className={styles.error} role="status">{status.error}</p>}
