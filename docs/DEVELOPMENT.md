@@ -266,7 +266,9 @@ the coast and city art; the turn reads the coast subsets of the SACK packs
 pixel-identical slices built by `node scripts/build-coast-packs.mjs`, pinned by
 `coast-packs.test.mjs`; rebuild them if a full SACK pack changes), which start
 once the coast's art is in. A missing or incomplete subset falls back to the
-full pack. The billboard's side render loads after the view is ready, and the
+full pack. The billboard's side render (el0 180°) loads after the view is ready
+from a 71 KB sheet in the full sheet's geometry (same GPU sampling), full sheet as
+fallback, and the
 opening still holds at the launch, engine running, if the packs are not in. Rejected candidates are removed or archived with
 rationale; deferred is not rejected.
 

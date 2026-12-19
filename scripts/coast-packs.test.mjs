@@ -37,8 +37,9 @@ const RANGES={'993-turbo-sack-el0':[170,180],'993-turbo-sack-el5':[140,180],'993
 const SCENES={coastal:false,alpine:true}
 const packHeading=(h,right)=>right?(540-h)%360:h
 
-test('coast subsets: one per scene and elevation, nothing else served',()=>{
- assert.deepEqual(readdirSync(new URL('public/graphite-coast/',root)).sort(),Object.keys(SCENES).sort())
+test('coast subsets: one per scene and elevation, plus the billboard side, nothing else served',()=>{
+ assert.deepEqual(readdirSync(new URL('public/graphite-coast/',root)).sort(),['billboard',...Object.keys(SCENES)].sort())
+ assert.deepEqual(readdirSync(new URL('public/graphite-coast/billboard/',root)),['993-turbo-sack-el0-side.png'])
  for(const scene of Object.keys(SCENES))assert.deepEqual(readdirSync(new URL(`public/graphite-coast/${scene}/`,root)).sort(),Object.keys(RANGES).sort())
 })
 
@@ -110,8 +111,31 @@ test('Explore\'s SACK plate reads the coast subsets per scene; the city keeps th
   for(const plate of [sackPlate(),plateCandidate(new URLSearchParams())]){
    assert.equal(plate.drawings,'/graphite-3d/993-turbo-sack')
    assert.deepEqual(Object.keys(plate.coast).sort(),Object.keys(SCENES).sort())
+   assert.equal(plate.side,'/graphite-coast/billboard/993-turbo-sack-el0-side.png')
    for(const [scene,base] of Object.entries(plate.coast))for(const id of Object.keys(RANGES))
     assert.equal(base+id.slice('993-turbo-sack'.length)+'/',`/graphite-coast/${scene}/${id}/`)
   }
  }finally{process.env.NODE_ENV=original}
+})
+
+// The billboard (lib/anime-city/panels.mjs) draws el0's 180° crop at a fixed
+// rect, scaled. Same geometry as the full sheet so GPU sampling matches too.
+test('billboard side: the full el0 sheet\'s 180° crop, same geometry, nothing else',async()=>{
+ const {panelSides}=await import('../lib/anime-city/panels.mjs')
+ const full=JSON.parse(read('public/graphite-3d/993-turbo-sack-el0/manifest.json'))
+ const rect=full.views.list.find(v=>v.heading===180).rect
+ assert.deepEqual(rect,[382,426,380,141],'panels.mjs draws this rect')
+ assert.match(read('lib/anime-city/panels.mjs').toString(),/drawImage\(images\.side,382,426,380,141,/)
+ const sheet=png(read('public/graphite-3d/993-turbo-sack-el0/views.png')),side=png(read('public/graphite-coast/billboard/993-turbo-sack-el0-side.png'))
+ assert.equal(side.width,sheet.width);assert.equal(side.height,sheet.height)
+ same(crop(side,rect),crop(sheet,rect),'180° crop')
+ const [x,y,w,h]=rect
+ for(let r=0;r<side.height;r++)for(let c=0;c<side.width;c++){
+  if(c>=x&&c<x+w&&r>=y&&r<y+h){c=x+w-1;continue}
+  const i=(r*side.width+c)*4
+  if(side.data[i]|side.data[i+1]|side.data[i+2]|side.data[i+3])assert.fail(`pixel ${c},${r} outside the crop`)
+ }
+ assert.deepEqual(panelSides('/graphite-3d/993-turbo-sack','/graphite-coast/billboard/993-turbo-sack-el0-side.png'),
+  ['/graphite-coast/billboard/993-turbo-sack-el0-side.png','/graphite-3d/993-turbo-sack-el0/views.png'],'full sheet as fallback')
+ assert.deepEqual(panelSides('/graphite-3d/993-turbo'),['/graphite-3d/993-turbo-el0/views.png'])
 })

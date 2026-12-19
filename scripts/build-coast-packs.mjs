@@ -202,6 +202,19 @@ export function buildSubset(spec) {
   return files
 }
 
+// The billboard's side render (lib/anime-city/panels.mjs) draws el0's 180°
+// crop, scaled. A sheet in the full sheet's geometry holding only that crop
+// samples identically on the GPU too; a different sheet size does not.
+export const SIDE = { of: '993-turbo-sack-el0', heading: 180, path: 'billboard/993-turbo-sack-el0-side.png' }
+export function buildSide() {
+  const dir = SOURCE + SIDE.of + '/', full = JSON.parse(readFileSync(new URL(dir + 'manifest.json', root)))
+  const sheet = decode(readFileSync(new URL(dir + full.views.atlas, root)))
+  const rect = full.views.list.find(v => v.heading === SIDE.heading).rect, [x, y, w, h] = rect
+  const out = { width: sheet.width, height: sheet.height, data: new Uint8Array(sheet.data.length) }, pixels = crop(sheet, rect)
+  for (let r = 0; r < h; r++) out.data.set(pixels.subarray(r * w * 4, (r + 1) * w * 4), ((y + r) * sheet.width + x) * 4)
+  return encode(out)
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const check = process.argv.includes('--check')
   let differs = false, total = 0
@@ -216,6 +229,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     console.log(spec.dir, Object.entries(files).map(([f, b]) => `${f} ${(b.length / 1024).toFixed(0)} KB`).join(', '))
   }
+  const side = buildSide(), path = new URL(TARGET + SIDE.path, root)
+  if (check) { if (!existsSync(path) || !readFileSync(path).equals(side)) { differs = true; console.error('differs: ' + SIDE.path) } }
+  else { mkdirSync(new URL('.', path), { recursive: true }); writeFileSync(path, side) }
+  console.log(SIDE.path, `${(side.length / 1024).toFixed(0)} KB`)
   console.log(`total ${(total / 1048576).toFixed(2)} MB`)
   if (differs) process.exit(1)
 }
