@@ -25,3 +25,14 @@ test('world play keeps Home lean and the scene format unchanged', () => {
   assert.match(runtime, /function inUse\(item\)/)
   assert.match(runtime, /world\.platform\?\.id===id\|\|seating\.target===id/)
 })
+
+test('play opens the whole viewport sky without changing the shipped limits', async () => {
+  const { dragPlacement } = await import('../lib/world/scenery-edit.mjs')
+  const { projection } = await import('../lib/world/projection.mjs')
+  const view = projection(1440, 900), h = 53, skyTop = Math.min(245, h + 6 - view.y)
+  assert.equal(dragPlacement(view, { x: 450, y: 150 }, { x: 0, y: -10000 }, { cloud: true, height: h }).y, h, 'play off: the world sky')
+  const high = dragPlacement(view, { x: 450, y: 150 }, { x: 0, y: -10000 }, { cloud: true, height: h, skyTop })
+  assert.equal(view.screen(0, high.y).y - h, 6, 'play: up to the viewport top')
+  const { SKY_TOP } = await import('../lib/world/scene-config.mjs')
+  assert.ok(SKY_TOP < -900)
+})

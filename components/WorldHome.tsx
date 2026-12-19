@@ -12,7 +12,7 @@ import { ACTIVE_SCENES, DEFAULT_SCENE } from '../lib/world/scene-config.mjs'
 import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
 import { useWorldAmbience } from '../lib/useWorldAmbience'
 import { worldFeatures } from '../lib/world/traversal-config.mjs'
-import { worldPlayEnabled, WORLD_PLAY_KEY } from '../lib/world/play-gate.mjs'
+import { worldPlayEnabled, WORLD_PLAY_PRODUCTION } from '../lib/world/play-gate.mjs'
 import type { ExploreHandover } from './ExploreStage'
 import { exploreStage } from './ExploreStage.style'
 
@@ -67,7 +67,6 @@ type Runtime = {
   addObject: (kind: string) => void
   removeObject: (id: string) => void
   resetScene: () => boolean
-  playAnchor: () => { x: number; y: number } | null
   dispose: () => void
   suspend?: () => boolean
   resume?: () => boolean
@@ -120,10 +119,13 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   activeRef.current = active
   readyRef.current = !!status.ready
   const [controls, setControls] = useState(false)
-  // World play (gated): 'no' until the visitor first moves something; 'fresh'
-  // reveals the "+" once with a quiet fade; 'yes' for a returning visitor.
-  const [played, setPlayed] = useState<'no' | 'fresh' | 'yes'>('no')
-  const [playing, setPlaying] = useState(false)
+  // World play (gated): each move of the visitor's (a pulse) shows the mark
+  // beside "explore"; it fades again when idle. Nothing about it is stored.
+  const [pulse, setPulse] = useState(0)
+  // Decided before first paint: with play on the header never shows "scene".
+  const [playing, setPlaying] = useState(() => (WORLD_PLAY_PRODUCTION || process.env.WORLD_PLAY_REVIEW === '1') && !preview)
+  useClientLayoutEffect(() => { setPlaying(!preview && worldPlayEnabled(window.location.search)) }, [preview])
+  const playCursor = useRef('')
   const [scenesOpen, setScenesOpen] = useState(false)
   const [studio,setStudio]=useState(false)
   const [legacyReview,setLegacyReview]=useState({behavior:false,traversal:false,supported:false})
@@ -215,15 +217,18 @@ export default function WorldHome({ preview = false, active = true }: { preview?
         pendingCreate.current = null
         if (cancelled || !canvas.current || !perch.current) return
         const play = !preview && worldPlayEnabled(window.location.search)
-        setPlaying(play)
-        if (play) { try { if (window.localStorage.getItem(WORLD_PLAY_KEY) === '1') setPlayed('yes') } catch { /* reveal again */ } }
         runtime.current = createWorld({ canvas: canvas.current, nameTagElement: nameTag.current, selectionElement: selection.current, perchElement: perch.current, dark: dark.current,
           ...features,
           ...(!preview ? { established: homeMemory.established, memento: homeMemory.memento } : {}),
           // The Explore gate also admits the shorter, interruptible welcome.
           ...(EXPLORE && !preview ? { exploreWelcome: true } : {}),
           ...(play ? { play: true, onPlayIntent: () => { loadPlay().catch(() => {}) },
-            onPlay: () => { if (cancelled) return; setPlayed(value => value === 'no' ? 'fresh' : value); try { window.localStorage.setItem(WORLD_PLAY_KEY, '1') } catch { /* session only */ } } } : {}),
+            // Clouds reach behind the copy: a press on its text (not a link
+            // or control) may pick one up; the copy shows the grab cursor there.
+            playPassThrough: (target: Element) => !!intro.current?.contains(target) &&
+              !target.closest('a,button,input,select,textarea,label,summary,[role="button"],[tabindex],[data-world-audio-interaction]'),
+            onPlayCursor: (cursor: string) => { if (cursor !== playCursor.current && intro.current) intro.current.style.cursor = playCursor.current = cursor },
+            onPlay: () => { if (!cancelled) setPulse(value => value + 1) } } : {}),
           ...(features.previewStudio&&reviewRestart.seed!==undefined?{livingSeed:reviewRestart.seed,welcomeAutoplay:false}:{}),
           // Development review chrome (present only in the /dev studio) is avoided like
           // other page chrome, so the scenery toolbar never lands beneath its launcher.
@@ -298,8 +303,6 @@ export default function WorldHome({ preview = false, active = true }: { preview?
       <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} data-play={playing || undefined} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
       <p id="world-edit-help" className="vh" hidden={!controls}>Press Enter to select the next scene object, or Shift and Enter for the previous one. Arrow keys move the selection. Delete removes it. Escape deselects.</p>
       <span ref={nameTag} className={styles.nameTag} role="tooltip" hidden />
-      {playing && played !== 'no' && active && !explore && status.ready && !controls &&
-        <WorldPlay runtime={runtime} scene={status.destination || status.scene || DEFAULT_SCENE} busy={!!status.destination} fresh={played === 'fresh'} />}
       <WorldEditorToolbar ref={selection} selected={selected} disabled={!controls || !!status.destination}
         onScale={size => selected && runtime.current?.updateObject(selected.id, { size })}
         onFlip={() => selected && runtime.current?.updateObject(selected.id, { mirror: !selected.mirror })}
@@ -315,10 +318,23 @@ export default function WorldHome({ preview = false, active = true }: { preview?
         <h1 className="vh">Ben Sack — Engineer at Databricks. Venice, California.</h1>
       <div ref={customize} className={styles.customize} data-world-audio-interaction
         {...(explore ? { inert: '' } as object : {})}>
-        {EXPLORE && !preview && <ExploreChip active={active} type="button" data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
-          aria-busy={explore && !exploreShown ? true : undefined}
-          onClick={startExplore} onPointerEnter={warmExplore} onTouchStart={warmExplore} onFocus={warmExplore} />}
-        <div className={styles.toggleRow}>
+        {(() => {
+          const chip = EXPLORE && !preview && <ExploreChip active={active} type="button" data-car-audio-interaction="" disabled={!status.ready || !!status.destination}
+            aria-busy={explore && !exploreShown ? true : undefined}
+            onClick={startExplore} onPointerEnter={warmExplore} onTouchStart={warmExplore} onFocus={warmExplore} />
+          if (!playing) return chip
+          // World play: the mark's slot is always reserved, so showing it never moves the header.
+          return <div className={styles.chipRow}>
+            {chip}
+            <span className={styles.playSlot}>
+              {(pulse > 0 || controls) && status.ready && active && <WorldPlay runtime={runtime} scene={status.destination || status.scene || DEFAULT_SCENE}
+                busy={!!status.destination} pulse={pulse} hold={controls}
+                advanced={process.env.NODE_ENV === 'development' ? { on: controls, toggle: () => setControls(value => !value) } : undefined} />}
+            </span>
+          </div>
+        })()}
+        {/* World play: the "+" in the scene is the single entry (scene, add, editor). */}
+        {!playing && <div className={styles.toggleRow}>
           {EXPLORE && <span aria-hidden="true" className={styles.rowLabel}>↳</span>}
           <div className={styles.scenePicker} role="group" aria-label="scene">
             <button className={styles.rowLabel} type="button" aria-expanded={scenesOpen} aria-controls="world-scene-options" onClick={() => setScenesOpen(value => !value)}>scene</button>
@@ -331,9 +347,9 @@ export default function WorldHome({ preview = false, active = true }: { preview?
             <button ref={trigger} className={styles.toggle} type="button" aria-expanded={controls} aria-controls="world-settings" onClick={() => setControls(value => !value)}>customize world</button>
             {preview && !studio && <button className={styles.pause} type="button" aria-label={status.paused ? 'resume world' : 'pause world'} title={status.paused ? 'resume world' : 'pause world'} onClick={() => runtime.current?.setPaused(!status.paused)}><WorldIcon name={status.paused ? 'play' : 'pause'} /></button>}
           </>}
-        </div>
+        </div>}
         {status.error && <p className={styles.error} role="status">{status.error}</p>}
-        {status.ready && process.env.NODE_ENV === 'development' && <>
+        {status.ready && process.env.NODE_ENV === 'development' && !playing && <>
           {controls && <div id="world-settings" className={styles.editorRows}>
             <div className={styles.controlRow} role="group" aria-label="landscape">
               <span className={styles.rowLabel}>scene</span>

@@ -34,8 +34,11 @@ test('next.config inlines EXPLORE_BUILD', () => {
   const read = env => spawnSync(process.execPath, ['-e', "process.stdout.write(JSON.stringify(require('./next.config.js').env))"],
     { cwd: root, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' })
   // Shipped on: every build, Netlify included, inlines '1'.
-  assert.deepEqual(JSON.parse(read({}).stdout), { EXPLORE_BUILD: '1' })
-  assert.deepEqual(JSON.parse(read({ NETLIFY: 'true', CONTEXT: 'production' }).stdout), { EXPLORE_BUILD: '1' })
+  assert.deepEqual(JSON.parse(read({}).stdout), { EXPLORE_BUILD: '1', WORLD_PLAY_REVIEW: '' })
+  assert.deepEqual(JSON.parse(read({ NETLIFY: 'true', CONTEXT: 'production' }).stdout), { EXPLORE_BUILD: '1', WORLD_PLAY_REVIEW: '' })
+  // World play's local production review never switches on in a Netlify build.
+  assert.equal(JSON.parse(read({ WORLD_PLAY_REVIEW: '1' }).stdout).WORLD_PLAY_REVIEW, '1')
+  assert.equal(JSON.parse(read({ WORLD_PLAY_REVIEW: '1', NETLIFY: 'true', CONTEXT: 'production' }).stdout).WORLD_PLAY_REVIEW, '')
 })
 
 test('Home and the runtime test the same inlined literal (so it folds), development always on', () => {

@@ -17,6 +17,9 @@
 }
 .canvas[data-editing="true"] { touch-action: none; }
 /* World play: a held touch picks scenery up; no callout or text selection. */
+/* World play: "explore" and the reserved slot for the play mark beside it. */
+.chipRow { display: flex; align-items: center; gap: 10px; }
+.playSlot { position: relative; display: inline-block; width: 32px; height: 32px; flex: none; }
 .canvas[data-play] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .nameTag {
   position: absolute;

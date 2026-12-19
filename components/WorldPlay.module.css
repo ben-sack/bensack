@@ -1,29 +1,34 @@
-/* World play: the "+" belongs to the scene (the name-tag's quiet chip), not
-   to page chrome. Anchored at its bottom-centre on the horizon. */
+/* World play's mark sits in its reserved slot beside "explore"; its tools
+   open beneath it, in the name-tag's quiet chip style. */
 .play {
   position: absolute;
-  z-index: 2;
-  transform: translate(-50%, -100%);
+  inset: 0;
   font: 11px/16px var(--fonts-body);
   letter-spacing: .02em;
   color: var(--colors-gray10);
+  opacity: 0;
+  filter: blur(3px);
+  transition: opacity 1.6s ease, filter 1.6s ease;
 }
+.play[data-shown] { opacity: 1; filter: none; transition-duration: .5s; }
 .play button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .play button:hover { color: var(--colors-gray12); }
 .play button:disabled { opacity: .4; cursor: default; }
 .play :focus-visible { outline: 1px solid var(--colors-gray11); outline-offset: 3px; }
 .plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
-  font-size: 15px !important;
-  line-height: 32px !important;
   color: var(--colors-gray9) !important;
 }
 .plus:hover, .plus[aria-expanded="true"] { color: var(--colors-gray12) !important; }
 .panel {
   position: absolute;
-  right: 4px;
-  bottom: 100%;
+  z-index: 2;
+  top: calc(100% + 4px);
+  left: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -35,7 +40,12 @@
 }
 .panel[hidden] { display: none; }
 .panel button { min-height: 28px; text-align: left; }
-.panel .reset { margin-top: 2px; color: var(--colors-gray8); }
-.play[data-fresh] .plus { animation: appear 900ms ease-out both; }
-@keyframes appear { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .play[data-fresh] .plus { animation: none; } }
+.panel [role="group"] { display: flex; flex-direction: column; align-items: flex-start; }
+.panel .scenes { flex-direction: row; align-items: center; }
+.scenes button[aria-pressed="true"] { color: var(--colors-gray12); text-decoration: underline; text-decoration-color: var(--colors-gray6); text-underline-offset: 4px; }
+.dot { margin: 0 7px; color: var(--colors-gray7); }
+.rule { align-self: stretch; height: 1px; margin: 2px 0; background: var(--colors-gray4); }
+.panel .quiet { margin-top: 2px; color: var(--colors-gray8); }
+@media (prefers-reduced-motion: reduce) {
+  .play, .play[data-shown] { filter: none; transition: opacity .2s linear; }
+}
