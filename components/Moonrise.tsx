@@ -63,6 +63,7 @@ export default function Moonrise({ button, canvas }: { button: HTMLButtonElement
       button.removeAttribute('data-dock-reveal')
     }
   }, [button, canvas])
-  const review = ReviewCoin && new URLSearchParams(window.location.search).get('cue') === 'moonrise-2'
+  const cue = ReviewCoin && new URLSearchParams(window.location.search).get('cue')
+  const review = ReviewCoin && (cue === 'moonrise-2' || cue === 'chooser-a' || cue === 'chooser-b' || cue === 'chooser-c')
   return createPortal(review ? <ReviewCoin button={button} /> : <Skyline />, button)
 }

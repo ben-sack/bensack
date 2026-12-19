@@ -12,7 +12,7 @@ const barrel = Array.from({ length: 12 }, (_, i) => {
     style={{ '--angle': `${degrees}deg`, '--light': light } as CSSProperties} />
 })
 
-function Night() {
+export function Night() {
   return <span className={styles.inlay} style={{ '--glimmer': key.glimmer } as CSSProperties}>
     <span className={styles.dial}>
       <span className={`${key.night} ${styles.night}`} />

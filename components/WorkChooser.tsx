@@ -1,9 +1,11 @@
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
+import { useRouter } from 'next/router'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import Moonrise from './Moonrise'
 import styles from './WorkChooser.module.css'
 
-type Options = {
+export type Options = {
   home: RefObject<HTMLCanvasElement>
   ready: boolean
   onIntent?: () => void
@@ -14,7 +16,7 @@ const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLay
 
 // Touch browsers may defer :active until release. Reflect the actual hold
 // without claiming the pointer, so a scroll or cancelled tap still wins.
-function pressFeedback(element: Element) {
+export function pressFeedback(element: Element) {
   const events = new AbortController()
   for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) {
     element.addEventListener(type, () => element.toggleAttribute('data-held', type === 'pointerdown'),
@@ -28,7 +30,7 @@ function pressFeedback(element: Element) {
 
 // Home owns both entrances to Explore. Inactive and retained Homes release
 // the shared Work button so the other routes keep direct navigation.
-export default function WorkChooser({ home, ready, onIntent, onExplore }: Options) {
+function WorkChooser({ home, ready, onIntent, onExplore }: Options) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [button, setButton] = useState<HTMLButtonElement | null>(null)
   useClientLayoutEffect(() => {
@@ -121,3 +123,15 @@ export default function WorkChooser({ home, ready, onIntent, onExplore }: Option
     </dialog>
   </>
 }
+
+const Paths = process.env.NODE_ENV === 'development'
+  ? dynamic(() => import('./WorkPaths'), { ssr: false }) : null
+
+function Review(props: Options) {
+  const { cue } = useRouter().query
+  return Paths && (cue === 'chooser-a' || cue === 'chooser-b' || cue === 'chooser-c')
+    ? <Paths {...props} variant={cue} />
+    : <WorkChooser {...props} />
+}
+
+export default process.env.NODE_ENV === 'development' ? Review : WorkChooser
