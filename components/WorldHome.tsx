@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import type { BehaviorStatus } from './WorldBehaviorReview'
 import type { PreviewOverview } from './WorldPreviewControls'
 import SEO from './SEO'
+import WorkChooser from './WorkChooser'
 import styles from './WorldPreview.module.css'
 import WorldEditorToolbar, { WorldIcon } from './WorldEditorToolbar'
 import { ACTIVE_SCENES, DEFAULT_SCENE } from '../lib/world/scene-config.mjs'
@@ -16,7 +17,6 @@ import { exploreStage } from './ExploreStage.style'
 const WorldBehaviorReview=dynamic(()=>import('./WorldBehaviorReview'),{ssr:false})
 const WorldTraversalReview=dynamic(()=>import('./WorldTraversalReview'),{ssr:false})
 const WorldPreviewControls=dynamic(()=>import('./WorldPreviewControls'),{ssr:false})
-const ExploreCues = process.env.NODE_ENV === 'development' ? dynamic(() => import('./ExploreCues'), { ssr: false }) : null
 // Build-time gate (lib/explore/gate.mjs): with EXPLORE_PRODUCTION off, the
 // inlined literal folds Explore out of production Home entirely.
 const EXPLORE = process.env.NODE_ENV !== 'production' || process.env.EXPLORE_BUILD === '1'
@@ -280,9 +280,6 @@ export default function WorldHome({ preview = false, active = true }: { preview?
         intro={intro.current} home={canvas.current} onExit={leaveExplore}
         onReady={() => { setExploreShown(true); if (runtime.current?.suspend?.()) exploreHeld.current = true }} />}
       <canvas ref={canvas} className={styles.canvas} data-world-audio-interaction data-editing={controls} aria-hidden={!controls} tabIndex={controls ? 0 : -1} role={controls ? 'group' : undefined} aria-label={controls ? 'world editor' : undefined} aria-describedby={controls ? 'world-edit-help' : undefined} />
-      {ExploreCues && active && !preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('cue') &&
-        <ExploreCues nav={customize} onExplore={startExplore} exploring={!!explore}
-          ready={!!status.ready && !status.destination} />}
       <p id="world-edit-help" className="vh" hidden={!controls}>Press Enter to select the next scene object, or Shift and Enter for the previous one. Arrow keys move the selection. Delete removes it. Escape deselects.</p>
       <span ref={nameTag} className={styles.nameTag} role="tooltip" hidden />
       <WorldEditorToolbar ref={selection} selected={selected} disabled={!controls || !!status.destination}
@@ -341,5 +338,8 @@ export default function WorldHome({ preview = false, active = true }: { preview?
       </div>
       </div>
     </div>
+    {EXPLORE && active && !preview && !explore &&
+      <WorkChooser home={canvas} ready={!!status.ready && !status.destination}
+        onIntent={warmExplore} onExplore={startExplore} />}
   </>
 }

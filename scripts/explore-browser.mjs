@@ -13,6 +13,8 @@ const args=['--mute-audio','--enable-unsafe-swiftshader','--use-angle=swiftshade
 const lazy=url=>/\/(graphite-3d|graphite-coast|graphite-city|graphite-between-worlds|anime-city)\//.test(new URL(url).pathname)
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const exploreButton=`[...document.querySelectorAll('button')].find(b=>b.textContent==='explore')`
+const workButton=`document.querySelector('#footer button[aria-label="Work"]')`
+const chooser=`document.querySelector('#work-choices')`
 const home=`document.querySelector('canvas[data-world-audio-interaction]')`
 const state=`(()=>({stage:!!document.querySelector('[data-explore]'),webgl:[...document.querySelectorAll('[data-explore] canvas')].length,
   suspended:${home}.dataset.suspended,width:${home}.width,explore:history.state?.__explore??null,
@@ -25,9 +27,15 @@ async function open(b,width,height){
   await b.waitFor(`${home}?.dataset.phase&&${home}.dataset.phase!=='waitingForAssets'`,90000)
   await sleep(1500)
 }
-async function enter(b){
-  await b.evaluate(`${exploreButton}.click()`)
+async function enter(b,fromDock=false){
+  if(fromDock){
+    await b.evaluate(`${workButton}.click()`)
+    assert.equal(await b.evaluate(`${chooser}?.open`),true,'Work opens the chooser on Home')
+    await b.waitFor(`${workButton}.hasAttribute('data-dock-reveal')`)
+    await b.evaluate(`${chooser}.querySelector('button').click()`)
+  }else await b.evaluate(`${exploreButton}.click()`)
   await b.waitFor(`document.querySelector('[data-explore]')?.dataset.explore==='ready'`,180000)
+  assert.equal(await b.evaluate(`!!${chooser} || ${workButton}.hasAttribute('data-dock-reveal')`),false,'Explore releases the chooser and Moonrise')
   const s=await b.evaluate(state)
   assert.equal(s.suspended,'true','one loop: Home suspends at the hand-over');assert.equal(s.width,0,'Home released its backing store')
   assert.ok(s.explore,'Back has an entry to leave by')
@@ -52,8 +60,9 @@ try {
   assert.deepEqual(b.requests.filter(lazy),[],'no Explore assets before Explore')
   if(!gate){
     assert.equal(await b.evaluate(`document.querySelector('[data-explore]')`),null)
+    assert.equal(await b.evaluate(`!!${chooser}`),false)
   } else {
-    // The only visible difference: "explore" beside "scene".
+    // Keep the nav entrance beside "scene" alongside the Work entrance.
     assert.equal(await b.evaluate(`${exploreButton}.previousElementSibling.querySelector('button').textContent`),'scene')
     const before=b.requests.length
     await enter(b)
@@ -63,8 +72,9 @@ try {
     await key(b,'Escape');await b.waitFor(`!!document.querySelector('nav[aria-label="Anime City"]')`,60000)
     await b.evaluate(`[...document.querySelectorAll('[data-explore] button')].find(b=>b.textContent==='home').click()`)
     results.control=await left(b,'home control')
-    // Back.
-    await enter(b);await sleep(1500);await b.evaluate('history.back()');results.back=await left(b,'Back')
+    // Work's city choice uses the same hand-over and Back entry.
+    await enter(b,true);await sleep(1500);await b.evaluate('history.back()');results.back=await left(b,'Back')
+    await b.waitFor(`${workButton}.getAttribute('aria-expanded')==='false'`)
     // Forward does not replay the city.
     await b.evaluate('history.forward()');await sleep(1500)
     assert.equal(await b.evaluate(`!!document.querySelector('[data-explore]')`),false,'Forward lands on Home')

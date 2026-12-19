@@ -71,6 +71,13 @@ activating a stylesheet makes Chrome reload fonts and re-raster the document,
 which macOS showed on Home as a one-frame shift of the paper. The coast also
 leaves Home's intro and chrome alone until the view is handed over.
 
+`WorldHome` mounts `WorkChooser` only on active Home while Explore is enabled
+and the hand-over has not begun. Its city action shares the nav control's
+intent warm-up and `startExplore`. The chooser releases the Work button and
+Moonrise on departure so other routes keep direct Work navigation. Moonrise
+uses a portal into the existing button and a single timeout for the next
+reveal or return. CSS owns the turn. No city art is needed at this stage.
+
 `CoastStory` belongs to those lazy city controls. More Info pauses the view
 and expands the mounted card into a modal, full screen on phones or beside
 the scene on larger screens. A same-URL history entry preserves the live

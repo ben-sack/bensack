@@ -1,3 +1,4 @@
+import { dockClick } from './browser/dock.mjs'
 import {mkdirSync,writeFileSync,rmSync,existsSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {execFileSync} from 'node:child_process'
@@ -69,7 +70,7 @@ const takes={
  'home-work-home':()=>session({width:1440,height:900},'home-work-home',async(b,r)=>{
   await freshHome(b);await b.evaluate(`${api}.skipEntrance()`);await sleep(2500)
   await r.start();await sleep(800)
-  const dock=label=>b.evaluate(`document.querySelector('#footer button[aria-label="${label}"]').click()`)
+  const dock=label=>b.evaluate(dockClick(label))
   const before=await b.evaluate(`${api}.inspectHome()`)
   await dock('Work');await b.waitFor(`document.querySelector('[data-document-world="work"]')?.dataset.ready==='true'`,30000);await sleep(2500)
   const away=await b.evaluate(`${api}.inspectHome()`)

@@ -1,3 +1,4 @@
+import { dockClick } from './browser/dock.mjs'
 import assert from 'node:assert/strict'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
@@ -29,7 +30,7 @@ async function fresh(path='/',{reduced=false}={}){
  await b.evaluate(`sessionStorage.clear();localStorage.clear()`)
  await b.command('Page.reload');await b.waitFor(`document.readyState!=='loading'`);await b.evaluate(recorder)
 }
-const dock=label=>b.evaluate(`document.querySelector('#footer button[aria-label="${label}"]').click()`)
+const dock=label=>b.evaluate(dockClick(label))
 const claimed=()=>b.evaluate(`sessionStorage.getItem('sack.world-preview.intro.v1')==='1'`)
 const autonomous=(t=60000)=>b.waitFor(`${canvas}?.dataset.phase==='autonomous'`,t)
 const ORDER=['revealingScene','environmentHold','andyEntering','andySettling','preBenHold','gripReveal','grip','peek','pull','hoist','recover','climbEndpoint','dockSettle','greet','depthWalk']

@@ -95,6 +95,7 @@
   background: #17114e;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .choices[open] { animation: unfold 145ms cubic-bezier(.2,.75,.24,1); }
   .choices[open] button::before {
     animation: sunrise 460ms cubic-bezier(.2,.75,.24,1);
     transition: opacity 160ms;
@@ -106,78 +107,4 @@
 @keyframes sunrise {
   from { transform: scale(.32,.8); }
 }
-
-/* Teal water, indigo twilight and the peach horizon from Anime City sky.mjs.
-   Darken the type colours for the small size on Home's light paper. */
-div button.rainbow {
-  font: 500 14px/1.2 var(--fonts-body);
-  letter-spacing: -.025em;
-  padding: 0 5px;
-  margin-left: -5px;
-  background: linear-gradient(105deg, #087886, #3451bf 10%, #8251c0 18%, #d53f76 27%, #cd5c20 35%, #138264 43%,
-    #087886 50%, #3451bf 60%, #8251c0 68%, #d53f76 77%, #cd5c20 85%, #138264 93%, #087886) 0 50% / 200% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-div button.rainbow:is(:hover,:focus-visible,[data-held]) { filter: saturate(1.45) brightness(1.12); }
-div button.rainbow:is(:active,[data-held]) { filter: saturate(1.65) brightness(.88); }
-
-/* A little enamel game key. Its bevel, face and moving glint are all CSS. */
-div button.chip {
-  position: relative;
-  isolation: isolate;
-  min-width: 91px;
-  font: italic 900 13px/1 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
-  text-transform: uppercase;
-  color: #fff8e7;
-  letter-spacing: .01em;
-  -webkit-text-stroke: .4px #17114e;
-  text-shadow: 0 1px #17114e, -.6px 1.6px #17114e;
-  padding-bottom: 2px;
-}
-div button.chip:hover { color: #fff; }
-.chip::before, .chip::after {
-  content: '';
-  position: absolute;
-  inset: 50% 0 auto;
-  transform: translateY(-54%) skewX(-7deg);
-  height: 24px;
-  border-radius: 8px;
-  pointer-events: none;
-}
-.chip::before {
-  z-index: -1;
-  border: 1.5px solid #17114e;
-  background:
-    linear-gradient(to bottom, #ffffffa8, #ffffff29 44%, transparent 45%),
-    linear-gradient(115deg, #36cabe -4%, #2573e4 26%, #3445b4 51%, #8560ca 76%, #fb819e 101%);
-  box-shadow: inset 0 1px 0 #fff9, inset 0 -2px 2px #29256d66, 0 2px #8560ca, 0 3px #17114e, 0 5px 5px #17114e26;
-}
-.chip::after {
-  background: linear-gradient(117deg, transparent 42%, #fff7 47%, #fff2 50%, #fff5 53%, transparent 56%) 100% 0 / 330% 100%;
-}
-button.chip:is(:active,[data-held]) { padding: 2px 0 0; }
-.chip:is(:active,[data-held])::before {
-  margin-top: 2px;
-  box-shadow: inset 0 2px 4px #17114e70, 0 1px #17114e;
-}
-.chip:is(:active,[data-held])::after { opacity: 0; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .choices[open] { animation: unfold 145ms cubic-bezier(.2,.75,.24,1); }
-  .rainbow { animation: shimmer 8s linear infinite; transition: filter 160ms; }
-  .rainbow:is(:hover,:focus-visible,[data-held]) { animation-duration: 2.35s; }
-  .chip { transition: transform 150ms, filter 150ms; }
-  .chip:is(:hover,:focus-visible):not(:active,[data-held]) { transform: translateY(-2px) rotate(-2deg); filter: saturate(1.25); }
-  .chip::after { animation: glint 5.8s ease-in-out infinite; }
-  .chip:is(:hover,:focus-visible)::after { animation-duration: 2.1s; }
-  .paused, .paused::after { animation-play-state: paused; }
-}
 @keyframes unfold { from { opacity: 0; transform: translateY(4px) scale(.96); } }
-@keyframes shimmer { to { background-position-x: 100%; } }
-@keyframes glint { 0%, 12% { background-position-x: 100%; } 33%, 100% { background-position-x: 0; } }
-@media (forced-colors: active) {
-  div button.rainbow { -webkit-text-fill-color: ButtonText; }
-  div button.chip { color: ButtonText; -webkit-text-stroke: 0; text-shadow: none; }
-}

@@ -1,6 +1,6 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
-import styles from './DockHint.module.css'
+import styles from './Moonrise.module.css'
 
 function Skyline() {
   return <span className={styles.sky} aria-hidden="true">
@@ -17,52 +17,10 @@ function Skyline() {
   </span>
 }
 
-function Postcard() {
-  return <span className={styles.card} aria-hidden="true">
-    <svg viewBox="0 0 40 32">
-      <circle cx="26" cy="11" r="7" fill="#fff5ac" />
-      <path fill="#9851a7" d="M0 16h3v-5h5v6h7v-3h3v4h5v-2h4v4h6v-8h4v4h3v12H0Z" />
-      <path fill="#363073" d="M0 13h4v8h3v-5h4v-6h1V5h1v5h2v9h3v-3h3v6h7v-3h4v-4h4v5h4v6H0Z" />
-      <path fill="#16accc" d="M0 24h40v8H0z" />
-      <path stroke="#ffebad" strokeWidth="2" d="M18 25h13m-9 4h5M4 27h6" />
-    </svg>
-  </span>
-}
-
-function Comet() {
-  return <span className={styles.comet} aria-hidden="true">
-    <svg viewBox="0 0 48 48">
-      <path fill="#50c6db" d="M8 37Q-2 24 8 11Q0 24 8 37Z" />
-      <path fill="#7564e9" d="M4 20Q7 4 23 3L23 5.5Q10 6 4 20Z" />
-      <path fill="#e764a2" d="M17 4A21 21 0 0 1 35 6L33.5 8.7Q27 4.5 17 6Z" />
-      <path fill="#ff914f" d="M36 0Q37 7 44 8Q37 9 36 16Q35 9 28 8Q35 7 36 0Z" />
-      <path fill="#fff4ac" d="m36 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1z" />
-      <circle fill="#8f5ae5" cx="24" cy="10" r="1.5" />
-    </svg>
-  </span>
-}
-
-const hints = {
-  'dock-flip': Skyline,
-  'dock-postcard': Postcard,
-  'dock-comet': Comet,
-}
-type Cue = keyof typeof hints
-
-export function isDockHint(cue: unknown): cue is Cue {
-  return typeof cue === 'string' && Object.prototype.hasOwnProperty.call(hints, cue)
-}
-
 // Only the art turns. The Dock owns the stationary hit target, spring, label
 // and keyboard focus. Its existing aria-expanded state holds the reveal.
-export default function DockHint({ cue }: { cue: Cue }) {
-  const [target, setTarget] = useState<HTMLButtonElement | null>(null)
-  const Art = hints[cue]
+export default function Moonrise({ button, canvas }: { button: HTMLButtonElement; canvas: HTMLCanvasElement }) {
   useLayoutEffect(() => {
-    const button = document.querySelector<HTMLButtonElement>('#footer button[aria-label="Work"]')
-    const canvas = document.querySelector('canvas[data-world-audio-interaction]')
-    if (!button || !canvas) return
-    setTarget(button)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const events = new AbortController()
     const options = { signal: events.signal }
@@ -100,6 +58,6 @@ export default function DockHint({ cue }: { cue: Cue }) {
       events.abort()
       button.removeAttribute('data-dock-reveal')
     }
-  }, [cue])
-  return target && createPortal(<Art />, target)
+  }, [button, canvas])
+  return createPortal(<Skyline />, button)
 }

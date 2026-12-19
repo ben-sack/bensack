@@ -1,3 +1,4 @@
+import { dockClick } from './browser/dock.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,7 +13,7 @@ const w=`document.querySelector('canvas[data-document-world="work"]')`
 const cases=[[1440,900,1],[640,900,1],[552,900,1],[551,900,1],[390,844,2],[402,874,3],[430,932,2],[320,300,2]]
 const results=[]
 async function go(b,name) {
- await b.evaluate(`document.querySelector('#footer button[aria-label="${name}"]').click()`)
+ await b.evaluate(dockClick(name))
  await b.waitFor(`location.pathname==='${name==='Home'?'/':'/'+name.toLowerCase()}'`)
 }
 for(const [width,height,dpr] of cases) {

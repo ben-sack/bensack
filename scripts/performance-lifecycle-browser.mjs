@@ -1,3 +1,4 @@
+import { dockClick, workHistory } from './browser/dock.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -62,10 +63,14 @@ async function go(name,via='dock'){
   if(via==='back')await b.evaluate('history.back()')
   else if(via==='forward')await b.evaluate('history.forward()')
   else if(trustedInput){
-    const {x,y}=await b.evaluate(`(()=>{const r=document.querySelector('#footer button[aria-label="${name}"]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`)
-    await b.command('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1})
-    await b.command('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1})
-  } else await b.evaluate(`document.querySelector('#footer button[aria-label="${name}"]').click()`)
+    const click=async selector=>{
+      const {x,y}=await b.evaluate(`(()=>{const r=document.querySelector('${selector}').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`)
+      await b.command('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1})
+      await b.command('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1})
+    }
+    await click(`#footer button[aria-label="${name}"]`)
+    if(name==='Work'&&await b.evaluate(`!!document.querySelector('${workHistory}')`))await click(workHistory)
+  } else await b.evaluate(dockClick(name))
   await b.waitFor(`location.pathname===${JSON.stringify(path)}`)
   await b.waitFor(ready[path],45000)
   const ms=await b.evaluate('performance.now()')-t0

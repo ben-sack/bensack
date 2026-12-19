@@ -1,3 +1,4 @@
+import { dockClick } from './browser/dock.mjs'
 import assert from 'node:assert/strict'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
@@ -150,7 +151,7 @@ async function work(){
   results.work.craft=craft
   check(craft.policy==='document'&&craft.overflow!=='hidden'&&craft.scrolled>0,'Craft scrolls normally')
   check(craft.work[0]===0&&craft.work[1]===0,'retained Work holds no backing store')
-  await b.evaluate(`document.querySelector('#footer button[aria-label="Work"]').click()`)
+  await b.evaluate(dockClick('Work'))
   await b.waitFor(`location.pathname==='/work'`);await seated(b)
   const returned=await b.evaluate(REGISTRATION);results.work.returned=returned
   check(returned.layerError<=.5&&returned.supportError<=.01,'route return re-seats a registered actor')
@@ -206,7 +207,7 @@ async function homeRoutes(){
   await b.evaluate('scrollTo(0,300)')})
  try{
   // Home → Work: normal scrolling while Home stays retained (hidden).
-  await b.evaluate(`document.querySelector('#footer button[aria-label="Work"]').click()`);await b.waitFor(`location.pathname==='/work'`);await sleep(1200)
+  await b.evaluate(dockClick('Work'));await b.waitFor(`location.pathname==='/work'`);await sleep(1200)
   await b.evaluate('scrollTo(0,500)');await sleep(100)
   const work=await homeState(b);work.retained=await b.evaluate(`document.querySelector('[data-retained-home]')?.dataset.retainedHome`)
   check(work.policy==='document'&&work.overflow!=='hidden'&&work.scrollY>0&&work.retained==='suspended','Work scrolls while Home is retained')

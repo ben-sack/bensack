@@ -1,3 +1,4 @@
+import { dockClick } from './browser/dock.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -22,7 +23,7 @@ async function state(){return b.evaluate(`(()=>{
  creates:__retention.creates,canonical:document.querySelectorAll('link[rel="canonical"]').length}
 })()`)}
 async function navigate(name){
- const t=await b.evaluate(`(()=>{const t=performance.now();document.querySelector('#footer button[aria-label="${name}"]').click();return t})()`)
+ const t=await b.evaluate(`(()=>{const t=performance.now();${dockClick(name)};return t})()`)
  const path=name==='Home'?'/':'/'+name.toLowerCase()
  await b.waitFor(`location.pathname===${JSON.stringify(path)}`)
  return t

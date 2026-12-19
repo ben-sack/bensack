@@ -1,3 +1,4 @@
+import { dockClick } from './browser/dock.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -35,7 +36,7 @@ for(const mode of ['delayed-movement','leave-before-scenery','leave-after-scener
    }
    if(mode==='hidden-before-ready')await b.evaluate(`window.__hidden=true;document.dispatchEvent(new Event('visibilitychange'))`)
    if(mode.startsWith('leave-')||mode==='motion-change-before-ready'){
-     await b.evaluate(`document.querySelector('#footer button[aria-label="Work"]').click()`)
+     await b.evaluate(dockClick('Work'))
      await b.waitFor(`location.pathname==='/work'&&${c}.dataset.suspended==='true'`)
    }
    if(mode==='motion-change-before-ready'){

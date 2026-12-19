@@ -1,3 +1,4 @@
+import { dockClick } from './browser/dock.mjs'
 import assert from 'node:assert/strict'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
@@ -43,7 +44,7 @@ async function state(){return page(`(()=>{const m=window.__m,c=document.querySel
  suspended:c?.dataset.suspended??null,firstAfter:m.firstAfter??null,coherentAfter:m.coherentAfter??null,now:performance.now()}})()`)}
 async function go(label){
  const before=await state(),from=network.length
- const t=await page(`(()=>{const t=performance.now();window.__m.mark=t;window.__m.firstAfter=undefined;window.__m.coherentAfter=undefined;document.querySelector('#footer button[aria-label="${label}"]').click();return t})()`)
+ const t=await page(`(()=>{const t=performance.now();window.__m.mark=t;window.__m.firstAfter=undefined;window.__m.coherentAfter=undefined;${dockClick(label)};return t})()`)
  const path=label==='Home'?'/':'/'+label.toLowerCase()
  await b.waitFor(`location.pathname===${JSON.stringify(path)}`,20000)
  return {before,from,t}

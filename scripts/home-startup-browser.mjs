@@ -1,3 +1,4 @@
+import { dockClick } from './browser/dock.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -65,7 +66,7 @@ for(const scenario of scenarios.filter(s=>!process.env.STARTUP_SCENARIOS||proces
    if(repeat===0){await b.command('Page.stopScreencast');writeFileSync(join(dir,'frames.json'),JSON.stringify(frames,null,2))}
    if(scenario.name==='desktop'){
      await b.reload();await b.waitFor('window.__startup?.complete>0',60000);result.warm=await read()
-     await b.evaluate(`document.querySelector('#footer button[aria-label="Work"]').click()`);await b.waitFor(`location.pathname==='/work'`,30000);await sleep(300)
+     await b.evaluate(dockClick('Work'));await b.waitFor(`location.pathname==='/work'`,30000);await sleep(300)
      await b.evaluate(`window.__returnStart=performance.now();window.__returned=null;const c=document.querySelector('canvas[data-phase]');function check(){if(!c.closest('[hidden]')&&c.width>0){window.__returned=performance.now()-window.__returnStart;return}requestAnimationFrame(check)}requestAnimationFrame(check);document.querySelector('#footer button[aria-label="Home"]').click()`)
      await b.waitFor('window.__returned>0');result.retained=await b.evaluate('window.__returned')
    }

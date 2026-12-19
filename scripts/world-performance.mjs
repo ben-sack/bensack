@@ -1,3 +1,4 @@
+import { dockClick } from './browser/dock.mjs'
 // Production Chromium measurements, not a synthetic FPS benchmark.
 // node scripts/world-performance.mjs http://127.0.0.1:3015 before
 import {spawn,execFileSync} from 'node:child_process'
@@ -100,7 +101,7 @@ try{
   const navigation=[]
   for(let cycle=0;cycle<(homeControl||craftControl?0:transitionsOnly?2:4);cycle++){
     for(const [button,path] of [['Home','/'],['Work','/work'],['Craft','/craft']]){
-      await evaluate(`document.querySelector('button[aria-label="${button}"]').click()`);await waitFor(`location.pathname==='${path}'&&${ready}`)
+      await evaluate(dockClick(button));await waitFor(`location.pathname==='${path}'&&${ready}`)
       if(path==='/')for(const scene of ['alpine','beach']){
         await waitFor(`document.querySelector('canvas[data-editing]').dataset.phase==='autonomous'`)
         await evaluate('__perf.calls=[];__perf.armed=true')

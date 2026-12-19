@@ -1,10 +1,16 @@
 import Link from 'next/link'
-import { useRouter } from 'next/router'
-import { useLayoutEffect, useRef, type RefObject } from 'react'
-import DockHint, { isDockHint } from './DockHint'
-import styles from './ExploreCues.module.css'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import Moonrise from './Moonrise'
+import styles from './WorkChooser.module.css'
 
-type Options = { ready: boolean; onExplore: () => void }
+type Options = {
+  home: RefObject<HTMLCanvasElement>
+  ready: boolean
+  onIntent?: () => void
+  onExplore: (event: { currentTarget: HTMLElement }) => void
+}
+
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 // Touch browsers may defer :active until release. Reflect the actual hold
 // without claiming the pointer, so a scroll or cancelled tap still wins.
@@ -20,43 +26,16 @@ function pressFeedback(element: Element) {
   }
 }
 
-// Loaded by development Home only. Keep the actual Explore button, including
-// its disabled state, audio gesture, focus order and hand-over, in WorldHome.
-export default function ExploreCues({ nav, exploring, ...options }: Options & {
-  nav: RefObject<HTMLDivElement>
-  exploring: boolean
-}) {
-  const { cue } = useRouter().query
-  useLayoutEffect(() => {
-    const button = nav.current?.querySelector('button[data-car-audio-interaction]')
-    const style = cue === 'label-rainbow' ? styles.rainbow : cue === 'label-3d' ? styles.chip : null
-    if (!button || !style) return
-    const sync = () => button.classList.toggle(styles.paused, exploring || document.hidden)
-    const release = pressFeedback(button)
-    button.classList.add(style)
-    sync()
-    document.addEventListener('visibilitychange', sync)
-    return () => {
-      release()
-      document.removeEventListener('visibilitychange', sync)
-      button.classList.remove(style, styles.paused)
-    }
-  }, [nav, cue, exploring])
-
-  if (exploring) return null
-  if (isDockHint(cue)) return <>
-    <WorkChoice {...options} />
-    {options.ready && <DockHint cue={cue} />}
-  </>
-  return cue === 'dock' ? <WorkChoice {...options} /> : null
-}
-
-function WorkChoice({ ready, onExplore }: Options) {
+// Home owns both entrances to Explore. Inactive and retained Homes release
+// the shared Work button so the other routes keep direct navigation.
+export default function WorkChooser({ home, ready, onIntent, onExplore }: Options) {
   const dialog = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
+  const [button, setButton] = useState<HTMLButtonElement | null>(null)
+  useClientLayoutEffect(() => {
     const trigger = document.querySelector<HTMLButtonElement>('#footer button[aria-label="Work"]')
     const menu = dialog.current
     if (!trigger || !menu || !menu.showModal) return
+    setButton(trigger)
     const track = trigger.closest('[data-dock-track]')
     const release = Array.from(menu.querySelectorAll('a, button'), pressFeedback)
     const place = () => {
@@ -76,6 +55,7 @@ function WorkChoice({ ready, onExplore }: Options) {
       track?.removeEventListener('scroll', place)
     }
     const close = () => {
+      if (menu.open) return
       stopTracking()
       trigger.setAttribute('aria-expanded', 'false')
       trigger.focus({ preventScroll: true })
@@ -110,28 +90,34 @@ function WorkChoice({ ready, onExplore }: Options) {
     }
   }, [])
 
-  return <dialog ref={dialog} id="work-choices" className={styles.choices} aria-label="View my work"
-    onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
-    onKeyDown={event => {
-      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return
-      event.preventDefault()
-      const choices = event.currentTarget.querySelectorAll<HTMLElement>('a, button:enabled')
-      const next = choices.length === 2 && document.activeElement === choices[0] ? 1 : 0
-      choices[next].focus()
-    }}>
-    <div>
-      <Link href="/work" scroll={false} onClick={() => dialog.current?.close()}>
-        <svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-          <path d="M5 2.5h8l4.5 4.6v12.4H5z" fill="currentColor" fillOpacity=".07" />
-          <path d="M13 2.5V7h4.5M8 11h6.5M8 14.5h5" />
-        </svg>
-        work history
-      </Link>
-      <button type="button" disabled={!ready} data-car-audio-interaction=""
-        onClick={() => { dialog.current?.close(); onExplore() }}>
-        <span aria-hidden="true" className={styles.city} />
-        explore the city
-      </button>
-    </div>
-  </dialog>
+  return <>
+    {ready && button && home.current && <Moonrise button={button} canvas={home.current} />}
+    <dialog ref={dialog} id="work-choices" className={styles.choices} aria-label="View my work"
+      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
+      onKeyDown={event => {
+        // Leave Escape to the native modal, outside Home's activity shortcuts.
+        if (event.key === 'Escape') { event.stopPropagation(); return }
+        if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return
+        event.preventDefault()
+        const choices = event.currentTarget.querySelectorAll<HTMLElement>('a, button:enabled')
+        const next = choices.length === 2 && document.activeElement === choices[0] ? 1 : 0
+        choices[next].focus()
+      }}>
+      <div>
+        <Link href="/work" scroll={false} onClick={() => dialog.current?.close()}>
+          <svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M5 2.5h8l4.5 4.6v12.4H5z" fill="currentColor" fillOpacity=".07" />
+            <path d="M13 2.5V7h4.5M8 11h6.5M8 14.5h5" />
+          </svg>
+          work history
+        </Link>
+        <button type="button" disabled={!ready} data-car-audio-interaction=""
+          onPointerEnter={onIntent} onTouchStart={onIntent} onFocus={onIntent}
+          onClick={event => { dialog.current?.close(); onExplore(event) }}>
+          <span aria-hidden="true" className={styles.city} />
+          explore the city
+        </button>
+      </div>
+    </dialog>
+  </>
 }

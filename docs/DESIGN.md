@@ -76,6 +76,19 @@ There is no greeting, wave or added travel. Unsafe layouts and reduced motion ke
 the instant seat. The review panel stays development-only. See
 [implementation evidence](world-preview/WORK-ENTRANCE.md).
 
+## Work in the Dock on Home
+
+With Explore enabled, the Work icon opens a small chooser anchored to the
+icon. Work history remains graphite and goes to `/work`. Explore the city
+shows sunset colour immediately so it reads on touch screens. Hover, focus
+and press deepen the colour. Each row is at least 44 px tall, inset 5 px
+from the inside of the border. Escape or an outside tap returns focus to Work.
+
+Moonrise turns the circle over to a skyline without moving the hit target.
+The first automatic turn waits 3.2 seconds after the welcome finishes,
+then repeats at irregular intervals of about 23–40 seconds. Hover, keyboard
+focus and the open chooser hold the skyline. Reduced motion shows it still.
+
 ## Approved sketching cadence
 
 On 2026-12-11 the irregular seated sketching cadence was approved. Sketching uses only
