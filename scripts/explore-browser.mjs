@@ -10,7 +10,7 @@ import {screenshotDirectory} from './browser/chrome.mjs'
 const base=process.argv[2]||'http://127.0.0.1:3000'
 // WebGL in headless Chrome needs SwiftShader; audio stays muted.
 const args=['--mute-audio','--enable-unsafe-swiftshader','--use-angle=swiftshader']
-const lazy=url=>/\/(graphite-3d|graphite-city|graphite-between-worlds|anime-city)\//.test(new URL(url).pathname)
+const lazy=url=>/\/(graphite-3d|graphite-coast|graphite-city|graphite-between-worlds|anime-city)\//.test(new URL(url).pathname)
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const exploreButton=`[...document.querySelectorAll('button')].find(b=>b.textContent==='explore')`
 const home=`document.querySelector('canvas[data-world-audio-interaction]')`

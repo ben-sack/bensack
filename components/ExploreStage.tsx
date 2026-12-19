@@ -170,6 +170,9 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
         { live: handover }, alpine, plate)
       if (ctl.signal.aborted) { coast.dispose(); return }
       coastRef = coast
+      // The arrival's art is in: start the turn's coast packs (~5 MB) now,
+      // beside the city, so they are in before the launch.
+      if (!reduced) coast.prefetch()
       // The view reports '' once WebGL and the city are ready; only then
       // does it accept commands. Hand over on that first ready report.
       let handed = false
@@ -177,8 +180,6 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
         setStatus(text)
         if (text || handed || ctl.signal.aborted || !view.current) return
         handed = true
-        // The arrival is loaded: the packs may have the network now.
-        if (!reduced) coast.prefetch()
         handOver()
       }
       view.current = createView(scene.current, ready, update, { coast, sound: sound.current, plate, early })

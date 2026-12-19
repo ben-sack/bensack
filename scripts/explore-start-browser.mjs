@@ -14,7 +14,8 @@ import {screenshotDirectory} from './browser/chrome.mjs'
 // press: the pressed label (mark 'explore:ack', the frame after the click),
 // the pressed label state, on touch the finger-down tone, the hand-over (the coast replaces Home and the car
 // drives on), and every Explore request before the hand-over with its
-// transfer size. Writes <label>.json beside the captures. Measurement only:
+// transfer size, then when the turn's packs were in (mark 'explore:packs')
+// and how long the launch held for them (from mark 'explore:hold'). Writes <label>.json beside the captures. Measurement only:
 // no assertions beyond the hand-over arriving within the time limit.
 const arg=(name,fallback)=>process.argv.find(a=>a.startsWith(`--${name}=`))?.split('=')[1]??fallback
 const base=process.argv.slice(2).find(a=>!a.startsWith('--'))||'http://127.0.0.1:3000'
@@ -27,7 +28,7 @@ const PROFILES={
 const profiles=arg('profiles','fast4g,slow4g').split(',')
 const widths=arg('widths','390,1440').split(',').map(Number)
 const args=['--mute-audio','--enable-unsafe-swiftshader','--use-angle=swiftshader']
-const lazy=url=>/\/(graphite-3d|graphite-city|graphite-between-worlds|anime-city|_next\/static\/chunks)\//.test(new URL(url).pathname)
+const lazy=url=>/\/(graphite-3d|graphite-coast|graphite-city|graphite-between-worlds|anime-city|_next\/static\/chunks)\//.test(new URL(url).pathname)
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const home=`document.querySelector('canvas[data-world-audio-interaction]')`
 const button=`[...document.querySelectorAll('button')].find(b=>b.dataset.exploreButton!==undefined||b.textContent==='explore')`
@@ -100,9 +101,17 @@ async function run(profile,width){
     const transfer=before.reduce((s,n)=>s+n.kB,0)
     const shot=screenshotDirectory(`${label}-${profile}-${width}.png`)
     await b.screenshot(shot)
+    // The turn's packs: when they were in, and whether the launch held for them.
+    await b.waitFor(`performance.getEntriesByName('explore:packs').length>0`,900000)
+    const marks=await b.evaluate(`(()=>{const m=n=>performance.getEntriesByName(n).at(-1)?.startTime??null
+      return {packs:m('explore:packs'),hold:m('explore:hold'),press:window.__exploreStart.press}})()`)
+    const packs=[...network.values()].filter(n=>n.sent>=intent&&/\/graphite-(3d|coast)\//.test(new URL(n.url).pathname))
+      .map(n=>({url:new URL(n.url).pathname,kB:Math.round(n.bytes/1024),sent:n.sent-pressed,done:n.done?n.done-pressed:null}))
     return {profile,width,homeReadyMs:homeReady,homeKB:Math.round(homeBytes/1024),
       ackMs:r.ack==null?null:Math.round(r.ack),labelMs:Math.round(r.label),toneMs:mobile&&r.tone!=null?Math.round(r.tone):null,coastLoadedMs:r.coast==null?null:Math.round(r.coast),
-      carOnScreenMs:Math.round(r.shown),transferBeforeKB:transfer,requestsBefore:before,startedAfter:pending}
+      carOnScreenMs:Math.round(r.shown),transferBeforeKB:transfer,requestsBefore:before,startedAfter:pending,
+      packsReadyMs:Math.round(marks.packs-marks.press),holdMs:marks.hold==null?0:Math.round(marks.packs-marks.hold),
+      packsKB:packs.reduce((s,n)=>s+n.kB,0),packs}
   }finally{off();await b.close()}
 }
 
@@ -111,7 +120,7 @@ for(const profile of profiles)for(const width of widths){
   const result=await run(profile,width)
   results.push(result)
   console.log(JSON.stringify({profile,width,homeReadyMs:result.homeReadyMs,ackMs:result.ackMs,labelMs:result.labelMs,toneMs:result.toneMs,
-    carOnScreenMs:result.carOnScreenMs,transferBeforeKB:result.transferBeforeKB}))
+    carOnScreenMs:result.carOnScreenMs,transferBeforeKB:result.transferBeforeKB,packsReadyMs:result.packsReadyMs,holdMs:result.holdMs,packsKB:result.packsKB}))
 }
 const out=screenshotDirectory(`${label}.json`)
 writeFileSync(out,JSON.stringify(results,null,2))
