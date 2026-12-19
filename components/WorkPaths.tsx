@@ -4,6 +4,7 @@ import Moonrise from './Moonrise'
 import { Night } from './MoonriseCoin'
 import { pressFeedback, type Options } from './WorkChooser'
 import { Desk, Skyline } from './WorkPathArt'
+import WorkTimeline from './WorkTimeline'
 import styles from './WorkPaths.module.css'
 
 type Variant = 'chooser-a' | 'chooser-b' | 'chooser-c'
@@ -112,10 +113,13 @@ export default function WorkPaths({ variant, home, ready, onIntent, onExplore }:
         <h2 id="paths-title">{coin ? 'Work' : 'Choose Your Path'}</h2>
         <div className={styles.paths}>
           <Link className={`${styles.path} ${styles.history}`} href="/work" scroll={false} replace
+            aria-describedby={variant === 'chooser-a' ? 'work-dates' : undefined}
             onClick={event => {
               if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dialog.current?.close()
             }}>
-            <Desk />
+            {variant === 'chooser-a'
+              ? <span aria-hidden="true" className={styles.art}><WorkTimeline /></span>
+              : <Desk />}
             <span className={styles.caption}>
               <strong>Work History</strong><span>{coin ? 'Roles and projects' : 'Roles, projects and education'}</span>
               <Arrow />
