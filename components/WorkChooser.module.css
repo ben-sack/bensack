@@ -18,34 +18,37 @@
   backdrop-filter: blur(2px);
 }
 .sheet {
+  --gap: 12px;
   position: relative;
-  padding: 44px 16px 16px;
-  border-radius: 25px;
+  padding: var(--gap);
+  border-radius: calc(15px + var(--gap));
   background: #fdfdfc;
   box-shadow: 0 1px 2px #13111f20, 0 4px 12px #17142710, 0 18px 60px #16132724;
 }
 .paths {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 12px;
+  gap: var(--gap);
 }
 .close, .path { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* Keep Close in the tab order without reserving a header or covering a card. */
 .close {
   position: absolute;
-  top: 0;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  background: none;
-  padding: 0;
+  top: max(-56px, 50% - 50vh + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 18px;
   border: 0;
-  border-radius: 50%;
-  color: #58585e;
+  border-radius: 22px;
+  font: 500 14px var(--fonts-body);
+  color: inherit;
+  background: #fdfdfc;
 }
-.close svg { width: 28px; height: 28px; background: #eeeeed; border-radius: inherit; }
-.close:hover svg { background: #dfdfde; }
+.close:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
 .path {
   position: relative;
   display: block;
@@ -131,9 +134,8 @@
 
 @media (max-width: 599px) {
   .dialog { width: min(356px, 100vw - 28px); }
-  .sheet { padding: 44px 12px 12px; }
-  .close { right: 4px; }
-  .paths { grid-template-columns: 1fr; gap: 10px; }
+  .sheet { --gap: 10px; }
+  .paths { grid-template-columns: 1fr; }
   .path .art { aspect-ratio: auto; height: clamp(106px,13.5vh,120px); }
   .moon { width: min(14%, 5.5vh); top: 19%; }
   .caption { gap: 2px 6px; padding: 6px 15px 11px; }
@@ -150,7 +152,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .dialog[open]::backdrop { animation: dim 200ms ease-out; }
   .dialog[open] .sheet { animation: arrive 300ms cubic-bezier(.22,.86,.25,1.08); }
-  .path, .arrow, .close svg { transition: transform 180ms ease-out; }
+  .path, .arrow { transition: transform 180ms ease-out; }
   .dialog[open] .star { animation: var(--glimmer) var(--pulse) var(--beat) ease-in-out infinite; }
   @media (hover: hover) and (pointer: fine) {
     .district { transform: translateY(12%); transition: transform 300ms ease-in; }
@@ -171,7 +173,6 @@
     .dialog[open] .city .moon { animation: moon 740ms 220ms ease-out backwards; }
   }
   .dialog .path:enabled[data-held], .dialog a.path[data-held] { transform: scale(.973); transition-duration: 60ms; }
-  .dialog .close[data-held] svg { transform: scale(.9); }
   .dialog[data-paused] * { animation-play-state: paused !important; }
 }
 @keyframes dim { from { opacity: 0; } }

@@ -107,8 +107,9 @@ shows three employers on Home’s paper. Ben climbs onto the Databricks rule
 at Work’s usual scale and stays seated. Explore the City shows a night
 skyline with twinkling stars. Hover or keyboard focus starts each scene
 on desktop. On touch both start when the dialog opens. Reduced motion
-shows Ben seated and the city still. Escape, Back, Close or an outside
-tap returns focus to Work.
+shows Ben seated and the city still. Escape, Back or an outside tap closes
+the dialog and returns focus to Work. The Close button stays available to
+screen readers and appears above the cards when focused by keyboard.
 
 Moonrise lifts and turns the Work icon like a coin. A highlight crosses
 its rim as the Explore skyline comes into view. The hit target stays put.

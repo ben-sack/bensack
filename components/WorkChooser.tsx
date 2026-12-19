@@ -68,7 +68,7 @@ export default function WorkChooser({ home, ready, onIntent, onExplore }: Option
     setButton(trigger)
     const events = new AbortController()
     const options = { signal: events.signal }
-    menu.querySelectorAll('a, button').forEach(control => pressFeedback(control, events.signal))
+    menu.querySelectorAll(`.${styles.path}`).forEach(control => pressFeedback(control, events.signal))
     const show = () => {
       if (menu.open) return
       trigger.focus({ preventScroll: true })
@@ -137,11 +137,7 @@ export default function WorkChooser({ home, ready, onIntent, onExplore }: Option
             </span>
           </button>
         </div>
-        <button type="button" aria-label="Close" className={styles.close} onClick={() => dismiss()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8">
-            <path d="m7 7 10 10M17 7 7 17"/>
-          </svg>
-        </button>
+        <button type="button" aria-label="Close" className={styles.close} onClick={() => dismiss()}>Close</button>
       </div>
     </dialog>
   </>
