@@ -16,6 +16,7 @@
 .choices::after {
   content: '';
   position: absolute;
+  z-index: -1;
   width: 9px;
   height: 9px;
   left: var(--pin);
@@ -26,7 +27,7 @@
   background: inherit;
   pointer-events: none;
 }
-.choices > div { padding: 5px; }
+.choices > div { display: grid; gap: 2px; padding: 5px; }
 .choices a, .choices button {
   display: flex;
   align-items: center;
@@ -40,13 +41,38 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.choices :is(a,button):is(:hover,:active,:focus-visible,[data-held]) {
+.choices a:is(:active,[data-held]) {
   color: var(--colors-gray12);
   background: var(--colors-gray3);
 }
-.choices button:is(:hover,:active,:focus-visible,[data-held]) { background: #eeeffb; color: #413c8e; }
 .choices :focus-visible { outline: 1px solid var(--colors-gray9); outline-offset: -1px; }
 .choices button:disabled { opacity: .48; cursor: default; }
+.choices button {
+  position: relative;
+  isolation: isolate;
+  color: #413c8e;
+  --wash: .5;
+}
+/* The sunset spreads from the centre of the 22px icon into the row.
+   Keep the colour visible on touch screens and with motion turned off. */
+.choices button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: 22px 50%;
+  opacity: var(--wash);
+  background:
+    radial-gradient(ellipse 42px 32px at 29px 52%, #ffda96, #ff9fb4a6 52%, transparent),
+    linear-gradient(112deg, #ecb6ff, #ffcadc 30%, #cbbcff 63%, #96e5ff);
+}
+@media (hover: hover) {
+  .choices a:hover { color: var(--colors-gray12); background: var(--colors-gray3); }
+  .choices button:enabled:hover { --wash: .83; color: #302878; }
+}
+.choices button:focus-visible { --wash: .83; color: #302878; outline-color: #6456b5; }
+.choices button:enabled:is(:active,[data-held]) { --wash: 1; color: #17114e; }
 .choices svg, .city { width: 22px; height: 22px; }
 .city {
   position: relative;
@@ -54,6 +80,7 @@
   border-radius: 7px;
   background: radial-gradient(circle at 69% 43%, #fff8d6 0 16%, transparent 19%),
     linear-gradient(#8560ca, #fb819e 49%, #ffda96 79%);
+  box-shadow: 3px -2px 10px #fb819e80, -1px 2px 8px #8560ca55;
 }
 .city::before, .city::after {
   content: '';
@@ -65,6 +92,18 @@
 .city::after {
   transform: translate(3px, 4px);
   background: #17114e;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choices[open] button::before {
+    animation: sunrise 460ms cubic-bezier(.2,.75,.24,1);
+    transition: opacity 160ms;
+  }
+  .city { transition: transform 120ms; }
+  .choices button:enabled:is(:active,[data-held])::before { transition-duration: 60ms; }
+  .choices button:enabled:is(:active,[data-held]) .city { transform: scale(.92); }
+}
+@keyframes sunrise {
+  from { transform: scale(.32,.8); }
 }
 
 /* Teal water, indigo twilight and the peach horizon from Anime City sky.mjs.
