@@ -49,3 +49,177 @@
 @media (prefers-reduced-motion: reduce) {
   .play, .play[data-shown] { filter: none; transition: opacity .2s linear; }
 }
+
+/* Development proposals. The 44px contact area straddles the existing
+   32px slot. Neither the spring nor the panel affects the header's size. */
+.play[data-design] .plus {
+  position: absolute;
+  inset: -6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.rise, .cap { display: grid; place-items: center; pointer-events: none; }
+.cap {
+  --lip: linear-gradient(105deg, #64c6c8, #98c9f4 24%, #958bee 50%, #e29adb 69%, #ffa99a 83%, #ffda96);
+  position: relative;
+  box-sizing: border-box;
+  width: 29px;
+  height: 23px;
+  padding-bottom: 2px;
+  overflow: hidden;
+  border: 1px solid #32313d;
+  border-radius: 7px;
+  color: #fffef9;
+  background: linear-gradient(#60606d, #383844) top / 100% calc(100% - 2px) no-repeat, var(--lip);
+  box-shadow: inset 0 1px #ffffff52, 0 1px #33323e, 0 3px 4px #302b542e;
+}
+.cap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(111deg, transparent 20%, #fff2 36%, #fffc 49%, #fff4 56%, transparent 76%);
+}
+.cap svg { width: 22px; height: 17px; }
+.cross { transform-box: fill-box; transform-origin: center; }
+[data-design="coin"] .cap {
+  width: 23px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 56% 51% at 50% 45%, #555563 0%, #343441 72%, transparent 77%),
+    linear-gradient(#a6a6b1, #52525e 24%, #333342 88%, transparent 89%), var(--lip);
+  box-shadow: inset 0 1px #ffffff57, inset 0 -1px #ffffff26, 0 1px #282735, 0 3px 4px #302b542e;
+}
+[data-design="coin"] .cap svg { width: 19px; height: 15px; }
+[data-design="pencil"] .cap {
+  width: 31px;
+  border-radius: 11px;
+  --lip: linear-gradient(90deg, #a6a4cb, #f9ae97 66%, #ffda96);
+}
+.play[data-design] .plus[aria-expanded="true"] .cap { color: #ffe4aa; }
+
+/* One paper palette shared by all three keys. Each scene tab and each
+   command has a full touch target, including the two quieter actions. */
+.play[data-design] .panel {
+  --origin: 64px 0%;
+  top: 42px;
+  left: -48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  width: 224px;
+  box-sizing: border-box;
+  padding: 8px 8px 2px;
+  border-radius: 17px;
+  border-color: #3730411c;
+  color: #403f46;
+  background: linear-gradient(155deg, #fffefa, #f7f6f1);
+  box-shadow: inset 0 1px white, 0 1px 2px #2118360f, 0 6px 18px #21183615, 0 14px 38px #2118360e;
+  transform-origin: var(--origin);
+  font-size: 12px;
+  letter-spacing: -.01em;
+}
+.play[data-design] .panel[hidden] { display: none; }
+.play[data-design] .panel button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.play[data-design] .panel :focus-visible { outline-offset: -2px; outline-color: #9886d9; }
+.play[data-design] .panel [role="group"] { grid-column: 1 / -1; display: grid; }
+.play[data-design] .scenes {
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  background: #3534400d;
+  border-radius: 12px;
+  padding: 2px;
+}
+.sketch { width: 22px; height: 18px; }
+.play[data-design] .scenes button[aria-pressed="true"] {
+  text-decoration: none;
+  color: #fffefa;
+  background: linear-gradient(#575765, #34343f);
+  box-shadow: inset 0 1px #ffffff54, inset 0 0 0 1px #272633a6, 0 2px 3px #34314633;
+}
+.play[data-design] .rule { display: none; }
+.play[data-design] .add {
+  grid-template-columns: repeat(3, 1fr);
+  padding-block: 5px;
+  border-bottom: 1px solid #3f36471a;
+}
+.play[data-design] .add button {
+  position: relative;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 61px;
+  font-size: 11px;
+}
+.add .sketch { width: 30px; height: 23px; }
+.add button::after {
+  content: '+';
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 10px);
+  font: 500 12px/1 var(--fonts-body);
+  color: #70678a;
+}
+.play[data-design] .quiet { color: #64616b; font-size: 11px; margin-top: 0; }
+.play[data-design] .quiet:only-of-type { grid-column: 1 / -1; }
+@media (hover: hover) and (pointer: fine) {
+  .play[data-design] .panel button:enabled:not([aria-pressed="true"]):hover { background-color: #31283d0b; }
+}
+@media (max-height: 480px) and (min-width: 540px) {
+  .play[data-design] .panel { left: 46px; top: -72px; --origin: 0% 88px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play[data-shown] .rise { animation: surface 480ms cubic-bezier(.21,.73,.25,1); }
+  .play[data-shown] .cap::after { animation: shine 570ms 160ms ease-out; }
+  .play[data-design="coin"] .rise { --turn: -46deg; }
+  .play[data-shown][data-design="pencil"] .lead { animation: draw 450ms 180ms ease-out; }
+  .cap, .cross { transition: transform 150ms ease-out; }
+  @media (hover: hover) and (pointer: fine) {
+    .plus:is(:hover,:focus-visible) .cap { transform: translateY(1px) scale(.97); }
+  }
+  .plus:is([data-held],:active,[aria-expanded="true"]) .cap {
+    transform: translateY(2px) scale(.92);
+    transition-duration: 65ms;
+  }
+  .plus[aria-expanded="true"] .cross { transform: rotate(45deg); }
+  .play[data-design] .panel:not([hidden]) { animation: unfold 220ms cubic-bezier(.18,.85,.22,1.08); }
+  .play[data-design] .panel button:enabled:active { transform: scale(.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play[data-design] { transition: none; }
+}
+@keyframes surface {
+  from { opacity: 0; transform: translateY(5px) rotate(var(--turn, 0deg)) scale(.54); }
+  54% { opacity: 1; transform: translateY(-2px) scale(1.07); }
+  78% { transform: translateY(1px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shine {
+  from { opacity: 0; transform: translateX(-100%); }
+  32% { opacity: .65; }
+  to { opacity: 0; transform: translateX(100%); }
+}
+@keyframes draw {
+  20% { transform: translate(1px, -2px); }
+  48% { transform: translate(3px, 0); }
+  72% { transform: translate(2px, -1px); }
+}
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(-4px) scale(.88, .76); }
+  to { opacity: 1; transform: none; }
+}
+@media (forced-colors: active) {
+  .cap, .play[data-design] .scenes button[aria-pressed="true"] { border: 1px solid ButtonText; color: ButtonText; }
+  .play[data-design] .scenes button[aria-pressed="true"] { text-decoration: underline; }
+}
