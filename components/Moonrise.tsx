@@ -1,6 +1,10 @@
 import { useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
+import dynamic from 'next/dynamic'
 import styles from './Moonrise.module.css'
+
+const ReviewCoin = process.env.NODE_ENV === 'development'
+  ? dynamic(() => import('./MoonriseCoin'), { ssr: false }) : null
 
 function Skyline() {
   return <span className={styles.sky} aria-hidden="true">
@@ -59,5 +63,6 @@ export default function Moonrise({ button, canvas }: { button: HTMLButtonElement
       button.removeAttribute('data-dock-reveal')
     }
   }, [button, canvas])
-  return createPortal(<Skyline />, button)
+  const review = ReviewCoin && new URLSearchParams(window.location.search).get('cue') === 'moonrise-2'
+  return createPortal(review ? <ReviewCoin button={button} /> : <Skyline />, button)
 }
