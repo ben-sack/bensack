@@ -523,6 +523,21 @@ test('the first bend is a drift into the first sign, calm with reduced motion', 
   assert.deepEqual(stop.rig,highlightsAt(leg.arrive,true).rig)
 })
 
+test('the quay van stays well clear of the launch and the drift', () => {
+  // Ben: one uninterrupted drift; never weave around or overtake the van in
+  // frame. Coast traffic is held at its first clock.
+  const van = t=>traffic[1](trafficTime(1,t))
+  const clear = (s,v) => Math.min(Math.hypot(s.car.x-v.x,s.car.z-v.z),Math.hypot(s.rig.eye[0]-v.x,s.rig.eye[2]-v.z))
+  for (let t=0;t<=travelTime;t+=1/60) assert.ok(clear(coastAt(t),van(0))>15,'coast '+t)
+  const end = highlightLegs[0].arrive
+  for (let t=0;t<=end;t+=1/60) {
+    const s = highlightsAt(t), v = van(t)
+    assert.ok(clear(s,v)>15,'first leg '+t)
+    // Always ahead (west) of the car on the quay, never passed.
+    if (s.distance<bendIn) assert.ok(v.x<s.car.x-15)
+  }
+})
+
 test('the two axles spin independently and the pack and mesh land on the same suspension', () => {
   const {body} = JSON.parse(readFileSync(new URL('../public/graphite-3d/993-turbo/manifest.json',import.meta.url),'utf8'))
   const early = coastAt(.65).car
