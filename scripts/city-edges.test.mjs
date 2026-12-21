@@ -15,8 +15,12 @@ import { streetPlan } from '../lib/anime-city/sidewalks.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 
-test('the candidate ships off; development previews it only on request', () => {
-  assert.equal(CITY_EDGES_PRODUCTION, false)
+test('ships on (approved 2026-12-21); rollback restores the shipped city', () => {
+  assert.equal(CITY_EDGES_PRODUCTION, true)
+  assert.equal(cityEdgesEnabled(''), true, 'on in every build')
+  assert.equal(cityEdgesEnabled('', 'production'), true)
+  assert.equal(cityEdgesEnabled('', 'development'), true)
+  // Rollback (the constant back to false): off in production, review only.
   assert.equal(cityEdgesEnabled('', 'production', false), false)
   assert.equal(cityEdgesEnabled('?edges=1', 'production', false), false, 'a query never reaches production')
   assert.equal(cityEdgesEnabled('', 'development', false), false)

@@ -4,11 +4,15 @@ import {worldBrowser} from './world-browser-session.mjs'
 import {screenshotDirectory} from './browser/chrome.mjs'
 import {decodePNG} from './browser/png.mjs'
 
-// City edges candidate: the way out ("head home?") must end on Home's own
-// frame. Development server only: it drives the city through the dev review
-// APIs (placeCar, driveFor, seekExit) with ?edges=1.
+// City edges: the way out ("head home?") must end on Home's own frame. On a
+// development server it drives the city through the dev review APIs
+// (placeCar, driveFor, seekExit).
 //
-//   node scripts/explore-exit-browser.mjs <dev-base> [--headed]
+//   node scripts/explore-exit-browser.mjs <base> [--headed]
+//
+// Development server (review APIs) for the full way out below; against a
+// production build it checks only what a visitor meets without driving
+// there (see production()).
 //
 // Per viewport (1440×900, 390×844, and 1440 pressed during the first-visit
 // welcome), coastal Home:
@@ -65,13 +69,54 @@ function blocks(a,b,[x0,y0,x1,y1]){
 async function shot(b){return Buffer.from((await b.command("Page.captureScreenshot",{format:"png"})).data,"base64")}
 
 const results=[]
+// A production build has no review APIs (car placement, seeking), and the
+// way to the door can't be driven blind: there, check the gate as a visitor
+// meets it (Explore, skip, take the wheel): the card is in the city, hidden
+// and out of the tab order while the car is away from the door. The way out
+// itself and its hand-back run on a development server of the same commit.
+async function production(width,height){
+  const b=await worldBrowser({consoleErrors:true,args,width,height,mobile:width<500,headed})
+  try{
+    await b.command('Page.navigate',{url:base+'/'})
+    await b.waitFor(`!!${exploreButton}&&!${exploreButton}.disabled`,180000)
+    await sleep(6000)
+    await b.waitFor(`!!${exploreButton}&&!${exploreButton}.disabled`,60000)
+    await b.evaluate(`${exploreButton}.click()`)
+    await b.waitFor(`document.querySelector('section[data-explore]')?.dataset.explore==='ready'`,180000)
+    await b.waitFor(`!!document.querySelector('section[data-explore] button[title=skip]')`,60000)
+    await b.evaluate(`document.querySelector('section[data-explore] button[title=skip]').click()`)
+    await b.waitFor(`!!document.querySelector('[data-take]')`,60000)
+    await b.evaluate(`document.querySelector('[data-take]').click()`)
+    await b.waitFor(`!!${key}`,30000)
+    const card=await b.evaluate(`(()=>{const k=${key};return {shown:k.dataset.shown,hidden:k.getAttribute('aria-hidden'),visibility:getComputedStyle(k).visibility,tab:${primary}.tabIndex}})()`)
+    assert.deepEqual(card,{shown:'false',hidden:'true',visibility:'hidden',tab:-1},`${width}: gate on, the card waits hidden away from the door`)
+    assert.ok(await b.evaluate(`!${city}`),`${width}: no review APIs in production`)
+    writeFileSync(screenshotDirectory(`explore-exit-production-${width}.png`),await shot(b))
+    assert.deepEqual(b.errors.filter(e=>!/WebGL|GPU stall|KHR_parallel/.test(e)),[])
+    results.push({production:true,width,card})
+  }finally{await b.close()}
+}
+const probe=await worldBrowser({args,width:800,height:600})
+let isProduction
+try{
+  await probe.command('Page.navigate',{url:base+'/'})
+  await probe.waitFor(`!!${exploreButton}`,180000)
+  // Only Next's development server serves its development build manifest.
+  isProduction=!(await probe.evaluate(`fetch('/_next/static/development/_buildManifest.js').then(r=>r.ok,()=>false)`))
+}finally{await probe.close()}
+if(isProduction){
+  for(const [w,h] of [[1440,900],[390,844]])await production(w,h)
+  writeFileSync(screenshotDirectory('explore-exit.json'),JSON.stringify(results,null,2))
+  console.log(JSON.stringify(results))
+  process.exit(0)
+}
 // The last run presses Explore during the first-visit welcome, while Andy
 // is still arriving: she must end settled beside Ben, not run off and back.
 for(const [width,height,welcome] of [[1440,900,false],[390,844,false],[1440,900,true]]){
   const label=`${width}${welcome?' (welcome)':''}`,tag=`${width}${welcome?'-welcome':''}`
   const b=await worldBrowser({consoleErrors:true,args,width,height,mobile:width<500,headed})
   try{
-    await b.command('Page.navigate',{url:base+'/?edges=1'})
+    await b.command('Page.navigate',{url:base+'/'})
     await b.waitFor(`!!${exploreButton}&&!${exploreButton}.disabled`,180000)
     assert.ok(await b.evaluate(`!!${home}.__worldPreview`),'a development server (review APIs)')
     if(!welcome)await b.evaluate(`${home}.__worldPreview.skipEntrance?.()`)

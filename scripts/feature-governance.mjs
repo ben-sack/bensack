@@ -53,8 +53,8 @@ export const releaseGates = Object.freeze([
     name: 'CITY_EDGES_PRODUCTION',
     source: 'lib/anime-city/edges-gate.mjs',
     owner: 'Home runtime maintainer',
-    approved: '2026-12-21', // concept and gate approved by Ben (door exit, paper edges); off until he approves the visuals
-    fallback: 'Shipped Anime City: hard invisible bounds at every edge and the home key as the only way out (instant return to Home)',
+    approved: '2026-12-21', // enabled for everyone on Ben's release instruction, 2026-12-21 (after r2/r3 review)
+    fallback: 'Rollback: CITY_EDGES_PRODUCTION=false restores the previous Anime City: hard invisible bounds at every edge and the home key as the only way out (instant return to Home)',
     retireWhen: 'Door and paper-edge drive, the way out from door and edges, Home hand-back without a blip (header unchanged), reduced-motion and mobile checks pass in production; no material Explore or Home regression',
   },
 ])

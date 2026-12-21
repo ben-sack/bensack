@@ -285,15 +285,20 @@ fallback, and the
 opening still holds at the launch, engine running, if the packs are not in. Rejected candidates are removed or archived with
 rationale; deferred is not rejected.
 
-City edges (`CITY_EDGES_PRODUCTION`, `lib/anime-city/edges-gate.mjs`, off) is
-previewed with `?edges=1` on a development server (Home or the coast lab) and in a
-local production build with `CITY_EDGES_REVIEW=1 npm run build` (ignored on
-Netlify). Unit checks: `node --test scripts/city-edges.test.mjs` (gate, gentle stop,
-offer dwell/hysteresis, the way out's timeline). The hand-back to Home:
-`node scripts/explore-exit-browser.mjs <dev-url> [--headed]` (development server;
-the offer at rest, the way out seeked to its end, header unchanged and the coast's
-last frame against Home's first at the opening swap's bars). With the gate off the
-city keeps its hard bounds and `explore-browser`/the hand-over check are unchanged.
+City edges (`CITY_EDGES_PRODUCTION`, `lib/anime-city/edges-gate.mjs`) is on (Ben
+approved it for everyone on 2026-12-21). Rollback: `false` + redeploy, which
+restores the city's hard bounds and the home key as the only way out; development
+then previews it with `?edges=1` (Home or the coast lab) and a local production
+build with `CITY_EDGES_REVIEW=1 npm run build` (ignored on Netlify). Unit checks:
+`node --test scripts/city-edges.test.mjs` (gate, gentle stop, offer dwell/hysteresis
+and "keep exploring", the way out's timeline). The hand-back to Home:
+`node scripts/explore-exit-browser.mjs <url> [--headed]` at 1440, 390 and pressed
+during the first-visit welcome. On a development server it places the car through
+the review APIs and compares the coast's last frame with Home's first at the
+opening swap's bars; on a production build it drives there as a visitor does
+(trusted keys, the opening's skip and take-the-wheel) and checks the compositor
+frames across the swap (header unchanged, no whole-frame luma step) and that Andy
+stays settled.
 
 `coast-story-browser` (production suite) exercises More Info through the tour
 controls, checks the highlights, focus, pause, history, link targets and card
