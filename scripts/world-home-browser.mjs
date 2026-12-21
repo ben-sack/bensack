@@ -99,7 +99,8 @@ try {
   assert.equal(await evaluate(`!!document.querySelector('[aria-label="pause world"],[aria-label="resume world"]')`),false,'no public pause control')
   assert.equal(await evaluate(`Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='playground')`),false)
   assert.equal(await evaluate(`document.querySelector('meta[name="robots"]').content`),'index,follow')
-  assert.equal(await evaluate(`new URL(document.querySelector('link[rel="canonical"]').href).pathname`),'/')
+  const canonical = new URL(await evaluate(`document.querySelector('link[rel="canonical"]').href`))
+  assert.equal(canonical.pathname,'/')
   const main=await evaluate(`(()=>{const e=document.querySelector('main'),r=e.getBoundingClientRect(),s=getComputedStyle(e);return{width:r.width,x:r.x,padding:s.padding}})()`)
   // The site's stable scrollbar gutter reserves Linux layout space even when
   // Chrome hides the scrollbar and clientWidth still reports the outer viewport.
@@ -145,6 +146,20 @@ try {
   assert.equal(asciiFiles.some(f=>resources.includes('/_next/'+f)),false,'ASCII code loads only on routes that use it')
   assert.equal(climbFiles.some(f=>resources.includes('/_next/'+f)),false,'the Work climb waits for the chooser')
   results.push({label:'real homepage: coastal default, first-visit welcome, single canvas, no pause or ASCII load, canonical metadata'})
+  // Check the shared card on the local build, even when canonical URLs point to production.
+  const imageURL = new URL('/og.png', canonical)
+  assert.equal(new URL(await evaluate(`document.querySelector('meta[property="og:url"]').content`)).href, canonical.href)
+  assert.equal(await evaluate(`document.querySelector('meta[property="og:image"]').content`), imageURL.href)
+  assert.equal(await evaluate(`document.querySelector('meta[name="twitter:image"]').content`), imageURL.href)
+  assert.equal(await evaluate(`document.querySelector('meta[name="twitter:card"]').content`), 'summary_large_image')
+  const response = await fetch(new URL(imageURL.pathname, base))
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('content-type'), 'image/png')
+  const card = Buffer.from(await response.arrayBuffer())
+  assert.ok(card.equals(readFileSync('public/og.png')), 'the served preview matches the checked-in PNG')
+  assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630])
+  assert.ok(card.length < 300_000, 'the shared preview stays under 300 KB')
+  results.push({label:'Home link preview: Open Graph and Twitter metadata, 1200×630 PNG', bytes:card.length})
   // The homepage intentionally excludes the optional development controls.
   await command('Page.navigate',{url:root+'?behaviors=1'});await waitFor(ready)
   assert.equal(await evaluate(`!!document.querySelector('[aria-label="behavior review"]')`),false)
