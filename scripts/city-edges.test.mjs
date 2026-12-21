@@ -39,15 +39,23 @@ test('the seawall stays; the other bounds open only with the candidate', () => {
   assert.equal(at(open, bounds.x0 - .2, -26.5), null, 'candidate: open past the west end')
   assert.ok(at(open, 0, bounds.z0 - .2), 'candidate: the seawall is still solid')
   assert.ok(at(kerbs(null, runoutBounds), 0, bounds.z0 - .2), 'road-only views too')
+  // Past every open bound, along the rows and avenues that reach it, nothing
+  // solid: not even the kerb strips beside walks paved past the outer roads.
+  for (const z of [-26.5, 6, 37, 68]) for (const dx of [.6, 3, 8, 20])
+    assert.equal(at(open, bounds.x0 - dx, z), null, `open ${dx} m past the west end at z ${z}`)
+  for (const x of [-119, -86, -28, 19]) for (const dz of [.6, 3, 8])
+    assert.equal(at(open, x, bounds.z1 + dz), null, `open ${dz} m past the north end at x ${x}`)
 })
 
-// A minimal car for the runout: position and body-frame velocity only.
+// A minimal car for the runout: position and body-frame velocity, coasting
+// with a modest rolling resistance (0.4 m/s², the shared vehicle's order).
 function roll(x, z, yaw, speed, seconds, dt = 1 / 120) {
   const s = { x, z, yaw, vx: speed, vy: 0 }
   for (let t = 0; t < seconds; t += dt) {
     const edge = runout(s), x0 = s.x, z0 = s.z
     s.x += Math.sin(s.yaw) * s.vx * dt; s.z += Math.cos(s.yaw) * s.vx * dt
     edge.after(x0, z0, dt)
+    s.vx = Math.max(0, s.vx - .4 * dt)
   }
   return s
 }
@@ -56,7 +64,9 @@ test('past a bound the car eases to a stop on paper, never at a wall', () => {
   for (const speed of [3, 10, 22, 32]) {
     const s = roll(bounds.x0 + 2, -26.5, -Math.PI / 2, speed, 30)
     const depth = nearestEdge(s.x, s.z).depth
-    assert.ok(s.vx < .05, `stopped from ${speed} m/s`)
+    // The bleed takes it down to a walking crawl (which lets a driver facing
+    // out turn round); rolling resistance does the rest. Never a wall.
+    assert.ok(s.vx < .05, `stopped from ${speed} m/s (${s.vx.toFixed(2)})`)
     assert.ok(depth > 0 && depth < runoutBounds.x1 - bounds.x1 - 5, `${speed} m/s stops ${depth.toFixed(1)} m out, short of the backstop`)
   }
   // Gentle at walking pace: under 2.5 m/s² for the first second past the line.
@@ -69,7 +79,7 @@ test('past a bound the car eases to a stop on paper, never at a wall', () => {
   const e = runout(back), x0 = back.x; back.x += 6 / 120; e.after(x0, 0, 1 / 120)
   assert.equal(back.vx, 6)
   assert.equal(runout({ x: 0, z: 0 }).throttle(1), 1)
-  assert.ok(runout({ x: bounds.x0 - 5, z: 0, yaw: -Math.PI / 2 }).throttle(1) < .3)
+  assert.ok(runout({ x: bounds.x0 - 8, z: 0, yaw: -Math.PI / 2 }).throttle(1) <= .35 + 1e-9, 'a crawl heading out')
   assert.equal(runout({ x: bounds.x0 - 20, z: 0, yaw: Math.PI / 2 }).throttle(1), 1, 'facing home, full throttle')
 })
 
