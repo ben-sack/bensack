@@ -4,6 +4,7 @@ import panel from './CoastStory.module.css'
 import hud from './CoastBar.module.css'
 import ending from './CoastPrompt.module.css'
 import { DrivePad } from './AnimeControls'
+import { DriveGamepad } from './DriveGamepad'
 import { StoryCard, type Story } from './CoastStory'
 
 export type { Story }
@@ -27,7 +28,19 @@ const Hint = styled('button', {
   ...button, ...paper, position: 'absolute', bottom: '5%', left: '50%', transform: 'translateX(-50%)',
   fontSize: 14, px: 14, py: 11,
   '& kbd': { font: 'inherit', fontSize: 12, mr: 9, px: 5, py: 1, border: '1px solid $gray6', borderRadius: 4 },
-  '@touch': { marginBottom: 'calc(70px + env(safe-area-inset-bottom))', '& kbd': { display: 'none' } },
+  '@touch': {
+    marginBottom: 'calc(70px + env(safe-area-inset-bottom))', '& kbd': { display: 'none' },
+    // Above the pedals on phones. On wider screens the gap between the
+    // thumbs keeps the prompt out of the chase camera's view of the car.
+    ...(process.env.NODE_ENV !== 'production' && {
+      marginBottom: 'calc(126px + env(safe-area-inset-bottom))',
+      '@media (min-width: 580px)': {
+        marginBottom: 0, bottom: 'max(14px, env(safe-area-inset-bottom))',
+        maxWidth: 'calc(100% - 2 * (190px + max(14px, env(safe-area-inset-left), env(safe-area-inset-right))))',
+        whiteSpace: 'normal',
+      },
+    }),
+  },
 })
 const Pad = styled('div', {
   position: 'absolute', bottom: 'max(16px, env(safe-area-inset-bottom))', left: 14, right: 14,
@@ -158,7 +171,9 @@ export function CoastControls({ state, act, read, target, card, close, exit }: {
     </nav>
     {mode === 'drive' && !card && <>
       {near && <Hint onClick={() => read(near)}><kbd>E</kbd>Read about {near.title}</Hint>}
-      <Pad><DrivePad playing={playing} target={target} /></Pad>
+      {process.env.NODE_ENV !== 'production'
+        ? <DriveGamepad playing={playing} target={target} />
+        : <Pad><DrivePad playing={playing} target={target} /></Pad>}
     </>}
     <StoryCard story={card} close={close} step={step} pause={() => target()?.play(false)} />
   </>
