@@ -33,12 +33,15 @@ async function run(width,height,touch){
   const log=results.widths[width]={}
   // Centre of a visible button by label; it must be the element hit there.
   const point=async(scope,label)=>b.evaluate(`(()=>{const s=${scope};const el=s&&[...s.querySelectorAll('button,a')].find(e=>e.offsetParent&&e.textContent.trim().replace(/\\s+/g,' ').includes(${JSON.stringify(label)}));if(!el)return null;const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return {x,y,hit:el===hit||el.contains(hit),top:hit&&(hit.tagName+'.'+String(hit.className).slice(0,40))}})()`)
-  async function press(scope,label){
+  async function press(scope,label,{unlessTour=false}={}){
+    const before=await b.evaluate('(window.__presses||[]).length')
     const p=await point(scope,label)
+    // The opening can finish between waitFor and this hit test. Only the
+    // late Skip can be satisfied by the tour already being on screen.
+    if(!p&&unlessTour&&await b.evaluate(`${bar}?.dataset.mode==='tour'`))return
     assert.ok(p,`${width}px: "${label}" is shown`)
     assert.ok(p.hit,`${width}px: "${label}" is the element under its centre, not ${p.top}`)
     if(process.env.COAST_DEBUG)console.log(width,label,Math.round(p.x),Math.round(p.y))
-    const before=await b.evaluate('(window.__presses||[]).length')
     if(touch){
       for(const type of ['touchStart','touchEnd'])await b.command('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:p.x,y:p.y}]})
     }else for(const type of ['mouseMoved','mousePressed','mouseReleased'])await b.command('Input.dispatchMouseEvent',{type,x:p.x,y:p.y,button:'left',clickCount:1})
@@ -112,7 +115,7 @@ async function run(width,height,touch){
   }
   log.opening=moments
   await b.waitFor(`!!(${opening})&&[...${opening}.querySelectorAll('button')].some(e=>e.textContent.trim()===${JSON.stringify(skipLabel)})||!!${bar}`,60000)
-  if(!await b.evaluate(`!!${bar}`))await press(opening,skipLabel)
+  await press(opening,skipLabel,{unlessTour:true})
   await b.waitFor(`!!${bar}`,30000)
   if(!lab){
     await press(bar,'home');await home()
