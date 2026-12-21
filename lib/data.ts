@@ -268,7 +268,8 @@ export function craftStudyNumbers(): Record<string, string> {
 // One representative from each published family. Keep the sculptural feature
 // and its support geometry; fewer attractors is less simultaneous work, not an
 // algorithmic optimization. Numbers always come from the complete collection.
-export const craftSelection = ['strange-attractor-ii', 'flow-field-ii', 'charge-field-iii', 'curl-flow-i'] as const
+/** The landing's one featured study; the rest live on /craft/studies so graphite follows directly. */
+export const craftSelection = ['strange-attractor-ii'] as const
 export function composeCraftSelection(): ComposedCollection {
   const full = composeCraft()[0]
   const studies = [...full.rows.flatMap(r => r.studies), ...full.sheet]

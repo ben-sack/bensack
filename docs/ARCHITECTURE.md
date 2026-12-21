@@ -236,7 +236,7 @@ canvas to the viewport or document. See
 
 Phase II.5 candidate: `components/CraftGallery.tsx` now owns the existing shared
 Study/Caption/rows/sheet, tracker and activity boundary. `/craft` renders
-`composeCraftSelection()` (one canonical study per published family, retaining
+`composeCraftSelection()` (the featured strange attractor alone, retaining
 full-collection numbering); `/craft/studies` renders the unchanged `composeCraft()`
 composition. Both use the same `craft:<slug>` pool keys, lazy tiers and resolution.
 The 720 px route constraint includes both routes. Ben remains on the landing's
@@ -253,8 +253,8 @@ not place in a row fall into its sheet, so curation cannot drop a study, and a
 collection without studies is not rendered (no placeholders). Interactive work
 is not a study: `lib/exhibits.ts` (`exhibits`, `craftShelves`, `composeShelves`)
 lists the playground's exhibits once, with a static preview capture each, and
-Craft shows the `world-building`, `motion` and `experiments` shelves after the
-studies. Shelves never renumber studies (pinned by `creative-studio.test.mjs`);
+Craft shows the `world-building` (graphite) and `experiments` shelves after the
+featured study. Shelves never renumber studies (pinned by `creative-studio.test.mjs`);
 their hairlines are decorative, so the studies hairline stays Ben's only
 support. A contents line under the introduction links the sections and the
 playground. Exhibit copy lives outside `lib/data.ts` so Work and the study view

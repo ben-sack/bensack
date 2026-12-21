@@ -66,11 +66,12 @@ async function loadData(){
 }
 const data=await loadData()
 
-test('landing selection spans four families without renumbering or changing seeds',()=>{
+test('landing features the strange attractor alone, without renumbering or changing seeds',()=>{
  const c=data.composeCraftSelection(), selected=[...c.rows.flatMap(r=>r.studies),...c.sheet]
  assert.deepEqual(selected.map(s=>s.slug),[...data.craftSelection])
- assert.deepEqual(selected.map(s=>s.number),['01','02','03','05'])
- assert.equal(new Set(selected.map(s=>s.item.genArt.type)).size,4)
+ assert.deepEqual(selected.map(s=>s.slug),['strange-attractor-ii'])
+ assert.deepEqual(selected.map(s=>s.number),['01'])
+ assert.equal(c.sheet.length,0)
  for(const s of selected)assert.equal(s.number,data.craftStudyNumbers()[s.slug])
  assert.equal(c.count,18)
 })

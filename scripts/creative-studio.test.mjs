@@ -77,7 +77,7 @@ test('exhibits: unique, routable, with authentic static previews and text altern
 
 test('Craft shelves resolve deterministically; unknown ids and empty shelves are omitted',()=>{
  const shelves=data.composeShelves()
- assert.deepEqual(shelves.map(s=>[s.shelf.id,s.exhibits.map(e=>e.id)]),[['world-building',['world']],['motion',['motion','control','garage','between-worlds']],['experiments',['ascii','generative','arcade']]])
+ assert.deepEqual(shelves.map(s=>[s.shelf.id,s.exhibits.map(e=>e.id)]),[['world-building',['world','motion','control','garage','between-worlds']],['experiments',['ascii','generative','arcade']]])
  assert.deepEqual(data.composeShelves([{id:'motion',title:'M',exhibits:['missing']},{id:'experiments',title:'E',exhibits:['ascii','nope']}]).map(s=>s.exhibits.map(e=>e.id)),[['ascii']])
  // Shelves are not studies: the generative collection and its numbering are separate.
  assert.equal(data.composeCraft().length,1)

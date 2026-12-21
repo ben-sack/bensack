@@ -76,8 +76,7 @@ export interface ExhibitShelf {
 }
 
 export const craftShelves: ExhibitShelf[] = [
-  { id: 'world-building', title: 'World-building', exhibits: ['world'] },
-  { id: 'motion', title: 'Movement & mechanics', exhibits: ['motion', 'control', 'garage', 'between-worlds'] },
+  { id: 'world-building', title: 'Worlds & motion', exhibits: ['world', 'motion', 'control', 'garage', 'between-worlds'] },
   { id: 'experiments', title: 'Experiments', exhibits: ['ascii', 'generative', 'arcade'] },
 ]
 

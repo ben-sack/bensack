@@ -118,7 +118,7 @@ try{
   pass('Escape returns; studies never inherit another study\'s seed')
 
   // 10. Responsive: no horizontal overflow; compact layouts suppress the actor.
-  await b.command('Page.navigate',{url:base+'/craft'});await b.waitFor(`${STUDIES}.length===4`,20000)
+  await b.command('Page.navigate',{url:base+'/craft'});await b.waitFor(`${STUDIES}.length===1`,20000)
   const widths=[]
   for(const [w,h,mobile] of [[320,640,true],[390,844,true],[820,1180,true],[1024,768,false],[1440,900,false]]){
     await viewport(w,h,mobile);await sleep(500)
