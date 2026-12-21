@@ -32,13 +32,21 @@ async function run(width,height,touch){
   await b.command('Page.addScriptToEvaluateOnNewDocument',{source:`window.__presses=[];addEventListener('click',e=>__presses.push((e.target.closest?.('button,a')?.textContent||e.target.tagName).trim().slice(0,24)),true)`})
   const log=results.widths[width]={}
   // Centre of a visible button by label; it must be the element hit there.
-  const point=async(scope,label)=>b.evaluate(`(()=>{const s=${scope};const el=s&&[...s.querySelectorAll('button,a')].find(e=>e.offsetParent&&e.textContent.trim().replace(/\\s+/g,' ').includes(${JSON.stringify(label)}));if(!el)return null;const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return {x,y,hit:el===hit||el.contains(hit),top:hit&&(hit.tagName+'.'+String(hit.className).slice(0,40))}})()`)
+  const pointAt=(scope,label)=>`(()=>{
+    const s=${scope}
+    const el=s&&[...s.querySelectorAll('button,a')].find(e=>e.offsetParent&&e.textContent.trim().replace(/\\s+/g,' ').includes(${JSON.stringify(label)}))
+    if(!el)return null
+    const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y)
+    return {x,y,hit:el===hit||el.contains(hit),top:hit&&(hit.tagName+'.'+String(hit.className).slice(0,40))}
+  })()`
+  const point=(scope,label)=>b.evaluate(pointAt(scope,label))
   async function press(scope,label,{unlessTour=false}={}){
-    const before=await b.evaluate('(window.__presses||[]).length')
-    const p=await point(scope,label)
-    // The opening can finish between waitFor and this hit test. Only the
-    // late Skip can be satisfied by the tour already being on screen.
-    if(!p&&unlessTour&&await b.evaluate(`${bar}?.dataset.mode==='tour'`))return
+    // Read the target and bar together. Only the late Skip can be satisfied
+    // by the opening having finished since waitFor.
+    const {p,before,tour}=await b.evaluate(`({
+      p:${pointAt(scope,label)},before:window.__presses.length,tour:${bar}?.dataset.mode==='tour'
+    })`)
+    if(!p&&unlessTour&&tour)return
     assert.ok(p,`${width}px: "${label}" is shown`)
     assert.ok(p.hit,`${width}px: "${label}" is the element under its centre, not ${p.top}`)
     if(process.env.COAST_DEBUG)console.log(width,label,Math.round(p.x),Math.round(p.y))
@@ -107,8 +115,13 @@ async function run(width,height,touch){
   const moments=[]
   for(const wait of [300,5000,9000,9000]){
     await sleep(wait)
-    if(await b.evaluate(`!!${bar}`))break
-    const skip=await point(opening,skipLabel),leave=await point(opening,lab?'restart':'home')
+    // A frame boundary between these reads could pair an opening Skip with
+    // a missing Home after the bar replaced both controls.
+    const sample=await b.evaluate(`${bar} ? null : ({
+      skip:${pointAt(opening,skipLabel)},leave:${pointAt(opening,lab?'restart':'home')}
+    })`)
+    if(!sample)break
+    const {skip,leave}=sample
     moments.push({skip:skip&&skip.hit,leave:leave&&leave.hit})
     if(skip)assert.ok(skip.hit,`${width}px: ${skipLabel} is clickable in the opening (${skip.top})`)
     assert.ok(leave?.hit,`${width}px: ${lab?'restart':'home'} is clickable in the opening (${leave?.top})`)
