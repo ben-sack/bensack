@@ -1,19 +1,26 @@
-// City edges candidate (lib/anime-city/edges-gate.mjs): the door home and
-// the paper edges. Gate, gentle stop, offer dwell/hysteresis and the way
-// out's timeline (continuity, the mirrored entrance lens, exact stop).
+// City edges (lib/anime-city/edges-gate.mjs): the door home at the entrance
+// road. Gate, solid bounds, the entrance-only pencil fade, offer
+// dwell/hysteresis and the way out's timeline (continuity, the mirrored
+// entrance lens, exact stop).
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { CITY_EDGES_PRODUCTION, cityEdgesEnabled } from '../lib/anime-city/edges-gate.mjs'
-import { createOffer, door, edgeFade, nearestEdge, runout, runoutBounds } from '../lib/anime-city/edges.mjs'
+import { readFileSync } from 'node:fs'
+import { createOffer, door, doorFade } from '../lib/anime-city/edges.mjs'
 import { exitDrive } from '../lib/anime-city/coast-exit.mjs'
 import { coastAt, exitShot, laneZ, openingTime, origin, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { bounds } from '../lib/anime-city/network.mjs'
-import { kerbs } from '../lib/anime-city/drive.mjs'
+import { createDrive, kerbs } from '../lib/anime-city/drive.mjs'
+import { buildMap } from '../lib/anime-city/map.mjs'
+import { batch, details, extensions } from '../lib/anime-city/districts.mjs'
+import { bay } from '../lib/anime-city/route.mjs'
+import { VEHICLES } from '../lib/graphite-city/vehicles.mjs'
 import { streetPlan } from '../lib/anime-city/sidewalks.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const manifest = JSON.parse(readFileSync(new URL('../public' + VEHICLES['993-turbo'].asset + 'manifest.json', import.meta.url), 'utf8'))
 
 test('ships on (approved 2026-12-21); rollback restores the shipped city', () => {
   assert.equal(CITY_EDGES_PRODUCTION, true)
@@ -33,82 +40,67 @@ test('ships on (approved 2026-12-21); rollback restores the shipped city', () =>
   assert.equal(read({ CITY_EDGES_REVIEW: '1', CONTEXT: 'production' }), '')
 })
 
-test('the seawall stays; the other bounds open only with the candidate', () => {
-  assert.equal(runoutBounds.z0, bounds.z0)
-  assert.ok(runoutBounds.x0 < bounds.x0 && runoutBounds.x1 > bounds.x1 && runoutBounds.z1 > bounds.z1)
-  // As Explore builds it: with the street plan (mountable sidewalks).
-  const shipped = kerbs(streetPlan()), open = kerbs(streetPlan(), runoutBounds)
-  const at = (world, x, z) => world.contact({ x, z, r: .9 })
-  assert.ok(at(shipped, bounds.x0 - .2, -26.5), 'shipped: a wall at the west end')
-  assert.equal(at(open, bounds.x0 - .2, -26.5), null, 'candidate: open past the west end')
-  assert.ok(at(open, 0, bounds.z0 - .2), 'candidate: the seawall is still solid')
-  assert.ok(at(kerbs(null, runoutBounds), 0, bounds.z0 - .2), 'road-only views too')
-  // Past every open bound, along the rows and avenues that reach it, nothing
-  // solid: not even the kerb strips beside walks paved past the outer roads.
-  for (const z of [-26.5, 6, 37, 68]) for (const dx of [.6, 3, 8, 20])
-    assert.equal(at(open, bounds.x0 - dx, z), null, `open ${dx} m past the west end at z ${z}`)
-  for (const x of [-119, -86, -28, 19]) for (const dz of [.6, 3, 8])
-    assert.equal(at(open, x, bounds.z1 + dz), null, `open ${dz} m past the north end at x ${x}`)
+// As Explore builds it: the street plan (mountable sidewalks), the map, its
+// extensions and every detail batch, then the shared vehicle.
+const plan = streetPlan()
+buildMap(true, plan)
+extensions(true, plan)
+const world = kerbs(plan)
+for (const { draw } of details) batch(draw, plan)
+const car = createDrive(manifest, world)
+
+test('the car cannot leave the city: every bound is solid, head-on or glancing', () => {
+  const deg = Math.PI / 180
+  // Full throttle into each side (the bluff's stair and its railing, the
+  // rail row by the tracks, the east avenue, the seawall, the entrance road's
+  // east end), straight on and at a slant that slides it along the wall.
+  const runs = [
+    ['bluff stairs', -116, -8, -90], ['bluff stairs, slant', -116, -12, -60], ['bluff north', -116, 40, -90],
+    ['tracks', -60, 64, 0], ['tracks, slant', -40, 64, 30], ['north west corner', -114, 66, -45],
+    ['east avenue', 15, 30, 90], ['east avenue, slant', 15, 20, 60], ['north east corner', 15, 64, 45],
+    ['entrance road east end', 10, bay, 90], ['seawall', -60, bay + 1, 180], ['seawall, slant', -40, bay + 1, 150],
+  ]
+  const slack = .05
+  for (const [name, x, z, yaw] of runs) {
+    car.reset(0, { x, z, yaw: yaw * deg, speed: 14, steer: 0, wheelSpin: 0 })
+    car.press('gas', 'test')
+    let hit = 0
+    for (let i = 0; i < 6 * 120; i++) {
+      car.step(1 / 120, true)
+      const s = car.s
+      assert.ok(s.x > bounds.x0 - slack && s.x < bounds.x1 + slack && s.z > bounds.z0 - slack && s.z < bounds.z1 + slack,
+        `${name}: car left the city at ${s.x.toFixed(2)}, ${s.z.toFixed(2)}`)
+      if (s.contact) hit++
+    }
+    car.clear()
+    assert.ok(hit > 0, `${name}: it met the boundary`)
+  }
+  // A glancing hit slides along the wall instead of stopping dead.
+  car.reset(0, { x: 19, z: 0, yaw: 25 * deg, speed: 16, steer: 0, wheelSpin: 0 })
+  car.press('gas', 'test')
+  const z0 = car.s.z
+  for (let i = 0; i < 3 * 120; i++) car.step(1 / 120, true)
+  car.clear()
+  assert.ok(car.s.z - z0 > 8 && car.s.x < bounds.x1, `slides along the east avenue (${(car.s.z - z0).toFixed(1)} m)`)
 })
 
-// A minimal car for the runout: position and body-frame velocity, coasting
-// with a modest rolling resistance (0.4 m/s², the shared vehicle's order).
-function roll(x, z, yaw, speed, seconds, dt = 1 / 120) {
-  const s = { x, z, yaw, vx: speed, vy: 0 }
-  for (let t = 0; t < seconds; t += dt) {
-    const edge = runout(s), x0 = s.x, z0 = s.z
-    s.x += Math.sin(s.yaw) * s.vx * dt; s.z += Math.cos(s.yaw) * s.vx * dt
-    edge.after(x0, z0, dt)
-    s.vx = Math.max(0, s.vx - .4 * dt)
-  }
-  return s
-}
-
-test('past a bound the car eases to a stop on paper, never at a wall', () => {
-  for (const speed of [3, 10, 22, 32]) {
-    const s = roll(bounds.x0 + 2, -26.5, -Math.PI / 2, speed, 30)
-    const depth = nearestEdge(s.x, s.z).depth
-    // The bleed takes it down to a walking crawl (which lets a driver facing
-    // out turn round); rolling resistance does the rest. Never a wall.
-    assert.ok(s.vx < .05, `stopped from ${speed} m/s (${s.vx.toFixed(2)})`)
-    assert.ok(depth > 0 && depth < runoutBounds.x1 - bounds.x1 - 5, `${speed} m/s stops ${depth.toFixed(1)} m out, short of the backstop`)
-  }
-  // Gentle at walking pace: under 2.5 m/s² for the first second past the line.
-  const s = { x: bounds.x0 - .01, z: 0, yaw: -Math.PI / 2, vx: 5, vy: 0 }
-  const v0 = s.vx
-  for (let t = 0; t < 1; t += 1 / 120) { const e = runout(s), x0 = s.x; s.x -= s.vx / 120; e.after(x0, s.z, 1 / 120) }
-  assert.ok((v0 - s.vx) / 1 < 4.5)
-  // Inward motion is never resisted, and the throttle fades only outside.
-  const back = { x: bounds.x0 - 10, z: 0, yaw: Math.PI / 2, vx: 6, vy: 0 }
-  const e = runout(back), x0 = back.x; back.x += 6 / 120; e.after(x0, 0, 1 / 120)
-  assert.equal(back.vx, 6)
-  assert.equal(runout({ x: 0, z: 0 }).throttle(1), 1)
-  assert.ok(runout({ x: bounds.x0 - 8, z: 0, yaw: -Math.PI / 2 }).throttle(1) <= .35 + 1e-9, 'a crawl heading out')
-  assert.equal(runout({ x: bounds.x0 - 20, z: 0, yaw: Math.PI / 2 }).throttle(1), 1, 'facing home, full throttle')
-})
-
-test('the paper fade shows only near an edge and keeps the way home drawn', () => {
-  assert.equal(edgeFade(-50, 20).k, 0, 'mid-city: nothing fades')
-  assert.equal(edgeFade(bounds.x0 + 1, 20).k, 1)
-  const atDoor = edgeFade(door.x - 2, door.z)
-  assert.equal(atDoor.door, true)
+test('the city stays coloured: the pencil fade is only at the entrance road', () => {
+  // Driving toward and along every other edge, nothing fades.
+  for (const [x, z] of [[-119, 20], [-119, -12], [bounds.x0 + .5, 0], [-60, 68], [-60, bounds.z1 - .5], [-119, 68],
+    [19, 40], [19, 68], [bounds.x1 - .5, 30], [-60, bay], [-100, bay], [-28, 37], [0, 6]])
+    assert.equal(doorFade(x, z).k, 0, `no fade at ${x}, ${z}`)
+  // In the entrance road nearing its east end: the drawing leads out.
+  const atDoor = doorFade(door.x - 2, door.z)
+  assert.equal(atDoor.k, 1)
+  assert.equal(atDoor.door, true, 'the quay, shore and bay past the line stay drawn')
   assert.equal(atDoor.sky, 0, 'the sky over the road home stays')
-  // The streets along the bounds stay drawn under the car: on any street,
-  // even at the kerb on the line, the pencil only starts past the line.
-  const along = [[-119, 20, 'west'], [19, 40, 'east'], [-60, 68, 'north'], [-119, 68, 'north west'], [19, 68, 'north east'],
-    [bounds.x0, 0, 'west kerb'], [-60, bounds.z1, 'north kerb']]
-  for (const [x, z, name] of along) {
-    const f = edgeFade(x, z)
-    assert.ok(f.k > 0 && f.lead - 2 >= 0, `${name}: pencil starts past the line (${f.lead})`)
-  }
-  // Off the road past the line the drawing runs out around the car (its
-  // geometry gone at lead+16), so nothing the city drew out there closes
-  // round the car or its camera; it recedes faster than the car advances.
+  assert.ok(atDoor.lead - 2 >= 0, 'the pencil starts past the line, never on the road')
+  assert.equal(doorFade(door.x - 50, door.z).k, 0, 'not from the far end of the quay')
+  // On the way out the drawing runs out round the car as it passes the line.
   let cut = Infinity
-  for (const out of [.5, 1, 2, 3, 4, 5, 6, 8, 30, 55]) {
-    const f = edgeFade(bounds.x0 - out, 0)
-    assert.ok(f.lead + 16 - out < cut, `${out} m out: the paper closes in`); cut = f.lead + 16 - out
-    if (out >= 5) assert.ok(f.lead + 16 <= out, `${out} m out: the car stands on paper`)
+  for (const out of [.5, 1, 2, 4, 6, 10]) {
+    const f = doorFade(door.x + out, door.z)
+    assert.ok(f.lead + 16 - out < cut); cut = f.lead + 16 - out
   }
 })
 
@@ -134,7 +126,7 @@ test('"head home?" needs a settled car at the door; a pass or a slide never show
   s.yaw = -east; s.speed = 10; assert.equal(drive(offer, s, 1), '')
 })
 
-test('only the entrance road offers the way home; every other edge just fades', () => {
+test('only the entrance road offers the way home; never at any other edge', () => {
   const east = Math.PI / 2, north = 0
   // Stopped (or crawling) at the other corners, on the line or out past it:
   // the tracks under the elevated platform, the west end, the north east

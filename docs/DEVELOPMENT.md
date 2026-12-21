@@ -287,11 +287,12 @@ rationale; deferred is not rejected.
 
 City edges (`CITY_EDGES_PRODUCTION`, `lib/anime-city/edges-gate.mjs`) is on (Ben
 approved it for everyone on 2026-12-21). Rollback: `false` + redeploy, which
-restores the city's hard bounds and the home key as the only way out; development
+leaves the home key as the only way out (the city's bounds are solid either way); development
 then previews it with `?edges=1` (Home or the coast lab) and a local production
 build with `CITY_EDGES_REVIEW=1 npm run build` (ignored on Netlify). Unit checks:
-`node --test scripts/city-edges.test.mjs` (gate, gentle stop, offer dwell/hysteresis
-and "keep exploring", the way out's timeline). The hand-back to Home:
+`node --test scripts/city-edges.test.mjs` (gate, solid bounds driven head-on and glancing,
+the entrance-only pencil fade, offer dwell/hysteresis and "keep exploring", the way
+out's timeline). The hand-back to Home:
 `node scripts/explore-exit-browser.mjs <url> [--headed]` at 1440, 390 and pressed
 during the first-visit welcome. On a development server it places the car through
 the review APIs and compares the coast's last frame with Home's first at the
