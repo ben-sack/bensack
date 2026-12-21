@@ -98,6 +98,13 @@ Explore's bevel and colour seam. Only the faces move inside the 44 px
 targets. If a finger is still on a key when the city arrives, the keys
 stay in place through the tap so “take the wheel” cannot inherit it.
 
+On touch, the left stick floats to the thumb in free drive. Horizontal
+travel steers and vertical travel controls gas and braking. Holding down
+through a stop changes “brake” to “reverse”. The separate drift key stays
+under the right thumb so it can be held through a turn. Sidewalks are
+mountable with a small rise and loss of speed. Buildings, parked vehicles
+and poles remain solid.
+
 ## Dock and Work on Home
 
 The Dock buttons share Moonrise’s rim, top highlight and inner shadow.

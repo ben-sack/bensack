@@ -86,8 +86,12 @@ async function capture(item, index, width, height) {
   const name = width+'x'+height+'-'+item.art
   await command('Emulation.setDeviceMetricsOverride', {width,height,deviceScaleFactor:1,mobile:touch})
   await command('Emulation.setTouchEmulationEnabled', {enabled:touch})
-  await waitFor(`!!${selector('aside[data-art="'+item.art+'"] button[aria-haspopup]')}`)
-  await sleep(460)
+  const card = selector('aside[data-art="'+item.art+'"]')
+  await waitFor(`!!${card}?.querySelector('button[aria-haspopup]')`)
+  // A resize can delay the first frame of the card's entrance. Measure
+  // after the scale and tilt settle, ignoring the continuous hover.
+  await waitFor(`${card}?.getAnimations({subtree:true}).every(a =>
+    a.effect.getTiming().iterations===Infinity || a.playState==='finished')`,5000)
   if (save) await b.screenshot(out+'/'+name+'-collapsed.png')
   const before = await evaluate(`({edges, ticket:history.state.__explore})`)
   assert.deepEqual(before.edges.at(-1), {open:true,art:item.art})
