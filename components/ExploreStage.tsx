@@ -275,7 +275,7 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
 
   return (
     <section ref={stage} className={exploreStage()} data-car-audio-interaction="" data-explore={shown ? 'ready' : 'loading'} data-city={city || undefined}
-      style={{ visibility: shown ? 'visible' : 'hidden', ...(process.env.NODE_ENV !== 'production' && mode === 'drive' && !panel && {
+      style={{ visibility: shown ? 'visible' : 'hidden', ...(mode === 'drive' && !panel && {
         touchAction: 'none', WebkitUserSelect: 'none', userSelect: 'none', WebkitTouchCallout: 'none',
       }) }}>
       <canvas ref={scene} aria-hidden={!city} tabIndex={city ? 0 : undefined}

@@ -754,7 +754,7 @@ function checkRoute(world,sample,end,clock) {
   }
 }
 
-test('Explore drive preview mounts and leaves the sidewalk, with solid scenery and room for the chase', () => {
+test('Explore free drive mounts and leaves the sidewalk, with solid scenery and room for the chase', () => {
   const plan = streetPlan()
   buildMap(true,plan)
   extensions(true,plan)
@@ -796,12 +796,12 @@ test('Explore drive preview mounts and leaves the sidewalk, with solid scenery a
 test('independent thumb holds give partial lock, full lock and a handbrake slide', () => {
   const drive = createDrive(manifest)
   drive.reset(0,{x:-28,z:45,yaw:0,speed:10,steer:0,wheelSpin:0})
-  drive.press('stick','thumb',{mode:'c',x:-.4,y:0})
-  drive.press('gas','pedal')
+  drive.press('stick','thumb',{x:-.4,y:0})
+  drive.press('gas','KeyW')
   drive.step(.1,true)
   const partial = drive.s.steer
   assert.ok(partial>.05 && partial<.14 && drive.s.throttle===1)
-  drive.press('stick','thumb',{mode:'c',x:-1,y:0})
+  drive.press('stick','thumb',{x:-1,y:0})
   drive.press('handbrake','drift')
   drive.step(.1,true)
   assert.ok(drive.s.steer>partial*2 && drive.s.handbrake===1 && drive.s.slip>.9)
@@ -814,61 +814,43 @@ test('independent thumb holds give partial lock, full lock and a handbrake slide
   assert.equal(drive.s.throttle,0)
 })
 
-test('aim takes the camera bearing once per push and turns through the real steering rack', () => {
+test('stick travel controls steering and gas independently through the steering rack', () => {
   const drive = createDrive(manifest,createCollisionWorld()), s = drive.s
-  const start = Math.PI-.12, camera = start+.2
-  drive.reset(0,{x:300,z:200,yaw:start,speed:0,steer:0,wheelSpin:0})
-  drive.press('stick','left',{mode:'a',x:-.48,y:.36},camera)
+  drive.reset(0,{x:300,z:200,yaw:0,speed:0,steer:0,wheelSpin:0})
+  const push = (x,y) => drive.press('stick','left',{x,y})
+  push(-.6,.4)
   drive.step(1/120,true)
-  assert.ok(Math.abs(s.throttle-.6)<1e-6)
-  // Leaving zero changes sign, so stepVehicle uses its centring rate once.
+  assert.equal(s.throttle,.4)
   assert.equal(s.steer,spec.centreRate/120)
-  assert.ok(Math.abs(s.yaw-start)<.001)
-  for (let i=0;i<105;i++) {
-    // The chase moves as the car turns. Moving farther along the same
-    // heading must not feed that movement back into the target bearing.
-    drive.press('stick','left',{mode:'a',x:-.8,y:.6},s.yaw)
-    drive.step(.05,true)
-  }
-  assert.ok(Math.abs(s.yaw-camera-Math.atan2(.8,.6))<.02 && Math.abs(s.steer)<.01)
-  drive.press('stick','left',{mode:'a',x:0,y:0},s.yaw)
-  drive.step(.05,true)
-  assert.equal(s.throttle,0)
-  drive.press('stick','left',{mode:'a',x:1,y:0},s.yaw)
-  drive.step(.05,true)
-  assert.ok(s.steer<-.1 && s.throttle>0 && s.brake===0)
+  assert.ok(Math.abs(s.yaw)<.001)
+  drive.step(.1,true)
+  assert.ok(s.steer>.2)
+  push(.6,.4)
+  drive.step(.1,true)
+  drive.step(.1,true)
+  assert.ok(s.steer<-.2 && s.throttle===.4)
+  push(.6,0)
+  drive.step(.1,true)
+  assert.ok(s.steer<-.2 && s.throttle===0 && s.brake===0)
+  push(.6,-.4)
+  drive.step(.1,true)
+  assert.ok(s.steer<-.2 && s.throttle===0 && s.brake===.4)
+  drive.release('stick','left')
+  drive.step(.1,true)
+  assert.ok(Math.abs(s.steer)<.01 && s.throttle===0 && s.brake===0)
 })
 
-test('pulling back brakes, then reverses. Axes, split pedals and auto gas remain independent', () => {
+test('holding down brakes to a stop, reverses, and pushing up returns to drive', () => {
   const drive = createDrive(manifest,createCollisionWorld()), s = drive.s
-  const push = (mode,x,y) => drive.press('stick','left',{mode,x,y})
   drive.reset(0,{x:300,z:200,yaw:0,speed:6,steer:0,wheelSpin:0})
-  push('a',0,-1)
+  drive.press('stick','left',{x:0,y:-1})
   drive.step(.1,true)
   assert.ok(s.brake===1 && !s.reversing && s.vx>0 && s.vx<6)
   for (let i=0;i<16;i++) drive.step(.1,true)
   assert.ok(s.reversing && s.vx<0 && Math.abs(s.yaw)<.001)
-  drive.reset()
-  push('b',.6,.4)
-  drive.step(.1,true)
-  assert.ok(s.steer<-.2 && s.throttle===.4)
-  push('b',.6,-.4)
-  drive.step(.1,true)
-  assert.ok(s.steer<-.2 && s.throttle===0 && s.brake===.4)
-  drive.reset()
-  push('c',-.8,.6)
-  drive.step(.1,true)
-  assert.ok(s.steer>0 && s.throttle===0)
-  drive.press('pedal','right',{y:.45})
-  drive.step(.1,true)
-  assert.equal(s.throttle,.45)
-  drive.release('pedal','right')
-  push('d',0,0)
-  drive.step(.1,true)
-  assert.ok(s.throttle>.5)
-  drive.press('brake','right')
-  drive.step(.1,true)
-  assert.ok(s.brake===1 && s.throttle===0)
+  drive.press('stick','left',{x:0,y:1})
+  for (let i=0;i<16;i++) drive.step(.1,true)
+  assert.ok(!s.reversing && s.vx>0 && s.throttle===1)
   drive.clear()
   drive.step(.1,true)
   assert.equal(s.throttle+s.brake,0)
