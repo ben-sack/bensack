@@ -17,6 +17,7 @@ const exploreButton=lab?`document.querySelector('button[data-explore]')`:`[...do
 const bar=`document.querySelector('nav[aria-label="Anime City"]')`
 const prompt=`document.querySelector('[aria-labelledby="tour-end-title"]')`
 const opening=lab?`document.querySelector('[data-controls]')`:`document.querySelector('[data-explore] [data-controls]')`
+const skipLabel=lab?'skip opening':'skip'
 const stage=lab?`document.querySelector('[data-coast]')`:`document.querySelector('[data-explore]')`
 const results={lab,widths:{}}
 
@@ -73,18 +74,45 @@ async function run(width,height,touch){
   }
   // 1. The opening: both controls hit-test at every stage; skip and home act.
   if(!await open()){results.gate=false;await b.close();return}
+  if(touch&&!lab){
+    // The drawing layer hides just before the coast ends. Hold a real touch
+    // through the automatic switch, then lift over the incoming tour bar.
+    // Chrome can synthesize a click on the new button at the same point.
+    log.holds=[]
+    try{
+      for(const label of ['home',skipLabel]){
+        await b.waitFor(`${stage}?.querySelector('canvas[role="img"]')?.hidden`,120000)
+        const p=await point(opening,label)
+        assert.ok(p?.hit&&await b.evaluate(`!${stage}.dataset.city`),`hold ${label} before the tour starts`)
+        const before=await b.evaluate('__presses.length')
+        await b.command('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:p.x,y:p.y}]})
+        await b.waitFor(`${stage}?.dataset.city==='true'`,30000)
+        await sleep(700)
+        await b.command('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+        await sleep(750)
+        const held=await b.evaluate(`({pressed:__presses.slice(${before}),mode:${bar}?.dataset.mode??(!${stage}?'home':'opening')})`)
+        log.holds.push({label,...held})
+        assert.ok(held.pressed.length<=1&&held.pressed.every(name=>name===label)
+          &&(held.mode==='tour'||(label==='home'&&held.mode==='home')),
+          `${width}px: holding ${label} across the tour switch must activate only ${label} or nothing, got ${JSON.stringify(held)}`)
+        if(held.mode==='home')await home()
+        else{await press(bar,'home');await home()}
+        await open()
+      }
+    }catch(error){await b.close();throw error}
+  }
   const moments=[]
   for(const wait of [300,5000,9000,9000]){
     await sleep(wait)
     if(await b.evaluate(`!!${bar}`))break
-    const skip=await point(opening,'skip opening'),leave=await point(opening,lab?'restart':'home')
+    const skip=await point(opening,skipLabel),leave=await point(opening,lab?'restart':'home')
     moments.push({skip:skip&&skip.hit,leave:leave&&leave.hit})
-    if(skip)assert.ok(skip.hit,`${width}px: skip opening is clickable in the opening (${skip.top})`)
+    if(skip)assert.ok(skip.hit,`${width}px: ${skipLabel} is clickable in the opening (${skip.top})`)
     assert.ok(leave?.hit,`${width}px: ${lab?'restart':'home'} is clickable in the opening (${leave?.top})`)
   }
   log.opening=moments
-  await b.waitFor(`!!(${opening})&&[...${opening}.querySelectorAll('button')].some(e=>e.textContent.includes('skip opening'))||!!${bar}`,60000)
-  if(!await b.evaluate(`!!${bar}`))await press(opening,'skip opening')
+  await b.waitFor(`!!(${opening})&&[...${opening}.querySelectorAll('button')].some(e=>e.textContent.trim()===${JSON.stringify(skipLabel)})||!!${bar}`,60000)
+  if(!await b.evaluate(`!!${bar}`))await press(opening,skipLabel)
   await b.waitFor(`!!${bar}`,30000)
   if(!lab){
     await press(bar,'home');await home()
@@ -92,7 +120,7 @@ async function run(width,height,touch){
     await open();await sleep(7000)
     if(!await b.evaluate(`!!${bar}`)){await press(opening,'home');await home();log.homeFromOpening=true}
     await open();await sleep(1500);await press(opening,'home');await home()
-    await open();await sleep(1500);await press(opening,'skip opening');await b.waitFor(`!!${bar}`,60000)
+    await open();await sleep(1500);await press(opening,skipLabel);await b.waitFor(`!!${bar}`,60000)
   }
   // 2. Drive for 20+ s, then every tour-bar control still acts.
   await press(bar,'take the wheel')

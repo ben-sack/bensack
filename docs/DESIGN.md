@@ -93,6 +93,11 @@ Explore keeps the city lit until the whole intro fades. The phone target
 remains 44 px tall. Reduced motion shows the finished
 skyline immediately with still stars.
 
+During the coast opening, the top-right “skip” and “home” keys share
+Explore's bevel and colour seam. Only the faces move inside the 44 px
+targets. If a finger is still on a key when the city arrives, the keys
+stay in place through the tap so “take the wheel” cannot inherit it.
+
 ## Dock and Work on Home
 
 The Dock buttons share Moonrise’s rim, top highlight and inner shadow.

@@ -19,6 +19,25 @@ export type ExploreHandover = {
 
 type View = ReturnType<typeof import('../lib/anime-city/view.mjs').createView>
 
+// A touch release can synthesize a click on a replacement control under the
+// finger. Keep the opening keys mounted until that click has been delivered.
+type OpeningTap = 'skip' | 'home' | 'released'
+
+function OpeningKey({ name, tap, hold, onClick }: {
+  name: 'skip' | 'home'; tap?: OpeningTap; hold: (key: OpeningTap) => void; onClick: () => void
+}) {
+  return <button type="button" title={name} onClick={onClick} onTouchStart={() => hold(name)} data-held={tap === name || undefined}>
+    <span data-face="">
+      {/* The tour's symbols, without loading the tour bar or its styles early. */}
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d={name === 'skip' ? 'M0 2.5 10 10 0 17.5zm10 0L20 10 10 17.5z'
+          : 'M1 9.5 10 2l9 7.5-1.6 1.9L16 10.2V18h-4.5v-5.5h-3V18H4v-7.8l-1.4 1.2z'} />
+      </svg>
+      {name}
+    </span>
+  </button>
+}
+
 export default function ExploreStage({ handover, resync, alpine, reduced, intro, home: homeCanvas, onReady, onExit }: {
   handover: Promise<ExploreHandover>; alpine: boolean; reduced: boolean
   /** Home's state at this instant (the hand-over frame), or null. */
@@ -71,6 +90,14 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
   exit.current = onExit
   const { home = true, playing, mode = 'review' } = state ?? {}
   const city = mode !== 'review'
+  const [openingTap, setOpeningTap] = useState<OpeningTap>()
+  useEffect(() => {
+    // A drag or long press can end without a click. Give the browser time to
+    // dispatch one, then release the keys even if no activation followed.
+    if (openingTap !== 'released') return
+    const timer = setTimeout(() => setOpeningTap(undefined), 500)
+    return () => clearTimeout(timer)
+  }, [openingTap])
   // The city controls (and their stylesheets) load only once the city covers
   // the page. Activating a new stylesheet makes Chrome re-match fonts and
   // repaint the whole document; done at the Explore press, that repaint showed
@@ -261,11 +288,13 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
       <canvas ref={veil} data-veil="" aria-hidden="true" width={0} height={0} style={{ opacity: fade ? 0 : 1 }}
         onTransitionEnd={e => { e.currentTarget.width = e.currentTarget.height = 0 }} />
       {status && status !== 'Drawing the coast…' && <p role="status" className="vh">{status}</p>}
-      {city && state && CoastControls
+      {city && state && CoastControls && !openingTap
         ? <CoastControls state={state} act={act} read={read} close={close} card={panel} target={() => view.current} exit={() => exit.current()} />
-        : <div data-controls="">
-          {!home && <button onClick={() => act('tour')}>skip opening</button>}
-          <button onClick={() => exit.current()}>home</button>
+        : <div data-controls=""
+          onTouchEnd={event => { if (!event.touches.length) setOpeningTap('released') }}
+          onTouchCancel={() => setOpeningTap(undefined)} onClick={() => setOpeningTap(undefined)}>
+          {!home && <OpeningKey name="skip" tap={openingTap} hold={setOpeningTap} onClick={() => { if (!city) act('tour') }} />}
+          <OpeningKey name="home" tap={openingTap} hold={setOpeningTap} onClick={() => exit.current()} />
         </div>}
     </section>
   )
