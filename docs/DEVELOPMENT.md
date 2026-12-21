@@ -285,6 +285,16 @@ fallback, and the
 opening still holds at the launch, engine running, if the packs are not in. Rejected candidates are removed or archived with
 rationale; deferred is not rejected.
 
+City edges (`CITY_EDGES_PRODUCTION`, `lib/anime-city/edges-gate.mjs`, off) is
+previewed with `?edges=1` on a development server (Home or the coast lab) and in a
+local production build with `CITY_EDGES_REVIEW=1 npm run build` (ignored on
+Netlify). Unit checks: `node --test scripts/city-edges.test.mjs` (gate, gentle stop,
+offer dwell/hysteresis, the way out's timeline). The hand-back to Home:
+`node scripts/explore-exit-browser.mjs <dev-url> [--headed]` (development server;
+the offer at rest, the way out seeked to its end, header unchanged and the coast's
+last frame against Home's first at the opening swap's bars). With the gate off the
+city keeps its hard bounds and `explore-browser`/the hand-over check are unchanged.
+
 `coast-story-browser` (production suite) exercises More Info through the tour
 controls, checks the highlights, focus, pause, history, link targets and card
 events, and captures the three stops. Run it directly with

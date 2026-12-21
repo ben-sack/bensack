@@ -1,0 +1,137 @@
+// City edges candidate (lib/anime-city/edges-gate.mjs): the door home and
+// the paper edges. Gate, gentle stop, offer dwell/hysteresis and the way
+// out's timeline (continuity, the mirrored entrance lens, exact stop).
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import test from 'node:test'
+import { CITY_EDGES_PRODUCTION, cityEdgesEnabled } from '../lib/anime-city/edges-gate.mjs'
+import { createOffer, door, edgeFade, nearestEdge, runout, runoutBounds } from '../lib/anime-city/edges.mjs'
+import { exitDrive } from '../lib/anime-city/coast-exit.mjs'
+import { coastAt, exitShot, laneZ, openingTime, origin, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
+import { bounds } from '../lib/anime-city/network.mjs'
+import { kerbs } from '../lib/anime-city/drive.mjs'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+
+test('the candidate ships off; development previews it only on request', () => {
+  assert.equal(CITY_EDGES_PRODUCTION, false)
+  assert.equal(cityEdgesEnabled('', 'production', false), false)
+  assert.equal(cityEdgesEnabled('?edges=1', 'production', false), false, 'a query never reaches production')
+  assert.equal(cityEdgesEnabled('', 'development', false), false)
+  assert.equal(cityEdgesEnabled('?edges=1', 'development', false), true)
+  assert.equal(cityEdgesEnabled('', 'production', true), true, 'the local review build')
+  const read = env => JSON.parse(spawnSync(process.execPath, ['-e', "process.stdout.write(JSON.stringify(require('./next.config.js').env))"],
+    { cwd: root, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8' }).stdout).CITY_EDGES_REVIEW
+  assert.equal(read({ CITY_EDGES_REVIEW: '1' }), '1')
+  assert.equal(read({ CITY_EDGES_REVIEW: '1', NETLIFY: 'true' }), '', 'never on Netlify')
+  assert.equal(read({ CITY_EDGES_REVIEW: '1', CONTEXT: 'production' }), '')
+})
+
+test('the seawall stays; the other bounds open only with the candidate', () => {
+  assert.equal(runoutBounds.z0, bounds.z0)
+  assert.ok(runoutBounds.x0 < bounds.x0 && runoutBounds.x1 > bounds.x1 && runoutBounds.z1 > bounds.z1)
+  const shipped = kerbs(), open = kerbs(runoutBounds)
+  const at = (world, x, z) => world.contact({ x, z, r: .9 })
+  assert.ok(at(shipped, bounds.x0 - .2, -26.5), 'shipped: a wall at the west end')
+  assert.equal(at(open, bounds.x0 - .2, -26.5), null, 'candidate: open past the west end')
+  assert.ok(at(open, 0, bounds.z0 - .2), 'candidate: the seawall is still solid')
+})
+
+// A minimal car for the runout: position and body-frame velocity only.
+function roll(x, z, yaw, speed, seconds, dt = 1 / 120) {
+  const s = { x, z, yaw, vx: speed, vy: 0 }
+  for (let t = 0; t < seconds; t += dt) {
+    const edge = runout(s), x0 = s.x, z0 = s.z
+    s.x += Math.sin(s.yaw) * s.vx * dt; s.z += Math.cos(s.yaw) * s.vx * dt
+    edge.after(x0, z0, dt)
+  }
+  return s
+}
+
+test('past a bound the car eases to a stop on paper, never at a wall', () => {
+  for (const speed of [3, 10, 22, 32]) {
+    const s = roll(bounds.x0 + 2, -26.5, -Math.PI / 2, speed, 30)
+    const depth = nearestEdge(s.x, s.z).depth
+    assert.ok(s.vx < .05, `stopped from ${speed} m/s`)
+    assert.ok(depth > 0 && depth < runoutBounds.x1 - bounds.x1 - 5, `${speed} m/s stops ${depth.toFixed(1)} m out, short of the backstop`)
+  }
+  // Gentle at walking pace: under 2.5 m/s² for the first second past the line.
+  const s = { x: bounds.x0 - .01, z: 0, yaw: -Math.PI / 2, vx: 5, vy: 0 }
+  const v0 = s.vx
+  for (let t = 0; t < 1; t += 1 / 120) { const e = runout(s), x0 = s.x; s.x -= s.vx / 120; e.after(x0, s.z, 1 / 120) }
+  assert.ok((v0 - s.vx) / 1 < 4.5)
+  // Inward motion is never resisted, and the throttle fades only outside.
+  const back = { x: bounds.x0 - 10, z: 0, yaw: Math.PI / 2, vx: 6, vy: 0 }
+  const e = runout(back), x0 = back.x; back.x += 6 / 120; e.after(x0, 0, 1 / 120)
+  assert.equal(back.vx, 6)
+  assert.equal(runout({ x: 0, z: 0 }).throttle(1), 1)
+  assert.ok(runout({ x: bounds.x0 - 5, z: 0 }).throttle(1) < .3)
+})
+
+test('the paper fade shows only near an edge and keeps the way home drawn', () => {
+  assert.equal(edgeFade(-50, 20).k, 0, 'mid-city: nothing fades')
+  assert.equal(edgeFade(bounds.x0 + 1, 20).k, 1)
+  const atDoor = edgeFade(door.x - 2, door.z)
+  assert.equal(atDoor.door, true)
+  assert.equal(atDoor.sky, 0, 'the sky over the road home stays')
+})
+
+function drive(offer, s, seconds, dt = 1 / 60) {
+  let shown = ''
+  for (let t = 0; t < seconds; t += dt) {
+    s.x += Math.sin(s.yaw) * s.speed * dt; s.z += Math.cos(s.yaw) * s.speed * dt
+    shown = offer.step(s, dt)
+  }
+  return shown
+}
+
+test('"head home?" needs a settled car at the door; a pass or a slide never shows it', () => {
+  const east = Math.PI / 2
+  assert.equal(drive(createOffer(), { x: door.x - 20, z: laneZ, yaw: east, speed: 14, slip: 0 }, 2), '', 'a pass at speed')
+  assert.equal(drive(createOffer(), { x: door.x - 4, z: laneZ, yaw: east, speed: 4, slip: .45 }, 1), '', 'mid-drift')
+  assert.equal(drive(createOffer(), { x: door.x - 4, z: laneZ, yaw: east, speed: 3, slip: 0 }, .4), '', 'not before the dwell')
+  const offer = createOffer(), s = { x: door.x - 4, z: laneZ, yaw: east, speed: 3, slip: 0 }
+  assert.equal(drive(offer, s, .8), 'door')
+  // Hysteresis: a brief slip or a little speed keeps it; driving off hides it.
+  s.slip = .3; assert.equal(drive(offer, s, .2), 'door'); s.slip = 0
+  s.speed = 7; assert.equal(drive(offer, s, .1), 'door')
+  s.yaw = -east; s.speed = 10; assert.equal(drive(offer, s, 1), '')
+  // At a far edge, once rolled out onto the paper and stopped.
+  assert.equal(drive(createOffer(), { x: bounds.x0 - 8, z: 0, yaw: -east, speed: 0, slip: 0 }, 1), 'edge')
+})
+
+test('the way out drives forwards to an exact stop at the beach', () => {
+  const plan = exitDrive({ x: door.x - 3, z: laneZ + 1.2, yaw: Math.PI / 2 + .2, speed: 3 })
+  assert.ok(plan.duration > 6 && plan.duration < 20, plan.duration)
+  let prev = plan.at(0)
+  assert.ok(Math.abs(prev.car.z - (laneZ + 1.2)) < 1e-6 && Math.abs(prev.car.yaw - (Math.PI / 2 + .2)) < 1e-6, 'starts where the driver stopped')
+  for (let u = 1 / 120; u <= plan.duration; u += 1 / 120) {
+    const shot = plan.at(u)
+    for (const v of [shot.car.x, shot.car.z, shot.car.speed, ...shot.rig.eye, ...shot.rig.aim, shot.rig.fov]) assert.ok(Number.isFinite(v))
+    assert.ok(shot.car.x >= prev.car.x - 1e-9, 'never reverses')
+    assert.ok(shot.car.x - prev.car.x < .2, 'no jump in position')
+    assert.ok(Math.hypot(...shot.rig.eye.map((v, i) => v - prev.rig.eye[i])) < .35, `no jump in the lens at ${u.toFixed(2)}`)
+    assert.ok(shot.colour <= prev.colour + 1e-9, 'colour only drains')
+    prev = shot
+  }
+  const end = plan.at(plan.duration)
+  assert.ok(Math.abs(end.car.x - origin) < .01 && end.car.speed === 0 && Math.abs(end.car.z - laneZ) < 1e-6)
+  assert.equal(end.opening, 0)
+})
+
+test("the way out is the entrance's lens mirrored about the car (east-facing, no spin-out)", () => {
+  // From the end of the entrance's spin-out (4.09 s) its lens has no slide in it.
+  for (const t of [4.5, 6, 7.5, travelTime - .5]) {
+    const way = coastAt(t), back = exitShot(openingTime(way.distance), way.distance, way.car.speed, 0, 0)
+    assert.ok(Math.abs(back.swing - way.swing) < 1e-6, 'same swing over the same road')
+    assert.ok(Math.abs(back.colour - way.colour) < 1e-9)
+    const mirror = 2 * back.car.x - back.rig.eye[0]
+    assert.ok(Math.abs(mirror - way.rig.eye[0]) < 1e-6, `eye mirrored at ${t}`)
+    assert.ok(Math.abs(back.rig.eye[1] - way.rig.eye[1]) < 1e-6)
+    assert.equal(back.car.yaw, Math.PI / 2)
+    assert.equal(back.sand.heading, 180)
+  }
+  assert.equal(openingTime(0), 0)
+  assert.ok(Math.abs(coastAt(openingTime(40)).distance - 40) < 1e-6)
+})

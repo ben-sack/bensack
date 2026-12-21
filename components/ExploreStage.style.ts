@@ -51,5 +51,7 @@ export const exploreStage = /*#__PURE__*/ css({
     },
   },
   '&[data-explore="loading"] [data-controls]': { opacity: 0 },
+  // The way out (city edges candidate): the key leaves with Home's copy returning.
+  '& [data-controls][data-returning]': { opacity: 0, pointerEvents: 'none' },
   '& nav, & [data-pad], & button': { zIndex: 2 },
 })

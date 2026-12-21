@@ -6,6 +6,7 @@ import { useCarSound } from '../lib/useCarSound'
 import { mountCardCues } from '../lib/anime-city/card-sound.mjs'
 import { WORLD_AUDIO_INTENT } from '../lib/world/ambience.mjs'
 import { sackPlate } from '../lib/anime-city/plate.mjs'
+import { cityEdgesEnabled } from '../lib/anime-city/edges-gate.mjs'
 
 // Explore → Anime City on Home (EXPLORE_PRODUCTION). Loaded only when the
 // visitor presses Explore; everything here is disposed on exit. Home keeps
@@ -47,7 +48,9 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
   home: HTMLCanvasElement | null
   /** The coast has painted its first frame: Home suspends now. */
   onReady: () => void
-  onExit: () => void
+  /** Leave. After the way out (city edges candidate) Home resumes on the
+   *  coast's last frame: its ambient clock catches up to `ambientTime`. */
+  onExit: (returned?: { ambientTime: number }) => void
 }) {
   // Leaving with a card open still closes it for anything listening. Declared
   // before the sound hook so this cleanup runs while the cue player listens.
@@ -88,8 +91,10 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
   const trigger = useRef<HTMLElement | null>(null)
   const exit = useRef(onExit)
   exit.current = onExit
-  const { home = true, playing, mode = 'review' } = state ?? {}
-  const city = mode !== 'review'
+  const { home = true, playing, mode = 'review', away } = state ?? {}
+  // The way out plays like the opening: the city's controls step aside.
+  const leaving = away === 'leaving' || away === 'returning' || away === 'home'
+  const city = mode !== 'review' && !leaving
   const [openingTap, setOpeningTap] = useState<OpeningTap>()
   useEffect(() => {
     // A drag or long press can end without a click. Give the browser time to
@@ -141,6 +146,15 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
     if (story && resume.current) view.current?.play(true)
   }
 
+  // The way out has reached Home's own frame: hand back, Home's clock caught up.
+  useEffect(() => {
+    if (away !== 'home') return
+    const ambientTime = view.current?.exitAmbient?.()
+    // Development: the coast's last frame, for the hand-back check.
+    if (process.env.NODE_ENV !== 'production' && drawing.current)
+      (window as unknown as { __exploreReturn?: { coast: string } }).__exploreReturn = { coast: drawing.current.toDataURL('image/png') }
+    exit.current(Number.isFinite(ambientTime) ? { ambientTime: ambientTime as number } : undefined)
+  }, [away])
   useEffect(() => {
     if (city && !panel && document.activeElement === document.body) scene.current?.focus()
   }, [city, panel])
@@ -160,7 +174,8 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
       if (story) return
       if (event.code === 'Escape') {
         // Anywhere in the opening Esc skips to the tour; from the city it goes home.
-        if (!city) act('tour')
+        if (leaving) exit.current()
+        else if (!city) act('tour')
         else exit.current()
         return
       }
@@ -209,7 +224,8 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
         handed = true
         handOver()
       }
-      view.current = createView(scene.current, ready, update, { coast, sound: sound.current, plate, early })
+      view.current = createView(scene.current, ready, update, { coast, sound: sound.current, plate, early,
+        edges: cityEdgesEnabled(window.location.search) })
     }
     const handOver = async () => {
       const { dark } = await handover
@@ -289,11 +305,12 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
         onTransitionEnd={e => { e.currentTarget.width = e.currentTarget.height = 0 }} />
       {status && status !== 'Drawing the coast…' && <p role="status" className="vh">{status}</p>}
       {city && state && CoastControls && !openingTap
-        ? <CoastControls state={state} act={act} read={read} close={close} card={panel} target={() => view.current} exit={() => exit.current()} />
-        : <div data-controls=""
+        ? <CoastControls state={state} act={act} read={read} close={close} card={panel} target={() => view.current} exit={() => exit.current()}
+          homeward={away === undefined ? undefined : () => view.current?.homewardPlays() ? act('home') : exit.current()} />
+        : <div data-controls="" data-returning={away === 'returning' || away === 'home' || undefined}
           onTouchEnd={event => { if (!event.touches.length) setOpeningTap('released') }}
           onTouchCancel={() => setOpeningTap(undefined)} onClick={() => setOpeningTap(undefined)}>
-          {!home && <OpeningKey name="skip" tap={openingTap} hold={setOpeningTap} onClick={() => { if (!city) act('tour') }} />}
+          {!home && !leaving && <OpeningKey name="skip" tap={openingTap} hold={setOpeningTap} onClick={() => { if (!city) act('tour') }} />}
           <OpeningKey name="home" tap={openingTap} hold={setOpeningTap} onClick={() => exit.current()} />
         </div>}
     </section>

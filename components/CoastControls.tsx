@@ -5,12 +5,15 @@ import hud from './CoastBar.module.css'
 import ending from './CoastPrompt.module.css'
 import { DrivePad } from './AnimeControls'
 import { StoryCard, type Story } from './CoastStory'
+import { HomewardKey } from './HomewardKey'
 
 export type { Story }
 export type CoastState = {
   mode: 'review' | 'tour' | 'drive' | 'offer'
   home: boolean; playing: boolean; quiet: boolean; holding: boolean
   index: number; total: number; stop: Story; near?: Story
+  /** City edges candidate: the door home is offered ('door'/'edge'), being taken, or done. */
+  away?: '' | 'door' | 'edge' | 'leaving' | 'returning' | 'home'
 }
 
 const paper = {
@@ -107,13 +110,33 @@ function EndPrompt({ act, target, exit }: {
   )
 }
 
-export function CoastControls({ state, act, read, target, card, close, exit }: {
+// Enter takes an offered "head home?" while driving, unless a billboard is
+// in reach (Enter reads it then, as before).
+function useHomewardKey(offered: boolean, take?: () => void) {
+  useEffect(() => {
+    if (!offered || !take) return
+    const key = (event: KeyboardEvent) => {
+      if (event.code !== 'Enter' || event.repeat || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
+      if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLAnchorElement) return
+      event.preventDefault()
+      take()
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [offered, take])
+}
+
+export function CoastControls({ state, act, read, target, card, close, exit, homeward }: {
   state: CoastState; card?: Story; close: () => void; act: (action: string) => void; read: (story: Story) => void
   target: () => Pick<ReturnType<typeof import('../lib/anime-city/view.mjs').createView>, 'play' | 'press' | 'release'> | null
   /** On Home: leave the city instead of replaying the coast. */
   exit?: () => void
+  /** City edges candidate: take the offered way home. */
+  homeward?: () => void
 }) {
-  const { mode, playing, quiet, index, total, stop, near } = state
+  const { mode, playing, quiet, index, total, stop, near, away } = state
+  const offered = mode === 'drive' && !card && !near && (away === 'door' || away === 'edge')
+  useHomewardKey(offered, homeward)
   // A pass-by temporarily owns the caption, without changing the route.
   const focus = card ?? stop
   const step = mode === 'tour' && focus === stop
@@ -158,6 +181,7 @@ export function CoastControls({ state, act, read, target, card, close, exit }: {
     </nav>
     {mode === 'drive' && !card && <>
       {near && <Hint onClick={() => read(near)}><kbd>E</kbd>Read about {near.title}</Hint>}
+      {homeward && away !== undefined && <HomewardKey shown={offered} onClick={homeward} />}
       <Pad><DrivePad playing={playing} target={target} /></Pad>
     </>}
     <StoryCard story={card} close={close} step={step} pause={() => target()?.play(false)} />

@@ -8,6 +8,7 @@ import { setChromeHidden } from '../../../lib/uiChrome'
 import { useCarSound } from '../../../lib/useCarSound'
 import { mountCardCues } from '../../../lib/anime-city/card-sound.mjs'
 import { plateCandidate } from '../../../lib/anime-city/plate.mjs'
+import { cityEdgesEnabled } from '../../../lib/anime-city/edges-gate.mjs'
 
 export const getStaticProps = async () =>
   process.env.NODE_ENV === 'production' ? { notFound: true } : { props: {} }
@@ -134,7 +135,7 @@ export default function CoastOpening() {
       const coast = await loadCoast(drawing.current, intro.current, ctl.signal, setChromeHidden,
         query.get('from'), query.get('scene') === 'alpine', plate)
       if (ctl.signal.aborted) { coast.dispose(); return }
-      view.current = createView(scene.current, setStatus, update, { coast, sound: sound.current, plate })
+      view.current = createView(scene.current, setStatus, update, { coast, sound: sound.current, plate, edges: cityEdgesEnabled(location.search) })
       view.current.command('coast')
     }
     start().catch(error => {
