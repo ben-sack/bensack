@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { styled } from '../stitches.config'
 import { Back, Intro } from './CraftExhibits'
-import { HoldPad, Note, holdHandlers } from './PlaygroundControls'
+import { Note } from './PlaygroundControls'
+import { DriveGamepad, type Stick } from './DriveGamepad'
 import { setChromeHidden } from '../lib/uiChrome'
 import { useCarSound } from '../lib/useCarSound'
 import { SoundDebug } from './GraphiteSoundDebug'
@@ -21,7 +22,7 @@ type Status = {
   progression?: { t: number; duration: number; playing: boolean; stages: string[]; from: string; to: string; amount: number } | null
 }
 type Game = {
-  press: (intent: string, pointer: string) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
+  press: (intent: string, pointer: string, value?: Stick) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
   cycleCamera: () => void; reset: () => void; setVehicle: (id: string) => void; setPaint: (id: string) => void; setStyle: (name: string) => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; cycleTime: () => void; focus: () => void; dispose: () => void
   playProgression: (o?: { start?: string; t?: number }) => void; seekProgression: (t: number, o?: { start?: string }) => void; stopProgression: () => void
   setOnFrame: (fn: (() => void) | null) => void; audioState: (o: ReturnType<typeof createFrame>, fidelity: typeof fidelityOf) => void
@@ -47,14 +48,13 @@ const Hud = styled('div', {
   position: 'absolute', pointerEvents: 'none', fontFamily: '$body', color: '#5f5a52', fontSize: 12, letterSpacing: '.02em',
   variants: {
     at: {
-      speed: { right: 16, bottom: 12, textAlign: 'right', '& b': { display: 'block', fontSize: 28, fontWeight: 400, color: '#4a463f', fontVariantNumeric: 'tabular-nums', lineHeight: 1 } },
+      speed: { right: 16, bottom: 12, textAlign: 'right', '@touch': { top: 12, bottom: 'auto' }, '& b': { display: 'block', fontSize: 28, fontWeight: 400, color: '#4a463f', fontVariantNumeric: 'tabular-nums', lineHeight: 1 } },
       place: { left: 0, right: 0, top: '14%', textAlign: 'center', fontSize: 15, color: '#4a463f', transition: 'opacity 1.2s ease', fontStyle: 'italic' },
-      note: { left: 14, bottom: 12 },
+      note: { left: 14, bottom: 12, '@touch': { top: 12, bottom: 'auto' } },
       centre: { inset: 0, display: 'grid', placeItems: 'center', fontSize: 14 },
     },
   },
 })
-const Pads = styled('div', { position: 'absolute', left: 10, right: 10, bottom: 10, '& > div': { mt: 0 } })
 const Keys = styled('p', { fontFamily: '$body', fontSize: 13, lineHeight: '22px', color: '$gray10', maxWidth: 640, '& kbd': { fontFamily: '$body', border: '1px solid $gray5', borderRadius: 4, px: 5, fontSize: 12 } })
 
 // The progression demo (development only): blueprint → clay → watercolour → real around the car,
@@ -129,7 +129,6 @@ export default function GraphiteCity() {
 
   const g = () => game.current, ready = !!status.ready
   const [start, setStart] = useState('blueprint')
-  const pad = (intent: string, label: string) => <button type="button" disabled={!ready} aria-label={intent} {...holdHandlers(intent, g)}>{label}</button>
 
   return (
     <div data-car-audio-interaction="">
@@ -147,12 +146,7 @@ export default function GraphiteCity() {
         {ready && <Hud at="speed" aria-hidden="true"><b>{status.speed ?? 0}</b>km/h · {status.gear}</Hud>}
         {caption && <Hud at="place" style={{ opacity: caption.on ? 1 : 0 }} aria-live="polite">{caption.name}</Hud>}
         {ready && <Hud at="note" aria-hidden="true">{status.camera} camera</Hud>}
-        <Pads>
-          <HoldPad>
-            <div data-group="">{pad('left', '◀')}{pad('right', '▶')}</div>
-            <div data-group="">{pad('handbrake', 'hand')}{pad('brake', 'brake')}{pad('gas', 'drive')}</div>
-          </HoldPad>
-        </Pads>
+        {ready && <DriveGamepad key={String(status.paused)} playing target={g} reversing={status.gear==='R'} />}
       </Stage>
       <Keys id="city-keys">
         <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows to drive (hold brake at rest to reverse) · <kbd>Space</kbd> handbrake ·{' '}

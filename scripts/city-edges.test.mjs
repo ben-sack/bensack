@@ -11,6 +11,7 @@ import { exitDrive } from '../lib/anime-city/coast-exit.mjs'
 import { coastAt, exitShot, laneZ, openingTime, origin, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { bounds } from '../lib/anime-city/network.mjs'
 import { kerbs } from '../lib/anime-city/drive.mjs'
+import { streetPlan } from '../lib/anime-city/sidewalks.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 
@@ -31,11 +32,13 @@ test('the candidate ships off; development previews it only on request', () => {
 test('the seawall stays; the other bounds open only with the candidate', () => {
   assert.equal(runoutBounds.z0, bounds.z0)
   assert.ok(runoutBounds.x0 < bounds.x0 && runoutBounds.x1 > bounds.x1 && runoutBounds.z1 > bounds.z1)
-  const shipped = kerbs(), open = kerbs(runoutBounds)
+  // As Explore builds it: with the street plan (mountable sidewalks).
+  const shipped = kerbs(streetPlan()), open = kerbs(streetPlan(), runoutBounds)
   const at = (world, x, z) => world.contact({ x, z, r: .9 })
   assert.ok(at(shipped, bounds.x0 - .2, -26.5), 'shipped: a wall at the west end')
   assert.equal(at(open, bounds.x0 - .2, -26.5), null, 'candidate: open past the west end')
   assert.ok(at(open, 0, bounds.z0 - .2), 'candidate: the seawall is still solid')
+  assert.ok(at(kerbs(null, runoutBounds), 0, bounds.z0 - .2), 'road-only views too')
 })
 
 // A minimal car for the runout: position and body-frame velocity only.

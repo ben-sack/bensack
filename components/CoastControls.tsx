@@ -3,14 +3,14 @@ import { styled } from '../stitches.config'
 import panel from './CoastStory.module.css'
 import hud from './CoastBar.module.css'
 import ending from './CoastPrompt.module.css'
-import { DrivePad } from './AnimeControls'
+import { DriveGamepad } from './DriveGamepad'
 import { StoryCard, type Story } from './CoastStory'
 import { HomewardPrompt } from './HomewardPrompt'
 
 export type { Story }
 export type CoastState = {
   mode: 'review' | 'tour' | 'drive' | 'offer'
-  home: boolean; playing: boolean; quiet: boolean; holding: boolean
+  home: boolean; playing: boolean; quiet: boolean; holding: boolean; reversing?: boolean
   index: number; total: number; stop: Story; near?: Story
   /** City edges candidate: the door home is offered ('door'/'edge'), being taken, or done. */
   away?: '' | 'door' | 'edge' | 'leaving' | 'returning' | 'home'
@@ -30,10 +30,17 @@ const Hint = styled('button', {
   ...button, ...paper, position: 'absolute', bottom: '5%', left: '50%', transform: 'translateX(-50%)',
   fontSize: 14, px: 14, py: 11,
   '& kbd': { font: 'inherit', fontSize: 12, mr: 9, px: 5, py: 1, border: '1px solid $gray6', borderRadius: 4 },
-  '@touch': { marginBottom: 'calc(70px + env(safe-area-inset-bottom))', '& kbd': { display: 'none' } },
-})
-const Pad = styled('div', {
-  position: 'absolute', bottom: 'max(16px, env(safe-area-inset-bottom))', left: 14, right: 14,
+  '@touch': {
+    '& kbd': { display: 'none' },
+    // Put the prompt above the stick on phones and between the thumbs
+    // on wider screens, clear of the chase camera's view of the car.
+    marginBottom: 'calc(156px + env(safe-area-inset-bottom))', zIndex: 3,
+    '@media (min-width: 580px)': {
+      marginBottom: 0, bottom: 'max(14px, env(safe-area-inset-bottom))',
+      maxWidth: 'calc(100% - 2 * (190px + max(14px, env(safe-area-inset-left), env(safe-area-inset-right))))',
+      whiteSpace: 'normal',
+    },
+  },
 })
 const symbols = {
   pause: 'M3 2h4v12H3zm6 0h4v12H9z',
@@ -57,7 +64,7 @@ const driveKeys: Record<string, string> = { KeyW: 'gas', ArrowUp: 'gas', KeyS: '
 // End of the tour: the next step stays until chosen. Focus lands on the
 // primary; simply driving (WASD/arrows) also takes the wheel.
 function EndPrompt({ act, target, exit }: {
-  act: (action: string) => void; target: Parameters<typeof DrivePad>[0]['target']; exit?: () => void
+  act: (action: string) => void; target: Parameters<typeof DriveGamepad>[0]['target']; exit?: () => void
 }) {
   const primary = useRef<HTMLButtonElement>(null)
   const pop = useRef<HTMLDivElement>(null)
@@ -166,7 +173,7 @@ export function CoastControls({ state, act, read, target, card, close, exit, hom
       {near && <Hint onClick={() => read(near)}><kbd>E</kbd>Read about {near.title}</Hint>}
       {homeward && away !== undefined && <HomewardPrompt shown={offered} where={offered ? away as 'door' | 'edge' : ''}
         home={homeward.home} stay={homeward.stay} />}
-      <Pad data-pad=""><DrivePad playing={playing} target={target} /></Pad>
+      <DriveGamepad playing={playing} target={target} reversing={state.reversing} />
     </>}
     <StoryCard story={card} close={close} step={step} pause={() => target()?.play(false)} />
   </>

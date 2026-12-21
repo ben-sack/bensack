@@ -12,9 +12,10 @@ import { departureFrame, departureTimeline } from '../lib/between-worlds/departu
 import { PX_PER_M } from '../lib/between-worlds/world.mjs'
 import { animeAudio } from '../lib/anime-city/audio.mjs'
 import { createDrive, follow, kerbs, telemetry } from '../lib/anime-city/drive.mjs'
+import { streetPlan } from '../lib/anime-city/sidewalks.mjs'
 import { traffic } from '../lib/anime-city/life.mjs'
 import { buildMap } from '../lib/anime-city/map.mjs'
-import { extensions } from '../lib/anime-city/districts.mjs'
+import { batch, details, extensions } from '../lib/anime-city/districts.mjs'
 import { east, rail, bluff } from '../lib/anime-city/network.mjs'
 import { pickPanel, printPanels, panelFrame } from '../lib/anime-city/panels.mjs'
 import { surfaceGeometry } from '../lib/graphite-city/graphite.mjs'
@@ -752,6 +753,108 @@ function checkRoute(world,sample,end,clock) {
     prev = a
   }
 }
+
+test('Explore free drive mounts and leaves the sidewalk, with solid scenery and room for the chase', () => {
+  const plan = streetPlan()
+  buildMap(true,plan)
+  extensions(true,plan)
+  const world = kerbs(plan), drive = createDrive(manifest,world)
+  for (const {draw} of details) batch(draw,plan)
+  checkRoute(world,highlightsAt,highlightEnd,trafficTime)
+  // Hill pole, market shop, parked hatch, scooter, signal, station pier,
+  // approaching detail (mirror), and the four outside limits.
+  for (const [x,z] of [[4.05,-9.2],[-55.7,12],[8.4,8.03],[-14.79,9.92],[-22.5,42.45],
+    [-42.57,43.1],[-114.7,-21.32],[-122.4,6],[22.5,6],[2,-30.8],[-28,71.9]]) {
+    assert.ok(world.contact({x,z,r:.35}),`missing solid at ${x},${z}`)
+  }
+  assert.equal(world.contact({x:-22,z:50,r:.94}),null)
+  const eye = (x,z,yaw) => follow({x,z,yaw,speed:1},false,null,0,world.cameraClear).eye
+  assert.ok(eye(-22,54,0)[2]<49,'full chase on open pavement')
+  assert.ok(eye(-23,49,-Math.PI/2)[0]<-20.3,'pull in before the block behind')
+  const cross = (x,z,yaw) => {
+    drive.reset(0,{x,z,yaw,speed:5,steer:0,wheelSpin:0})
+    let pitch = 0, roll = 0
+    for (let i=0;i<270;i++) {
+      const prev = drive.ride.lift
+      drive.step(1/120,false)
+      assert.equal(drive.s.contact,0)
+      assert.ok(Math.abs(drive.ride.lift-prev)<.01)
+      pitch = Math.max(pitch,Math.abs(drive.ride.pitch))
+      roll = Math.max(roll,Math.abs(drive.ride.roll))
+    }
+    assert.ok(pitch>.02 && pitch<.07 && roll>.05 && roll<.11)
+    assert.ok(drive.s.speed>3.8 && drive.s.speed<4.6,'some scrub, still rolling')
+  }
+  cross(-25,46,.32)
+  assert.ok(drive.ride.lift>.14 && drive.s.x>-22.3)
+  cross(-21.9,56,Math.PI+.31)
+  assert.ok(drive.ride.lift<.001 && drive.s.x<-24)
+  drive.reset()
+  assert.equal(drive.ride.lift,0)
+})
+
+test('independent thumb holds give partial lock, full lock and a handbrake slide', () => {
+  const drive = createDrive(manifest)
+  drive.reset(0,{x:-28,z:45,yaw:0,speed:10,steer:0,wheelSpin:0})
+  drive.press('stick','thumb',{x:-.4,y:0})
+  drive.press('gas','KeyW')
+  drive.step(.1,true)
+  const partial = drive.s.steer
+  assert.ok(partial>.05 && partial<.14 && drive.s.throttle===1)
+  drive.press('stick','thumb',{x:-1,y:0})
+  drive.press('handbrake','drift')
+  drive.step(.1,true)
+  assert.ok(drive.s.steer>partial*2 && drive.s.handbrake===1 && drive.s.slip>.9)
+  drive.release('handbrake','drift')
+  drive.release('stick','thumb')
+  drive.step(.1,true)
+  assert.ok(drive.s.handbrake===0 && drive.s.throttle===1 && Math.abs(drive.s.steer)<.1)
+  drive.clear()
+  drive.step(.1,true)
+  assert.equal(drive.s.throttle,0)
+})
+
+test('stick travel controls steering and gas independently through the steering rack', () => {
+  const drive = createDrive(manifest,createCollisionWorld()), s = drive.s
+  drive.reset(0,{x:300,z:200,yaw:0,speed:0,steer:0,wheelSpin:0})
+  const push = (x,y) => drive.press('stick','left',{x,y})
+  push(-.6,.4)
+  drive.step(1/120,true)
+  assert.equal(s.throttle,.4)
+  assert.equal(s.steer,spec.centreRate/120)
+  assert.ok(Math.abs(s.yaw)<.001)
+  drive.step(.1,true)
+  assert.ok(s.steer>.2)
+  push(.6,.4)
+  drive.step(.1,true)
+  drive.step(.1,true)
+  assert.ok(s.steer<-.2 && s.throttle===.4)
+  push(.6,0)
+  drive.step(.1,true)
+  assert.ok(s.steer<-.2 && s.throttle===0 && s.brake===0)
+  push(.6,-.4)
+  drive.step(.1,true)
+  assert.ok(s.steer<-.2 && s.throttle===0 && s.brake===.4)
+  drive.release('stick','left')
+  drive.step(.1,true)
+  assert.ok(Math.abs(s.steer)<.01 && s.throttle===0 && s.brake===0)
+})
+
+test('holding down brakes to a stop, reverses, and pushing up returns to drive', () => {
+  const drive = createDrive(manifest,createCollisionWorld()), s = drive.s
+  drive.reset(0,{x:300,z:200,yaw:0,speed:6,steer:0,wheelSpin:0})
+  drive.press('stick','left',{x:0,y:-1})
+  drive.step(.1,true)
+  assert.ok(s.brake===1 && !s.reversing && s.vx>0 && s.vx<6)
+  for (let i=0;i<16;i++) drive.step(.1,true)
+  assert.ok(s.reversing && s.vx<0 && Math.abs(s.yaw)<.001)
+  drive.press('stick','left',{x:0,y:1})
+  for (let i=0;i<16;i++) drive.step(.1,true)
+  assert.ok(!s.reversing && s.vx>0 && s.throttle===1)
+  drive.clear()
+  drive.step(.1,true)
+  assert.equal(s.throttle+s.brake,0)
+})
 
 test('free drive uses fixed steps, stops at the seawall and resets with no stuck input', () => {
   const a = createDrive(manifest), b = createDrive(manifest)
