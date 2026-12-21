@@ -93,6 +93,23 @@ test('the paper fade shows only near an edge and keeps the way home drawn', () =
   const atDoor = edgeFade(door.x - 2, door.z)
   assert.equal(atDoor.door, true)
   assert.equal(atDoor.sky, 0, 'the sky over the road home stays')
+  // The streets along the bounds stay drawn under the car: on any street,
+  // even at the kerb on the line, the pencil only starts past the line.
+  const along = [[-119, 20, 'west'], [19, 40, 'east'], [-60, 68, 'north'], [-119, 68, 'north west'], [19, 68, 'north east'],
+    [bounds.x0, 0, 'west kerb'], [-60, bounds.z1, 'north kerb']]
+  for (const [x, z, name] of along) {
+    const f = edgeFade(x, z)
+    assert.ok(f.k > 0 && f.lead - 2 >= 0, `${name}: pencil starts past the line (${f.lead})`)
+  }
+  // Off the road past the line the drawing runs out around the car (its
+  // geometry gone at lead+16), so nothing the city drew out there closes
+  // round the car or its camera; it recedes faster than the car advances.
+  let cut = Infinity
+  for (const out of [.5, 1, 2, 3, 4, 5, 6, 8, 30, 55]) {
+    const f = edgeFade(bounds.x0 - out, 0)
+    assert.ok(f.lead + 16 - out < cut, `${out} m out: the paper closes in`); cut = f.lead + 16 - out
+    if (out >= 5) assert.ok(f.lead + 16 <= out, `${out} m out: the car stands on paper`)
+  }
 })
 
 function drive(offer, s, seconds, dt = 1 / 60) {
@@ -115,8 +132,23 @@ test('"head home?" needs a settled car at the door; a pass or a slide never show
   s.slip = .3; assert.equal(drive(offer, s, .2), 'door'); s.slip = 0
   s.speed = 7; assert.equal(drive(offer, s, .1), 'door')
   s.yaw = -east; s.speed = 10; assert.equal(drive(offer, s, 1), '')
-  // At a far edge, once rolled out onto the paper and stopped.
-  assert.equal(drive(createOffer(), { x: bounds.x0 - 8, z: 0, yaw: -east, speed: 0, slip: 0 }, 1), 'edge')
+})
+
+test('only the entrance road offers the way home; every other edge just fades', () => {
+  const east = Math.PI / 2, north = 0
+  // Stopped (or crawling) at the other corners, on the line or out past it:
+  // the tracks under the elevated platform, the west end, the north east
+  // corner and the east avenue north of the quay.
+  const places = [
+    { x: -60, z: bounds.z1 + 6, yaw: north }, { x: 19, z: 68, yaw: east }, { x: bounds.x1 + 8, z: 68, yaw: east },
+    { x: -119, z: bounds.z1 + 3, yaw: north }, { x: bounds.x0 - 8, z: 0, yaw: -east }, { x: bounds.x0 - 20, z: 37, yaw: -east },
+    { x: bounds.x1 + 6, z: 6, yaw: east }, { x: bounds.x1 + 6, z: 37, yaw: east }, { x: bounds.x1 - 2, z: door.z + 12, yaw: east },
+  ]
+  for (const p of places) for (const speed of [0, 1, 3])
+    assert.equal(drive(createOffer(), { ...p, speed, slip: 0 }, 3, 1 / 60), '', `no offer at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`)
+  // The quay's east end facing out, at a crawl, is the one place it shows.
+  assert.equal(drive(createOffer(), { x: door.x - 2, z: laneZ, yaw: east, speed: 1, slip: 0 }, 1), 'door')
+  assert.equal(drive(createOffer(), { x: door.x - 2, z: laneZ, yaw: -east, speed: 1, slip: 0 }, 1), '', 'not facing into the city')
 })
 
 test('"keep exploring" holds until the car leaves the door and comes back', () => {

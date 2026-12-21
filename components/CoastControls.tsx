@@ -12,8 +12,8 @@ export type CoastState = {
   mode: 'review' | 'tour' | 'drive' | 'offer'
   home: boolean; playing: boolean; quiet: boolean; holding: boolean; reversing?: boolean
   index: number; total: number; stop: Story; near?: Story
-  /** City edges candidate: the door home is offered ('door'/'edge'), being taken, or done. */
-  away?: '' | 'door' | 'edge' | 'leaving' | 'returning' | 'home'
+  /** City edges: the door home is offered (only in the entrance road), being taken, or done. */
+  away?: '' | 'door' | 'leaving' | 'returning' | 'home'
 }
 
 const paper = {
@@ -126,7 +126,7 @@ export function CoastControls({ state, act, read, target, card, close, exit, hom
   homeward?: { home: () => void; stay: () => void }
 }) {
   const { mode, playing, quiet, index, total, stop, near, away } = state
-  const offered = mode === 'drive' && !card && (away === 'door' || away === 'edge')
+  const offered = mode === 'drive' && !card && away === 'door'
   // A pass-by temporarily owns the caption, without changing the route.
   const focus = card ?? stop
   const step = mode === 'tour' && focus === stop
@@ -171,7 +171,7 @@ export function CoastControls({ state, act, read, target, card, close, exit, hom
     </nav>
     {mode === 'drive' && !card && <>
       {near && <Hint onClick={() => read(near)}><kbd>E</kbd>Read about {near.title}</Hint>}
-      {homeward && away !== undefined && <HomewardPrompt shown={offered} where={offered ? away as 'door' | 'edge' : ''}
+      {homeward && away !== undefined && <HomewardPrompt shown={offered}
         home={homeward.home} stay={homeward.stay} />}
       <DriveGamepad playing={playing} target={target} reversing={state.reversing} />
     </>}
