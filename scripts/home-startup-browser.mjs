@@ -1,4 +1,5 @@
 import { dockClick } from './browser/dock.mjs'
+import {selectHomeScene} from './browser/home-scene.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -20,7 +21,7 @@ const probe=`(()=>{
  const decode=HTMLImageElement.prototype.decode;HTMLImageElement.prototype.decode=function(){const start=performance.now();return decode.call(this).then(v=>{r.decodes.push({url:this.src,start,end:performance.now()});return v})};
  const fetch=window.fetch;window.fetch=function(...args){const start=performance.now();return fetch.apply(this,args).then(v=>{if(String(args[0]).includes('/sprite-world/'))r.fetches.push({url:String(args[0]),start,end:performance.now()});return v})};
  function frame(){
-   const now=performance.now(),copy=document.querySelector('p[class*="copy"]'),clock=document.querySelector('header time'),control=document.querySelector('[aria-controls="world-scene-options"]'),canvas=document.querySelector('canvas[data-world-audio-interaction]');
+   const now=performance.now(),copy=document.querySelector('p[class*="copy"]'),clock=document.querySelector('header time'),control=document.querySelector('[aria-controls="world-scene-options"],button[aria-label="edit scene"]'),canvas=document.querySelector('canvas[data-world-audio-interaction]');
    if(copy?.getBoundingClientRect().width)r.shell??=now;
    if(clock&&/\\d/.test(clock.textContent))r.clock??=now;
    if(control?.getBoundingClientRect().width){r.control??=now;if(control.onclick&&!control.disabled)r.interactive??=now}
@@ -54,7 +55,7 @@ for(const scenario of scenarios.filter(s=>!process.env.STARTUP_SCENARIOS||proces
    await b.command('Page.addScriptToEvaluateOnNewDocument',{source:probe})
    if(scenario.scene)await b.command('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('sack.world-preview.coastal-default.v1','1');const s=JSON.parse(localStorage.getItem('sack.world-preview.scene.v1')||'null');if(s){s.settings.scene='alpine';localStorage.setItem('sack.world-preview.scene.v1',JSON.stringify(s))}`})
    // Saved alpine is seeded through the actual selector, then a cold reload.
-   if(scenario.scene){await b.command('Page.navigate',{url:base+'/'});await b.waitFor(`document.querySelector('canvas[data-phase]')?.dataset.revealing==='false'`,60000);await b.evaluate(`document.querySelector('[aria-controls="world-scene-options"]').click();document.querySelector('[aria-label="alpine scene"]').click()`);await b.waitFor(`document.querySelector('canvas[data-phase]')?.dataset.scene==='alpine'&&!document.querySelector('canvas[data-phase]')?.dataset.destination`,30000);await b.evaluate('sessionStorage.clear()');await b.command('Network.clearBrowserCache')}
+   if(scenario.scene){await b.command('Page.navigate',{url:base+'/'});await b.waitFor(`document.querySelector('canvas[data-phase]')?.dataset.revealing==='false'`,60000);await b.evaluate(selectHomeScene('alpine'));await b.waitFor(`document.querySelector('canvas[data-phase]')?.dataset.scene==='alpine'&&!document.querySelector('canvas[data-phase]')?.dataset.destination`,30000);await b.evaluate('sessionStorage.clear()');await b.command('Network.clearBrowserCache')}
    if(repeat===0){b.onEvent(e=>{if(e.method==='Page.screencastFrame'){const {data,metadata,sessionId}=e.params;const file=`frame-${String(frames.length).padStart(4,'0')}.jpg`;writeFileSync(join(dir,file),Buffer.from(data,'base64'));frames.push({file,timestamp:metadata.timestamp});void b.command('Page.screencastFrameAck',{sessionId}).catch(()=>{})}});await b.command('Page.startScreencast',{format:'jpeg',quality:75,maxWidth:scenario.width,maxHeight:scenario.height,everyNthFrame:1})}
    await b.command('Page.navigate',{url:base+(scenario.workFirst?'/work':'/')})
    if(scenario.workFirst){await b.waitFor(`document.querySelector('#footer button[aria-label="Home"]')?.onclick`,30000);await b.evaluate(`window.__homeClick=performance.now();document.querySelector('#footer button[aria-label="Home"]').click()`)}

@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { OBJECT_PRESETS, SCENE_ADDITIONS } from '../lib/world/scene-objects.mjs'
 import { ACTIVE_SCENES } from '../lib/world/scene-config.mjs'
 import styles from './WorldPlay.module.css'
 
 // World play's mark beside "explore": shown by the visitor's own moves (each
 // move is a pulse), it fades and blurs away after a quiet spell and returns on
-// the next move. Loaded only on the first pick-up; never part of Home's load.
+// the next move, or whenever keyboard focus reaches it (faded, it stays in the
+// tab order). Loaded on the first pick-up or focus; never part of Home's load.
 type PlayRuntime = {
   addCloud: () => void
   addObject: (kind: string) => void
@@ -63,10 +64,12 @@ function Sketch({ name }: { name: string }) {
 }
 
 type Props = { runtime: { current: PlayRuntime | null | undefined }; scene: string; busy: boolean; pulse: number; hold?: boolean
+  // Revealed by keyboard focus (Tab from "explore"): take that focus on mount.
+  focusOnMount?: boolean
   // Development only: the full scenery editor (select, scale, flip, remove).
   advanced?: { on: boolean; toggle: () => void } }
 
-export default function WorldPlay({ runtime, scene, busy, pulse, hold = false, advanced }: Props) {
+export default function WorldPlay({ runtime, scene, busy, pulse, hold = false, focusOnMount = false, advanced }: Props) {
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false), [shown, setShown] = useState(true), [engaged, setEngaged] = useState(false)
   // Focus moves into the tools only when they were opened from the keyboard.
@@ -83,6 +86,7 @@ export default function WorldPlay({ runtime, scene, busy, pulse, hold = false, a
     return () => clearTimeout(timer)
   }, [touch, open, engaged, hold])
   const used = () => setTouch(value => value + 1)
+  useLayoutEffect(() => { if (focusOnMount) trigger.current?.focus({ preventScroll: true }) }, [])
 
   useEffect(() => { if (open && keyboard.current) panel.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true }) }, [open])
   useEffect(() => {
@@ -93,11 +97,11 @@ export default function WorldPlay({ runtime, scene, busy, pulse, hold = false, a
   }, [open])
 
   const close = () => { setOpen(false); trigger.current?.focus({ preventScroll: true }) }
-  return <div ref={root} className={styles.play} data-shown={shown || undefined} {...(!shown ? { inert: '' } as object : {})}
+  return <div ref={root} className={styles.play} data-shown={shown || undefined}
     onPointerEnter={() => setEngaged(true)} onPointerLeave={() => setEngaged(false)}
     onFocus={() => setEngaged(true)} onBlur={event => { if (!root.current?.contains(event.relatedTarget as Node)) setEngaged(false) }}
     onKeyDown={event => { if (event.key === 'Escape' && open) { event.preventDefault(); close() } }}>
-    <button ref={trigger} type="button" className={styles.key} aria-label="scene tools" aria-expanded={open} aria-controls="world-play-tools"
+    <button ref={trigger} type="button" className={styles.key} aria-label="edit scene" aria-expanded={open} aria-controls="world-play-tools"
       onPointerDown={event => { if (event.isPrimary && event.button === 0) event.currentTarget.setAttribute('data-held', '') }}
       onPointerUp={event => event.currentTarget.removeAttribute('data-held')}
       onPointerLeave={event => event.currentTarget.removeAttribute('data-held')}

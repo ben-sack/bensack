@@ -1,4 +1,5 @@
 import { dockClick, workHistory } from './browser/dock.mjs'
+import {selectHomeScene} from './browser/home-scene.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -155,9 +156,8 @@ try{
         await b.evaluate('scrollTo(0,document.documentElement.scrollHeight)');await sleep(700);await b.evaluate('scrollTo(0,0)');await sleep(400)
       }
       if(name==='Home'&&i%7===0){ // scene change loads optional scenery assets
-        const next=await b.evaluate(`${home}.dataset.scene==='alpine'?'beach scene':'alpine scene'`)
-        await b.evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='scene'||b.getAttribute('aria-label')==='scene')?.click()`)
-        await b.evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(next)}||b.getAttribute('aria-label')===${JSON.stringify(next)})?.click()`)
+        const next=await b.evaluate(`${home}.dataset.scene==='alpine'?'coastal':'alpine'`)
+        await b.evaluate(selectHomeScene(next,{settle:false}))
         await sleep(200);await go('Work') // navigate during the scene transition
         await go('Home');await b.waitFor(`!${home}.dataset.destination`,20000)
       }

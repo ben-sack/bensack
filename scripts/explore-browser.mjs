@@ -64,12 +64,14 @@ try {
     assert.equal(await b.evaluate(`document.querySelector('[data-explore]')`),null)
     assert.equal(await b.evaluate(`!!${chooser}`),false)
   } else {
-    // The nav entrance stays on its own row above the scene picker.
+    // The nav entrance stays on its own row above the scene picker or, with
+    // world play on, shares it only with the reserved "edit scene" slot.
     assert.ok(await b.evaluate(`(()=>{
-      const chip=${exploreButton},scene=document.querySelector('button[aria-controls="world-scene-options"]')
-      return scene?.textContent==='scene'&&chip.getBoundingClientRect().bottom<=scene.getBoundingClientRect().top&&
-        !document.querySelector('button[aria-controls="world-settings"]')
-    })()`),'Explore above scene, customization remains development-only')
+      const chip=${exploreButton},scene=document.querySelector('button[aria-controls="world-scene-options"]'),slot=document.querySelector('[class*="playSlot"]')
+      const placed=scene?scene.textContent==='scene'&&chip.getBoundingClientRect().bottom<=scene.getBoundingClientRect().top
+        :!!slot&&Math.abs(slot.getBoundingClientRect().top+slot.offsetHeight/2-(chip.getBoundingClientRect().top+chip.offsetHeight/2))<2&&slot.getBoundingClientRect().left>=chip.getBoundingClientRect().right
+      return placed&&!document.querySelector('button[aria-controls="world-settings"]')
+    })()`),'Explore above scene (or beside the play mark), customization remains development-only')
     const before=b.requests.length
     await enter(b)
     results.requestsOnExplore=b.requests.slice(before).length

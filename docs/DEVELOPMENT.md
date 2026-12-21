@@ -247,6 +247,16 @@ none, and a flag never substitutes for resolving an unclear requirement.
 Gates are build-time: rollback means flipping the constant and redeploying, or
 redeploying the previous commit.
 
+World play (`WORLD_PLAY_PRODUCTION`, `lib/world/play-gate.mjs`) is on: Home's
+scenery moves directly and the header keeps only "explore" plus the reserved
+"edit scene" mark (scene switch, add and reset live in its panel). Rollback is
+`false` + redeploy, which restores the header scene picker; development then
+previews play with `?play=1` and a local production build with
+`WORLD_PLAY_REVIEW=1 npm run build` (ignored on Netlify). Home checks select a
+scene through `scripts/browser/home-scene.mjs`, which uses the header picker
+when present and otherwise Tab-reveals the mark and uses its panel, so the same
+checks run in either state.
+
 Explore (`EXPLORE_PRODUCTION`) is reviewed from a local production build with
 `EXPLORE_REVIEW=1 npm run build` (ignored when `NETLIFY`/`CONTEXT` are set). Its
 checks: `explore-browser` (production suite; gate-off isolation or, on a review

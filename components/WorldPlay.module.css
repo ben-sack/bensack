@@ -8,6 +8,8 @@
   transition: opacity 1.6s ease, filter 1.6s ease;
 }
 .play[data-shown] { opacity: 1; filter: none; transition-duration: .5s; }
+/* Faded: not a pointer target, but still reachable (and revealed) by Tab. */
+.play:not([data-shown]) { pointer-events: none; }
 .play button {
   font: inherit;
   letter-spacing: inherit;

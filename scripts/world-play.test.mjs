@@ -5,12 +5,15 @@ import { worldPlayEnabled, WORLD_PLAY_PRODUCTION } from '../lib/world/play-gate.
 
 const source = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
 
-test('world play is off in production and opt-in in development', () => {
-  assert.equal(WORLD_PLAY_PRODUCTION, false)
-  assert.equal(worldPlayEnabled('?play=1', 'production'), false, 'the query never reaches production')
-  assert.equal(worldPlayEnabled('', 'development'), false)
-  assert.equal(worldPlayEnabled('?play=1', 'development'), true)
-  assert.equal(worldPlayEnabled('', 'production', true), true, 'the release constant admits everyone')
+test('world play ships on Home with a one-flag rollback', () => {
+  assert.equal(WORLD_PLAY_PRODUCTION, true)
+  assert.equal(worldPlayEnabled('', 'production'), true, 'every visitor, no query')
+  assert.equal(worldPlayEnabled('', 'development'), true)
+  // Rollback (constant false): production never admits it, even by query;
+  // development still previews it with ?play=1.
+  assert.equal(worldPlayEnabled('?play=1', 'production', false), false)
+  assert.equal(worldPlayEnabled('', 'development', false), false)
+  assert.equal(worldPlayEnabled('?play=1', 'development', false), true)
 })
 
 test('world play keeps Home lean and the scene format unchanged', () => {

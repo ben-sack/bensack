@@ -80,7 +80,14 @@ for(const [width,height] of [[1440,900],[390,844]])for(const scene of ['coastal'
     if(dev)await b.evaluate(`${api}.skipEntrance?.()`)
     if(scene==='alpine'){
       if(dev)await b.evaluate(`${api}.setScene('alpine')`)
-      else await b.evaluate(`document.querySelector('[aria-label="alpine scene"]').click()`)
+      // With world play on (the release) the header has no scene picker: choose
+      // alpine through Home's saved scene and reload, leaving the header untouched.
+      else if(await b.evaluate(`!!document.querySelector('[aria-label="alpine scene"]')`))await b.evaluate(`document.querySelector('[aria-label="alpine scene"]').click()`)
+      else{
+        await b.evaluate(`(()=>{const k='sack.world-preview.scene.v1',d=JSON.parse(localStorage.getItem(k));d.settings.scene='alpine';localStorage.setItem(k,JSON.stringify(d));return true})()`)
+        await b.command('Page.reload',{});await sleep(1500)
+        await b.waitFor(`!!${exploreButton}&&!${exploreButton}.disabled`,120000)
+      }
       await b.waitFor(`${home}.dataset.scene==='alpine'&&!${home}.dataset.transitionProgress`,30000)
     }
     // Production plays the welcome first; let Home settle either way.

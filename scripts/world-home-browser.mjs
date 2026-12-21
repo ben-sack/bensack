@@ -1,4 +1,5 @@
 import {screenshotDirectory} from './browser/chrome.mjs'
+import {selectHomeScene} from './browser/home-scene.mjs'
 import {workHistory} from './browser/dock.mjs'
 import {worldBrowser} from './world-browser-session.mjs'
 // Dependency-free Chromium/CDP smoke test for an existing optimized local server.
@@ -148,9 +149,8 @@ try {
   await command('Page.navigate',{url:root+'?behaviors=1'});await waitFor(ready)
   assert.equal(await evaluate(`!!document.querySelector('[aria-label="behavior review"]')`),false)
   assert.equal(await evaluate(`new URL(document.querySelector('link[rel="canonical"]').href).search`),'')
-  assert.equal(await evaluate(`!!Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='customize world')`),false,'production retains its existing scene-picker-only UI')
-  await click('scene')
-  await click('alpine scene');await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)
+  assert.equal(await evaluate(`!!Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='customize world')`),false,'production never offers the development editor')
+  await evaluate(selectHomeScene('alpine'));await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)
   const saved=await evaluate(store)
   // Real Dock navigation proves that the retained runtime is suspended and restored:
   // hidden and inert, no frames, listeners or canvas backing store while Work is active.
@@ -222,7 +222,7 @@ try {
   await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
   for(const [width,height] of [[320,844],[390,844],[667,400]]){
     await viewport(width,height);await command('Page.navigate',{url:root});await waitFor(ready)
-    await click('scene');await click('beach scene');await waitFor(`${data}.scene==='coastal'`)
+    await evaluate(selectHomeScene('coastal'));await waitFor(`${data}.scene==='coastal'`)
     const contentWidth=await evaluate('parseFloat(getComputedStyle(document.documentElement).width)')
     assert.equal(await evaluate(`document.documentElement.scrollWidth`),Math.round(contentWidth),'no horizontal overflow beyond the reserved gutter')
     const box=await evaluate(`document.querySelector('canvas[data-phase]').getBoundingClientRect().toJSON()`)

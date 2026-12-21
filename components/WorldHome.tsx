@@ -126,6 +126,13 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   const [playing, setPlaying] = useState(() => (WORLD_PLAY_PRODUCTION || process.env.WORLD_PLAY_REVIEW === '1') && !preview)
   useClientLayoutEffect(() => { setPlaying(!preview && worldPlayEnabled(window.location.search)) }, [preview])
   const playCursor = useRef('')
+  // Keyboard reach: Tab from "explore" lands on an invisible "edit scene" stand-in
+  // that loads the mark and hands focus to it, so the mark shows on focus too.
+  const [focusReveal, setFocusReveal] = useState(false)
+  const playProxy = useRef<HTMLButtonElement>(null)
+  const revealByFocus = () => {
+    loadPlay().then(() => { if (document.activeElement === playProxy.current) setFocusReveal(true) }).catch(() => {})
+  }
   const [scenesOpen, setScenesOpen] = useState(false)
   const [studio,setStudio]=useState(false)
   const [legacyReview,setLegacyReview]=useState({behavior:false,traversal:false,supported:false})
@@ -327,9 +334,10 @@ export default function WorldHome({ preview = false, active = true }: { preview?
           return <div className={styles.chipRow}>
             {chip}
             <span className={styles.playSlot}>
-              {(pulse > 0 || controls) && status.ready && active && <WorldPlay runtime={runtime} scene={status.destination || status.scene || DEFAULT_SCENE}
-                busy={!!status.destination} pulse={pulse} hold={controls}
-                advanced={process.env.NODE_ENV === 'development' ? { on: controls, toggle: () => setControls(value => !value) } : undefined} />}
+              {(pulse > 0 || controls || focusReveal) && status.ready && active ? <WorldPlay runtime={runtime} scene={status.destination || status.scene || DEFAULT_SCENE}
+                busy={!!status.destination} pulse={pulse} hold={controls} focusOnMount={focusReveal && pulse === 0}
+                advanced={process.env.NODE_ENV === 'development' ? { on: controls, toggle: () => setControls(value => !value) } : undefined} />
+                : status.ready && active && <button ref={playProxy} type="button" className={styles.playProxy} aria-label="edit scene" onFocus={revealByFocus} onClick={revealByFocus} />}
             </span>
           </div>
         })()}

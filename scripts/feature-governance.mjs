@@ -45,7 +45,7 @@ export const releaseGates = Object.freeze([
     name: 'WORLD_PLAY_PRODUCTION',
     source: 'lib/world/play-gate.mjs',
     owner: 'Home runtime maintainer',
-    approved: '2026-12-19', // development prototype only (?play=1); production off
+    approved: '2026-12-20', // shipped as Home's default on Ben's release instruction
     fallback: 'Approved Home with fixed scenery: no direct drag, no "+" and the scene editor development-only',
     retireWhen: 'Desktop drag, touch long-press without scroll capture, persistence, explore hand-over with moved scenery, retention and reduced-motion checks pass in production; no material Home regression',
   },

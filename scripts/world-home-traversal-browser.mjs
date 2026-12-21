@@ -1,4 +1,5 @@
 import {screenshotDirectory} from './browser/chrome.mjs'
+import {selectHomeScene} from './browser/home-scene.mjs'
 import {worldBrowser} from './world-browser-session.mjs'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
@@ -24,7 +25,7 @@ try{
  assert.ok(b.requests.some(url=>url.includes('/sprite-world/mantle-')),'live engine loads supported artwork for intentional stock-log visits')
  const original=await evaluate(`JSON.parse(localStorage.getItem('sack.world-preview.scene.v1')).scenes`)
  const click=async text=>evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.getClientRects().length&&(b.textContent.trim()===${JSON.stringify(text)}||b.getAttribute('aria-label')===${JSON.stringify(text)})).click()`)
- await click('scene');await click('alpine scene')
+ await evaluate(selectHomeScene('alpine'))
  await waitFor(`${data}.scene==='alpine'&&!${data}.destination&&${data}.phase==='autonomous'`)
  assert.ok(b.requests.some(url=>url.includes('/sprite-world/mantle-up/atlas.png')))
  assert.ok(b.requests.some(url=>url.includes('/sprite-world/mantle-down/atlas.png')))

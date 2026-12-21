@@ -1,4 +1,5 @@
 import {screenshotDirectory} from './browser/chrome.mjs'
+import {selectHomeScene} from './browser/home-scene.mjs'
 import {worldBrowser} from './world-browser-session.mjs'
 // Chromium/CDP acceptance checks against the optimized rock navigation fix.
 // Usage: node scripts/world-ground-navigation-browser.mjs [http://127.0.0.1:3001]
@@ -95,8 +96,8 @@ try {
   await groundClick(280);await waitFor('window.__human?.x<590',20000)
   await screenshot('rock-fix-crossed-both-props')
   results.push({label:'optimized homepage: original entrance and return across both coastal colliders'})
-  await click('scene');await click('alpine scene');await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)
-  await click('beach scene');await waitFor(`${data}.scene==='coastal'&&!${data}.destination`)
+  await evaluate(selectHomeScene('alpine'));await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)
+  await evaluate(selectHomeScene('coastal'));await waitFor(`${data}.scene==='coastal'&&!${data}.destination`)
   assert.equal(await evaluate(`!!document.querySelector('[aria-label="traversal review"]')`),false)
   assert.equal(await evaluate(`performance.getEntriesByType('resource').some(e=>e.name.includes('/sprite-world/traversal/'))`),false)
   await command('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})

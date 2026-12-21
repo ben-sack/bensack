@@ -1,4 +1,5 @@
 import {screenshotDirectory} from './browser/chrome.mjs'
+import {selectHomeScene} from './browser/home-scene.mjs'
 import {worldBrowser} from './world-browser-session.mjs'
 // Chromium/CDP acceptance checks against the coastal bird animation.
 // Usage: node scripts/world-coastal-birds-browser.mjs [http://127.0.0.1:3001]
@@ -142,10 +143,10 @@ try {
       await viewport(width,900);await sleep(300);await capture('coastal '+width,2)
       assert.equal(await evaluate('document.documentElement.scrollWidth'),width)
     }
-    await click('scene');await click('alpine scene');await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)
+    await evaluate(selectHomeScene('alpine'));await waitFor(`${data}.scene==='alpine'&&!${data}.destination`)
     const alpine=await capture('alpine unchanged',1)
     assert.equal(alpine.samples,0);assert.ok(alpine.native>20,'alpine still uses its original flap/glide renderer')
-    await click('beach scene');await waitFor(`${data}.scene==='coastal'&&!${data}.destination`)
+    await evaluate(selectHomeScene('coastal'));await waitFor(`${data}.scene==='coastal'&&!${data}.destination`)
     await capture('coastal after scene roundtrip',2)
     // CDP updates media matches before delivering MediaQueryList events. Wait
     // for that notification and its frame, not an assumed 200ms wall-clock slot.
