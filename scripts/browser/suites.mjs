@@ -38,6 +38,9 @@ export const browserSuites = Object.freeze({
     // Explore on Home: gate-off isolation, or (EXPLORE_REVIEW=1 build) lazy
     // admission, hand-over, exit/Back/Esc disposal, reduced motion, phones.
     ['explore-browser.mjs',[],600000],
+    // World play on Home: desktop drag, phone direct touch drag (no hold; no
+    // iOS selection/callout/pan from scenery), taps, scroll from empty areas only.
+    ['world-play-browser.mjs',[],300000],
     // More Info at all three tour stops, including new tabs and the return
     // to the paused floating card by Back, Escape and the close control.
     ['coast-story-browser.mjs',[],300000],

@@ -255,7 +255,10 @@ previews play with `?play=1` and a local production build with
 `WORLD_PLAY_REVIEW=1 npm run build` (ignored on Netlify). Home checks select a
 scene through `scripts/browser/home-scene.mjs`, which uses the header picker
 when present and otherwise Tab-reveals the mark and uses its panel, so the same
-checks run in either state.
+checks run in either state. `world-play-browser` (production suite) checks desktop drag,
+phone direct touch drag (touch events; a touch on scenery takes no default
+action, so iOS never selects, shows a callout or pans from it), taps, no text
+selection, and that Home scrolls only in short landscape and only from empty areas.
 
 Explore (`EXPLORE_PRODUCTION`) is reviewed from a local production build with
 `EXPLORE_REVIEW=1 npm run build` (ignored when `NETLIFY`/`CONTEXT` are set). Its

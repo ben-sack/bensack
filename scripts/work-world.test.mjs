@@ -77,10 +77,13 @@ test('Home scroll containment is route-derived and declarative',()=>{
   assert.match(css,/'@media \(min-height: 400px\)': \{\s*\[`html:has\(\$\{CONTAINED\}\)`\]: \{ overflow: 'hidden' \}/)
   const runtime=readFileSync(new URL('../lib/world/runtime.mjs',import.meta.url),'utf8')
   assert.doesNotMatch(runtime,/'wheel'|preventDefault\(\)[^;]*wheel/,'no wheel interception')
-  // The one touch exception: gated world play holds a touch only within the
-  // world's own container (canvas and Home copy, never the document), and
-  // only once a long-press has picked scenery up.
+  // The one touch exception: world play holds a touch only within the world's
+  // own container (canvas and Home copy, never the document): its touchmove
+  // prevents scrolling only for picked-up scenery, and its touchstart takes
+  // no default action only on movable scenery (empty areas scroll as before).
   const touchmove=[...runtime.matchAll(/'touchmove'/g)]
   assert.equal(touchmove.length,1,'no global touch interception')
-  assert.match(runtime,/if\(play\)\{[\s\S]{0,900}const stage=canvas\.parentElement\?\?canvas\s+listen\(stage,'touchmove',event=>\{if\(sceneryDrag\?\.touch\)event\.preventDefault\(\)\},\{passive:false\}\)/,'touch is held only in the world container, only for picked-up scenery')
+  assert.match(runtime,/const stage=canvas\.parentElement\?\?canvas\s+listen\(stage,'touchstart',touchStart,\{passive:false\}\)\s+listen\(stage,'touchmove',touchMove,\{passive:false\}\)/,'touch is held only in the world container')
+  assert.match(runtime,/function touchMove\(event\)\{[\s\S]{0,500}const d=sceneryDrag\s+if\(!d\?\.touch\)return\s+event\.preventDefault\(\)/,'touchmove is prevented only for picked-up scenery')
+  assert.match(runtime,/hit=playHit\(p,TOUCH_PAD\)\s+if\(!hit\)return\s+options\.onPlayIntent\?\.\(\)\s+if\(event\.cancelable\)event\.preventDefault\(\)/,'touchstart takes no default action only on movable scenery')
 })

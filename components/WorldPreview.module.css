@@ -22,6 +22,9 @@
 .playSlot { position: relative; display: inline-block; width: 32px; height: 32px; flex: none; }
 /* Invisible until the mark replaces it; only keyboard focus ever lands here. */
 .playProxy { position: absolute; inset: 0; padding: 0; border: 0; background: none; opacity: 0; pointer-events: none; }
+/* World play: Home's scene and copy are interactive surfaces; iOS never
+   selects their text or opens its callout/loupe (Explore's stage is unaffected). */
+.world[data-play] .canvas, .world[data-play] .intro, .world[data-play] .intro * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .canvas[data-play] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .nameTag {
   position: absolute;
