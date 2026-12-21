@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { styled } from '../stitches.config'
 import { Back, Intro } from './CraftExhibits'
 import { Note } from './PlaygroundControls'
-import { DriveGamepad } from './DriveGamepad'
+import { DriveGamepad, type Stick } from './DriveGamepad'
 import { setChromeHidden } from '../lib/uiChrome'
 import { useCarSound } from '../lib/useCarSound'
 import { SoundDebug } from './GraphiteSoundDebug'
@@ -22,7 +22,7 @@ type Status = {
   progression?: { t: number; duration: number; playing: boolean; stages: string[]; from: string; to: string; amount: number } | null
 }
 type Game = {
-  press: (intent: string, pointer: string, value?: number) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
+  press: (intent: string, pointer: string, value?: Stick) => void; release: (intent: string, pointer: string, cancelled?: boolean) => void
   cycleCamera: () => void; reset: () => void; setVehicle: (id: string) => void; setPaint: (id: string) => void; setStyle: (name: string) => void; revealColor: (o?: { on?: boolean }) => void; togglePause: () => void; setHeadlights: (on?: boolean) => void; cycleTime: () => void; focus: () => void; dispose: () => void
   playProgression: (o?: { start?: string; t?: number }) => void; seekProgression: (t: number, o?: { start?: string }) => void; stopProgression: () => void
   setOnFrame: (fn: (() => void) | null) => void; audioState: (o: ReturnType<typeof createFrame>, fidelity: typeof fidelityOf) => void
@@ -146,7 +146,7 @@ export default function GraphiteCity() {
         {ready && <Hud at="speed" aria-hidden="true"><b>{status.speed ?? 0}</b>km/h · {status.gear}</Hud>}
         {caption && <Hud at="place" style={{ opacity: caption.on ? 1 : 0 }} aria-live="polite">{caption.name}</Hud>}
         {ready && <Hud at="note" aria-hidden="true">{status.camera} camera</Hud>}
-        {ready && <DriveGamepad key={String(status.paused)} playing target={g} />}
+        {ready && <DriveGamepad key={String(status.paused)} playing target={g} reversing={status.gear==='R'} />}
       </Stage>
       <Keys id="city-keys">
         <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or arrows to drive (hold brake at rest to reverse) · <kbd>Space</kbd> handbrake ·{' '}

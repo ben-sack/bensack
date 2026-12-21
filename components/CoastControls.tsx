@@ -10,7 +10,7 @@ import { StoryCard, type Story } from './CoastStory'
 export type { Story }
 export type CoastState = {
   mode: 'review' | 'tour' | 'drive' | 'offer'
-  home: boolean; playing: boolean; quiet: boolean; holding: boolean
+  home: boolean; playing: boolean; quiet: boolean; holding: boolean; reversing?: boolean
   index: number; total: number; stop: Story; near?: Story
 }
 
@@ -33,7 +33,7 @@ const Hint = styled('button', {
     // Above the pedals on phones. On wider screens the gap between the
     // thumbs keeps the prompt out of the chase camera's view of the car.
     ...(process.env.NODE_ENV !== 'production' && {
-      marginBottom: 'calc(126px + env(safe-area-inset-bottom))',
+      marginBottom: 'calc(156px + env(safe-area-inset-bottom))', zIndex: 3,
       '@media (min-width: 580px)': {
         marginBottom: 0, bottom: 'max(14px, env(safe-area-inset-bottom))',
         maxWidth: 'calc(100% - 2 * (190px + max(14px, env(safe-area-inset-left), env(safe-area-inset-right))))',
@@ -172,7 +172,7 @@ export function CoastControls({ state, act, read, target, card, close, exit }: {
     {mode === 'drive' && !card && <>
       {near && <Hint onClick={() => read(near)}><kbd>E</kbd>Read about {near.title}</Hint>}
       {process.env.NODE_ENV !== 'production'
-        ? <DriveGamepad playing={playing} target={target} />
+        ? <DriveGamepad playing={playing} target={target} reversing={state.reversing} />
         : <Pad><DrivePad playing={playing} target={target} /></Pad>}
     </>}
     <StoryCard story={card} close={close} step={step} pause={() => target()?.play(false)} />
