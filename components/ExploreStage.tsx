@@ -50,7 +50,7 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
   onReady: () => void
   /** Leave. After the way out (city edges candidate) Home resumes on the
    *  coast's last frame: its ambient clock catches up to `ambientTime`. */
-  onExit: (returned?: { ambientTime: number }) => void
+  onExit: (returned?: { ambientTime: number; andy?: { x: number; facing: number } }) => void
 }) {
   // Leaving with a card open still closes it for anything listening. Declared
   // before the sound hook so this cleanup runs while the cue player listens.
@@ -153,7 +153,7 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
     // Development: the coast's last frame, for the hand-back check.
     if (process.env.NODE_ENV !== 'production' && drawing.current)
       (window as unknown as { __exploreReturn?: { coast: string } }).__exploreReturn = { coast: drawing.current.toDataURL('image/png') }
-    exit.current(Number.isFinite(ambientTime) ? { ambientTime: ambientTime as number } : undefined)
+    exit.current(Number.isFinite(ambientTime) ? { ambientTime: ambientTime as number, andy: view.current?.exitAndy?.() ?? undefined } : undefined)
   }, [away])
   useEffect(() => {
     if (city && !panel && document.activeElement === document.body) scene.current?.focus()
@@ -306,7 +306,10 @@ export default function ExploreStage({ handover, resync, alpine, reduced, intro,
       {status && status !== 'Drawing the coast…' && <p role="status" className="vh">{status}</p>}
       {city && state && CoastControls && !openingTap
         ? <CoastControls state={state} act={act} read={read} close={close} card={panel} target={() => view.current} exit={() => exit.current()}
-          homeward={away === undefined ? undefined : () => view.current?.homewardPlays() ? act('home') : exit.current()} />
+          homeward={away === undefined ? undefined : {
+            home: () => view.current?.homewardPlays() ? act('home') : exit.current(),
+            stay: () => act('stay'),
+          }} />
         : <div data-controls="" data-returning={away === 'returning' || away === 'home' || undefined}
           onTouchEnd={event => { if (!event.touches.length) setOpeningTap('released') }}
           onTouchCancel={() => setOpeningTap(undefined)} onClick={() => setOpeningTap(undefined)}>

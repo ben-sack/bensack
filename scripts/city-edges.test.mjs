@@ -66,7 +66,8 @@ test('past a bound the car eases to a stop on paper, never at a wall', () => {
   const e = runout(back), x0 = back.x; back.x += 6 / 120; e.after(x0, 0, 1 / 120)
   assert.equal(back.vx, 6)
   assert.equal(runout({ x: 0, z: 0 }).throttle(1), 1)
-  assert.ok(runout({ x: bounds.x0 - 5, z: 0 }).throttle(1) < .3)
+  assert.ok(runout({ x: bounds.x0 - 5, z: 0, yaw: -Math.PI / 2 }).throttle(1) < .3)
+  assert.equal(runout({ x: bounds.x0 - 20, z: 0, yaw: Math.PI / 2 }).throttle(1), 1, 'facing home, full throttle')
 })
 
 test('the paper fade shows only near an edge and keeps the way home drawn', () => {
@@ -101,6 +102,16 @@ test('"head home?" needs a settled car at the door; a pass or a slide never show
   assert.equal(drive(createOffer(), { x: bounds.x0 - 8, z: 0, yaw: -east, speed: 0, slip: 0 }, 1), 'edge')
 })
 
+test('"keep exploring" holds until the car leaves the door and comes back', () => {
+  const east = Math.PI / 2, offer = createOffer(), s = { x: door.x - 4, z: laneZ, yaw: east, speed: 2, slip: 0 }
+  assert.equal(drive(offer, s, .8), 'door')
+  offer.dismiss()
+  assert.equal(drive(offer, s, 3), '', 'no nagging while it waits there')
+  // Drive back into the city, then return to the mouth: offered again.
+  Object.assign(s, { x: door.x - 12, speed: 0 }); assert.equal(drive(offer, s, .2), '')
+  Object.assign(s, { x: door.x - 4, speed: 2 }); assert.equal(drive(offer, s, .8), 'door')
+})
+
 test('the way out drives forwards to an exact stop at the beach', () => {
   const plan = exitDrive({ x: door.x - 3, z: laneZ + 1.2, yaw: Math.PI / 2 + .2, speed: 3 })
   assert.ok(plan.duration > 6 && plan.duration < 20, plan.duration)
@@ -115,6 +126,15 @@ test('the way out drives forwards to an exact stop at the beach', () => {
     assert.ok(shot.colour <= prev.colour + 1e-9, 'colour only drains')
     prev = shot
   }
+  // A colour beat first: the city stays in full colour, lens on the chase,
+  // for the first stretch of road; then the transitions ease in.
+  for (let u = 0; ; u += 1 / 30) {
+    const shot = plan.at(u), travelled = shot.car.x - plan.at(0).car.x
+    if (travelled > 26) break
+    assert.equal(shot.colour, 1, `full colour ${travelled.toFixed(1)} m in`)
+    assert.equal(shot.swing, 1)
+  }
+  assert.ok(plan.at(plan.duration * .6).colour < .5, 'graphite by the beach')
   const end = plan.at(plan.duration)
   assert.ok(Math.abs(end.car.x - origin) < .01 && end.car.speed === 0 && Math.abs(end.car.z - laneZ) < 1e-6)
   assert.equal(end.opening, 0)

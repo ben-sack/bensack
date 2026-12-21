@@ -1,0 +1,125 @@
+/* "Head home?": the end-of-tour prompt's HUD card (CoastPrompt), centred,
+   with the coast drawn in graphite across its head. Palette variables come
+   from CoastStory's .palette. Mounted while driving so it can fade both ways. */
+.prompt {
+  --cut: polygon(0 18px, 18px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 8px 100%, 0 calc(100% - 8px));
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: min(440px, calc(100% - 32px));
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  font: 700 14px/1.25 "Helvetica Neue", Arial, sans-serif;
+  transition: opacity 320ms ease-out, visibility 0s;
+}
+.prompt[data-shown="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 420ms ease-in, visibility 0s 420ms;
+}
+.card {
+  position: relative;
+  padding: 18px 22px 18px;
+  isolation: isolate;
+  transform: perspective(1050px) rotateX(-4deg) rotate(-.45deg);
+}
+.prompt[data-shown="true"] .card { animation: arrive .42s cubic-bezier(.2, .9, .25, 1.15) both; }
+.card::before, .card::after { content: ""; position: absolute; clip-path: var(--cut); pointer-events: none; }
+.card::before { z-index: -2; inset: 0 0 -5px -2px; background: linear-gradient(to top, var(--ink) 2px, #536185 2px 5px, var(--ink) 5px); }
+.card::after {
+  z-index: -1;
+  inset: 3px 3px 3px 1px;
+  background:
+    linear-gradient(112deg, var(--paper) 19%, #fff8e7c9 78%, #fff8e770),
+    radial-gradient(#9b8c6e99 1px, transparent 1.4px) 0 0 / 5px 5px,
+    var(--paper);
+}
+/* Graphite: soft, slightly uneven strokes that draw themselves in. */
+.coast { display: block; width: 100%; height: 34px; margin: 0 0 6px; overflow: visible; }
+.coast path {
+  fill: none;
+  stroke: #57524c;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  opacity: .8;
+}
+.coast path + path { stroke-width: .9; opacity: .55; }
+.coast path:last-child { stroke-width: 1.6; opacity: .7; stroke-dasharray: .012 .008; }
+.kicker { margin: 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #536185; }
+.prompt h2 { margin: 4px 0 6px; font-size: 34px; font-weight: 800; letter-spacing: -.025em; line-height: 1.02; }
+.prompt p { margin: 0; font-weight: 500; color: #2b3650; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.actions button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  isolation: isolate;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.actions button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.actions [data-primary] { flex: 1.4 1 auto; color: #071322; font-size: 17px; font-weight: 800; }
+.actions [data-primary]::before, .actions [data-primary]::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+}
+.actions [data-primary]::before { z-index: -2; inset: 0; background: var(--ink); }
+.actions [data-primary]::after { z-index: -1; inset: 2px 2px 4px; background: var(--signal); }
+.actions [data-primary]:active::after { inset: 4px 2px 2px; }
+.actions button:not([data-primary]) { flex: 1 1 auto; box-shadow: inset 0 0 0 1.5px #10203a55; }
+.actions kbd {
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  opacity: .6;
+}
+@media (hover: hover) {
+  .actions button:not([data-primary]):hover { background: #101b3112; }
+  .actions [data-primary]:hover { color: var(--signal); }
+  .actions [data-primary]:hover::after { background: var(--ink); }
+}
+/* Phones: no keys to show; sit in the upper middle, clear of the drive pad. */
+@media (hover: none) {
+  .actions kbd { display: none; }
+  .prompt { top: 40%; }
+  .prompt h2 { font-size: 30px; }
+}
+@media (max-height: 560px) {
+  .prompt { top: max(12px, env(safe-area-inset-top)); transform: translate(-50%, 0); }
+  .coast { display: none; }
+  .prompt h2 { font-size: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prompt[data-shown="true"] .coast path { animation: draw .9s .15s cubic-bezier(.4, 0, .2, 1) backwards; }
+  .prompt[data-shown="true"] .coast path + path { animation-delay: .45s; }
+  .prompt[data-shown="true"] .coast path:last-child { animation: fade .5s .6s ease-out backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prompt, .prompt[data-shown="false"] { transition: none; }
+  .card { animation: none !important; }
+}
+@keyframes arrive {
+  0% { opacity: 0; transform: perspective(1050px) translateY(-14px) rotateX(-24deg) scale(.92); }
+  100% { opacity: 1; }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes fade { from { opacity: 0; } }

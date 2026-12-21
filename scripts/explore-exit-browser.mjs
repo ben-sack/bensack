@@ -10,9 +10,12 @@ import {decodePNG} from './browser/png.mjs'
 //
 //   node scripts/explore-exit-browser.mjs <dev-base> [--headed]
 //
-// Per viewport (1440×900, 390×844), coastal Home:
-// - a pass through the door at speed never offers the key; a slow arrival
-//   does, visible at rest (computed opacity 1, in the tab order);
+// Per viewport (1440×900, 390×844, and 1440 pressed during the first-visit
+// welcome), coastal Home:
+// - a pass through the door at speed never offers it; a slow arrival does:
+//   the "Head home?" card, visible at rest, centred, clear of the drive pad;
+// - Escape keeps exploring: it goes, and does not return in place, only
+//   after leaving the mouth and coming back;
 // - taking it plays the way out (seeked deterministically to its end);
 // - the coast's last frame and Home's first frame after the hand-back match:
 //   the header (clock line and copy; the clock and explore chip masked) is unchanged and the
@@ -20,7 +23,8 @@ import {decodePNG} from './browser/png.mjs'
 //   within 1 level, ground band ≥ 40 dB) and no 8×8 block beyond the
 //   opening's own worst (one Ben, one Andy, no car; Home's clouds and water
 //   caught up to the coast's clock);
-// - the stage's own keys have faded before the swap.
+// - the stage's own keys have faded before the swap;
+// - after the hand-back Andy stays on screen and settled (no run off and back).
 const headed=process.argv.includes('--headed')
 const base=process.argv.slice(2).find(a=>!a.startsWith('--'))||'http://127.0.0.1:3000'
 const args=headed?['--mute-audio']:['--mute-audio','--enable-unsafe-swiftshader','--use-angle=swiftshader']
@@ -29,7 +33,7 @@ const home=`document.querySelector('canvas[data-world-audio-interaction]')`
 const exploreButton=`[...document.querySelectorAll('button')].find(b=>b.textContent==='explore')`
 const intro=`(document.querySelector('[class*="_intro"]')||document.querySelector('time')?.closest('div'))`
 const city=`document.querySelector('section[data-explore] canvas')?.__animeCity`
-const key=`document.querySelector('[data-homeward]')`
+const key=`document.querySelector('[data-homeward]')`,primary=`document.querySelector('[data-homeward] [data-primary]')`
 
 function luma(png){
   const {width,height,data}=decodePNG(png),L=new Float32Array(width*height)
@@ -61,14 +65,17 @@ function blocks(a,b,[x0,y0,x1,y1]){
 async function shot(b){return Buffer.from((await b.command("Page.captureScreenshot",{format:"png"})).data,"base64")}
 
 const results=[]
-for(const [width,height] of [[1440,900],[390,844]]){
+// The last run presses Explore during the first-visit welcome, while Andy
+// is still arriving: she must end settled beside Ben, not run off and back.
+for(const [width,height,welcome] of [[1440,900,false],[390,844,false],[1440,900,true]]){
+  const label=`${width}${welcome?' (welcome)':''}`,tag=`${width}${welcome?'-welcome':''}`
   const b=await worldBrowser({consoleErrors:true,args,width,height,mobile:width<500,headed})
   try{
     await b.command('Page.navigate',{url:base+'/?edges=1'})
     await b.waitFor(`!!${exploreButton}&&!${exploreButton}.disabled`,180000)
     assert.ok(await b.evaluate(`!!${home}.__worldPreview`),'a development server (review APIs)')
-    await b.evaluate(`${home}.__worldPreview.skipEntrance?.()`)
-    await sleep(2500)
+    if(!welcome)await b.evaluate(`${home}.__worldPreview.skipEntrance?.()`)
+    await sleep(welcome?4000:2500)
     await b.waitFor(`!!${exploreButton}&&!${exploreButton}.disabled`,60000)
     await b.evaluate(`${exploreButton}.click()`)
     await b.waitFor(`document.querySelector('section[data-explore]')?.dataset.explore==='ready'&&!!${city}`,180000)
@@ -79,25 +86,37 @@ for(const [width,height] of [[1440,900],[390,844]]){
     // A pass through the mouth at speed: never offered.
     await b.evaluate(`${city}.placeCar({x:-6,z:-27.85,yaw:Math.PI/2,speed:16})`)
     await b.evaluate(`${city}.driveFor(1.4,[])`)
-    assert.equal(await b.evaluate(`${city}.inspect().away`),'',`${width}: a pass at speed offers nothing`)
+    assert.equal(await b.evaluate(`${city}.inspect().away`),'',`${label}: a pass at speed offers nothing`)
     // Slowing near the mouth: offered, visible at rest.
     await b.evaluate(`${city}.placeCar({x:10,z:-27.85,yaw:Math.PI/2,speed:4.5})`)
     await b.evaluate(`${city}.driveFor(2.2,[])`)
     await b.waitFor(`${key}?.dataset.shown==='true'`,10000)
     // Its fade-in (320 ms) can run slowly under software rendering.
     await b.waitFor(`getComputedStyle(${key}).opacity==='1'`,8000).catch(()=>{})
-    const shown=await b.evaluate(`(()=>{const k=${key},s=getComputedStyle(k);return {opacity:s.opacity,visibility:s.visibility,tab:k.tabIndex}})()`)
-    assert.deepEqual(shown,{opacity:'1',visibility:'visible',tab:0},`${width}: "head home?" shown at rest`)
-    writeFileSync(screenshotDirectory(`explore-exit-${width}-offer.png`),await shot(b))
-    await b.evaluate(`${key}.click()`)
+    const shown=await b.evaluate(`(()=>{const k=${key},s=getComputedStyle(k),r=k.querySelector('div').getBoundingClientRect(),p=document.querySelector('[data-pad]')?.getBoundingClientRect();
+      return {opacity:s.opacity,visibility:s.visibility,tab:${primary}.tabIndex,centred:Math.abs((r.left+r.right)/2-innerWidth/2)<2,clear:!p||!p.height||r.bottom<=p.top}})()`)
+    assert.deepEqual(shown,{opacity:'1',visibility:'visible',tab:0,centred:true,clear:true},`${label}: "head home?" shown at rest, centred, clear of the drive pad`)
+    writeFileSync(screenshotDirectory(`explore-exit-${tag}-offer.png`),await shot(b))
+    // Escape = keep exploring: it goes, stays gone while the car waits there,
+    // and Explore itself is not left.
+    await b.evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}))`)
+    await b.waitFor(`${key}.dataset.shown==='false'`,5000)
+    await b.evaluate(`${city}.driveFor(3,[])`)
+    assert.equal(await b.evaluate(`${key}.dataset.shown`),'false',`${label}: "keep exploring" does not nag again in place`)
+    assert.ok(await b.evaluate(`!!document.querySelector('section[data-explore]')`),`${label}: Escape stayed in the city`)
+    // Leave the mouth and come back: offered again.
+    await b.evaluate(`${city}.placeCar({x:-10,z:-27.85,yaw:Math.PI/2,speed:0})`);await b.evaluate(`${city}.driveFor(.3,[])`)
+    await b.evaluate(`${city}.placeCar({x:10,z:-27.85,yaw:Math.PI/2,speed:4.5})`);await b.evaluate(`${city}.driveFor(2.2,[])`)
+    await b.waitFor(`${key}?.dataset.shown==='true'`,10000)
+    await b.evaluate(`${primary}.click()`)
     await b.waitFor(`${city}.exit().waiting===false`,120000)
     await b.evaluate(`${city}.play(false)`)
     const {duration}=await b.evaluate(`${city}.exit()`)
-    assert.ok(duration>8&&duration<30,`${width}: way out length ${duration}`)
+    assert.ok(duration>8&&duration<30,`${label}: way out length ${duration}`)
     await b.evaluate(`${city}.seekExit(${duration-.001})`)
     await sleep(500)
     const keys=await b.evaluate(`getComputedStyle(document.querySelector('section[data-explore] [data-controls]')).opacity`)
-    assert.equal(keys,'0',`${width}: the stage's keys have left before the swap`)
+    assert.equal(keys,'0',`${label}: the stage's keys have left before the swap`)
     const rects=await b.evaluate(`(()=>{const r=e=>{if(!e)return null;const q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]};
       // The header: clock line, copy and explore, not the sky the intro box spans.
       const parts=[document.querySelector('time')?.parentElement,${intro}?.querySelector('p'),${exploreButton}].map(r).filter(Boolean)
@@ -108,8 +127,8 @@ for(const [width,height] of [[1440,900],[390,844]]){
     await b.waitFor(`!document.querySelector('section[data-explore]')`,30000)
     await sleep(80)
     const first=await shot(b)
-    writeFileSync(screenshotDirectory(`explore-exit-${width}-last-coast.png`),last)
-    writeFileSync(screenshotDirectory(`explore-exit-${width}-first-home.png`),first)
+    writeFileSync(screenshotDirectory(`explore-exit-${tag}-last-coast.png`),last)
+    writeFileSync(screenshotDirectory(`explore-exit-${tag}-first-home.png`),first)
     const a=luma(last),c=luma(first),k=a.width/width
     assert.equal(a.width,c.width);assert.equal(a.height,c.height)
     const scaled=r=>r&&r.map(v=>v*k)
@@ -118,10 +137,10 @@ for(const [width,height] of [[1440,900],[390,844]]){
     // The scene from the two canvases at the swap instant (Home animates on
     // from there, so later screenshots differ by birds and foam in motion).
     const swap=await b.evaluate('window.__exploreReturn')
-    assert.ok(swap?.coast&&swap?.home,`${width}: both frames of the hand-back`)
+    assert.ok(swap?.coast&&swap?.home,`${label}: both frames of the hand-back`)
     const png=url=>Buffer.from(url.split(',')[1],'base64')
-    writeFileSync(screenshotDirectory(`explore-exit-${width}-swap-coast.png`),png(swap.coast))
-    writeFileSync(screenshotDirectory(`explore-exit-${width}-swap-home.png`),png(swap.home))
+    writeFileSync(screenshotDirectory(`explore-exit-${tag}-swap-coast.png`),png(swap.coast))
+    writeFileSync(screenshotDirectory(`explore-exit-${tag}-swap-home.png`),png(swap.home))
     const sa=luma(png(swap.coast)),sc=luma(png(swap.home)),sk=sa.width/width
     assert.equal(sa.width,sc.width,'same backing size');assert.equal(sa.height,sc.height,'same backing size')
     const sceneTop=Math.max(rects.intro[3]+8,height*.12),sceneBottom=rects.dock?Math.min(rects.dock[1]-6,height*.98):height*.9
@@ -130,16 +149,20 @@ for(const [width,height] of [[1440,900],[390,844]]){
     const local=blocks(sa,sc,band)
     // The opening's swap check uses the ground band [.62,.98] of the canvas.
     const ground=region(sa,sc,[0,sa.height*.62,sa.width,sa.height*.98]),groundStep=blocks(sa,sc,[0,sa.height*.62,sa.width,sa.height*.98]).step
-    const row={width,duration:+duration.toFixed(2),header,scene,ground,local}
+    // Home goes on from there: Andy stays on screen (no run off and back).
+    const track=[]
+    for(let i=0;i<12;i++){track.push(await b.evaluate(`+${home}.dataset.dog.split(',')[0]`));await sleep(250)}
+    const row={label,andy:[Math.min(...track),Math.max(...track)],width,duration:+duration.toFixed(2),header,scene,ground,local}
     results.push(row)
-    assert.ok(header.changed<=4,`${width}: header unchanged across the hand-back (${header.changed} px)`)
+    assert.ok(header.changed<=4,`${label}: header unchanged across the hand-back (${header.changed} px)`)
     // The same bars as the opening's swap (explore-handover-browser): mean
     // luma within 1 level, ground band ≥ 40 dB. The worst 8×8 block stays at
     // the opening swap's own level (≈30 at 1440, measured 2026-12-21); a car
     // left on the sand or a second Ben/Andy is several times that.
-    assert.ok(Math.abs(local.step)<1&&Math.abs(groundStep)<1,`${width}: no luma step across the hand-back (${local.step}, ground ${groundStep})`)
-    assert.ok(ground.psnr>=40,`${width}: ground band continuous, one Ben and one Andy (${ground.psnr} dB)`)
-    assert.ok(local.worst<=32,`${width}: no car or figure left over across the hand-back (worst block ${local.worst})`)
+    assert.ok(Math.abs(local.step)<1&&Math.abs(groundStep)<1,`${label}: no luma step across the hand-back (${local.step}, ground ${groundStep})`)
+    assert.ok(ground.psnr>=40,`${label}: ground band continuous, one Ben and one Andy (${ground.psnr} dB)`)
+    assert.ok(local.worst<=32,`${label}: no car or figure left over across the hand-back (worst block ${local.worst})`)
+    assert.ok(Math.max(...track)-Math.min(...track)<60,`${label}: Andy settled after the hand-back (${track.join(',')})`)
     assert.deepEqual(b.errors.filter(e=>!/WebGL|GPU stall|KHR_parallel/.test(e)),[])
   }finally{await b.close()}
 }

@@ -74,7 +74,7 @@ type Runtime = {
   exploreBegin?: (options?: { walk?: boolean }) => boolean
   exploreState?: () => ExploreHandover | null
   exploreEnd?: () => boolean
-  exploreCatchUp?: (time: number) => boolean
+  exploreCatchUp?: (time: number, place?: { andy?: { x: number; facing: number } }) => boolean
 }
 type HomeMemento = { scene: string; ben: { x: number; facing: number }; andy: { x: number; facing: number } }
 // Per-document Home memory for a runtime rebuilt after bounded eviction: an
@@ -151,7 +151,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
   }, [explore])
   // Tickets key Explore's history entries; random per page load, so an entry
   // left by an earlier load (same URL) is never mistaken for the live one.
-  const exploreReturn = useRef<{ ambientTime: number } | null>(null)
+  const exploreReturn = useRef<{ ambientTime: number; andy?: { x: number; facing: number } } | null>(null)
   const exploreHeld = useRef(false), exploreTicket = useRef(1 + Math.floor(Math.random() * 1e9)), exploreLive = useRef(false)
   // Explore: Home winds Ben down with its own transitions, the coast loads
   // meanwhile, then Home suspends (one loop) until the visitor comes back.
@@ -191,7 +191,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
     // water, foam, clouds and birds on to the coast's clock before resuming.
     const returned = exploreReturn.current
     exploreReturn.current = null
-    if (returned) runtime.current?.exploreCatchUp?.(returned.ambientTime)
+    if (returned) runtime.current?.exploreCatchUp?.(returned.ambientTime, { andy: returned.andy })
     if (exploreHeld.current) { exploreHeld.current = false; if (activeRef.current) runtime.current?.resume?.() }
     // Development: Home's first frame after the way out, beside the coast's
     // last (explore-exit-browser compares the two at the swap instant).
@@ -200,7 +200,7 @@ export default function WorldHome({ preview = false, active = true }: { preview?
       review.__exploreReturn.home = canvas.current.toDataURL('image/png')
   }
   // Back leaves the city; the exit control and Esc go back through history.
-  function leaveExplore(returned?: { ambientTime: number }) {
+  function leaveExplore(returned?: { ambientTime: number; andy?: { x: number; facing: number } }) {
     if (!EXPLORE) return
     exploreReturn.current = returned ?? null
     // Only this Explore's own entry: Forward can leave Home on an older one.
