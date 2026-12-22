@@ -6,16 +6,17 @@ import {decodePNG} from './browser/png.mjs'
 
 // City edges: the way out ("head home?") must end on Home's own frame. On a
 // development server it drives the city through the dev review APIs
-// (placeCar, driveFor, seekExit).
+// (placeCar, driveFor, seekExit); on a production build (--headed) it drives
+// there as a visitor does and takes the whole way home in real time.
 //
 //   node scripts/explore-exit-browser.mjs <base> [--headed]
 //
-// Development server (review APIs) for the full way out below; against a
-// production build it checks only what a visitor meets without driving
-// there (see production()).
+// Development server (review APIs) for the full way out below; a production
+// build drives it with trusted keys (see production()).
 //
 // Per viewport (1440×900, 390×844, and 1440 pressed during the first-visit
 // welcome), coastal Home:
+// - the entrance road is coloured at every distance (no white wash);
 // - a pass through the door at speed never offers it; a slow arrival does:
 //   the "Head home?" card, visible at rest, centred, clear of the drive pad;
 // - Escape keeps exploring: it goes, and does not return in place, only
@@ -31,7 +32,8 @@ import {decodePNG} from './browser/png.mjs'
 // - after the hand-back Andy stays on screen and settled (no run off and back).
 const headed=process.argv.includes('--headed')
 const base=process.argv.slice(2).find(a=>!a.startsWith('--'))||'http://127.0.0.1:3000'
-const args=headed?['--mute-audio']:['--mute-audio','--enable-unsafe-swiftshader','--use-angle=swiftshader']
+// Headed runs play the way home in real time: keep a covered window drawing.
+const args=headed?['--mute-audio','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling']:['--mute-audio','--enable-unsafe-swiftshader','--use-angle=swiftshader']
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const home=`document.querySelector('canvas[data-world-audio-interaction]')`
 const exploreButton=`[...document.querySelectorAll('button')].find(b=>b.textContent==='explore')`
@@ -69,18 +71,64 @@ function blocks(a,b,[x0,y0,x1,y1]){
 async function shot(b){return Buffer.from((await b.command("Page.captureScreenshot",{format:"png"})).data,"base64")}
 
 const results=[]
-// A production build has no review APIs (car placement, seeking), and the
-// way to the door can't be driven blind: there, check the gate as a visitor
-// meets it (Explore, skip, take the wheel): the card is in the city, hidden
-// and out of the tab order while the car is away from the door. The way out
-// itself and its hand-back run on a development server of the same commit.
+// Paper share: neutral near-white pixels (the coast's paper, .988) in the
+// lower 70% of the frame, outside the car's own box. Ben's wash measured
+// 0.19 and the old far-edge paper 0.97; the coloured city stays under 0.05
+// (white shop signs, a white van alongside, road marks).
+function whiteShare(png,[x0,y0,x1,y1],skip){
+  const {width,data}=decodePNG(png)
+  let n=0,w=0
+  for(let y=Math.round(y0);y<Math.round(y1);y++)for(let x=Math.round(x0);x<Math.round(x1);x++){
+    if(skip&&x>=skip[0]&&x<skip[2]&&y>=skip[1]&&y<skip[3])continue
+    const i=(y*width+x)*4,r=data[i],g=data[i+1],b=data[i+2];n++
+    if(Math.min(r,g,b)>=243&&Math.max(r,g,b)-Math.min(r,g,b)<=4)w++
+  }
+  return +(w/Math.max(1,n)).toFixed(4)
+}
+const header=async b=>b.evaluate(`(()=>{const r=e=>{if(!e)return null;const q=e.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]};
+  const parts=[document.querySelector('time')?.parentElement,${intro}?.querySelector('p'),${exploreButton}].map(r).filter(Boolean)
+  return {intro:[Math.min(...parts.map(p=>p[0])),Math.min(...parts.map(p=>p[1])),Math.max(...parts.map(p=>p[2])),Math.max(...parts.map(p=>p[3]))],
+    time:r(document.querySelector('time')),explore:r(${exploreButton})}})()`)
+// A production build has no review APIs (car placement, seeking): there the
+// whole way home is driven as a visitor does, with trusted keys in real time
+// (so headed, on the GPU; software rendering runs the car slower than the
+// clock). Take the wheel, "reset" (the car waits on the avenue above the
+// quay, facing the sea), drive down to the seawall, reverse turning toward
+// the entrance, then drive east until the city's solid east bound stops the
+// car in the entrance road's mouth. City traffic can block a run: then reset
+// and try again (up to four times).
+const codes={KeyW:['w',87],KeyA:['a',65],KeyS:['s',83],KeyD:['d',68],Enter:['Enter',13]}
+async function hold(b,keys,ms){
+  for(const c of keys)await b.command('Input.dispatchKeyEvent',{type:'keyDown',code:c,key:codes[c][0],windowsVirtualKeyCode:codes[c][1]})
+  await sleep(ms)
+  for(const c of keys)await b.command('Input.dispatchKeyEvent',{type:'keyUp',code:c,key:codes[c][0],windowsVirtualKeyCode:codes[c][1]})
+}
+const toDoor=[[['KeyW'],5000],[['KeyS','KeyA'],1900],[['KeyW'],6000]]
+async function toTheDoor(b,width,capture){
+  const reset=`[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()==='reset')`
+  for(let tries=1;tries<=4;tries++){
+    await sleep(800)
+    await b.evaluate(`${reset}.click()`)
+    await sleep(700)
+    for(const [i,[keys,ms]] of toDoor.entries()){
+      // The run east along the entrance road: a frame on the way.
+      if(capture&&i===toDoor.length-1)await Promise.all([hold(b,keys,ms),sleep(1400).then(async()=>
+        writeFileSync(screenshotDirectory(`explore-exit-production-${width}-approach.png`),await shot(b)))])
+      else await hold(b,keys,ms)
+    }
+    if(await b.waitFor(`${key}.dataset.shown==='true'`,4000).then(()=>true,()=>false))return tries
+  }
+  assert.fail(`${width}: drove to the entrance road's mouth and was offered the way home`)
+}
 async function production(width,height){
+  assert.ok(headed,'production: the visitor drive runs in real time; pass --headed')
   const b=await worldBrowser({consoleErrors:true,args,width,height,mobile:width<500,headed})
   try{
     await b.command('Page.navigate',{url:base+'/'})
     await b.waitFor(`!!${exploreButton}&&!${exploreButton}.disabled`,180000)
     await sleep(6000)
     await b.waitFor(`!!${exploreButton}&&!${exploreButton}.disabled`,60000)
+    const before=await shot(b),rects=await header(b)
     await b.evaluate(`${exploreButton}.click()`)
     await b.waitFor(`document.querySelector('section[data-explore]')?.dataset.explore==='ready'`,180000)
     await b.waitFor(`!!document.querySelector('section[data-explore] button[title=skip]')`,60000)
@@ -89,11 +137,56 @@ async function production(width,height){
     await b.evaluate(`document.querySelector('[data-take]').click()`)
     await b.waitFor(`!!${key}`,30000)
     const card=await b.evaluate(`(()=>{const k=${key};return {shown:k.dataset.shown,hidden:k.getAttribute('aria-hidden'),visibility:getComputedStyle(k).visibility,tab:${primary}.tabIndex}})()`)
-    assert.deepEqual(card,{shown:'false',hidden:'true',visibility:'hidden',tab:-1},`${width}: gate on, the card waits hidden away from the door`)
+    assert.deepEqual(card,{shown:'false',hidden:'true',visibility:'hidden',tab:-1},`${width}: the card waits hidden away from the door`)
     assert.ok(await b.evaluate(`!${city}`),`${width}: no review APIs in production`)
-    writeFileSync(screenshotDirectory(`explore-exit-production-${width}.png`),await shot(b))
+    const first=await toTheDoor(b,width,true)
+    await b.waitFor(`getComputedStyle(${key}).opacity==='1'`,8000).catch(()=>{})
+    const shown=await b.evaluate(`(()=>{const k=${key},s=getComputedStyle(k),r=k.querySelector('div').getBoundingClientRect(),p=document.querySelector('[data-pad]')?.getBoundingClientRect();
+      return {opacity:s.opacity,visibility:s.visibility,tab:${primary}.tabIndex,centred:Math.abs((r.left+r.right)/2-innerWidth/2)<2,clear:!p||!p.height||r.bottom<=p.top}})()`)
+    assert.deepEqual(shown,{opacity:'1',visibility:'visible',tab:0,centred:true,clear:true},`${width}: "head home?" shown at rest, centred, clear of the drive pad`)
+    writeFileSync(screenshotDirectory(`explore-exit-production-${width}-offer.png`),await shot(b))
+    // Keep exploring: the card goes, does not come back while the car waits
+    // there, and the city stays coloured round it.
+    await b.evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}))`)
+    await b.waitFor(`${key}.dataset.shown==='false'&&getComputedStyle(${key}).visibility==='hidden'`,5000)
+    await sleep(3000)
+    assert.equal(await b.evaluate(`${key}.dataset.shown`),'false',`${width}: "keep exploring" does not nag again in place`)
+    const kept=await shot(b)
+    writeFileSync(screenshotDirectory(`explore-exit-production-${width}-keep-exploring.png`),kept)
+    const k=decodePNG(kept).width/width
+    const kw=whiteShare(kept,[0,height*.3*k,width*k,height*.98*k],[width*.3*k,height*.5*k,width*.7*k,height*.8*k])
+    assert.ok(kw<.12,`${width}: the city stays coloured after "keep exploring" (${kw} white)`)
+    // Leave the mouth (reset puts the car back on the avenue) and drive in
+    // again: offered again; take it.
+    const again=await toTheDoor(b,width,false)
+    await hold(b,['Enter'],50)
+    await b.waitFor(`!document.querySelector('[data-homeward]')||${key}.dataset.shown==='false'`,10000)
+    // The way out plays in real time; keep frames for the review strip.
+    const t0=Date.now()
+    for(let i=0;i<60&&await b.evaluate(`!!document.querySelector('section[data-explore]')`);i++){
+      if(i%2===0)writeFileSync(screenshotDirectory(`explore-exit-production-${width}-out-${String(Math.round((Date.now()-t0)/1000)).padStart(2,'0')}s.png`),await shot(b))
+      await sleep(1000)
+    }
+    await b.waitFor(`!document.querySelector('section[data-explore]')`,60000)
+    const way=+((Date.now()-t0)/1000).toFixed(1)
+    await sleep(400)
+    const after=await shot(b)
+    writeFileSync(screenshotDirectory(`explore-exit-production-${width}-home.png`),after)
+    const a=luma(before),c=luma(after),s=a.width/width,sc=r=>r&&r.map(v=>v*s)
+    const head=region(a,c,sc(rects.intro),[sc(rects.time),sc(rects.explore)].filter(Boolean))
+    // Andy's position is a development-only read-out: asserted on the
+    // development run of the same commit; recorded here when present.
+    const track=[]
+    for(let i=0;i<12&&await b.evaluate(`!!${home}.dataset.dog`);i++){track.push(await b.evaluate(`+${home}.dataset.dog.split(',')[0]`));await sleep(250)}
+    const phase=await b.evaluate(`({phase:${home}.dataset.phase,suspended:${home}.dataset.suspended,canvases:document.querySelectorAll('canvas[data-phase]').length})`)
+    const row={production:true,width,tries:[first,again],keepExploringWhite:kw,way,header:head,andy:track.length?[Math.min(...track),Math.max(...track)]:'dev only',phase}
+    results.push(row)
+    assert.ok(way>8&&way<60,`${width}: the way out played (${way} s)`)
+    assert.ok(head.changed<=4,`${width}: header unchanged by the way home (${head.changed} px)`)
+    assert.equal(phase.suspended,'false',`${width}: Home live again`)
+    assert.equal(phase.canvases,1,`${width}: one Home canvas`)
+    if(track.length)assert.ok(Math.max(...track)-Math.min(...track)<60,`${width}: Andy settled after the way home (${track.join(",")})`)
     assert.deepEqual(b.errors.filter(e=>!/WebGL|GPU stall|KHR_parallel/.test(e)),[])
-    results.push({production:true,width,card})
   }finally{await b.close()}
 }
 const probe=await worldBrowser({args,width:800,height:600})
@@ -128,6 +221,17 @@ for(const [width,height,welcome] of [[1440,900,false],[390,844,false],[1440,900,
     await b.evaluate(`${city}.command('tour')`)
     await sleep(400)
     await b.evaluate(`(${city}.command('drive'),${city}.play(false))`)
+    // The entrance road stays coloured at every distance: heading east along
+    // the quay at speed (so nothing is offered), from its far end to the mouth.
+    const white=[]
+    for(const x of [-110,-80,-50,-20,0,10,16,19]){
+      await b.evaluate(`${city}.placeCar({x:${x},z:-27.85,yaw:Math.PI/2,speed:12})`)
+      await b.evaluate(`${city}.driveFor(.25,[])`)
+      await sleep(250)
+      const png=await shot(b),k=decodePNG(png).width/width
+      white.push(whiteShare(png,[0,height*.3*k,width*k,height*.98*k],[width*.3*k,height*.5*k,width*.7*k,height*.8*k]))
+    }
+    assert.ok(Math.max(...white)<.12,`${label}: no white along the entrance road (${white.join(',')})`)
     // A pass through the mouth at speed: never offered.
     await b.evaluate(`${city}.placeCar({x:-6,z:-27.85,yaw:Math.PI/2,speed:16})`)
     await b.evaluate(`${city}.driveFor(1.4,[])`)
@@ -197,7 +301,7 @@ for(const [width,height,welcome] of [[1440,900,false],[390,844,false],[1440,900,
     // Home goes on from there: Andy stays on screen (no run off and back).
     const track=[]
     for(let i=0;i<12;i++){track.push(await b.evaluate(`+${home}.dataset.dog.split(',')[0]`));await sleep(250)}
-    const row={label,andy:[Math.min(...track),Math.max(...track)],width,duration:+duration.toFixed(2),header,scene,ground,local}
+    const row={label,white,andy:[Math.min(...track),Math.max(...track)],width,duration:+duration.toFixed(2),header,scene,ground,local}
     results.push(row)
     assert.ok(header.changed<=4,`${label}: header unchanged across the hand-back (${header.changed} px)`)
     // The same bars as the opening's swap (explore-handover-browser): mean

@@ -1,6 +1,5 @@
 // City edges (lib/anime-city/edges-gate.mjs): the door home at the entrance
-// road. Gate, solid bounds, the entrance-only pencil fade, offer
-// dwell/hysteresis and the way out's timeline (continuity, the mirrored
+// road. Gate, solid bounds, no fade anywhere, offer dwell/hysteresis and the way out's timeline (continuity, the mirrored
 // entrance lens, exact stop).
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -8,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { CITY_EDGES_PRODUCTION, cityEdgesEnabled } from '../lib/anime-city/edges-gate.mjs'
 import { readFileSync } from 'node:fs'
-import { createOffer, door, doorFade } from '../lib/anime-city/edges.mjs'
+import { createOffer, door } from '../lib/anime-city/edges.mjs'
 import { exitDrive } from '../lib/anime-city/coast-exit.mjs'
 import { coastAt, exitShot, laneZ, openingTime, origin, swap, travelTime } from '../lib/anime-city/coast-route.mjs'
 import { bounds } from '../lib/anime-city/network.mjs'
@@ -84,24 +83,17 @@ test('the car cannot leave the city: every bound is solid, head-on or glancing',
   assert.ok(car.s.z - z0 > 8 && car.s.x < bounds.x1, `slides along the east avenue (${(car.s.z - z0).toFixed(1)} m)`)
 })
 
-test('the city stays coloured: the pencil fade is only at the entrance road', () => {
-  // Driving toward and along every other edge, nothing fades.
-  for (const [x, z] of [[-119, 20], [-119, -12], [bounds.x0 + .5, 0], [-60, 68], [-60, bounds.z1 - .5], [-119, 68],
-    [19, 40], [19, 68], [bounds.x1 - .5, 30], [-60, bay], [-100, bay], [-28, 37], [0, 6]])
-    assert.equal(doorFade(x, z).k, 0, `no fade at ${x}, ${z}`)
-  // In the entrance road nearing its east end: the drawing leads out.
-  const atDoor = doorFade(door.x - 2, door.z)
-  assert.equal(atDoor.k, 1)
-  assert.equal(atDoor.door, true, 'the quay, shore and bay past the line stay drawn')
-  assert.equal(atDoor.sky, 0, 'the sky over the road home stays')
-  assert.ok(atDoor.lead - 2 >= 0, 'the pencil starts past the line, never on the road')
-  assert.equal(doorFade(door.x - 50, door.z).k, 0, 'not from the far end of the quay')
-  // On the way out the drawing runs out round the car as it passes the line.
-  let cut = Infinity
-  for (const out of [.5, 1, 2, 4, 6, 10]) {
-    const f = doorFade(door.x + out, door.z)
-    assert.ok(f.lead + 16 - out < cut); cut = f.lead + 16 - out
-  }
+test('no fade anywhere, the entrance road included: the city has no pencil or paper edge', () => {
+  // Nothing in the city view or the coast shader draws a fade toward a
+  // bound; the way out's own graphite transition is the only one (its
+  // uniforms: wash, pencil, depthMix). The browser check (explore-exit-browser)
+  // measures the entrance road itself for white at every distance.
+  const edges = readFileSync(new URL('../lib/anime-city/edges.mjs', import.meta.url), 'utf8')
+  const view = readFileSync(new URL('../lib/anime-city/view.mjs', import.meta.url), 'utf8')
+  const coast = readFileSync(new URL('../lib/anime-city/coast.mjs', import.meta.url), 'utf8')
+  const ink = readFileSync(new URL('../lib/anime-city/ink.mjs', import.meta.url), 'utf8')
+  for (const [name, src] of [['edges', edges], ['view', view], ['coast', coast], ['ink', ink]])
+    assert.doesNotMatch(src, /edge(Fade|Line|Cut|K\b)|doorFade|runout/, `${name}: no edge fade`)
 })
 
 function drive(offer, s, seconds, dt = 1 / 60) {
