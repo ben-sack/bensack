@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react'
 import panel from './CoastStory.module.css'
 import styles from './HomewardPrompt.module.css'
 
-// City edges: offered only when the car settles in the entrance road, the
-// street the entrance animation drives in by (every other edge just fades). A card
-// in the city's HUD language with the coast drawn in pencil: "head home" or
-// "keep exploring". Visible at rest; it never takes focus from the wheel, so
-// driving on simply leaves it behind. Enter heads home, Escape stays (both
-// handled ahead of the stage's own Escape, which would leave at once).
+// City edges: offered only when the car comes to rest in the entrance road,
+// the street the entrance animation drives in by (every other edge is a
+// solid bound). A card in the city's HUD language with the coast drawn in
+// pencil: "head home" or "keep exploring". The drive is paused while it shows
+// (the car held, its keys ignored), so it stays until the visitor chooses; it
+// never takes focus from the wheel. Enter heads home, Escape keeps exploring
+// from where the car rests (both handled ahead of the stage's own Escape,
+// which would leave at once).
 export function HomewardPrompt({ shown, home, stay }: {
   shown: boolean; home: () => void; stay: () => void
 }) {

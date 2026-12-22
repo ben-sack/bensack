@@ -17,10 +17,14 @@ import {decodePNG} from './browser/png.mjs'
 // Per viewport (1440×900, 390×844, and 1440 pressed during the first-visit
 // welcome), coastal Home:
 // - the entrance road is coloured at every distance (no white wash);
-// - a pass through the door at speed never offers it; a slow arrival does:
-//   the "Head home?" card, visible at rest, centred, clear of the drive pad;
-// - Escape keeps exploring: it goes, and does not return in place, only
-//   after leaving the mouth and coming back;
+// - a pass through the door at speed never offers it; driving into the door
+//   at full throttle brakes the car to rest short of the bound (no contact,
+//   no rebound) and pauses the drive: the "Head home?" card, visible at rest,
+//   centred, clear of the drive pad, while the car holds still with the
+//   throttle held (≥ 5 s);
+// - Escape keeps exploring: the car is released exactly where it rests and
+//   is drivable; pressing on against the line neither moves it nor offers it
+//   again; it returns only after leaving the mouth and coming back;
 // - taking it plays the way out (seeked deterministically to its end);
 // - the coast's last frame and Home's first frame after the hand-back match:
 //   the header (clock line and copy; the clock and explore chip masked) is unchanged and the
@@ -94,16 +98,33 @@ const header=async b=>b.evaluate(`(()=>{const r=e=>{if(!e)return null;const q=e.
 // (so headed, on the GPU; software rendering runs the car slower than the
 // clock). Take the wheel, "reset" (the car waits on the avenue above the
 // quay, facing the sea), drive down to the seawall, reverse turning toward
-// the entrance, then drive east until the city's solid east bound stops the
-// car in the entrance road's mouth. City traffic can block a run: then reset
-// and try again (up to four times).
+// the entrance, then drive east at full throttle until the exit's brake
+// stops the car in the entrance road's mouth (the throttle stays held as
+// the card comes up). City traffic can block a run: then reset and try
+// again (up to four times).
+// Stillness without review APIs: the chase camera follows the car, so any
+// car movement slides the road, its marks and the kerbs under it. Share of
+// changed 8×8 blocks in the frame's lower 40% (road and pavement; the bay's
+// moving water lies above it), outside the card and the car itself (its
+// brake lamps light while it presses against the line).
+function moved(p,q,skip){
+  const a=luma(p),b=luma(q);let n=0,c=0
+  const out=[skip,[a.width*.33,a.height*.45,a.width*.67,a.height*.92]].filter(Boolean)
+  for(let by=Math.round(a.height*.6/8)*8;by+8<=a.height;by+=8)for(let bx=0;bx+8<=a.width;bx+=8){
+    if(out.some(s=>bx+8>s[0]&&bx<s[2]&&by+8>s[1]&&by<s[3]))continue
+    let d=0
+    for(let y=by;y<by+8;y++)for(let x=bx;x<bx+8;x++){const i=y*a.width+x;d+=Math.abs(a.L[i]-b.L[i])}
+    n++;if(d/64>3)c++
+  }
+  return +(c/Math.max(1,n)).toFixed(4)
+}
 const codes={KeyW:['w',87],KeyA:['a',65],KeyS:['s',83],KeyD:['d',68],Enter:['Enter',13]}
 async function hold(b,keys,ms){
   for(const c of keys)await b.command('Input.dispatchKeyEvent',{type:'keyDown',code:c,key:codes[c][0],windowsVirtualKeyCode:codes[c][1]})
   await sleep(ms)
   for(const c of keys)await b.command('Input.dispatchKeyEvent',{type:'keyUp',code:c,key:codes[c][0],windowsVirtualKeyCode:codes[c][1]})
 }
-const toDoor=[[['KeyW'],5000],[['KeyS','KeyA'],1900],[['KeyW'],6000]]
+const toDoor=[[['KeyW'],5000],[['KeyS','KeyA'],1900],[['KeyW'],8500]]
 async function toTheDoor(b,width,capture){
   const reset=`[...document.querySelectorAll('nav button')].find(b=>b.textContent.trim()==='reset')`
   for(let tries=1;tries<=4;tries++){
@@ -111,9 +132,15 @@ async function toTheDoor(b,width,capture){
     await b.evaluate(`${reset}.click()`)
     await sleep(700)
     for(const [i,[keys,ms]] of toDoor.entries()){
-      // The run east along the entrance road: a frame on the way.
-      if(capture&&i===toDoor.length-1)await Promise.all([hold(b,keys,ms),sleep(1400).then(async()=>
-        writeFileSync(screenshotDirectory(`explore-exit-production-${width}-approach.png`),await shot(b)))])
+      // The run east along the entrance road, full throttle: frames on the
+      // way in (approaching, braking) until the card shows.
+      if(capture&&i===toDoor.length-1)await Promise.all([hold(b,keys,ms),(async()=>{
+        const t0=Date.now()
+        while(Date.now()-t0<ms&&await b.evaluate(`${key}.dataset.shown`)!=='true'){
+          writeFileSync(screenshotDirectory(`explore-exit-production-${width}-in-${String(Date.now()-t0).padStart(5,'0')}ms.png`),await shot(b))
+          await sleep(250)
+        }
+      })()])
       else await hold(b,keys,ms)
     }
     if(await b.waitFor(`${key}.dataset.shown==='true'`,4000).then(()=>true,()=>false))return tries
@@ -144,21 +171,45 @@ async function production(width,height){
     const shown=await b.evaluate(`(()=>{const k=${key},s=getComputedStyle(k),r=k.querySelector('div').getBoundingClientRect(),p=document.querySelector('[data-pad]')?.getBoundingClientRect();
       return {opacity:s.opacity,visibility:s.visibility,tab:${primary}.tabIndex,centred:Math.abs((r.left+r.right)/2-innerWidth/2)<2,clear:!p||!p.height||r.bottom<=p.top}})()`)
     assert.deepEqual(shown,{opacity:'1',visibility:'visible',tab:0,centred:true,clear:true},`${width}: "head home?" shown at rest, centred, clear of the drive pad`)
-    writeFileSync(screenshotDirectory(`explore-exit-production-${width}-offer.png`),await shot(b))
-    // Keep exploring: the card goes, does not come back while the car waits
-    // there, and the city stays coloured round it.
+    const paused=await shot(b)
+    writeFileSync(screenshotDirectory(`explore-exit-production-${width}-offer.png`),paused)
+    const k=decodePNG(paused).width/width
+    const cardBox=(await b.evaluate(`(()=>{const r=${key}.querySelector('div').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()`)).map(v=>v*k)
+    // Paused: the card stays and the car holds still for 5.5 s, with the
+    // throttle (and a steer) held against it the whole time.
+    const held=hold(b,['KeyW','KeyA'],5500)
+    for(let i=0;i<11;i++){await sleep(500);assert.equal(await b.evaluate(`${key}.dataset.shown`),'true',`${width}: the card stays up while paused`)}
+    await held
+    const still=await shot(b),pausedMove=moved(paused,still,cardBox)
+    assert.ok(pausedMove<.1,`${width}: the car holds still while the card shows (${pausedMove} of the frame changed)`)
+    // Keep exploring: the card goes, the car is where it was, at rest; it
+    // does not come back while the car waits there or presses on against
+    // the line, and the city stays coloured round it.
     await b.evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}))`)
     await b.waitFor(`${key}.dataset.shown==='false'&&getComputedStyle(${key}).visibility==='hidden'`,5000)
-    await sleep(3000)
-    assert.equal(await b.evaluate(`${key}.dataset.shown`),'false',`${width}: "keep exploring" does not nag again in place`)
-    const kept=await shot(b)
+    await sleep(600)
+    const kept=await shot(b),keptMove=moved(still,kept,cardBox)
     writeFileSync(screenshotDirectory(`explore-exit-production-${width}-keep-exploring.png`),kept)
-    const k=decodePNG(kept).width/width
+    assert.ok(keptMove<.1,`${width}: "keep exploring" leaves the car in place (${keptMove} changed)`)
+    await hold(b,['KeyW'],2500)
+    await sleep(800)
+    assert.equal(await b.evaluate(`${key}.dataset.shown`),'false',`${width}: "keep exploring" does not nag again in place, even pressing on`)
+    const pressed=await shot(b),pressMove=moved(kept,pressed,cardBox)
+    writeFileSync(screenshotDirectory(`explore-exit-production-${width}-pressing-on.png`),pressed)
+    assert.ok(pressMove<.1,`${width}: pressing on holds at the line (${pressMove} changed)`)
     const kw=whiteShare(kept,[0,height*.3*k,width*k,height*.98*k],[width*.3*k,height*.5*k,width*.7*k,height*.8*k])
     assert.ok(kw<.12,`${width}: the city stays coloured after "keep exploring" (${kw} white)`)
-    // Leave the mouth (reset puts the car back on the avenue) and drive in
-    // again: offered again; take it.
-    const again=await toTheDoor(b,width,false)
+    // Drivable: reverse away out of the mouth (the car moves; nothing offered).
+    await hold(b,['KeyS'],2200)
+    await sleep(600)
+    const away=await shot(b),awayMove=moved(pressed,away,null)
+    assert.ok(awayMove>.3,`${width}: the car drives again after "keep exploring" (${awayMove} changed)`)
+    assert.equal(await b.evaluate(`${key}.dataset.shown`),'false',`${width}: reversing away offers nothing`)
+    // Then back in at full throttle: offered again.
+    await hold(b,['KeyW'],4000)
+    const back=await b.waitFor(`${key}.dataset.shown==='true'`,4000).then(()=>0,()=>null)
+    // Traffic can block the short run back in: then reset and drive the whole way again.
+    const again=back===0?0:await toTheDoor(b,width,false)
     await hold(b,['Enter'],50)
     await b.waitFor(`!document.querySelector('[data-homeward]')||${key}.dataset.shown==='false'`,10000)
     // The way out plays in real time; keep frames for the review strip.
@@ -179,7 +230,7 @@ async function production(width,height){
     const track=[]
     for(let i=0;i<12&&await b.evaluate(`!!${home}.dataset.dog`);i++){track.push(await b.evaluate(`+${home}.dataset.dog.split(',')[0]`));await sleep(250)}
     const phase=await b.evaluate(`({phase:${home}.dataset.phase,suspended:${home}.dataset.suspended,canvases:document.querySelectorAll('canvas[data-phase]').length})`)
-    const row={production:true,width,tries:[first,again],keepExploringWhite:kw,way,header:head,andy:track.length?[Math.min(...track),Math.max(...track)]:'dev only',phase}
+    const row={production:true,width,tries:[first,again],moved:{paused:pausedMove,kept:keptMove,pressed:pressMove,away:awayMove},keepExploringWhite:kw,way,header:head,andy:track.length?[Math.min(...track),Math.max(...track)]:'dev only',phase}
     results.push(row)
     assert.ok(way>8&&way<60,`${width}: the way out played (${way} s)`)
     assert.ok(head.changed<=4,`${width}: header unchanged by the way home (${head.changed} px)`)
@@ -236,10 +287,17 @@ for(const [width,height,welcome] of [[1440,900,false],[390,844,false],[1440,900,
     await b.evaluate(`${city}.placeCar({x:-6,z:-27.85,yaw:Math.PI/2,speed:16})`)
     await b.evaluate(`${city}.driveFor(1.4,[])`)
     assert.equal(await b.evaluate(`${city}.inspect().away`),'',`${label}: a pass at speed offers nothing`)
-    // Slowing near the mouth: offered, visible at rest.
-    await b.evaluate(`${city}.placeCar({x:10,z:-27.85,yaw:Math.PI/2,speed:4.5})`)
-    await b.evaluate(`${city}.driveFor(2.2,[])`)
+    // Full throttle into the mouth: braked to rest short of the bound (no
+    // contact), the drive paused and the card offered, visible at rest.
+    await b.evaluate(`${city}.placeCar({x:-50,z:-26.5,yaw:Math.PI/2,speed:0})`)
+    await b.evaluate(`${city}.driveFor(9,['gas'])`)
     await b.waitFor(`${key}?.dataset.shown==='true'`,10000)
+    const stop=await b.evaluate(`${city}.inspect()`)
+    assert.ok(stop.away==='door'&&stop.drive.held&&stop.car.speed===0&&stop.drive.contact===0&&stop.car.x<22.65,`${label}: at rest at the line, held (${JSON.stringify(stop.car)})`)
+    // Paused for 6 s with every key held: not a millimetre, the card stays.
+    await b.evaluate(`${city}.driveFor(6,['gas','left','handbrake'])`)
+    const still=await b.evaluate(`${city}.inspect()`)
+    assert.deepEqual([still.away,still.car.x,still.car.z,still.car.yaw],['door',stop.car.x,stop.car.z,stop.car.yaw],`${label}: the car holds still while the card shows`)
     // Its fade-in (320 ms) can run slowly under software rendering.
     await b.waitFor(`getComputedStyle(${key}).opacity==='1'`,8000).catch(()=>{})
     const shown=await b.evaluate(`(()=>{const k=${key},s=getComputedStyle(k),r=k.querySelector('div').getBoundingClientRect(),p=document.querySelector('[data-pad]')?.getBoundingClientRect();
@@ -250,12 +308,20 @@ for(const [width,height,welcome] of [[1440,900,false],[390,844,false],[1440,900,
     // and Explore itself is not left.
     await b.evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}))`)
     await b.waitFor(`${key}.dataset.shown==='false'`,5000)
-    await b.evaluate(`${city}.driveFor(3,[])`)
+    const kept=await b.evaluate(`${city}.inspect()`)
+    assert.deepEqual([kept.drive.held,kept.car.x,kept.car.z,kept.car.yaw,kept.car.speed],[false,stop.car.x,stop.car.z,stop.car.yaw,0],`${label}: "keep exploring" resumes in place, at rest`)
+    // Pressing on against the line: no movement, no contact, no re-offer.
+    await b.evaluate(`${city}.driveFor(3,['gas'])`)
+    const pressed=await b.evaluate(`${city}.inspect()`)
+    assert.ok(Math.abs(pressed.car.x-stop.car.x)<.05&&pressed.drive.contact===0&&pressed.away==='',`${label}: pressing on holds at the line, no re-offer`)
     assert.equal(await b.evaluate(`${key}.dataset.shown`),'false',`${label}: "keep exploring" does not nag again in place`)
     assert.ok(await b.evaluate(`!!document.querySelector('section[data-explore]')`),`${label}: Escape stayed in the city`)
+    // Drivable: it reverses away.
+    await b.evaluate(`${city}.driveFor(1.5,['brake'])`)
+    assert.ok((await b.evaluate(`${city}.inspect()`)).car.x<stop.car.x-1,`${label}: drivable after "keep exploring"`)
     // Leave the mouth and come back: offered again.
     await b.evaluate(`${city}.placeCar({x:-10,z:-27.85,yaw:Math.PI/2,speed:0})`);await b.evaluate(`${city}.driveFor(.3,[])`)
-    await b.evaluate(`${city}.placeCar({x:10,z:-27.85,yaw:Math.PI/2,speed:4.5})`);await b.evaluate(`${city}.driveFor(2.2,[])`)
+    await b.evaluate(`${city}.placeCar({x:6,z:-27.85,yaw:Math.PI/2,speed:4.5})`);await b.evaluate(`${city}.driveFor(4,['gas'])`)
     await b.waitFor(`${key}?.dataset.shown==='true'`,10000)
     await b.evaluate(`${primary}.click()`)
     await b.waitFor(`${city}.exit().waiting===false`,120000)

@@ -46,18 +46,19 @@ buildMap(true, plan)
 extensions(true, plan)
 const world = kerbs(plan)
 for (const { draw } of details) batch(draw, plan)
-const car = createDrive(manifest, world)
+const car = createDrive(manifest, world, { exit: true })
 
 test('the car cannot leave the city: every bound is solid, head-on or glancing', () => {
   const deg = Math.PI / 180
   // Full throttle into each side (the bluff's stair and its railing, the
-  // rail row by the tracks, the east avenue, the seawall, the entrance road's
-  // east end), straight on and at a slant that slides it along the wall.
+  // rail row by the tracks, the east avenue, the seawall), straight on and at
+  // a slant that slides it along the wall. The entrance road's east end is
+  // the one soft stop (exit-stop.test.mjs); it never lets the car out either.
   const runs = [
     ['bluff stairs', -116, -8, -90], ['bluff stairs, slant', -116, -12, -60], ['bluff north', -116, 40, -90],
     ['tracks', -60, 64, 0], ['tracks, slant', -40, 64, 30], ['north west corner', -114, 66, -45],
     ['east avenue', 15, 30, 90], ['east avenue, slant', 15, 20, 60], ['north east corner', 15, 64, 45],
-    ['entrance road east end', 10, bay, 90], ['seawall', -60, bay + 1, 180], ['seawall, slant', -40, bay + 1, 150],
+    ['seawall', -60, bay + 1, 180], ['seawall, slant', -40, bay + 1, 150],
   ]
   const slack = .05
   for (const [name, x, z, yaw] of runs) {
@@ -105,16 +106,17 @@ function drive(offer, s, seconds, dt = 1 / 60) {
   return shown
 }
 
-test('"head home?" needs a settled car at the door; a pass or a slide never shows it', () => {
+test('"head home?" needs the car at rest at the door; a pass, a slide or a crawl never shows it', () => {
   const east = Math.PI / 2
   assert.equal(drive(createOffer(), { x: door.x - 20, z: laneZ, yaw: east, speed: 14, slip: 0 }, 2), '', 'a pass at speed')
   assert.equal(drive(createOffer(), { x: door.x - 4, z: laneZ, yaw: east, speed: 4, slip: .45 }, 1), '', 'mid-drift')
-  assert.equal(drive(createOffer(), { x: door.x - 4, z: laneZ, yaw: east, speed: 3, slip: 0 }, .4), '', 'not before the dwell')
-  const offer = createOffer(), s = { x: door.x - 4, z: laneZ, yaw: east, speed: 3, slip: 0 }
-  assert.equal(drive(offer, s, .8), 'door')
-  // Hysteresis: a brief slip or a little speed keeps it; driving off hides it.
-  s.slip = .3; assert.equal(drive(offer, s, .2), 'door'); s.slip = 0
-  s.speed = 7; assert.equal(drive(offer, s, .1), 'door')
+  // Still rolling: the exit's brake brings it to rest at the line first.
+  assert.equal(drive(createOffer(), { x: door.x - 5.5, z: laneZ, yaw: east, speed: 2, slip: 0 }, .9), '', 'a crawl')
+  assert.equal(drive(createOffer(), { x: door.x - 4, z: laneZ, yaw: east, speed: 0, slip: 0 }, .2), '', 'not before the dwell')
+  const offer = createOffer(), s = { x: door.x - 4, z: laneZ, yaw: east, speed: 0, slip: 0 }
+  assert.equal(drive(offer, s, .5), 'door')
+  // The view holds the car while it shows; if it is moved on (a reset, a
+  // seek) it hides.
   s.yaw = -east; s.speed = 10; assert.equal(drive(offer, s, 1), '')
 })
 
@@ -130,19 +132,19 @@ test('only the entrance road offers the way home; never at any other edge', () =
   ]
   for (const p of places) for (const speed of [0, 1, 3])
     assert.equal(drive(createOffer(), { ...p, speed, slip: 0 }, 3, 1 / 60), '', `no offer at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`)
-  // The quay's east end facing out, at a crawl, is the one place it shows.
-  assert.equal(drive(createOffer(), { x: door.x - 2, z: laneZ, yaw: east, speed: 1, slip: 0 }, 1), 'door')
-  assert.equal(drive(createOffer(), { x: door.x - 2, z: laneZ, yaw: -east, speed: 1, slip: 0 }, 1), '', 'not facing into the city')
+  // The quay's east end facing out, at rest, is the one place it shows.
+  assert.equal(drive(createOffer(), { x: door.x - 2, z: laneZ, yaw: east, speed: 0, slip: 0 }, 1), 'door')
+  assert.equal(drive(createOffer(), { x: door.x - 2, z: laneZ, yaw: -east, speed: 0, slip: 0 }, 1), '', 'not facing into the city')
 })
 
 test('"keep exploring" holds until the car leaves the door and comes back', () => {
-  const east = Math.PI / 2, offer = createOffer(), s = { x: door.x - 4, z: laneZ, yaw: east, speed: 2, slip: 0 }
+  const east = Math.PI / 2, offer = createOffer(), s = { x: door.x - 4, z: laneZ, yaw: east, speed: 0, slip: 0 }
   assert.equal(drive(offer, s, .8), 'door')
   offer.dismiss()
   assert.equal(drive(offer, s, 3), '', 'no nagging while it waits there')
   // Drive back into the city, then return to the mouth: offered again.
   Object.assign(s, { x: door.x - 12, speed: 0 }); assert.equal(drive(offer, s, .2), '')
-  Object.assign(s, { x: door.x - 4, speed: 2 }); assert.equal(drive(offer, s, .8), 'door')
+  Object.assign(s, { x: door.x - 4, speed: 0 }); assert.equal(drive(offer, s, .8), 'door')
 })
 
 test('the way out drives forwards to an exact stop at the beach', () => {
