@@ -70,6 +70,10 @@ export default function App({ Component, pageProps }: AppProps) {
     <>
       <Head>
         <title>Ben Sack</title>
+        {/* viewport-fit=cover: in landscape on notched phones the page paints edge to
+            edge instead of being letterboxed with body-coloured bars; interactive UI
+            keeps clear of the notch through env(safe-area-inset-*). */}
+        <meta key="viewport" name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
         <link rel="icon" type="image/png" href="/favicon.png?v=2" />
         <link rel="shortcut icon" href="/favicon.png?v=2" />
