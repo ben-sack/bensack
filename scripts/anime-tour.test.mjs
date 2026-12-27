@@ -240,7 +240,7 @@ test('each sign prints its title or wordmark once without dates and preserves na
     draws.length = printed.length = 0
     printPanels(list,{getContext:()=>g},{...images,streaming:null},skyline)
     assert.deepEqual(fallback,[list.findIndex(s=>s.title==='Disney Streaming')])
-    assert.deepEqual(printed,['Disney Streaming','Between Worlds'])
+    assert.deepEqual(printed,['Between Worlds','Disney Streaming'])
     assert.equal(draws.length,5,'a missing banner leaves the other five boards intact')
   }
 })
@@ -455,7 +455,7 @@ test('the rolling approach passes the pier and bay on the straight before climbi
   const {car,rig} = highlightsAt(pass)
   assert.equal(rig.eye[2],car.z)
   assert.equal(rig.aim[2],car.z)
-  assert.equal(coastPanels[nearbyPanel(car)].art,'nvidia')
+  assert.equal(coastPanels[nearbyPanel(car)].art,'departure')
   // From the end of the 1.5 s seam blend out of the coast rig.
   for (let t=Math.max(1.5,pass-3.5);t<pass+2.3;t+=1/240) {
     const {rig:a,distance}=highlightsAt(t), b=highlightsAt(t+1/240).rig
@@ -570,7 +570,7 @@ test('all stops dwell at rest with the panel corners inside the camera, also on 
   assert.equal(new Set(stops.map(s=>s.district)).size,4)
   for (const [i,stop] of stops.entries()) {
     const a = anchors[i], leg = legs[i]
-    assert.ok(stop.title && stop.subtitle && stop.more && !stop.filler)
+    assert.ok(stop.title && stop.subtitle && !stop.filler)
     assert.equal('text' in stop,false)
     assert.equal(stop.anchor,a.id)
     assert.ok(leg.leave-leg.arrive>4 && leg.length>0)
@@ -606,7 +606,7 @@ test('coast joins three highlights in place and ends at night, clear of traffic'
   assert.ok(highlightLegs[0].arrive<13.5)
   assert.equal(first.rig.fov,approach.rig.fov)
   assert.deepEqual(highlights.map(s=>[s.title,s.anchor]),[
-    ['Disney Streaming','shop'],['Databricks','viaduct'],['Between Worlds','cinema'],
+    ['Disney Streaming','shop'],['NVIDIA','viaduct'],['Databricks','cinema'],
   ])
   assert.deepEqual(coastPanels.filter(s=>s.highlight).map(s=>s.title),highlights.map(s=>s.title))
   assert.ok(highlightEnd>=30 && highlightEnd<=40.55)
@@ -693,7 +693,9 @@ test('the visible faces of all six city signs pick their own story, with occlusi
   assert.equal(new Set(coastPanels.map(p=>p.title)).size,6)
   for (const [i,a] of anchors.entries()) {
     const item = coastPanels[i]
-    assert.ok(item.title && item.subtitle && item.more && item.link && !item.filler)
+    assert.ok(item.title && item.subtitle && item.link && !item.filler)
+    // The motion study says only what it is; every job lists its work.
+    assert.equal(!item.more,item.art==='departure')
     const camera = new PerspectiveCamera(a.fov,1.63,.1,175)
     camera.position.set(...a.eye)
     camera.lookAt(...a.aim)

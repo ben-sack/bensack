@@ -21,7 +21,7 @@ function Details({ item }: { item: Story }) {
   const href = study?.href ?? project?.href ?? company?.href
   const roles = jobs.length ? jobs.map(job => ({
     title: job.title, date: job.start + '–' + job.end, highlights: job.highlights.map(titleCase),
-  })) : [{ title: item.role, date: item.date, highlights: item.more.split(' · ') }]
+  })) : [{ title: item.role, date: item.date, highlights: item.more ? item.more.split(' · ') : [] }]
 
   return <>
     {roles.map(({ title, date, highlights }, index) => (
@@ -30,11 +30,11 @@ function Details({ item }: { item: Story }) {
           <small>{date}</small>
           <strong>{title}</strong>
         </div>
-        <ul>{highlights.map(text => <li key={text}>{text}</li>)}</ul>
+        {highlights.length > 0 && <ul>{highlights.map(text => <li key={text}>{text}</li>)}</ul>}
       </section>
     ))}
     {project && <p className={panel.stack}>{project.title} · {project.stack.join(' / ')}</p>}
-    {study && <img className={panel.preview} src={study.preview.src} alt={study.preview.alt} />}
+    {study && <img className={panel.preview} src={study.preview.src} alt="A frame halfway between pencil drawing and 3D render." />}
     <footer className={panel.links}>
       {href && <a href={href} target="_blank" rel="noopener noreferrer">
         {study ? 'Visit ' + study.title : 'Visit ' + item.title}<span aria-hidden="true">↗</span>
@@ -183,14 +183,14 @@ function Card({ item, active, badge, close, pause, onExit }: {
                       <small>{item.date}</small>
                       <strong>{item.role}</strong>
                     </div>
-                    <ul>{item.more.split(' · ').map(text => (
+                    {item.more && <ul>{item.more.split(' · ').map(text => (
                       <li key={text}>
                         <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
                           <path d="M2 2h11l5 8-5 8H2l5-8z" stroke="currentColor" strokeWidth="2" />
                         </svg>
                         {text}
                       </li>
-                    ))}</ul>
+                    ))}</ul>}
                     <button ref={trigger} className={panel.more} type="button" disabled={!active}
                       aria-haspopup="dialog" onClick={expand}>More Info <span aria-hidden="true">＋</span></button>
                   </>}

@@ -185,6 +185,8 @@
 }
 .copy strong { display: block; margin-top: 14px; font-size: 15px; }
 .copy ul { list-style: none; padding: 0; margin: 7px 0 20px; }
+/* A story without bullets keeps their gap above More Info. */
+.details > div + .more { margin-top: 20px; }
 .copy li {
   display: flex;
   align-items: center;
@@ -245,6 +247,7 @@
   .copy h2 { font-size: 21px; margin-bottom: 5px; }
   .copy strong { font-size: 14px; margin-top: 5px; }
   .copy ul { margin: 4px 0 9px; }
+  .details > div + .more { margin-top: 9px; }
   .copy li { padding-block: 1px; font-size: 13px; }
   .copy li svg { width: 15px; height: 15px; }
   .copy h2::after { top: 13px; width: 16px; height: 6px; }
